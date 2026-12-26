@@ -8,6 +8,7 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
+import { SAO_PAULO_PHOTO } from "./sao-paulo.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 
 /** The US survey's elevation service. It answers with the best it has, which is a 1 meter laser scan in many parks. */
@@ -146,6 +147,7 @@ export const PHOTOS = {
     source: { name: "IGN, BD ORTHO", license: "Licence Ouverte 2.0", url: "https://geoservices.ign.fr/bdortho" },
   },
   // The city of Rio de Janeiro's own, in which buildings don't lean. The open sea has no photo, and comes back see-through.
+  saoPaulo: SAO_PAULO_PHOTO,
   br: {
     box: [-23.09, -43.8, -22.74, -43.09],
     at: (box, size) => `https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "png32", noData: "255,255,255", noDataInterpretation: "esriNoDataMatchAll", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,

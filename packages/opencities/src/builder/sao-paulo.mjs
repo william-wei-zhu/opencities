@@ -1,0 +1,103 @@
+// One clear summer pass over São Paulo. INPE's CBERS-4A image is 5.8 GB, so read just the
+// 2 m tiles under the city. The same pass supplies all three zoom levels, including the phone.
+import { inflateSync } from "node:zlib";
+import sharp from "sharp";
+import { describe } from "./gedtm.mjs";
+import { fromMercator, METERS } from "./geo.mjs";
+import { getBytes } from "./net.mjs";
+
+const SCENE = "CBERS4A_WPM_PCA_RGB321_20250227_203_143";
+const FILE = `https://data.inpe.br/bdc/data/CB4A-WPM-PCA-FUSED/v001/203/143/2025/2/${SCENE}.tif`;
+export const SAO_PAULO_PHOTO = {
+  country: "br", area: [-23.61, -46.71, -23.5, -46.59], read: saoPauloPhoto,
+  source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
+};
+
+/** UTM zone 23 south. Invert the existing meter-to-degree transform at a few points per photograph. */
+export function utm23(lon, lat) {
+  const k = METERS * Math.cos(lat * Math.PI / 180);
+  let east = (lon + 45) * k, north = lat * 110800;
+  for (let i = 0; i < 4; i++) {
+    const [a, b] = fromMercator(east, north, -45, 0.9996);
+    east += (lon - a) * k;
+    north += (lat - b) * 110800;
+  }
+  return [east + 500000, north + 10000000];
+}
+
+/** After reprojection the streets were still about 13 m out, varying across the city.
+ * Shifts measured against the mapped roads in 1 km squares, in pixels right and down. */
+export function sensorShift(lon, lat) {
+  const x = (lon + 46.648) * 102.05, y = (lat + 23.557) * 111.32;
+  return [3.61 + 0.059 * x + 0.04 * y, -5.72 - 0.192 * x - 0.24 * y];
+}
+
+const TILE = 512;
+const piece = (from, length) => getBytes(FILE, { range: [from, length], timeout: 90_000 });
+async function directory() {
+  const b = await piece(0, 163840);
+  if (b.toString("latin1", 0, 2) !== "II" || b.readUInt16LE(2) !== 43) throw new Error("Expected INPE's little-endian BigTIFF.");
+  const start = Number(b.readBigUInt64LE(8)), tags = describe(b.subarray(start), start);
+  const short = (t) => b.readUInt16LE(tags[t].at);
+  if (short(322) !== TILE || short(323) !== TILE || short(259) !== 8 || short(277) !== 3 || short(258) !== 8 || short(317) !== 1 || tags[324].kind !== 16 || tags[325].kind !== 4) throw new Error("The CBERS tile layout has changed.");
+  const across = Math.ceil(short(256) / TILE), down = Math.ceil(short(257) / TILE);
+  const tie = tags[33922].at, west = b.readDoubleLE(tie + 24), north = b.readDoubleLE(tie + 32), cell = b.readDoubleLE(tags[33550].at);
+  const pixel = (lon, lat) => {
+    const [x, y] = utm23(lon, lat), [dx, dy] = sensorShift(lon, lat);
+    return [(x - west) / cell + dx - 0.5, (north - y) / cell + dy - 0.5];
+  };
+  async function tile(x, y) {
+    if (x < 0 || x >= across || y < 0 || y >= down) throw new Error("Outside the São Paulo image.");
+    const i = y * across + x, at = Number(b.readBigUInt64LE(tags[324].at + 8 * i)), size = b.readUInt32LE(tags[325].at + 4 * i);
+    const pixels = inflateSync(await piece(at, size));
+    if (pixels.length !== TILE * TILE * 3) throw new Error("Incomplete CBERS tile.");
+    return pixels;
+  }
+  return { pixel, tile };
+}
+
+/** The dark streets have a blue cast. Balance the bands and keep some color under the high-rises. */
+function balance(raw) {
+  const byte = (x) => Math.min(255, Math.max(0, Math.round(x)));
+  for (let i = 0; i < raw.length; i += 3) {
+    const r = (raw[i] - 9) * 0.73, g = raw[i + 1] - 21, b = (raw[i + 2] - 38) * 1.02;
+    const l = Math.max(0, (r + g + b) / 3), light = 42 + Math.min(l, 115) * 1.32 + Math.max(0, l - 115) * 0.33;
+    const color = Math.min(1.65, 0.42 + l / 28);
+    raw[i] = byte(light + (r - l) * color);
+    raw[i + 1] = byte(light + (g - l) * color);
+    raw[i + 2] = byte(light + (b - l) * color);
+  }
+}
+
+/** Draw a requested rectangle in geographic coordinates. An 8 by 8 grid follows the slight
+ * curvature of the projection. Sample the original pixels before shrinking the widest views. */
+export async function sampleCity({ pixel, tile }, [w, s, e, n], size) {
+  const N = 8, points = Array.from({ length: N + 1 }, (_, y) => Array.from({ length: N + 1 }, (_, x) => pixel(w + (e - w) * x / N, n + (s - n) * y / N)));
+  const xs = points.flat().map(([x]) => x), ys = points.flat().map(([, y]) => y);
+  const x0 = Math.floor(Math.min(...xs) / TILE), y0 = Math.floor(Math.min(...ys) / TILE);
+  const wide = Math.floor((Math.max(...xs) + 1) / TILE) - x0 + 1, high = Math.floor((Math.max(...ys) + 1) / TILE) - y0 + 1;
+  const width = wide * TILE, input = Buffer.alloc(width * high * TILE * 3);
+  // Keep the number of outstanding requests small, even when all three zooms arrive together.
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
+    const part = await tile(x0 + x, y0 + y);
+    for (let j = 0; j < TILE; j++) part.copy(input, ((y * TILE + j) * width + x * TILE) * 3, j * TILE * 3, (j + 1) * TILE * 3);
+  }
+  const count = Math.max(size, Math.round((Math.max(...xs) - Math.min(...xs)) / N) * N), step = count / N;
+  const out = Buffer.alloc(count * count * 3), line = (a, b, t) => a + (b - a) * t;
+  for (let y = 0; y < count; y++) {
+    const row = Math.floor(y / step), v = (y + 0.5) / step - row;
+    const ends = points[row].map(([a, b], j) => [line(a, points[row + 1][j][0], v) - x0 * TILE, line(b, points[row + 1][j][1], v) - y0 * TILE]);
+    for (let x = 0; x < count; x++) {
+      const col = Math.floor(x / step), u = (x + 0.5) / step - col, a = ends[col], b = ends[col + 1];
+      const i = line(a[0], b[0], u), j = line(a[1], b[1], u), left = Math.floor(i), top = Math.floor(j);
+      const p = 3 * (left + top * width), q = p + 3 * width;
+      for (let c = 0; c < 3; c++) out[3 * (x + y * count) + c] = Math.round(line(line(input[p + c], input[p + c + 3], i - left), line(input[q + c], input[q + c + 3], i - left), j - top));
+    }
+  }
+  balance(out);
+  return sharp(out, { raw: { width: count, height: count, channels: 3 } }).resize(size).png({ compressionLevel: 1 }).toBuffer();
+}
+
+async function saoPauloPhoto(box, size) {
+  return sampleCity(await directory(), box, size);
+}
