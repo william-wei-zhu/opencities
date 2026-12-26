@@ -109,6 +109,11 @@ export const CITIES = [
     box: [48.62, 11.5, 48.75, 11.73], outlines: bavariaHouses, sections: addRoofs,
     source: { name: "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2", used: "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors" },
   },
+  // Kanchanaburi, where two rivers meet below wooded hills. The map lacks most of its houses.
+  {
+    box: [13.88, 99.42, 14.11, 99.69], outlines: overturePieces, houses: unmapped, hilly: true,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
   // Prague. Every roof's gutter, ridge and color are measured, so roofs are drawn as they stand.
   {
     box: PRAGUE, ground: pragueGround, whole: true, roofs: pragueRoofs,

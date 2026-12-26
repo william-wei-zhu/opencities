@@ -1,0 +1,92 @@
+{
+  "id": "th/kanchanaburi",
+  "name": "Kanchanaburi",
+  "region": "Kanchanaburi Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "北碧",
+      "region": "北碧府"
+    },
+    "fr": {
+      "name": "Kanchanaburi",
+      "region": "Kanchanaburi"
+    },
+    "ja": {
+      "name": "カーンチャナブリー",
+      "region": "カーンチャナブリー県"
+    },
+    "ru": {
+      "name": "Канчанабури",
+      "region": "Канчанабури"
+    }
+  },
+  "kind": "city",
+  "center": [
+    13.996,
+    99.555
+  ],
+  "reach": 8000,
+  "population": 31327,
+  "populationSource": "https://www.openstreetmap.org/node/301331954",
+  "qualifies": "Kanchanaburi has about 31,327 people.",
+  "osm": "node/301331954",
+  "wikidata": "Q239121",
+  "style": "singapore",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 525,
+    "drawn": 525,
+    "recorded": 0,
+    "floors": 1,
+    "guessed": 524,
+    "sections": 23,
+    "bridges": 47,
+    "trees": 46205,
+    "mappedTrees": 20,
+    "joined": 70895,
+    "blocks": 43036
+  },
+  "relief": 221,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      14.0407,
+      99.5038
+    ],
+    "facing": 330,
+    "distance": 270,
+    "rise": 0.24
+  },
+  "landmarks": [
+    {"id":"w965057705","name":"Bridge over the River Kwai","wikidata":"Q2282230","names":{"zh":"桂河鐵路橋","es":"Puente sobre el río Kwai","fr":"Pont sur la rivière Kwaï","ja":"クウェー川鉄橋","de":"Brücke über den Kwai","ko":"콰이강 다리","he":"גשר נהר קוואי"}},
+    {"id":"r7375853","name":"Kanchanaburi War Cemetery","wikidata":"Q2020595","shape":[{"ends":[[14.0307,99.5257],[14.0318,99.5257]],"width":100,"low":40,"high":45}],"names":{"he":"בית הקברות הצבאי קנצ'נבורי"}},
+    {"id":"w1177267459","name":"Wat Tham Suea","also":["w1177267460"],"wikidata":"Q59784535","names":{"zh":"虎窟寺","de":"Wat Tham Suea"}},
+    {"id":"w1098560827","name":"Song Kwae Maeklong Skywalk"},
+    {"id":"n4948041721","name":"JEATH War Museum","wikidata":"Q677379","shape":[{"ends":[[14.0162,99.5306],[14.0164,99.5306]],"width":25,"low":37,"high":46}],"names":{"zh":"JEATH戰爭博物館","ja":"JEATH戦争博物館","de":"JEATH-Museum"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    }
+  ]
+}
