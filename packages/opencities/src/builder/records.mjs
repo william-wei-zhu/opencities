@@ -96,6 +96,8 @@ export const CITIES = [
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
+  // Phuket's south, where wooded hills up to about 500 m stand between the beaches and go on past the map's edge.
+  { box: [7.7, 98.2, 8.22, 98.5], mountains: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
   { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.

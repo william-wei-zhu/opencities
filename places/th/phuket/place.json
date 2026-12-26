@@ -1,0 +1,130 @@
+{
+  "id": "th/phuket",
+  "name": "Phuket",
+  "region": "Phuket Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "普吉市",
+      "region": "普吉府"
+    },
+    "fr": {
+      "name": "Phuket",
+      "region": "Phuket"
+    },
+    "ja": {
+      "name": "プーケット",
+      "region": "プーケット県"
+    },
+    "de": {
+      "name": "Phuket",
+      "region": "Provinz Phuket"
+    },
+    "ko": {
+      "name": "푸껫시",
+      "region": "푸껫"
+    },
+    "hi": {
+      "name": "फूकेत",
+      "region": "फूकेत प्रान्त"
+    },
+    "ru": {
+      "name": "Пхукет",
+      "region": "Пхукет"
+    },
+    "he": {
+      "name": "פוקט",
+      "region": "פוקט"
+    },
+    "vi": {
+      "name": "Phu Kẹt",
+      "region": "Phuket"
+    }
+  },
+  "kind": "city",
+  "center": [
+    7.838,
+    98.345
+  ],
+  "reach": 10000,
+  "population": 79308,
+  "populationSource": "https://www.openstreetmap.org/relation/18271854",
+  "qualifies": "Phuket has about 79,308 people.",
+  "osm": "relation/18271854",
+  "wikidata": "Q844430",
+  "style": "phuket",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 58693,
+    "drawn": 44200,
+    "recorded": 165,
+    "floors": 1229,
+    "guessed": 42806,
+    "sections": 233,
+    "bridges": 3,
+    "trees": 51122,
+    "mappedTrees": 193
+  },
+  "relief": 288,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/242673270",
+      "used": "Shape of Big Buddha"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/242673273",
+      "used": "Shape of Wat Chalong"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/488226202",
+      "used": "Shape of Promthep Cape Lighthouse"
+    }
+  ],
+  "view": {
+    "at": [
+      7.82773,
+      98.31281
+    ],
+    "facing": 268,
+    "distance": 420,
+    "rise": 0.16
+  },
+  "walk": {
+    "at": [
+      7.82776,
+      98.31375
+    ],
+    "facing": 270,
+    "rise": -0.2
+  },
+  "landmarks": [
+    {"id":"w242673270","name":"Big Buddha","wikidata":"Q1548655","names":{"zh":"普吉大佛","fr":"Grand Bouddha de Phuket","de":"Großer Buddha von Phuket","it":"Grande Buddha di Phuket","ru":"Большой Будда на Пхукете","tr":"Phuket Büyük Buda"}},
+    {"id":"w242673273","name":"Wat Chalong","wikidata":"Q461025","names":{"zh":"庆祖庙","fr":"Wat Chalong","de":"Wat Chalong","ru":"Ват Чалонг","vi":"Wat Chalong"}},
+    {"id":"w1020885012","name":"Phuket Thai Hua Museum","wikidata":"Q64555724","names":{}},
+    {"id":"w488226202","name":"Promthep Cape Lighthouse","wikidata":"Q16307767","names":{}},
+    {"id":"r8869853","name":"Jungceylon","wikidata":"Q123163580","names":{}}
+  ]
+}
