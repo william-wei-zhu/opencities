@@ -1,0 +1,33 @@
+{
+  "id": "w169161636",
+  "name": "Zakroczymska 4",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 17.4,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/169161636",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/"
+  ],
+  "notes": "The walls have the map's usual windows, and the plaster color is estimated. Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2538985, 21.0068246], [52.2538966, 21.0068166], [52.2538998, 21.0068148], [52.2539178, 21.0068898], [52.253814, 21.0069548], [52.2537974, 21.0068839]], "top": 15.74, "roof": "slope", "roofHeight": 5.88, "slopeToward": 70, "windows": "separate", "wall": "#dccfa8", "roofColor": "#96503c"},
+    {"outline": [[52.2538862, 21.006758], [52.2538998, 21.0068148], [52.2538967, 21.0068166], [52.2538986, 21.006825], [52.2537974, 21.0068841], [52.2537831, 21.0068235], [52.2537782, 21.0068264], [52.2537774, 21.0068229]], "top": 15.14, "roof": "slope", "roofHeight": 4.83, "slopeToward": 250, "windows": "separate", "wall": "#dccfa8", "roofColor": "#96503c"},
+    {"outline": [[52.2537782, 21.0068263], [52.2537834, 21.0068234], [52.2538142, 21.0069546], [52.2538084, 21.0069583], [52.2537751, 21.0068243], [52.2537774, 21.0068229]], "top": 17.31, "roof": "slope", "roofHeight": 0.44, "slopeToward": 338, "windows": "separate", "wall": "#dccfa8", "roofColor": "#96503c"},
+    {"outline": [[52.2538466, 21.0069115], [52.2538328, 21.0069172], [52.2538222, 21.0068481], [52.253836, 21.0068425]], "base": 11.05, "top": 16.27, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2538475, 21.0069125], [52.2538322, 21.0069188], [52.2538212, 21.0068471], [52.2538366, 21.0068409]], "base": 16.09, "top": 16.27, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2538663, 21.0068956], [52.2538663, 21.0069183], [52.2538613, 21.0069214], [52.253846, 21.0069214], [52.253846, 21.0068956]], "base": 9.83, "top": 12.79, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2538671, 21.0068943], [52.2538671, 21.0069192], [52.2538614, 21.0069227], [52.2538452, 21.0069227], [52.2538452, 21.0068943]], "base": 12.61, "top": 12.79, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2538349, 21.0069176], [52.2538349, 21.0069361], [52.2538191, 21.0069361], [52.2538191, 21.0069176]], "base": 9.89, "top": 12.72, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2538357, 21.0069163], [52.2538357, 21.0069374], [52.2538183, 21.0069374], [52.2538183, 21.0069163]], "base": 12.54, "top": 12.72, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.253799, 21.0068443], [52.253799, 21.0068847], [52.2537924, 21.0068847], [52.2537921, 21.0068835], [52.2537921, 21.0068443]], "base": 11.95, "top": 17.31, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2537998, 21.0068429], [52.2537998, 21.0068861], [52.2537919, 21.0068861], [52.2537913, 21.0068837], [52.2537913, 21.0068429]], "base": 17.13, "top": 17.31, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.253799, 21.0068223], [52.253799, 21.0068334], [52.2537876, 21.0068334], [52.2537876, 21.0068223]], "base": 10.34, "top": 15.33, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2537998, 21.0068209], [52.2537998, 21.0068347], [52.2537868, 21.0068347], [52.2537868, 21.0068209]], "base": 15.15, "top": 15.33, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"}
+  ]
+}

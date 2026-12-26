@@ -1,0 +1,3 @@
+{"id":"w41461189","name":"Puszczyk Mszarny","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/41461189","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.25800848,21.02288246],[52.25795034,21.02294244],[52.25799377,21.02303091],[52.25807075,21.02301659]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

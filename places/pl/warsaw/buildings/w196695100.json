@@ -1,0 +1,24 @@
+{
+  "id": "w196695100",
+  "name": "Przyrynek 4",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 13.0,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/196695100",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/"
+  ],
+  "notes": "The walls have the map's usual windows, and the plaster color is estimated. Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2547405, 21.0084199], [52.25474, 21.0084114], [52.2547442, 21.0084106], [52.2547505, 21.0085103], [52.2546974, 21.0085192], [52.2546963, 21.0085051], [52.2546951, 21.0085053], [52.2546907, 21.0084291]], "top": 12.98, "roof": "slope", "roofHeight": 5.2, "slopeToward": 84, "windows": "separate", "wall": "#d9c4a4", "roofColor": "#96503c"},
+    {"outline": [[52.2547403, 21.0084116], [52.2547406, 21.0084206], [52.2546907, 21.0084299], [52.2546846, 21.0083248], [52.2547382, 21.0083154], [52.2547442, 21.0084109]], "top": 12.54, "roof": "slope", "roofHeight": 5.43, "slopeToward": 263, "windows": "separate", "wall": "#d9c4a4", "roofColor": "#96503c"},
+    {"outline": [[52.2547436, 21.0084667], [52.2547436, 21.0085071], [52.2547053, 21.0085071], [52.2547053, 21.0084667]], "base": 7.6, "top": 10.86, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2547444, 21.0084653], [52.2547444, 21.0085085], [52.2547045, 21.0085085], [52.2547045, 21.0084653]], "base": 10.68, "top": 10.86, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"}
+  ]
+}

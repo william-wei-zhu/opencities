@@ -1,0 +1,45 @@
+{
+  "id": "w584907557",
+  "name": "Vistula Boulevards pavilion",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 5.1,
+      "source": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/584907557",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution",
+    "https://commons.wikimedia.org/wiki/File:Bulwary_wi%C5%9Blane_w_Warszawie_2026b.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pedestrian_and_bicycle_footbridge_over_the_Vistula_River%2C_Warsaw_(5).jpg"
+  ],
+  "notes": "Outline from OpenStreetMap, heights from the survey office's laser scan, slatted ends from its aerial photo of 2025. The spacing of the slats and the railing is estimated from photos.",
+  "sections": [
+    {"outline":[[52.2532895,21.0142027],[52.2529592,21.0145023],[52.2530054,21.014596],[52.2533275,21.0143058]],"top":0.66,"windows":"none","wall":"#a9a7a1","roofColor":"#8d8c88"},
+    {"outline":[[52.2532226,21.0142613],[52.2529649,21.0145033],[52.2530037,21.0145823],[52.2532556,21.014347]],"base":0.66,"top":3.81,"windows":"none","wall":"#39444a","roofColor":"#3b3f41"},
+    {"outline":[[52.253222,21.0142568],[52.2529623,21.0145008],[52.2530051,21.0145877],[52.2532584,21.0143512]],"base":3.81,"top":4.11,"windows":"none","wall":"#3b3f41","roofColor":"#77766f"},
+    {"outline":[[52.2532214,21.0142582],[52.2529635,21.0145005],[52.2529638,21.0145011],[52.2532217,21.0142589]],"base":5.06,"top":5.13,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2532214,21.0142582],[52.2529635,21.0145005],[52.2529637,21.0145009],[52.2532216,21.0142587]],"base":4.56,"top":4.61,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.253257,21.0143507],[52.2530054,21.0145857],[52.2530057,21.0145864],[52.2532573,21.0143515]],"base":5.06,"top":5.13,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.253257,21.0143507],[52.2530054,21.0145857],[52.2530056,21.0145861],[52.2532572,21.0143512]],"base":4.56,"top":4.61,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2532214,21.0142582],[52.2532208,21.0142586],[52.2532568,21.0143518],[52.2532573,21.0143513]],"base":5.06,"top":5.13,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.252964,21.0144999],[52.2529635,21.0145005],[52.2530057,21.0145863],[52.2530062,21.0145857]],"base":5.06,"top":5.13,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2532879,21.0142104],[52.2532226,21.0142613],[52.2532235,21.0142638],[52.2532888,21.0142129]],"base":3.71,"top":3.91,"windows":"none","wall":"#9a5b36","roofColor":"#9a5b36"},
+    {"outline":[[52.2533204,21.0142983],[52.2532561,21.0143482],[52.253257,21.0143507],[52.2533213,21.0143008]],"base":3.71,"top":3.91,"windows":"none","wall":"#9a5b36","roofColor":"#9a5b36"},
+    {"outline":[[52.2532852,21.0142092],[52.2532843,21.0142099],[52.2533192,21.0143041],[52.25332,21.0143034]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532798,21.0142133],[52.253279,21.014214],[52.2533139,21.0143081],[52.2533148,21.0143075]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532745,21.0142175],[52.2532736,21.0142181],[52.2533086,21.0143122],[52.2533095,21.0143115]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532691,21.0142216],[52.2532682,21.0142223],[52.2533033,21.0143162],[52.2533042,21.0143156]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532637,21.0142258],[52.2532628,21.0142264],[52.253298,21.0143203],[52.2532989,21.0143196]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532583,21.0142299],[52.2532575,21.0142306],[52.2532927,21.0143244],[52.2532936,21.0143237]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532529,21.0142341],[52.2532521,21.0142347],[52.2532874,21.0143284],[52.2532883,21.0143278]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532476,21.0142382],[52.2532467,21.0142389],[52.2532821,21.0143325],[52.253283,21.0143318]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532422,21.0142424],[52.2532413,21.0142431],[52.2532768,21.0143366],[52.2532777,21.0143359]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532368,21.0142466],[52.2532359,21.0142472],[52.2532715,21.0143406],[52.2532724,21.01434]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532314,21.0142507],[52.2532305,21.0142514],[52.2532662,21.0143447],[52.2532671,21.0143441]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"},
+    {"outline":[[52.2532259,21.0142552],[52.253225,21.014256],[52.2532608,21.0143492],[52.2532617,21.0143484]],"base":3.91,"top":4.06,"windows":"none","wall":"#dcd8cd","roofColor":"#dcd8cd"}
+  ]
+}

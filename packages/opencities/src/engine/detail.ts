@@ -14,6 +14,8 @@ const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
 const WIDE = 6300;
 const CELL = 800;
+/** How many trees are sorted into those squares in one step. */
+const SORTED = 5000;
 
 type Uniforms = Record<string, THREE.IUniform>;
 type Cell = { middle: THREE.Vector3; near: THREE.Mesh[]; far: THREE.Mesh[]; shadow: THREE.Mesh[] };
@@ -221,22 +223,23 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, c
   };
 
   let brush: { shapes: ReturnType<typeof treeShapes>; materials: THREE.ShaderMaterial[] } | undefined;
-  const plant = (list: Int16Array) => {
+  /** Plants a list of trees in short steps, and says how to take them away again. */
+  const planting = (list: Int16Array) => {
     const groups = new Map<string, number[]>(), own: Cell[] = [];
-    for (let i = 0; i < list.length; i += 3) {
+    const sort = (from: number) => { for (let i = from; i < Math.min(list.length, from + SORTED * 3); i += 3) {
       const x = list[i] / 2, z = -list[i + 1] / 2;
       if (!scenery && small && focus.every(([a, b]) => Math.hypot(x - a, z - b) > 4500)) continue;
       const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!groups.has(key)) groups.set(key, []);
       const variation = scenery ? treeVariation(list[i], list[i + 1]) : (i * 0.137) % 1;
       groups.get(key)!.push(x, z, list[i + 2] / 10, variation);
-    }
+    } };
     if (!brush) {
       brush = { shapes: treeShapes(conifers), materials: [0, 1].map((simple) => new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees, uSimple: { value: simple } } })) };
       owned.push(brush.shapes, ...brush.materials);
     }
     const { shapes, materials } = brush;
-    for (const [key, numbers] of groups) {
+    const grow = (key: string, numbers: number[]) => {
       const [cx, cz] = key.split(",").map((n) => (Number(n) + 0.5) * CELL), spots = new Float32Array(numbers);
       const under = new Float32Array((numbers.length / 4) * 3), middle = ground(cx, cz);
       for (let i = 0; i < numbers.length / 4; i++) {
@@ -261,16 +264,21 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, c
       const cell = { middle: new THREE.Vector3(cx, middle + 10, cz), near, far, shadow };
       own.push(cell);
       cells.add(cell);
-    }
-    return () => {
+    };
+    const steps = function* () {
+      for (let i = 0; i < list.length; i += SORTED * 3) yield sort(i);
+      for (const [key, numbers] of groups) yield grow(key, numbers);
+    };
+    return { steps, remove: () => {
       for (const c of own) {
         cells.delete(c);
         scene.remove(...c.near, ...c.far, ...c.shadow);
         for (const m of [...c.near, ...c.far]) m.geometry.dispose();
         for (const m of c.shadow) for (const material of [m.material].flat()) material.dispose();
       }
-    };
+    } };
   };
+  const plant = (list: Int16Array) => { const { steps, remove } = planting(list); for (const _ of steps()); return remove; };
 
   const photoNames = ["uPhotoNear", "uPhotoMid", "uPhotoFar"];
   const streaming = scenery ? sceneryStream(base, scenery, photos, small, (rows) => { grown = true; return plant(rows); }, (band, texture) => {
@@ -293,12 +301,20 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, c
     treesFailed: (x: number, z: number) => streaming?.treesFailed(x, z) ?? false,
     cancelTreesPrep: () => streaming?.cancelTreesPrep(),
     shade,
-    load(renderer: THREE.WebGLRenderer, done: () => void) {
+    load(renderer: THREE.WebGLRenderer, done: () => void, rest: () => Promise<void>) {
       drawer = renderer;
       shade();
       if (streaming) { streaming.start(done); return; }
       const forest = fetch(`${base}/trees.bin`).then((r) => { if (!r.ok) throw new Error(`Trees: ${r.status}`); return r.arrayBuffer(); });
-      const grow = (list: ArrayBuffer) => { if (gone) return; plant((planted = new Int16Array(list))); grown = true; done(); };
+      const grow = async (list: ArrayBuffer) => {
+        if (gone) return;
+        // Warsaw has 178,000 trees, and planting them all at once froze a slow phone for 0.3 s.
+        const all = new Int16Array(list);
+        let since = performance.now();
+        for (const _ of planting(all).steps()) if (performance.now() - since > 12) { await rest(); if (gone) return; since = performance.now(); }
+        planted = all; grown = true;
+        done();
+      };
       // Without these the plain city stays.
       forest.then(grow).catch(() => {});
       if (!photos) return;

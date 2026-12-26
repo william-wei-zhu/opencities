@@ -1,0 +1,26 @@
+{
+  "id": "w169464921",
+  "name": "Świętojerska 5/7",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 19.3,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/169464921",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/"
+  ],
+  "notes": "The walls have the map's usual windows, and the plaster color is estimated. The ground falls away behind the building, so its shape is moved by -0.7 m to stand on the street in front. Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2509667, 21.0070849], [52.2509657, 21.0070833], [52.2510417, 21.0069923], [52.2511239, 21.0071699], [52.2511301, 21.0071626], [52.2511334, 21.0071696], [52.2511289, 21.0071753], [52.25132, 21.0075893], [52.2512742, 21.0076433], [52.2512929, 21.0076809], [52.2512278, 21.007771], [52.2510726, 21.0074515], [52.2509353, 21.0071552], [52.2509798, 21.0070987], [52.2509708, 21.00708]], "top": 18.1, "roof": "slope", "roofHeight": 0.95, "slopeToward": 144, "windows": "separate", "wall": "#d8cdb6", "roofColor": "#a9a69e"},
+    {"outline": [[52.2509746, 21.0070727], [52.2509659, 21.0070831], [52.2509665, 21.0070845], [52.250971, 21.0070793], [52.2509803, 21.007099], [52.2509355, 21.0071558], [52.2509247, 21.0071324]], "top": 17.81, "roof": "slope", "roofHeight": 0.4, "slopeToward": 231, "windows": "separate", "wall": "#d8cdb6", "roofColor": "#a9a69e"},
+    {"outline": [[52.2512756, 21.0076801], [52.2512637, 21.0076606], [52.2512711, 21.0076484], [52.2512831, 21.0076679]], "base": 5.78, "top": 18.33, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2512756, 21.007682], [52.2512625, 21.0076606], [52.2512711, 21.0076465], [52.2512842, 21.0076679]], "base": 18.15, "top": 18.33, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2510073, 21.0072039], [52.2510073, 21.0072151], [52.2510005, 21.0072151], [52.2510005, 21.0072039]], "base": 16.94, "top": 18.59, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2510081, 21.0072026], [52.2510081, 21.0072164], [52.2509997, 21.0072164], [52.2509997, 21.0072026]], "base": 18.41, "top": 18.59, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"}
+  ]
+}

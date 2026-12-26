@@ -14,10 +14,11 @@ export const CAR = { wide: 0.95, long: 2.2, tall: 1.4 };
 
 /** The things in the street that stop people and cars, besides buildings. */
 export function thingsOf(ground: Ground, roads: Roads) {
-  const trees = new Map<string, Post[]>(), posts = new Map<string, Post[]>(), onRoad = new Map<Post, boolean>();
+  const trees = new Map<number, Post[]>(), posts = new Map<number, Post[]>(), onRoad = new Map<Post, boolean>();
   let cars: Block[] = [];
-  const key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
-  const put = (into: Map<string, Post[]>, p: Post) => { const k = key(p.x, p.z), l = into.get(k); if (l) l.push(p); else into.set(k, [p]); };
+  /** One number for each square. Text took twice as long, and Warsaw has 178,000 trees to sort when someone starts to walk. */
+  const square = (i: number, j: number) => i * 65536 + j, key = (x: number, z: number) => square(Math.floor(x / CELL), Math.floor(z / CELL));
+  const put = (into: Map<number, Post[]>, p: Post) => { const k = key(p.x, p.z), l = into.get(k); if (l) l.push(p); else into.set(k, [p]); };
   /** A few recorded trees stand in the drawn road, where they would only be in the way. */
   const skip = (p: Post) => { let is = onRoad.get(p); if (is === undefined) onRoad.set(p, (is = roads.edge(p.x, p.z) < 0)); return is; };
   return {
@@ -41,7 +42,7 @@ export function thingsOf(ground: Ground, roads: Roads) {
     /** Moves a round body out of anything it is in. Returns whether it touched something. */
     push(p: Spot, radius: number, tall: number) {
       let touched = false;
-      for (let i = Math.floor((p.x - 2) / CELL); i <= Math.floor((p.x + 2) / CELL); i++) for (let j = Math.floor((p.z - 2) / CELL); j <= Math.floor((p.z + 2) / CELL); j++) for (const from of [trees, posts]) for (const t of from.get(`${i},${j}`) ?? []) {
+      for (let i = Math.floor((p.x - 2) / CELL); i <= Math.floor((p.x + 2) / CELL); i++) for (let j = Math.floor((p.z - 2) / CELL); j <= Math.floor((p.z + 2) / CELL); j++) for (const from of [trees, posts]) for (const t of from.get(square(i, j)) ?? []) {
         const dx = p.x - t.x, dz = p.z - t.z, far = Math.hypot(dx, dz), room = radius + t.r;
         if (far >= room) continue;
         const base = ground(t.x, t.z);

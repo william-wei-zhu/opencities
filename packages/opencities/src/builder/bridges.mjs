@@ -1,4 +1,5 @@
 // The towers, cables and trusses of famous bridges. How high every road is comes from roads.mjs.
+import { finerOf } from "../engine/fine.ts";
 import { project } from "./geo.mjs";
 
 /** The ground's height in meters at a point in half meters. Matches how the viewer reads the same grid. */
@@ -6,9 +7,13 @@ export function groundFrom(hills) {
   if (!hills) return () => 0;
   const { half, across, steps } = hills, up = new Float32Array(steps.length), cell = (2 * half) / (across - 1);
   steps.reduce((s, v, i) => { up[i] = (s + v) / 10; return s + v; }, 0);
+  const finer = finerOf(hills, up), n = hills.fine?.across ?? 1, mix = (list, k, row, u, v) => (list[k] * (1 - u) + list[k + 1] * u) * (1 - v) + (list[k + row] * (1 - u) + list[k + row + 1] * u) * v;
   return ([x, y]) => {
     const c = Math.min(across - 1.001, Math.max(0, (x / 2 + half) / cell)), r = Math.min(across - 1.001, Math.max(0, (half - y / 2) / cell)), i = Math.floor(c), j = Math.floor(r), u = c - i, v = r - j, k = j * across + i;
-    return (up[k] * (1 - u) + up[k + 1] * u) * (1 - v) + (up[k + across] * (1 - u) + up[k + across + 1] * u) * v;
+    const own = finer.get(k);
+    if (!own) return mix(up, k, across, u, v);
+    const a = Math.min(n - 1, Math.floor(u * n)), b = Math.min(n - 1, Math.floor(v * n));
+    return mix(own, b * (n + 1) + a, n + 1, u * n - a, v * n - b);
   };
 }
 

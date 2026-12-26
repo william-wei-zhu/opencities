@@ -221,21 +221,6 @@ function plain(m, seen = {}) {
 }
 const floorOf = Math.floor;
 
-/** The bell tower of the cathedral, over the passage from Dziekania Street. Its height follows the laser, and its openings a photo. */
-function belfry() {
-  const A = [175.5, 953.3], B = [169.6, 960.2], C = [162.4, 954], E = [168.5, 947.9], ring = [E, A, B, C], out = [], WALL = "#d8c9b2", UP = "#ddd3bd", LEDGE = "#8f8676", K = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2], grow = (k) => ring.map(([x, y]) => [K[0] + (x - K[0]) * k, K[1] + (y - K[1]) * k]);
-  const add = (r, base, top, wall, more) => out.push({ ring: r, base, top, wall, roofColor: wall, windows: "none", ...more });
-  add(ring, 0, 19.4, WALL); add(grow(1.05), 19.2, 19.6, LEDGE); add(grow(0.97), 19.6, 26.6, UP); add(grow(1.04), 26.3, 26.7, LEDGE); add(grow(1.07), 26.7, 31.2, "#8e4a34", { roof: "pointed", roofHeight: 4.4, roofColor: "#9a5038" });
-  const dot = (r) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => [K[0] + x, K[1] + y]); add(dot(0.16), 30.9, 33.3, IRON); add(dot(0.22), 31.5, 31.8, IRON); add([[K[0] - 0.4, K[1] - 0.5], [K[0] + 0.5, K[1] + 0.4], [K[0] + 0.4, K[1] + 0.5], [K[0] - 0.5, K[1] - 0.4]], 32.5, 32.6, IRON);
-  for (const [i, [o, e]] of [[A, B], [B, C], [C, E], [E, A]].entries()) {
-    const L = hypot(e[0] - o[0], e[1] - o[1]), t = [(e[0] - o[0]) / L, (e[1] - o[1]) / L], f = front({ o, t }), u = L / 2;
-    f.box(u - 3.3, u + 3.3, 20.2, 20.32, 0, LEDGE); f.box(u - 3.3, u + 3.3, 24.4, 24.52, 0, LEDGE); f.arch(u, 2.3, 21.6, 25.3, -0.1, "#e8e0cc"); f.arch(u, 1.9, 21.7, 25.1, -0.06, "#3b3733"); for (let y = 21.9; y < 24.4; y += 0.45) f.box(u - 0.95, u + 0.95, y, y + 0.12, 0, "#5a544c");
-    for (const y of [16.6, 11.6, 7]) f.window(u + 0.2, 1.1, y, y + 1.4, { trim: "#c6b79d", sash: DARK, sill: false, plain: true });
-    if (i % 2 === 0) { f.arch(u + 0.9, 4.2, 0.03, 4.9, 0.06, "#c2b49b"); f.arch(u + 0.9, 3.7, 0.04, 4.6, 0.1, "#2a2623"); }
-    out.push(...f.out);
-  }
-  return { m: { W: L0(A, B), o: A, t: [(B[0] - A[0]) / L0(A, B), (B[1] - A[1]) / L0(A, B)] }, sections: out };
-}
 const L0 = (a, b) => hypot(b[0] - a[0], b[1] - a[1]);
 
 mkdirSync(`${PLACE}/buildings`, { recursive: true });
@@ -252,5 +237,4 @@ for (const m of streets) {
   const see = seen[m.key] ?? {}, sections = plain(m, see).filter((q) => size(q.ring) > 0.085 || q.top - q.base < 0.2 ? size(q.ring) > 0.085 : false);
   more += save(m.id, NAMES[m.id] || m.no || `Old Town house ${m.key}`, [m], sections, see.p ?? [], `Roof, chimneys and height follow the survey office's laser scan, 0.5 m grid. The height is the highest point above the street. ${see.p ? "Wall colors follow the photos." : "Wall colors are typical of the street, not checked."} Windows and doors are spaced evenly, not copied one by one.`); drawn++;
 }
-const tower = belfry(); more += save("w404050658", "St. John's Cathedral bell tower", [tower.m], tower.sections, ["Na dzwonnice.JPG"], "Height follows the survey office's laser scan. The height includes the cross, which is estimated. Openings and ledges follow the photo, and the sides that it doesn't show are estimated from it.");
 console.log(`${drawn} other houses and the bell tower, ${more} sections`);

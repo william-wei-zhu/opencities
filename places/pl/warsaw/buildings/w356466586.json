@@ -1,0 +1,31 @@
+{
+  "id": "w356466586",
+  "name": "Convent wing",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 13.3,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/356466586",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:Warszawa_Rynek_Nowego_Miasta_(dron).jpg"
+  ],
+  "notes": "Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2533536, 21.0088554], [52.2533994, 21.0088884], [52.2533967, 21.0088771], [52.2534022, 21.0088811], [52.2534069, 21.0089012], [52.2532974, 21.0089697], [52.2532907, 21.0089411], [52.2532842, 21.0089451], [52.253296, 21.0088925]], "top": 11.42, "roof": "slope", "roofHeight": 4.63, "slopeToward": 69, "windows": "none", "wall": "#ebe8e0", "roofColor": "#a9573c"},
+    {"outline": [[52.2533538, 21.0088557], [52.2532961, 21.0088929], [52.2532645, 21.0088642], [52.2532638, 21.0088613], [52.2532705, 21.0088408], [52.2533766, 21.008772], [52.2533789, 21.0087817], [52.2533765, 21.0087907], [52.2533738, 21.0087792]], "top": 11.42, "roof": "slope", "roofHeight": 4.1, "slopeToward": 248, "windows": "none", "wall": "#ebe8e0", "roofColor": "#a9573c"},
+    {"outline": [[52.2533995, 21.0088884], [52.2533535, 21.0088557], [52.2533737, 21.008779], [52.2533766, 21.0087905], [52.2533789, 21.0087817], [52.2533766, 21.008772], [52.2534022, 21.0088811], [52.2533968, 21.0088772]], "top": 11.4, "roof": "slope", "roofHeight": 4.16, "slopeToward": 338, "windows": "none", "wall": "#ebe8e0", "roofColor": "#a9573c"},
+    {"outline": [[52.2532831, 21.0089459], [52.2532644, 21.008864], [52.253296, 21.0088927], [52.2532843, 21.0089451]], "top": 11.38, "roof": "slope", "roofHeight": 2.93, "slopeToward": 161, "windows": "none", "wall": "#ebe8e0", "roofColor": "#a9573c"},
+    {"outline": [[52.2533302, 21.0088977], [52.2533302, 21.0089256], [52.2533221, 21.0089256], [52.2533221, 21.0088977]], "base": 7.82, "top": 12.31, "windows": "none", "wall": "#e4e0d6", "roofColor": "#b6b3ab"},
+    {"outline": [[52.253331, 21.0088964], [52.253331, 21.0089269], [52.2533213, 21.0089269], [52.2533213, 21.0088964]], "base": 12.13, "top": 12.31, "windows": "none", "wall": "#c9c5bc", "roofColor": "#c9c5bc"},
+    {"outline": [[52.2533751, 21.0087877], [52.2533751, 21.0088009], [52.2533625, 21.0088009], [52.2533625, 21.0087878], [52.2533626, 21.0087877]], "base": 7.35, "top": 10.51, "windows": "none", "wall": "#e4e0d6", "roofColor": "#b6b3ab"},
+    {"outline": [[52.2533759, 21.0087864], [52.2533759, 21.0088022], [52.2533617, 21.0088022], [52.2533617, 21.0087869], [52.2533624, 21.0087864]], "base": 10.33, "top": 10.51, "windows": "none", "wall": "#c9c5bc", "roofColor": "#c9c5bc"},
+    {"outline": [[52.2533126, 21.0088237], [52.2533126, 21.008831], [52.2533082, 21.008831], [52.2533082, 21.0088237]], "base": 7.37, "top": 13.37, "windows": "none", "wall": "#e4e0d6", "roofColor": "#b6b3ab"},
+    {"outline": [[52.2533135, 21.0088223], [52.2533135, 21.0088323], [52.2533073, 21.0088323], [52.2533073, 21.0088223]], "base": 13.19, "top": 13.37, "windows": "none", "wall": "#c9c5bc", "roofColor": "#c9c5bc"}
+  ]
+}

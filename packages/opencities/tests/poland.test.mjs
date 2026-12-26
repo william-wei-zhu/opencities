@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
-import { doubtful, filesIn, fromGrid, readBlocks } from "../src/builder/poland.mjs";
+import { doubtful, filesIn, fromGrid, readBlocks, readHeights, toGrid } from "../src/builder/poland.mjs";
 
 const close = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 2e-7, `${a} is not ${b}`));
 const block = (m, year = 2023) => `<bldg:Building gml:id="a"><gen:stringAttribute name="aktZrodla">\n<gen:value>${year}</gen:value></gen:stringAttribute><bldg:measuredHeight uom="meter">${m}</bldg:measuredHeight><gml:exterior><gml:CompositeSurface><gml:exterior>\n<gml:LinearRing><gml:posList>637000 487000 110 637010 487000 110 637010 487010 110 637000 487000 110</gml:posList></gml:LinearRing></gml:exterior></gml:CompositeSurface></gml:exterior></bldg:Building>`;
@@ -41,4 +41,17 @@ test("floors win where the laser saw something else", () => {
   assert.equal(doubtful({ building: "industrial", "building:levels": "1" }, 41), false, "a tall hall");
   assert.equal(doubtful({ building: "apartments", start_date: "2025-03" }, 12), true, "newer than the flight");
   assert.equal(doubtful({ building: "yes" }, 30), false);
+});
+
+test("a spot goes into the survey's grid and back", () => {
+  for (const at of [[21.0326, 52.2424], [20.99, 52.27], [19.94, 50.06]]) { const back = fromGrid(...toGrid(at)); for (const k of [0, 1]) assert.ok(Math.abs(back[k] - at[k]) < 1e-6, `${at} came back as ${back}`); }
+});
+
+test("a sheet of ground heights is read by where a spot lies", () => {
+  const sheet = readHeights(Buffer.from("ncols 3\nnrows 2\nxllcenter 100\nyllcenter 200\ncellsize 1\nnodata_value -9999\n82.71 82.5 -0.25\n76.8 -9999 77\n"));
+  assert.ok(Math.abs(sheet.at(100, 201) - 82.71) < 1e-4);
+  assert.equal(sheet.at(102, 201), -0.25);
+  assert.equal(sheet.at(102.4, 199.8), 77);
+  assert.equal(sheet.at(101, 200), null, "nothing measured there");
+  assert.equal(sheet.at(103, 200), null, "outside the sheet");
 });

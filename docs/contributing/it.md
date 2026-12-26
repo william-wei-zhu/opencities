@@ -4,6 +4,14 @@
 
 Il modo più semplice è lasciare che la tua IA prepari tutto. Copia un prompt da [opencities.dev](https://opencities.dev), oppure chiedi al tuo agente di programmazione di leggere [AGENTS.md](../../AGENTS.md). Il file è in inglese, ma il tuo agente può parlare con te in italiano.
 
+## I nostri cinque principi
+
+1. **Apertura.** Non aggiungere nulla di illegale o di privato. Aggiungi solo ciò che tutti possono usare: il tuo lavoro, oppure fonti con licenza aperta, citandole. Non copiare mai da Google, Apple o altre mappe chiuse. Se hai dubbi sui diritti, lascialo fuori.
+2. **Velocità.** Ogni luogo resta entro i nostri [limiti di velocità](../../README.md#keep-every-place-fast), anche sul telefono. Non deve essere il più veloce possibile.
+3. **Fedeltà al luogo reale.** Non mostrare nulla di palesemente falso e non ingannare nessuno di proposito. I piccoli errori vanno bene, perché si possono correggere in seguito.
+4. **Semplicità.** Aggiungere altro va bene, purché non riempia lo schermo di pulsanti, etichette o pannelli e non disorienti le persone.
+5. **Meraviglia.** Quando i primi quattro sono rispettati, rendi il luogo piacevole quanto le fonti disponibili permettono: per chi sviluppa e per chi gioca e vuole solo godersi il posto, soprattutto esplorandolo con un avatar.
+
 ## Cosa succede alla tua pull request
 
 1. **I controlli automatici** verificano formato, posizione, dimensioni e fonti.

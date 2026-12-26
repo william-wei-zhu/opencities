@@ -28,9 +28,10 @@ const bastion = ({ o }) => o[0] < -56.9 && !(o[1] < 1174.6), GATE = inner.long *
 const arch = (q) => { const u = abs(q - GATE) / HALF; return u >= 1 ? null : 2.1 + 2.5 * Math.sqrt(max(0, 1 - u ** 1.7)); };
 const top = (w) => (bastion(w) ? 9.4 : 8.75);
 for (let i = 0; i < N; i++) {
-  const a = posts[i], b = posts[i + 1], ga = arch(a.q), gb = arch(b.q), open = ga !== null || gb !== null, ya = open ? ga ?? 0 : LOW, yb = open ? gb ?? 0 : LOW;
+  const a = posts[i], b = posts[i + 1], ga = arch(a.q), gb = arch(b.q), open = ga !== null || gb !== null, ya = ga ?? LOW, yb = gb ?? LOW;
   s.quad(BRICK, P(a.o, ya), P(b.o, yb), P(b.o, top(b)), P(a.o, top(a))); s.quad(BRICK, P(b.p, yb), P(a.p, ya), P(a.p, 8.05), P(b.p, 8.05));
-  if (open) { s.quad(EDGE, P(a.o, ya), P(a.p, ya), P(b.p, yb), P(b.o, yb)); s.quad(BRICK, P(a.o, LOW), P(b.o, LOW), P(b.o, 0.02), P(a.o, 0.02)); }
+  // The street runs through the gate, lower than inside, so nothing is drawn across it.
+  if (open) s.quad(EDGE, P(a.o, ya), P(a.p, ya), P(b.p, yb), P(b.o, yb));
   // Tiles slope down to the courtyard and stand a little over the wall.
   const over = (w) => [w.p[0] + (w.p[0] - w.o[0]) * 0.1, w.p[1] + (w.p[1] - w.o[1]) * 0.1], back = (w) => (bastion(w) ? go(w.o, w.p, 0.17) : [w.o[0] + (w.o[0] - w.p[0]) * 0.06, w.o[1] + (w.o[1] - w.p[1]) * 0.06]);
   s.quad(TILE, P(over(a), 7.95), P(over(b), 7.95), P(back(b), top(b) - 0.05), P(back(a), top(a) - 0.05)); s.quad(EDGE, P(over(b), 7.8), P(over(a), 7.8), P(over(a), 7.95), P(over(b), 7.95)); s.quad(EDGE, P(over(a), 7.8), P(over(b), 7.8), P(b.p, 7.7), P(a.p, 7.7));

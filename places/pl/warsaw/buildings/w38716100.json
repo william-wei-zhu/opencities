@@ -1,0 +1,3 @@
+{"id":"w38716100","name":"Sowy","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/38716100","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.25518264,21.02324413],[52.25522404,21.0233484],[52.25546208,21.02309684],[52.25542077,21.02299242]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

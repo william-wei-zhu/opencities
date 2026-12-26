@@ -14,7 +14,7 @@ const geometryOf = (positions: Float32Array, normals: Float32Array, indices: Uin
     .setAttribute("normal", new THREE.BufferAttribute(normals, 3))
     .setIndex(new THREE.BufferAttribute(indices, 1));
 
-export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
+export function terrainGrid({ half, across, fine }: Hills, heights: Float32Array, finer?: Map<number, Float32Array>) {
   const last = across - 1, cell = (2 * half) / last;
   const at = (i: number, j: number) => heights[Math.min(last, Math.max(0, j)) * across + Math.min(last, Math.max(0, i))];
   const vertex = (position: Float32Array | number[], normal: Float32Array | number[], k: number, i: number, j: number) => {
@@ -28,14 +28,17 @@ export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
   };
 
   function exact({ x0, z0, x1, z1 }: Bounds, compact = false) {
-    const width = x1 - x0 + 1, depth = z1 - z0 + 1;
-    const positions = new Float32Array(width * depth * 3), normals = new Float32Array(positions.length);
-    const indices = new (compact ? Uint16Array : Uint32Array)((width - 1) * (depth - 1) * 6);
-    let k = 0;
+    const width = x1 - x0 + 1, depth = z1 - z0 + 1, n = fine?.across ?? 1, w = n + 1;
+    const inside: [number, number][] = [];
+    if (finer?.size) for (let j = z0; j < z1; j++) for (let i = x0; i < x1; i++) if (finer.has(j * across + i)) inside.push([i, j]);
+    const corners = width * depth + inside.length * w * w;
+    const positions = new Float32Array(corners * 3), normals = new Float32Array(positions.length);
+    const indices = new (compact && corners < 65536 ? Uint16Array : Uint32Array)(((width - 1) * (depth - 1) + inside.length * (n * n - 1)) * 6);
+    let k = 0, next = width * depth;
     for (let j = 0; j < depth; j++) for (let i = 0; i < width; i++) {
       const a = j * width + i;
       vertex(positions, normals, a * 3, x0 + i, z0 + j);
-      if (i + 1 === width || j + 1 === depth) continue;
+      if (i + 1 === width || j + 1 === depth || finer?.has((z0 + j) * across + x0 + i)) continue;
       const d = a + width;
       indices[k++] = a;
       indices[k++] = d;
@@ -43,6 +46,46 @@ export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
       indices[k++] = a + 1;
       indices[k++] = d;
       indices[k++] = d + 1;
+    }
+    const small = cell / n;
+    // A corner beside finer ground takes its light from the finer heights, or a riverbank one square away would darken the water.
+    const step = (i: number, j: number, di: number, dj: number) => {
+      const own = [0, 1].map((back) => finer!.get((dj < 0 || (di && back) ? j - 1 : j) * across + (di < 0 || (dj && back) ? i - 1 : i)));
+      const [first, second] = own, along = di < 0 || dj < 0 ? n - 1 : 1;
+      if (first) return first[di ? along : along * w];
+      if (second) return second[di ? n * w + along : along * w + n];
+      return at(i, j) + (at(i + di, j + dj) - at(i, j)) / n;
+    };
+    const lit = new Set(inside.flatMap(([i, j]) => [j * across + i, j * across + i + 1, (j + 1) * across + i, (j + 1) * across + i + 1]));
+    for (const c of lit) {
+      const i = c % across, j = Math.floor(c / across), p = ((j - z0) * width + i - x0) * 3, x = step(i, j, -1, 0) - step(i, j, 1, 0), z = step(i, j, 0, -1) - step(i, j, 0, 1), long = Math.hypot(x, 2 * small, z);
+      normals[p] = x / long; normals[p + 1] = (2 * small) / long; normals[p + 2] = z / long;
+    }
+    for (const [i, j] of inside) {
+      const square = j * across + i, own = finer!.get(square)!;
+      // Heights one small step past the square come from the next one, so the light doesn't break at its sides.
+      const level = (a: number, b: number) => {
+        if (a >= 0 && b >= 0 && a <= n && b <= n) return own[b * w + a];
+        const side = a < 0 ? -1 : a > n ? 1 : 0, down = b < 0 ? -1 : b > n ? 1 : 0, beside = finer!.get(square + side + down * across);
+        if (beside) return beside[(b - down * n) * w + a - side * n];
+        const u = (a - side * n) / n, v = (b - down * n) / n;
+        return (at(i + side, j + down) * (1 - u) + at(i + side + 1, j + down) * u) * (1 - v) + (at(i + side, j + down + 1) * (1 - u) + at(i + side + 1, j + down + 1) * u) * v;
+      };
+      for (let b = 0; b < w; b++) for (let a = 0; a < w; a++) {
+        const c = next + b * w + a, x = level(a - 1, b) - level(a + 1, b), z = level(a, b - 1) - level(a, b + 1), long = Math.hypot(x, 2 * small, z);
+        const p = c * 3;
+        positions[p] = (i + a / n) * cell - half; positions[p + 1] = own[b * w + a]; positions[p + 2] = (j + b / n) * cell - half;
+        normals[p] = x / long; normals[p + 1] = (2 * small) / long; normals[p + 2] = z / long;
+        if (a === n || b === n) continue;
+        const d = c + w;
+        indices[k++] = c;
+        indices[k++] = d;
+        indices[k++] = c + 1;
+        indices[k++] = c + 1;
+        indices[k++] = d;
+        indices[k++] = d + 1;
+      }
+      next += w * w;
     }
     return geometryOf(positions, normals, indices);
   }

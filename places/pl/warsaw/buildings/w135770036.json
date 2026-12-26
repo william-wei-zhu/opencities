@@ -1,0 +1,23 @@
+{
+  "id": "w135770036",
+  "name": "Długa 9",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 5.8,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/135770036",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/"
+  ],
+  "notes": "The walls have the map's usual windows, and the plaster color is estimated. Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2494575, 21.0076039], [52.2496048, 21.007771], [52.2495622, 21.0078691], [52.2494126, 21.0077071]], "top": 4.44, "roof": "slope", "roofHeight": 0.45, "slopeToward": 124, "windows": "separate", "wall": "#d3cfc4", "roofColor": "#a9a69e"},
+    {"outline": [[52.2494952, 21.0077715], [52.2494952, 21.00779], [52.249493, 21.00779], [52.2494794, 21.0077752], [52.2494794, 21.0077715]], "base": 3.61, "top": 5.75, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.249496, 21.0077702], [52.249496, 21.0077913], [52.2494928, 21.0077913], [52.2494786, 21.0077759], [52.2494786, 21.0077702]], "base": 5.57, "top": 5.75, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"}
+  ]
+}

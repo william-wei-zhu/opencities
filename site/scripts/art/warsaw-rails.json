@@ -1,0 +1,841 @@
+{
+ "period": 420,
+ "stations": {
+  "Zachodnia": [
+   -3124,
+   -2209,
+   200
+  ],
+  "Centralna": [
+   -534,
+   -1244,
+   60
+  ],
+  "Wschodnia": [
+   2820,
+   1290,
+   200
+  ],
+  "Ochota": [
+   -1374,
+   -1578
+  ],
+  "Śródmieście": [
+   -233,
+   -1180,
+   60
+  ],
+  "Powiśle": [
+   1168,
+   -701
+  ],
+  "Stadion": [
+   2247,
+   534
+  ],
+  "Gdańska": [
+   -1271,
+   2126
+  ],
+  "Wola": [
+   -3624,
+   -1136
+  ],
+  "Młynów": [
+   -3581,
+   -96
+  ],
+  "Koło": [
+   -3544,
+   693
+  ],
+  "Powązki": [
+   -2633,
+   1790
+  ],
+  "ZOO": [
+   465,
+   2619
+  ],
+  "Praga": [
+   774,
+   4176
+  ],
+  "Rakowiec": [
+   -3055,
+   -4811
+  ],
+  "Żwirki i Wigury": [
+   -2092,
+   -5186
+  ],
+  "Aleje Jerozolimskie": [
+   -4783,
+   -3779
+  ],
+  "Ochota WKD": [
+   -1464,
+   -1625
+  ],
+  "Zachodnia WKD": [
+   -3097,
+   -2287
+  ],
+  "Aleje Jerozolimskie WKD": [
+   -4684,
+   -3862
+  ],
+  "Reduta Ordona": [
+   -4304,
+   -2851
+  ],
+  "Wileńska": [
+   1878,
+   1759
+  ]
+ },
+ "cars": {
+  "ed-end": {
+   "long": 26.9,
+   "paint": [
+    "#d9dde0",
+    "#2b8fd0",
+    "#1f4f9e",
+    "#c9ced2"
+   ],
+   "nose": 6.2,
+   "doors": "#8f979c"
+  },
+  "ed": {
+   "long": 26.1,
+   "paint": [
+    "#d9dde0",
+    "#2b8fd0",
+    "#1f4f9e",
+    "#c9ced2"
+   ],
+   "doors": "#8f979c"
+  },
+  "km-end": {
+   "long": 21,
+   "paint": [
+    "#4fae3c",
+    "#4fae3c",
+    "#eceee9",
+    "#8f9496"
+   ],
+   "nose": 1.7,
+   "low": "#f0b62a",
+   "doors": "#f0b62a"
+  },
+  "km": {
+   "long": 20.5,
+   "paint": [
+    "#4fae3c",
+    "#4fae3c",
+    "#eceee9",
+    "#8f9496"
+   ],
+   "low": "#f0b62a",
+   "doors": "#f0b62a"
+  },
+  "skm-end": {
+   "long": 20.5,
+   "paint": [
+    "#efe6cf",
+    "#efe6cf",
+    "#d3262b",
+    "#9a9d9e"
+   ],
+   "nose": 3,
+   "low": "#d3262b",
+   "front": "#d3262b",
+   "doors": "#d3262b"
+  },
+  "skm": {
+   "long": 17.5,
+   "paint": [
+    "#efe6cf",
+    "#efe6cf",
+    "#d3262b",
+    "#9a9d9e"
+   ],
+   "low": "#d3262b",
+   "doors": "#d3262b"
+  },
+  "wkd-end": {
+   "long": 17,
+   "paint": [
+    "#e8eaec",
+    "#1c3f7c",
+    "#4fa3d8",
+    "#8f9496"
+   ],
+   "nose": 1.5,
+   "doors": "#1c3f7c"
+  },
+  "wkd": {
+   "long": 15.5,
+   "paint": [
+    "#e8eaec",
+    "#1c3f7c",
+    "#4fa3d8",
+    "#8f9496"
+   ],
+   "doors": "#1c3f7c"
+  },
+  "loco": {
+   "long": 19.6,
+   "paint": [
+    "#2f6fb3",
+    "#dfe3e6",
+    "#27518c",
+    "#8f9496"
+   ],
+   "nose": 1.1,
+   "look": "loco"
+  },
+  "coach": {
+   "long": 26.4,
+   "paint": [
+    "#d7dadc",
+    "#2d62a8",
+    "#27518c",
+    "#8f9496"
+   ],
+   "doors": "#2d62a8"
+  },
+  "hopper": {
+   "long": 14,
+   "paint": [
+    "#7b4a35",
+    "#7b4a35",
+    "#5c3a2b",
+    "#5c3a2b"
+   ],
+   "look": "wagon"
+  },
+  "freight": {
+   "long": 16.7,
+   "paint": [
+    "#2f7d4f",
+    "#e8c22c",
+    "#2b5d40",
+    "#8f9496"
+   ],
+   "nose": 0.9,
+   "look": "loco"
+  }
+ },
+ "trains": {
+  "Pendolino": {
+   "cars": [
+    "ed-end",
+    "ed",
+    "ed",
+    "ed",
+    "ed",
+    "ed",
+    "-ed-end"
+   ],
+   "speed": 30
+  },
+  "InterCity": {
+   "cars": [
+    "loco",
+    "coach",
+    "coach",
+    "coach",
+    "coach",
+    "coach",
+    "coach",
+    "coach"
+   ],
+   "speed": 28
+  },
+  "Koleje Mazowieckie": {
+   "cars": [
+    "km-end",
+    "km",
+    "-km-end",
+    "km-end",
+    "km",
+    "-km-end"
+   ],
+   "speed": 25
+  },
+  "SKM": {
+   "cars": [
+    "skm-end",
+    "skm",
+    "skm",
+    "skm",
+    "skm",
+    "-skm-end"
+   ],
+   "speed": 25
+  },
+  "WKD": {
+   "cars": [
+    "wkd-end",
+    "wkd",
+    "wkd",
+    "-wkd-end"
+   ],
+   "speed": 20
+  },
+  "Freight": {
+   "cars": [
+    "freight",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper",
+    "hopper"
+   ],
+   "speed": 16
+  }
+ },
+ "routes": [
+  {
+   "name": "Kraków – Gdańsk",
+   "from": 926198925,
+   "to": 617154637,
+   "stops": [
+    [
+     "Zachodnia",
+     30
+    ],
+    [
+     "Centralna",
+     40
+    ],
+    [
+     "Wschodnia",
+     35
+    ]
+   ],
+   "trains": [
+    [
+     "Pendolino",
+     0
+    ],
+    [
+     "InterCity",
+     210
+    ]
+   ]
+  },
+  {
+   "name": "Gdańsk – Kraków",
+   "from": 617154638,
+   "to": 1014438226,
+   "stops": [
+    [
+     "Wschodnia",
+     35
+    ],
+    [
+     "Centralna",
+     40
+    ],
+    [
+     "Zachodnia",
+     30
+    ]
+   ],
+   "trains": [
+    [
+     "Pendolino",
+     60
+    ],
+    [
+     "InterCity",
+     270
+    ]
+   ]
+  },
+  {
+   "name": "Poznań – Lublin",
+   "from": 926198925,
+   "to": 1205420143,
+   "stops": [
+    [
+     "Zachodnia",
+     30
+    ],
+    [
+     "Centralna",
+     40
+    ],
+    [
+     "Wschodnia",
+     35
+    ]
+   ],
+   "trains": [
+    [
+     "InterCity",
+     105
+    ]
+   ]
+  },
+  {
+   "name": "Lublin – Poznań",
+   "from": 26183321,
+   "to": 1014438226,
+   "stops": [
+    [
+     "Wschodnia",
+     35
+    ],
+    [
+     "Centralna",
+     40
+    ],
+    [
+     "Zachodnia",
+     30
+    ]
+   ],
+   "trains": [
+    [
+     "Pendolino",
+     165
+    ]
+   ]
+  },
+  {
+   "name": "Pruszków – Mińsk Mazowiecki",
+   "from": 287368299,
+   "to": 333057608,
+   "stops": [
+    [
+     "Zachodnia",
+     25
+    ],
+    [
+     "Ochota",
+     15
+    ],
+    [
+     "Śródmieście",
+     25
+    ],
+    [
+     "Powiśle",
+     15
+    ],
+    [
+     "Stadion",
+     15
+    ],
+    [
+     "Wschodnia",
+     25
+    ]
+   ],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     0
+    ],
+    [
+     "SKM",
+     210
+    ]
+   ]
+  },
+  {
+   "name": "Mińsk Mazowiecki – Pruszków",
+   "from": 24866137,
+   "to": 1014438223,
+   "stops": [
+    [
+     "Wschodnia",
+     25
+    ],
+    [
+     "Stadion",
+     15
+    ],
+    [
+     "Powiśle",
+     15
+    ],
+    [
+     "Śródmieście",
+     25
+    ],
+    [
+     "Ochota",
+     15
+    ],
+    [
+     "Zachodnia",
+     25
+    ]
+   ],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     30
+    ],
+    [
+     "SKM",
+     240
+    ]
+   ]
+  },
+  {
+   "name": "Radom – Otwock",
+   "from": 1219897990,
+   "to": 417418665,
+   "stops": [
+    [
+     "Żwirki i Wigury",
+     15
+    ],
+    [
+     "Rakowiec",
+     15
+    ],
+    [
+     "Zachodnia",
+     25
+    ],
+    [
+     "Ochota",
+     15
+    ],
+    [
+     "Śródmieście",
+     25
+    ],
+    [
+     "Powiśle",
+     15
+    ],
+    [
+     "Stadion",
+     15
+    ],
+    [
+     "Wschodnia",
+     25
+    ]
+   ],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     100
+    ]
+   ]
+  },
+  {
+   "name": "Otwock – Radom",
+   "from": 1181260359,
+   "to": 1526237678,
+   "stops": [
+    [
+     "Wschodnia",
+     25
+    ],
+    [
+     "Stadion",
+     15
+    ],
+    [
+     "Powiśle",
+     15
+    ],
+    [
+     "Śródmieście",
+     25
+    ],
+    [
+     "Ochota",
+     15
+    ],
+    [
+     "Zachodnia",
+     25
+    ],
+    [
+     "Rakowiec",
+     15
+    ],
+    [
+     "Żwirki i Wigury",
+     15
+    ]
+   ],
+   "trains": [
+    [
+     "SKM",
+     120
+    ]
+   ]
+  },
+  {
+   "name": "Sochaczew – Legionowo",
+   "from": 35079339,
+   "to": 617154637,
+   "stops": [
+    [
+     "Gdańska",
+     25
+    ],
+    [
+     "ZOO",
+     15
+    ],
+    [
+     "Praga",
+     15
+    ]
+   ],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     0
+    ],
+    [
+     "Freight",
+     200
+    ]
+   ]
+  },
+  {
+   "name": "Legionowo – Sochaczew",
+   "from": 617154638,
+   "to": 979198213,
+   "stops": [
+    [
+     "Praga",
+     15
+    ],
+    [
+     "ZOO",
+     15
+    ],
+    [
+     "Gdańska",
+     25
+    ]
+   ],
+   "trains": [
+    [
+     "Freight",
+     0
+    ],
+    [
+     "SKM",
+     200
+    ]
+   ]
+  },
+  {
+   "name": "Lotnisko – Legionowo",
+   "from": 1219897990,
+   "to": 617154637,
+   "stops": [
+    [
+     "Rakowiec",
+     15
+    ],
+    [
+     "Wola",
+     15
+    ],
+    [
+     "Młynów",
+     15
+    ],
+    [
+     "Koło",
+     15
+    ],
+    [
+     "Powązki",
+     15
+    ],
+    [
+     "Gdańska",
+     25
+    ],
+    [
+     "ZOO",
+     15
+    ],
+    [
+     "Praga",
+     15
+    ]
+   ],
+   "trains": [
+    [
+     "SKM",
+     60
+    ]
+   ]
+  },
+  {
+   "name": "Legionowo – Lotnisko",
+   "from": 617154638,
+   "to": 1526237678,
+   "stops": [
+    [
+     "Praga",
+     15
+    ],
+    [
+     "ZOO",
+     15
+    ],
+    [
+     "Gdańska",
+     25
+    ],
+    [
+     "Powązki",
+     15
+    ],
+    [
+     "Koło",
+     15
+    ],
+    [
+     "Młynów",
+     15
+    ],
+    [
+     "Wola",
+     15
+    ],
+    [
+     "Rakowiec",
+     15
+    ]
+   ],
+   "trains": [
+    [
+     "SKM",
+     90
+    ]
+   ]
+  },
+  {
+   "name": "Tłuszcz – Wileńska",
+   "from": 319844037,
+   "to": 1102727588,
+   "ends": true,
+   "stops": [
+    [
+     "Wileńska",
+     60
+    ]
+   ],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     0
+    ]
+   ]
+  },
+  {
+   "name": "Wileńska – Tłuszcz",
+   "from": 1102727588,
+   "to": 319844036,
+   "starts": true,
+   "stops": [],
+   "trains": [
+    [
+     "Koleje Mazowieckie",
+     "after"
+    ]
+   ]
+  },
+  {
+   "name": "Grodzisk – Śródmieście WKD",
+   "from": 1289443280,
+   "to": 134502028,
+   "speed": 19,
+   "stops": [
+    [
+     "Aleje Jerozolimskie WKD",
+     12
+    ],
+    [
+     "Zachodnia WKD",
+     12
+    ],
+    [
+     "Ochota WKD",
+     12
+    ]
+   ],
+   "trains": [
+    [
+     "WKD",
+     0
+    ],
+    [
+     "WKD",
+     210
+    ]
+   ]
+  },
+  {
+   "name": "Śródmieście WKD – Grodzisk",
+   "from": 1289736661,
+   "to": 1301144468,
+   "speed": 19,
+   "stops": [
+    [
+     "Ochota WKD",
+     12
+    ],
+    [
+     "Zachodnia WKD",
+     12
+    ],
+    [
+     "Aleje Jerozolimskie WKD",
+     12
+    ]
+   ],
+   "trains": [
+    [
+     "WKD",
+     60
+    ],
+    [
+     "WKD",
+     270
+    ]
+   ]
+  }
+ ],
+ "buried": [
+  134502028,
+  340008114,
+  481336220,
+  1289736661,
+  1429046509
+ ],
+ "drawn": [
+  1020902562
+ ]
+}
