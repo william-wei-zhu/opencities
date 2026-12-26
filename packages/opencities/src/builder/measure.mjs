@@ -7,7 +7,7 @@ import { groundFrom } from "./bridges.mjs";
 import { area, boxOf, project, simplify, tidy } from "./geo.mjs";
 import { placeModel } from "./models.mjs";
 import { cityRoofs } from "./roofs.mjs";
-import { EMPTY, newestScan, readScan } from "./scan.mjs";
+import { EMPTY, fillScan, readScan, scansFor } from "./scan.mjs";
 
 const pairs = (f) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
 const ranked = (list, q) => list[Math.min(list.length - 1, Math.floor(list.length * q))];
@@ -113,21 +113,10 @@ export function fromScan(ring, found, size) {
   return { main, peak, low, high, line: all[cut][2], split: high - low };
 }
 
-/** The year a building was finished on the map, or NaN, which is neither before nor after any scan. */
-const yearBuilt = (fact) => Number(/^\d{4}/.exec(fact?.year ?? "")?.[0] ?? NaN);
-
-/** Whether a building surely stood when the scan was made: the map gives an earlier year, or it is a house, which is never as tall as a new tower. */
-export function stoodBefore(fact, year) {
-  return yearBuilt(fact) < year || ["house", "detached", "semidetached_house", "terrace", "bungalow"].includes(fact?.use);
-}
-
-/**
- * Whether a building came after the scan. `up` is the main roof the scan has there and `peak` its highest point, both above the ground, and `was` is the map's height.
- * An empty lot reads as a roof at street level. Where the map gives a height or floors, a scan far below them saw whatever stood there before.
- */
-export function builtSince({ up, peak }, was, fact, year) {
-  if (up < 2 || yearBuilt(fact) > year) return true;
-  return was > (fact?.height ? 8 : 28) && peak < was * 0.6 && !stoodBefore(fact, year);
+/** Whether a building surely stood when every scan that was read was made: the map gives an earlier year, or it is a house, which is never as tall as a new tower. */
+export function stoodBefore(fact, ...years) {
+  const built = Number(/^\d{4}/.exec(fact?.year ?? "")?.[0]);
+  return (built > 0 && built < Math.min(...years)) || ["house", "detached", "semidetached_house", "terrace", "bungalow"].includes(fact?.use);
 }
 
 /** Whether a scan marks roofs at all. One that doesn't has a handful by mistake at most. */
@@ -137,17 +126,38 @@ export function sortedOut({ roof, ground }) {
   return roofs > floor / 500;
 }
 
+/** Whether a scan that fills gaps can be trusted about trees. One that only reaches an empty corner has no roofs there, so its plants are counted instead. */
+export function marksTrees({ plant, ground }) {
+  let plants = 0, floor = 0;
+  for (let k = 0; k < plant.length; k += 7) { if (plant[k] !== EMPTY) plants++; if (ground[k] !== EMPTY) floor++; }
+  return plants >= floor / 500;
+}
+
+/** The roofs of a scan that fills gaps and marks few or none: a marked roof where there is one, otherwise the highest point. */
+export const roofsOf = ({ roof, other }) => roof.map((v, k) => (v === EMPTY ? other[k] : v));
+
 export async function measure(folder, say = console.log) {
   const open = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = open("place.json"), scene = open("scene.json"), { center } = place;
   if (!place.built) throw new Error(`${place.name} was measured before this command existed.`);
   if (place.measured) throw new Error(`${place.name} is already measured. To measure it again, build it again with "npm run new" first.`);
-  const half = Math.round(place.reach * 1.05), found = await newestScan(center);
+  const half = Math.round(place.reach * 1.05), scans = await scansFor(center, half), found = scans[0];
   if (!found) throw new Error(`No public laser scan covers ${place.name} yet.`);
-  const scan = await readScan(found.name, center, half, { say }), { n } = scan;
   // Some scans tell the ground from everything else and nothing more, as King County's 2021 one does.
   // The highest point inside a building's outline is then taken for its roof, and the trees the map came with stay.
-  const sorted = sortedOut(scan);
-  if (!sorted) { scan.roof = scan.other; say("This scan doesn't mark roofs or plants, so roofs are the highest points inside each outline, and the trees stay as they were."); }
+  const read = async ({ name }, fills = false) => { const s = await readScan(name, center, half, { say, fills }), sorted = sortedOut(s); if (!sorted) s.roof = fills ? roofsOf(s) : s.other; return { s, sorted }; };
+  let { s: scan, sorted } = await read(found);
+  const { n } = scan, used = [found];
+  for (const more of scans.slice(1)) {
+    const next = await read(more, true);
+    // Without this, `roof` and `other` are one grid, and it would look filled the second time.
+    if (scan.roof === scan.other) scan.other = new Int16Array(n * n).fill(EMPTY);
+    if (!next.sorted) next.s.other = new Int16Array(n * n).fill(EMPTY);
+    if (!fillScan(scan, next.s)) continue;
+    used.push(more);
+    sorted &&= next.sorted || marksTrees(next.s);
+  }
+  const years = [...new Set(used.map((s) => s.year))].sort((a, b) => b - a).join(" and "), laser = used.length > 1 ? `${years} laser scans` : `${years} laser scan`;
+  if (!sorted) say("This scan doesn't mark roofs or plants, so roofs are the highest points inside each outline, and the trees stay as they were.");
   if (!scene.hills) throw new Error(`${place.name} is flat, and measuring flat places isn't ready yet.`);
   const low = countFromSea(scene), { hills, at, under } = groundOf(scan, scene.hills);
   scene.hills = hills;
@@ -214,7 +224,11 @@ export async function measure(folder, say = console.log) {
       continue;
     }
     const s = fromScan(b.ring, b.got, b.cells);
-    if (!s || builtSince({ up: s.main - b.ground, peak: s.peak - b.ground }, b.was, known[b.id], found.year)) { if (s && b.was > 28) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was); continue; }
+    // Guesses are rarely this tall, so a recorded height far above the scan means it was built since, unless the map says it is older.
+    const since = s && b.was > 28 && s.peak - b.ground < b.was * 0.6 && !stoodBefore(known[b.id], ...used.map((s) => s.year));
+    // Dublin's old scan also found building sites, with little more than a fence.
+    const up = s ? s.main - b.ground : 0, tall = known[b.id]?.height ?? 0, site = s && found.unsorted && ((b.was > 6 && s.peak - b.ground < 2) || (b.was > 12 && up < 4.5) || (tall > 12 && up < tall * 0.5));
+    if (!s || since || site) { if (s) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was); continue; }
     counts.scan++;
     const towers = s.split > Math.max(8, (s.low - b.ground) * 0.35) ? towersOf(b.ring, b.got.filter((p) => p[2] >= s.line)) : [];
     const share = towers.reduce((t, r) => t + Math.abs(area(r)), 0) / b.size;
@@ -236,10 +250,6 @@ export async function measure(folder, say = console.log) {
     const ground = under(g.flatMap((p) => pairs(p.slice(10)))), old = g.map((p) => [p[0] / 2, p[1] / 2]), tall = Math.max(...old.map(([t]) => t));
     // If the scan saw the tall part, the building is older than the scan, and its low parts can be trusted too.
     const standing = g.some((p, i) => { const { size, seen } = views[nth.get(p)]; return old[i][0] > tall * 0.8 && seen.length >= Math.max(6, size * 0.5) && ranked(seen.sort((x, y) => x - y), 0.5) - ground > old[i][0] * 0.75; });
-    // If most of its flat roofs are far below the map, it was built since, and the scan saw what stood there before. A spire always reads lower than its tip.
-    const tested = g.map((p, i) => [views[nth.get(p)], p[2] ? 0 : old[i][0]]).filter(([{ size, seen }, top]) => top > 6 && seen.length >= Math.max(6, size * 0.5)), sum = (list) => list.reduce((t, [{ size }]) => t + size, 0);
-    if (yearBuilt(known[g[0][9]]) > found.year) { counts.kept++; continue; }
-    if (!standing && tall > 8 && !stoodBefore(known[g[0][9]], found.year) && sum(tested.filter(([{ seen }, top]) => ranked(seen.sort((x, y) => x - y), 0.5) - ground < top * 0.6)) > sum(tested) * 0.6) { counts.kept++; continue; }
     const fresh = g.map((p, i) => {
       const { size, seen, said } = views[nth.get(p)], q = p[2] ? 0.95 : 0.5;
       let a = seen.length >= Math.max(6, size * 0.5) ? ranked(seen.sort((x, y) => x - y), q) - ground : null;
@@ -277,9 +287,9 @@ export async function measure(folder, say = console.log) {
   const trees = sorted ? treesOf(scan, label, drawn, at, scene, spans) : readFileSync(join(folder, "trees.bin"));
   return { place, scene, trees, counts, newer, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);
-    place.heights = `Measured by the ${found.year} laser scan${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
+    place.heights = `Measured by the ${laser}${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
     Object.assign(place.counts, { measured: counts.city + counts.scan + counts.sections, sections: scene.parts.length, trees: trees.length / 6, notMeasured: counts.kept });
-    place.sources = [...place.sources, { ...found.source, used: `${sorted ? "Building heights, ground heights and trees" : "Building heights and ground heights"} from the ${found.year} laser scan` }, ...(city ? [city.source] : [])];
+    place.sources = [...place.sources, { ...found.source, used: `${sorted ? "Building heights, ground heights and trees" : "Building heights and ground heights"} from the ${laser}` }, ...(city ? [city.source] : [])];
     writeFileSync(join(folder, "place.json"), JSON.stringify(place, null, 2) + "\n");
     writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
     writeFileSync(join(folder, "trees.bin"), trees);
