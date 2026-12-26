@@ -1,6 +1,8 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addRoofs, bavariaHouses } from "./bavaria.mjs";
+import { BUDAPEST, BUDAPEST_GROUND, budapestGround, clayOver } from "./budapest.mjs";
+import { atlasHeights, URBAN_ATLAS } from "./copernicus.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -129,6 +131,8 @@ export const CITIES = [
     box: [39.55, -9.12, 39.66, -9.0], ground: portugalGround, groundSource: PORTUGAL, outlines: overturePieces, houses: unmapped, mountains: true, step: 10,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
+  // Budapest. Castle Hill and Gellért Hill are real, and the world's usual heights put rooftops on the flat streets of Pest.
+  { box: BUDAPEST, ground: budapestGround, groundSource: BUDAPEST_GROUND, clay: clayOver, roofs: atlasHeights("BUDAPEST"), source: URBAN_ATLAS },
   // Honolulu climbs from the beach into the Koʻolau Range, which goes on past the map's edge. The map lacks most houses in neighborhoods such as Kaimukī.
   {
     box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
@@ -200,8 +204,9 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
   if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
   if (!city) return null;
+  if (city.clay) for (const b of buildings) b.clay = city.clay(b.tags ?? {}, lineOf(b), b.id);
   // Heights measured inside each outline on the map.
-  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
+  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); if (!got) return null; return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
     let added = 0;
