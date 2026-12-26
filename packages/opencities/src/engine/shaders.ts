@@ -101,19 +101,27 @@ export const sunlight = /* glsl */ `
 `;
 
 export const buildingVertex = /* glsl */ `
-  attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
   attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known (0 to 3) and the facade in one number, then seed and height in meters
   #ifdef PAINT
+  attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
   attribute vec4 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one, which the fourth number of aPaint says
+  #else
+  attribute float aWall;
   #endif
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
   void main() {
-    vWall = aWall; vPos = position;
-    float both = floor(aTurn.w * 32767.0 + 0.5), known = floor(both / 8.0);
-    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
+    vPos = position;
+    float both = floor(aTurn.w * 32767.0 + 0.5);
     #ifdef PAINT
+    vWall = aWall;
     vPaint = aPaint.a > 0.5 ? aPaint.rgb : vec3(-1.0);
+    #else
+    float end = floor(both / 32.0);
+    both -= end * 32.0;
+    vWall = vec2(aWall, end < 0.5 ? 0.0 : end < 1.5 ? aLow.y : end < 2.5 ? -1.0 : aWall);
     #endif
+    float known = floor(both / 8.0);
+    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;

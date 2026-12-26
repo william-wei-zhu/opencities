@@ -57,6 +57,29 @@ test("smaller numbers keep positions and what picks a wall's look exact", () => 
   }
 });
 
+test("ordinary walls, roof equipment and stands need just one coordinate besides their height", () => {
+  const ring = [0, 0, 120, 0, 120, 67, 50, 62, 0, 78];
+  const buildings = [0, 1, 2, 3].map((id) => [id, 42 + id * 80, ...ring]);
+  const ground = (x, z) => 734.7 + 0.07 * x - 0.15 * z;
+  const source = buildingGeometry({ buildings, stadiums: [[20, ...ring]] }, ground, (id) => id);
+  const { position, aBuild, aWall } = source.attributes;
+  const { attributes: out } = compact(source), seen = new Set();
+  assert.equal(out.position, position);
+  assert.equal(out.aWall.itemSize, 1);
+  assert.equal(Object.values(out).reduce((n, a) => n + a.array.byteLength, 0), position.count * 32);
+  for (let i = 0; i < position.count; i++) {
+    const bits = Math.round(Math.fround(out.aTurn.array[4 * i + 3] / 32767) * 32767);
+    const end = Math.floor(bits / 32), facade = bits % 8, kind = Math.floor(bits % 32 / 8);
+    const along = out.aWall.getX(i), seed = out.aLow.getX(i), height = out.aLow.getY(i);
+    seen.add(end);
+    assert.deepEqual([seed, kind, facade, height], Array.from(aBuild.array.subarray(i * 4, i * 4 + 4)));
+    assert.equal([0, height, -1, along][end], aWall.getY(i));
+    if (end === 3) assert.equal(facade, 4);
+    else assert.equal(along, aWall.getX(i));
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2, 3]));
+});
+
 test("buildings keep their numbers when others are taken out", () => assert.deepEqual(numbersOf(4, [0, 2, 3]), [1, 4, 5, 6]));
 
 test("squares of London hold every landmark once, just as the whole map draws it", () => {
