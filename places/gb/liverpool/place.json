@@ -100,12 +100,12 @@
   "counts": {
     "mapped": 145370,
     "drawn": 26000,
-    "recorded": 25681,
-    "floors": 39,
+    "recorded": 25623,
+    "floors": 97,
     "guessed": 280,
-    "sections": 12294,
+    "sections": 12254,
     "bridges": 263,
-    "trees": 83855,
+    "trees": 82628,
     "mappedTrees": 37755,
     "joined": 119370,
     "blocks": 45957
