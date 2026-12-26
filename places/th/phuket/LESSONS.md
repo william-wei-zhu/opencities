@@ -7,3 +7,4 @@
 ## By kind of place
 
 - **An island with its sights far apart** can be one wide map. Phuket's best-known sights are 6 to 15 km from its old town, so its map is centered between them with `--at` and `--reach 10000`. Two things follow. `npm run new` saves the border of the town alone, and `npm run check` refuses it because the map's middle is outside. With no neighbor to join, leave `border.json` out. And a country's whole map file is slow to read several times, so cut out the area first. Keep twice the reach on every side, or far shores and hills go missing.
+- **The map names private homes.** Some carry the name of the family, and others only their house number. They are left out of `facts.json` and `about.json`, with their addresses. `npm run new` and `npm run about` bring them back, so take them out again after a rebuild.
