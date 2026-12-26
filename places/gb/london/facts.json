@@ -302,7 +302,7 @@
 "w24545328":{"name":"Angel Central","height":10.8,"use":"retail"},
 "w24545677":{"name":"St Mark's Church","height":31.2,"use":"church","wikidata":"Q23302357"},
 "w24553530":{"name":"Millbank Tower","height":118,"year":"1963","use":"office","wikidata":"Q2915930"},
-"w24553580":{"name":"Tate Britain","height":14.2,"use":"public","website":"https://www.tate.org.uk/visit/tate-britain","wikidata":"Q195436"},
+"w24553580":{"name":"Tate Britain","use":"public","website":"https://www.tate.org.uk/visit/tate-britain","wikidata":"Q195436"},
 "w24592302":{"name":"Prestwich Terrace","use":"residential"},
 "w24598758":{"name":"Edrich House"},
 "w24598759":{"name":"Surrey Hall"},
