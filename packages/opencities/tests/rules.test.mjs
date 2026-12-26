@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import sharp from "sharp";
 import { FURTHEST, qualifies, reachOf, slug } from "../src/builder/places.mjs";
-import { stepFor } from "../src/builder/ground.mjs";
+import { clearHaze, stepFor } from "../src/builder/ground.mjs";
 import { buildScene, halfOf, includeCompleted } from "../src/builder/scene.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
-import { treetops } from "../src/builder/canopy.mjs";
+import { leaves, treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
 import { meaning } from "../src/engine/gesture.ts";
@@ -62,6 +63,11 @@ test("contributed buildings", () => {
 });
 
 
+test("haze comes off a photo, and white stays white", async () => {
+  const hazy = await sharp(Buffer.from([50, 64, 75, 219, 219, 219]), { raw: { width: 2, height: 1, channels: 3 } }).png().toBuffer();
+  assert.deepEqual([...await sharp(await clearHaze(hazy, [50, 64, 75], 219)).raw().toBuffer()], [0, 0, 0, 219, 219, 219]);
+});
+
 test("treetops are told apart from lawns, water and roofs", () => {
   // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.
   const n = 80, photo = new Uint8Array(n * n * 3);
@@ -71,6 +77,9 @@ test("treetops are told apart from lawns, water and roofs", () => {
   }
   const found = treetops(photo, n), at = (x, y) => found[y * n + x];
   assert.deepEqual([at(20, 20), at(60, 20), at(20, 60), at(60, 60)], [1, 0, 0, 0]);
+  // With a laser scan to say how tall it is, an even lawn may count as green too, but never water or a roof.
+  const green = leaves(photo, n), on = (x, y) => green[y * n + x];
+  assert.deepEqual([on(20, 20), on(60, 20), on(20, 60), on(60, 60)], [1, 1, 0, 0]);
 });
 
 test("a downloaded map answers the same questions", () => {

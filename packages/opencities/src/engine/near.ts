@@ -52,7 +52,7 @@ export function readNear(file: ArrayBuffer) {
     const c = colors[paint[i]];
     color.set([c >> 16, (c >> 8) & 255, c & 255, open[i] * 8], i * 4);
     place[i * 4 + 3] = kind[i];
-    if ((kind[i] & 15) >= 10) { picture[i * 2] = spots[d] | (spots[d + 1] << 8); picture[i * 2 + 1] = spots[d + 2] | (spots[d + 3] << 8); d += 4; }
+    if ((kind[i] & 15) === 10 || (kind[i] & 15) === 11) { picture[i * 2] = spots[d] | (spots[d + 1] << 8); picture[i * 2 + 1] = spots[d + 2] | (spots[d + 3] << 8); d += 4; }
   }
   return { head, index, place, normal, color, picture, image: head.picture ? all.slice(at) : null };
 }

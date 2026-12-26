@@ -1,0 +1,188 @@
+{
+  "id": "us/las-vegas",
+  "name": "Las Vegas",
+  "region": "Nevada",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "拉斯维加斯",
+      "region": "内华达州"
+    },
+    "es": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "fr": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "ja": {
+      "name": "ラスベガス",
+      "region": "ネバダ州"
+    },
+    "de": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "pt": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "it": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "ko": {
+      "name": "라스베이거스",
+      "region": "네바다"
+    },
+    "hi": {
+      "name": "लास वेगास",
+      "region": "नेवाडा"
+    },
+    "pl": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "ru": {
+      "name": "Лас-Вегас",
+      "region": "Невада"
+    },
+    "he": {
+      "name": "לאס וגאס",
+      "region": "נבדה"
+    },
+    "fi": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "ar": {
+      "name": "لاس فيغاس",
+      "region": "نيفادا"
+    },
+    "id": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "tr": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "vi": {
+      "name": "Las Vegas",
+      "region": "Nevada"
+    },
+    "ne": {
+      "name": "लस भेगस",
+      "region": "Nevada"
+    }
+  },
+  "kind": "city",
+  "center": [
+    36.13,
+    -115.163
+  ],
+  "reach": 5000,
+  "population": 653533,
+  "populationSource": "https://www.openstreetmap.org/relation/170117",
+  "qualifies": "Las Vegas has about 653,533 people.",
+  "osm": "relation/170117",
+  "wikidata": "Q23768",
+  "style": "las-vegas",
+  "maintainers": [
+    "tbrecheisen"
+  ],
+  "photos": [
+    1000,
+    2300,
+    5250
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 43033,
+    "drawn": 44200,
+    "recorded": 3166,
+    "floors": 472,
+    "guessed": 40562,
+    "sections": 1546,
+    "bridges": 949,
+    "trees": 86986,
+    "mappedTrees": 2686,
+    "canopy": 23784,
+    "measured": 44004,
+    "notMeasured": 222
+  },
+  "relief": 137,
+  "built": "2026-12-26",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      36.1126,
+      -115.1719
+    ],
+    "facing": 72,
+    "distance": 720,
+    "rise": 0.27
+  },
+  "walk": {
+    "at": [
+      36.11262,
+      -115.17345
+    ],
+    "facing": 95,
+    "rise": -0.2
+  },
+  "landmarks": [
+    {"id":"w976405284","name":"Sphere","names":{"zh":"MSG球體競技場","es":"Esfera en The Venetian Resort","fr":"Sphere at The Venetian Resort","ja":"スフィア","de":"Sphere at The Venetian Resort","pt":"Esfera no Venetian Resort","it":"Sfera al The Venetian","ko":"스피어","pl":"Sphere","ru":"Сфера","he":"הספירה","fi":"Sphere","ar":"سفير","id":"Sphere","tr":"Las Vegas Küresi"}},
+    {"id":"w25723909","name":"Bellagio","also":["r1599958","w25723910"],"names":{"zh":"百樂宮酒店","es":"Bellagio","fr":"Bellagio Las Vegas","ja":"ベラージオ","de":"Hotel Bellagio","pt":"Bellagio","it":"Bellagio","ko":"벨라조","pl":"Bellagio","ru":"Белладжио","he":"בלאג'יו","fi":"Bellagio","ar":"بيلاجيو","id":"Bellagio","tr":"Bellagio Las Vegas","vi":"Bellagio"}},
+    {"id":"w27858544","name":"Luxor","names":{"zh":"盧克索酒店","es":"Luxor Hotel","fr":"Luxor Las Vegas","ja":"ルクソール","de":"Luxor Hotel and Casino","pt":"Luxor Hotel","it":"Luxor Hotel","ko":"럭소 호텔","pl":"Luxor Las Vegas","ru":"Луксор Лас-Вегас","he":"לוקסור","fi":"Luxor Hotel","ar":"الأقصر لاس فيجاس","id":"Luxor Las Vegas"}},
+    {"id":"w135457469","name":"Stratosphere Tower","also":["w135456188"],"wikidata":"Q10374288","names":{"pt":"Stratosphere Tower"}},
+    {"id":"w206147646","name":"Fremont Street Experience","wikidata":"Q1368842","names":{"zh":"費利蒙街燈光秀","es":"Fremont Street Experience","fr":"Fremont Street Experience","ja":"フレモント・ストリート・エクスペリエンス","de":"Fremont Street Experience","id":"Fremont Street Experience"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "tbrecheisen",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/las-vegas.mjs",
+      "used": "Shape of High Roller"
+    },
+    {
+      "name": "OpenCities' own Eiffel Tower in Paris",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities",
+      "used": "Shape of Eiffel Tower"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2022 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2022 laser scan where possible, otherwise from OpenStreetMap or estimated"
+}
