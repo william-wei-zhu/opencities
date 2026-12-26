@@ -135,6 +135,21 @@ function bay(k, f, width, gate, tower, stained) {
   const r = Math.min(half - 1.38, tower ? 5.26 : 4.44), entry = tower ? 5.11 : 2.08, head = tower ? 5.26 : 4.67;
   const cuts = [{ u0: -r, u1: r, y0: bottom, y1: spring + rise, deep: 0.29, side: shade }];
   if (gate) cuts.push({ u0: -entry, u1: entry, y0: 0.1, y1: head, deep: 1.42, side: plinth });
+  if (k.far) {
+    // Keep the deep doorways for people on foot. Above reach a flat
+    // fan of glass with the two largest mullions reads as an arcade.
+    k.wall(shell, f, -half, half, -0.8, top, 0, cuts.slice(1));
+    const arc = cap(0, spring, r, rise, 7), tint = tower ? "metal #496359" : glass;
+    k.pane(tint, f, -r, r, bottom, spring, 0.12);
+    for (let i = 1; i < arc.length; i++) f.tri(tint, [0, spring, 0.12], [...arc[i], 0.12], [...arc[i - 1], 0.12]);
+    for (const s of both) k.pane(cut, f, s * r / 3 - 0.13, s * r / 3 + 0.13, bottom, spring + rise * 0.94, 0.29);
+    if (gate) {
+      k.pane(iron, f, -entry, entry, 0.1, head, -1.42);
+      k.pane(warm, f, -entry, entry, head - 1.37, head - 1.19, -1.13);
+    }
+    if (!tower) k.pane(warm, f, -half + 0.57, half - 0.57, 13.9, 14.17, 0.22);
+    return;
+  }
   k.wall(shell, f, -half, half, -0.8, top, 0, cuts);
   archedGlass(k, f, r, bottom, spring, rise, stained);
   if (gate) entrance(k, f, entry, head, tower);
@@ -160,6 +175,11 @@ function bay(k, f, width, gate, tower, stained) {
 function row(k, f, start, end, count, gates) {
   const w = (end - start) / count;
   for (let i = 0; i < count; i++) bay(k, f.side(start + (i + 0.5) * w, 0), w, gates.includes(i), false, false);
+  if (k.far) {
+    for (let i = 0; i <= count; i++) f.box(cut, start + i * w, -0.5, 0.19, 1.14, 14.87, 0.6);
+    f.box(raised, (start + end) / 2, 14.28, 0, end - start + 0.8, 0.43, 1.13);
+    return;
+  }
   for (let i = 0; i <= count; i++) pilaster(k, f, start + i * w, 14.19, i === 0 || i === count ? 1.34 : 0.98);
   // A continuous moulding avoids seams in the long shadows under the cornice.
   k.mould(cut, f, start - 0.39, end + 0.39, [
@@ -171,6 +191,12 @@ function row(k, f, start, end, count, gates) {
 }
 
 function pediment(k, f, w, y, street) {
+  if (k.far) {
+    const arc = cap(0, y, w / 2, 2.11, 6);
+    for (let i = 1; i < arc.length; i++) f.tri(shell, [0, y, 0.05], [...arc[i], 0.05], [...arc[i - 1], 0.05]);
+    band(f, glow, 0.31, arc, arc.map(([x, z]) => [x, z + 0.38]));
+    return;
+  }
   const arc = cap(0, y, w / 2, 2.11, 20);
   k.slab(shell, f, [[-w / 2, y - 0.76], [w / 2, y - 0.76], ...arc.toReversed()], -0.27, 0.04);
   for (const [m, z, offset, thick] of [[cut, 0.38, 0, 0.34], [glow, 0.5, 0.24, 0.19], [shade, 0.26, 0.5, 0.11]]) {
@@ -203,23 +229,33 @@ function pediment(k, f, w, y, street) {
 }
 
 // The ribs start on the drum and follow each change in curvature.
-function dome(f) {
+function dome(f, far) {
   const profile = [[0, 7.23], [0.76, 7.11], [1.92, 6.87], [3.12, 6.38], [4.37, 5.68], [5.53, 4.66], [6.53, 3.42], [7.22, 2.47]];
   const sheets = ["metal #59554f", "metal #625f55", "metal #53534f"];
-  const steps = 48;
+  const steps = far ? 16 : 48;
   const p = (j, i, d = 0) => {
     const [y, r] = profile[j], a = i * 2 * PI / steps;
     return [(r + d) * cos(a), y + 0.08 * d, (r + d) * sin(a)];
   };
-  f.round(shade, 0, -0.78, 0, 7.31, 7.31, 0.94, 40);
+  f.round(shade, 0, -0.78, 0, 7.31, 7.31, 0.94, far ? 16 : 40);
   for (let j = 1; j < profile.length; j++) {
     for (let i = 0; i < steps; i++) {
       f.quad(sheets[Math.floor(i / 6) % 3], p(j - 1, i), p(j, i), p(j, i + 1), p(j - 1, i + 1));
     }
+    if (far) continue;
     for (let i = 0; i < steps; i += 6) {
       f.rod(copper, p(j - 1, i, 0.08), p(j, i, 0.08), 0.165);
       for (const d of both) f.rod("metal #547264", p(j - 1, i + 0.24 * d, 0.064), p(j, i + 0.24 * d, 0.064), 0.037);
     }
+  }
+  if (far) {
+    // A generic simplification of the ribs and lantern removes the pole
+    // as well. Its tip sets the market's height on each map rebuild.
+    f.round(copper, 0, 7.12, 0, 2.59, 2.46, 0.27, 10);
+    f.round(glass, 0, 7.39, 0, 2.23, 2.23, 1.19, 10);
+    f.round(lead, 0, 8.55, 0, 2.43, 0.38, 3.17, 10);
+    f.round(iron, 0, 11.68, 0, 0.1, 0.08, 7.36, 6);
+    return;
   }
   f.round(copper, 0, 7.12, 0, 2.59, 2.46, 0.27, 24);
   f.round(glass, 0, 7.39, 0, 2.23, 2.23, 1.19, 24);
@@ -239,7 +275,8 @@ function tower(k, site, x, front, width, depth, crowned) {
   const street = f.side(0, depth / 2), y = 19.48;
   bay(k, street, width, true, true, crowned);
   for (const s of both) {
-    pilaster(k, street, s * (width / 2 - 0.63), 18.7, 1.73);
+    if (k.far) street.box(cut, s * (width / 2 - 0.63), -0.5, 0.19, 1.73, 19.2, 0.98);
+    else pilaster(k, street, s * (width / 2 - 0.63), 18.7, 1.73);
     street.box(cut, s * (width / 2 - 0.41), 14.21, -0.31, 0.85, 4.54, 0.62);
   }
   // Back and sides are visible between the lower roof monitors.
@@ -250,7 +287,7 @@ function tower(k, site, x, front, width, depth, crowned) {
     pediment(k, f.side(s * width / 2, 0, -s * PI / 2), depth, y);
   }
   f.box(zinc, 0, y, 0, width - 0.45, 0.91, depth - 0.46);
-  if (crowned) dome(f.side(0, 0, 0, 20.6));
+  if (crowned) dome(f.side(0, 0, 0, 20.6), k.far);
   else {
     f.box(lead, 0, 19.88, 0, 12.43, 0.19, 12.69);
     f.box(iron, 0, 20.05, 0, 7.13, 0.42, 8.09);
@@ -260,7 +297,7 @@ function tower(k, site, x, front, width, depth, crowned) {
 
 // Paired roof planes and a narrow glazed monitor, running east and west
 // across the hall. The rafters stop short of both the drums and the court.
-function shed(f, start, end, index) {
+function shed(f, start, end, index, far) {
   const half = 8.16, base = 14.18, ridge = 16.15, lip = 17.26, r = 1.78;
   const level = x => base + (half - Math.abs(x)) / half * (ridge - base);
   const sill = level(r) - 0.02;
@@ -275,6 +312,7 @@ function shed(f, start, end, index) {
     g.quad(zinc, [-r, sill, 0], [r, sill, 0], [r, lip, 0], [-r, lip, 0]);
     g.tri(zinc, [-r, lip, 0], [r, lip, 0], [0, lip + 0.3, 0]);
   }
+  if (far) return;
   f.rod(tile, [0, lip + 0.31, start], [0, lip + 0.31, end], 0.068);
   for (let v = start + 2.4; v < end - 1; v += 4.25) {
     for (const s of both) {
@@ -291,8 +329,9 @@ function shed(f, start, end, index) {
   }
 }
 
-export function mercado() {
+function market(far) {
   const k = studio(), f = siteFrame(k);
+  k.far = far;
   const west = f.side(0, -50.7, PI), east = f.side(0, 50.7);
   // Cantareira. Three bays, a tower, five bays, a tower, three bays.
   row(k, west, -76.48, -42.24, 3, [0, 1, 2]);
@@ -321,13 +360,17 @@ export function mercado() {
   k.lid(zinc, rim, 14.2);
   for (let i = -4; i <= 4; i++) {
     const throughTower = Math.abs(i) === 2;
-    shed(f.side(i * 16.32, 0), throughTower ? -35.97 : -49.32, throughTower ? 34.33 : (Math.abs(i) < 2 ? 30 : 36.56), i + 4);
+    shed(f.side(i * 16.32, 0), throughTower ? -35.97 : -49.32, throughTower ? 34.33 : (Math.abs(i) < 2 ? 30 : 36.56), i + 4, far);
   }
   k.turn(angle);
+  return k;
+}
+
+export function mercado() {
   const estimate = {
     name: "Mercado Municipal de São Paulo",
     by: "Iucarassi",
     notes: "Heights estimated from PPMS sections and the mapped span. About 32 m to the two lantern tips on Cantareira, 40 m with poles. The map gives 30 m without saying where it stops. Bay spacing, entrances, colors, glazing, lighting and roof details are approximate. See site/scripts/art/sao-paulo/mercado.mjs for drawings and sources.",
   };
-  return { k, at, adapted: "market, roof monitors, dome profile and stained glass pattern", estimate };
+  return { k: market(false), far: market(true), at, adapted: "market, roof monitors, dome profile and stained glass pattern", estimate };
 }
