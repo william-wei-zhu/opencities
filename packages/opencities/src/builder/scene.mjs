@@ -217,11 +217,15 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // A landmark's own pieces go, because a joined block couldn't be taken away again.
     const gone = replacedBy(models);
     houses = houses.filter((b) => !gone.has(b.id));
-    // Houses from the city's own file that the map doesn't have. They have no map id, so they are always joined.
+    // Houses from the city's own file that the map doesn't have. They have no map id, so they are always joined. One under a landmark's model would show through its walls.
+    const under = models.filter((m) => !m.road).map((m) => coverOf(m, center));
     for (const [i, q] of more.entries()) {
       const ring = tidy(simplify(q.ring.map(([lon, lat]) => p.to({ lat, lon })), 0.7));
-      if (ring && area(ring) >= 12 && Math.max(...middle(ring).map(Math.abs)) <= h * 0.985) houses.push({ id: 0, n: i, t: q.m ? { height: String(q.m) } : {}, ring, size: area(ring), box: boxOf(ring) });
+      if (ring && area(ring) >= 12 && Math.max(...middle(ring).map(Math.abs)) <= h * 0.985 && !under.some((on) => on(middle(ring)))) houses.push({ id: 0, n: i, t: q.m ? { height: String(q.m) } : {}, ring, size: area(ring), box: boxOf(ring) });
     }
+    // A statue on a wide, low terrace covers little ground, so a house drawn around its spot goes too.
+    const spots = models.filter((m) => !m.road).map(({ at: [lat, lon] }) => p.to({ lat, lon }));
+    houses = houses.filter((b) => b.id || !spots.some((q) => inside(q, b.ring)));
   } else if (found.length > most) {
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
     const home = land?.length > 1 ? land.find((r) => inside([0, 0], r)) : null, box = home && boxOf(home);
@@ -420,6 +424,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   if (planted.length) mappedTrees.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
   const trees = (craggy && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, 40000);
   for (const [x, y] of trees) taken.add(spot(x, y));
+  // Trees that only fill a park evenly stay off a landmark's own terrace. Real ones may stand there.
+  const terraces = new Set();
+  for (const m of models) { const on = coverOf(m, center, 5), [x0, y0, x1, y1] = boxOf(cornersOf(m).map(([x, , y]) => [x / 5, y / 5])), [e, n] = p.to({ lat: m.at[0], lon: m.at[1] }); for (let x = e + x0; x <= e + x1; x += 4) for (let y = n + y0; y <= n + y1; y += 4) if (on([x, y])) terraces.add(spot(x, y)); }
   const spread = (rings, apart, tall, room) => {
     const total = rings.reduce((s, r) => s + area(r), 0), step = Math.max(apart, Math.sqrt(total / Math.max(1, room))) * 2;
     let n = 1;
@@ -428,7 +435,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       for (let x = x0; x < x1; x += step) for (let y = y0; y < y1; y += step) {
         n++;
         const q = [Math.round(x + roll(n, 3) * step), Math.round(y + roll(n, 4) * step)];
-        if (inside(q, r) && !taken.has(spot(...q)) && !wetAt(q) && !(craggy && tooSteep(q, up))) trees.push([...q, tall * (0.65 + 0.6 * roll(n, 5))]);
+        if (inside(q, r) && !taken.has(spot(...q)) && !terraces.has(spot(...q)) && !wetAt(q) && !(craggy && tooSteep(q, up))) trees.push([...q, tall * (0.65 + 0.6 * roll(n, 5))]);
       }
     }
   };

@@ -1,0 +1,136 @@
+{
+  "id": "th/hat-yai",
+  "name": "Hat Yai",
+  "region": "Songkhla Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "合艾市",
+      "region": "宋卡府"
+    },
+    "ja": {
+      "name": "ハートヤイ",
+      "region": "ソンクラー県"
+    },
+    "de": {
+      "name": "Hat Yai",
+      "region": "Songkhla"
+    },
+    "ru": {
+      "name": "Хатъяй",
+      "region": "Сонгкхла"
+    },
+    "th": {
+      "name": "หาดใหญ่",
+      "region": "จังหวัดสงขลา"
+    }
+  },
+  "kind": "city",
+  "center": [
+    7.034,
+    100.49
+  ],
+  "reach": 5000,
+  "population": 156802,
+  "populationSource": "https://www.openstreetmap.org/relation/19981578",
+  "qualifies": "Hat Yai has about 156,802 people.",
+  "osm": "relation/19981578",
+  "wikidata": "Q651286",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 62888,
+    "drawn": 26000,
+    "recorded": 3,
+    "floors": 164,
+    "guessed": 25833,
+    "sections": 10,
+    "bridges": 87,
+    "trees": 47351,
+    "mappedTrees": 148,
+    "joined": 53742,
+    "blocks": 30639
+  },
+  "relief": 229,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      7.040833,
+      100.510866
+    ], "facing": 78, "distance": 62, "rise": 0.07, "lookUp": 47 },
+  "walk": {
+    "at": [
+      7.04077,
+      100.51039
+    ],
+    "facing": 83,
+    "rise": -0.2
+  },
+  "landmarks": [
+    {"id":"n12976128304","name":"Phra Phutthamongkol Maharat","wikidata":"Q66779062","names":{"th":"พระพุทธมงคลมหาราช"}},
+    {"id":"w1454473202","name":"Phra Maha Chedi Tripob Trimongkol","wikidata":"Q66792888","names":{"th":"พระมหาธาตุเจดีย์ไตรภพไตรมงคล"}},
+    {"id":"w980656121","name":"Songkhla Central Mosque","wikidata":"Q56223477","names":{"th":"มัสยิดกลางสงขลา"}},
+    {"id":"w1156247873","name":"Guan Yin of Hat Yai","names":{"zh":"合艾市菩萨观音","th":"พระโพธิสัตว์กวนอิมนครหาดใหญ่"}},
+    {"id":"w384529910","name":"Lee Gardens Plaza"}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Phra_Phutthamongkol_Maharat_(I).jpg",
+      "used": "Shape of Phra Phutthamongkol Maharat"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:002_Genral_View_of_the_Chedi_(9261800838).jpg",
+      "used": "Shape of Phra Maha Chedi Tripob Trimongkol"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hatyai-Hill-Kuan-Yin-Temple-God-of-Mercy-Statute-Image.jpg",
+      "used": "Shape of Guan Yin of Hat Yai"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Masjid_Pusat_Songkhla_(1).jpg",
+      "used": "Shape of Songkhla Central Mosque"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Masjid_Pusat_Songkhla_(2_-_menara).jpg",
+      "used": "Shape of Minaret of Songkhla Central Mosque"
+    }
+  ]
+}
