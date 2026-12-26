@@ -1,0 +1,63 @@
+{
+ "id": "w1297223464",
+ "name": "Kimpton Shane Hotel",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1297223464"
+ ],
+ "notes": "The 2018 laser scan shows an older building that has been replaced, so the outline and the height are from OpenStreetMap. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.7907539,
+     -84.3885832
+    ],
+    [
+     33.7907539,
+     -84.3884373
+    ],
+    [
+     33.7907314,
+     -84.3884373
+    ],
+    [
+     33.7907269,
+     -84.3880536
+    ],
+    [
+     33.7907539,
+     -84.3880536
+    ],
+    [
+     33.7907539,
+     -84.387978
+    ],
+    [
+     33.7907808,
+     -84.387978
+    ],
+    [
+     33.7907808,
+     -84.3879564
+    ],
+    [
+     33.7909425,
+     -84.3879564
+    ],
+    [
+     33.790947,
+     -84.3885778
+    ],
+    [
+     33.7908841,
+     -84.3885778
+    ]
+   ],
+   "top": 41.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}

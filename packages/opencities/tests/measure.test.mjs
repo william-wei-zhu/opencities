@@ -75,6 +75,12 @@ test("a scan that marks no roofs is told apart from one that does", async () => 
   assert.equal(sortedOut({ roof: some, ground }), true);
 });
 
+test("a city can name a stadium whose roof the map doesn't mention", async () => {
+  const { roofedIn } = await import("../src/builder/records.mjs");
+  assert.deepEqual(roofedIn([33.771, -84.387]), ["w536744534"]);
+  assert.deepEqual(roofedIn([41.88, -87.63]), []);
+});
+
 test("an indoor arena isn't an open stadium", async () => {
   const { hasRoof } = await import("../src/builder/scene.mjs");
   for (const sport of ["basketball;hockey", "ice_hockey"]) assert.equal(hasRoof({ sport }), true);

@@ -1,0 +1,91 @@
+{
+ "id": "w949064440",
+ "name": "The Mark Atlanta",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/949064440",
+  "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+  "https://roughdraftatlanta.com/2017/12/20/28-story-mixed-use-student-housing-development-moves-forward-midtown/"
+ ],
+ "notes": "This tower is newer than the 2018 laser scan, and I found no measured height. It has 28 floors, so 88 m is an estimate. The place of the tall slab, the lower wing and the pool deck are read from the public-domain aerial photo, and their heights and colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.7813396,
+     -84.3889992
+    ],
+    [
+     33.7806703,
+     -84.3888965
+    ],
+    [
+     33.7807332,
+     -84.3883346
+    ],
+    [
+     33.7813575,
+     -84.3885129
+    ]
+   ],
+   "top": 24,
+   "wall": "#c9ccce",
+   "roofColor": "#dcdedf",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     33.7812946,
+     -84.3889776
+    ],
+    [
+     33.781115,
+     -84.388956
+    ],
+    [
+     33.781115,
+     -84.3887074
+    ],
+    [
+     33.7813036,
+     -84.388729
+    ]
+   ],
+   "base": 23.5,
+   "top": 40,
+   "wall": "#c9ccce",
+   "roofColor": "#dcdedf",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     33.7813036,
+     -84.388729
+    ],
+    [
+     33.7813216,
+     -84.3885108
+    ],
+    [
+     33.7807467,
+     -84.3883508
+    ],
+    [
+     33.7807152,
+     -84.3885994
+    ],
+    [
+     33.7809263,
+     -84.3886642
+    ]
+   ],
+   "base": 23.5,
+   "top": 88,
+   "wall": "#c9ccce",
+   "roofColor": "#dcdedf",
+   "windows": "separate"
+  }
+ ]
+}

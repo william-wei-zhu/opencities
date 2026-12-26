@@ -1,0 +1,75 @@
+{
+ "id": "w887722615",
+ "name": "Arya Peachtree Apartments",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/887722615"
+ ],
+ "notes": "The 2018 laser scan shows a crane over a building site, so the outline and the height are from OpenStreetMap. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.8036446,
+     -84.3930246
+    ],
+    [
+     33.8031506,
+     -84.3928571
+    ],
+    [
+     33.8032089,
+     -84.392614
+    ],
+    [
+     33.8034515,
+     -84.3927113
+    ],
+    [
+     33.8034739,
+     -84.392695
+    ],
+    [
+     33.8034695,
+     -84.3923925
+    ],
+    [
+     33.8033841,
+     -84.39236
+    ],
+    [
+     33.8033662,
+     -84.3923817
+    ],
+    [
+     33.8033706,
+     -84.3924789
+    ],
+    [
+     33.803164,
+     -84.3924843
+    ],
+    [
+     33.803164,
+     -84.3917981
+    ],
+    [
+     33.8034335,
+     -84.3918089
+    ],
+    [
+     33.8036895,
+     -84.3919062
+    ],
+    [
+     33.8036895,
+     -84.3927761
+    ]
+   ],
+   "top": 41.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}

@@ -26,6 +26,9 @@ export const raisesRails = (center) => Boolean(cityAt(center)?.rails);
 /** The streets whose shops stand back under the floors above them. */
 export const arcadesIn = (center) => cityAt(center)?.arcades ?? [];
 
+/** Stadiums with a roof that the map doesn't mention, by map id. */
+export const roofedIn = (center) => cityAt(center)?.roofed ?? [];
+
 /** The satellite picture that shows how green a city without open aerial photos is, or undefined. */
 export const greeneryIn = (center) => cityAt(center)?.greenery;
 

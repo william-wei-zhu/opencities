@@ -1,0 +1,112 @@
+{
+ "id": "w270470181",
+ "name": "Ascent Peachtree",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/270470181",
+  "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+  "https://atlanta.urbanize.city/post/renderings-vs-reality-downtown-tower-built-atop-old-parking-garage"
+ ],
+ "notes": "The garage follows the 2018 laser scan. The tower on top of it is newer, and I found no measured height. The building has 29 floors, so 84 m is an estimate. The place of the tower is read from the public-domain aerial photo, and its lower west end and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.7596049,
+     -84.3859518
+    ],
+    [
+     33.7591333,
+     -84.3859626
+    ],
+    [
+     33.7591109,
+     -84.3845523
+    ],
+    [
+     33.759587,
+     -84.3845415
+    ]
+   ],
+   "top": 24.5,
+   "wall": "#b5aca0",
+   "roofColor": "#a8a49c",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     33.7591603,
+     -84.3859302
+    ],
+    [
+     33.7591378,
+     -84.3845685
+    ],
+    [
+     33.759569,
+     -84.3845577
+    ],
+    [
+     33.7595914,
+     -84.3859193
+    ]
+   ],
+   "top": 23.5,
+   "wall": "#b5aca0",
+   "roofColor": "#a8a49c",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     33.7592681,
+     -84.3857248
+    ],
+    [
+     33.7592681,
+     -84.3854871
+    ],
+    [
+     33.7594657,
+     -84.3854871
+    ],
+    [
+     33.7594657,
+     -84.3857248
+    ]
+   ],
+   "base": 24,
+   "top": 62,
+   "wall": "#8f9ba5",
+   "roofColor": "#a8adb0",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     33.759277,
+     -84.3855411
+    ],
+    [
+     33.759277,
+     -84.3845793
+    ],
+    [
+     33.7594477,
+     -84.3845793
+    ],
+    [
+     33.7594477,
+     -84.3855411
+    ]
+   ],
+   "base": 24,
+   "top": 84,
+   "wall": "#8f9ba5",
+   "roofColor": "#c4c7c8",
+   "windows": "glass"
+  }
+ ]
+}

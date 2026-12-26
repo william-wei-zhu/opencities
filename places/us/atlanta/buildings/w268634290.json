@@ -1,0 +1,54 @@
+{
+ "id": "w268634290",
+ "name": "Unnamed building",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/268634290"
+ ],
+ "notes": "OpenStreetMap makes this small house 72 m tall. The 2018 laser scan has its roof at 9 m. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.8255724,
+     -84.3827909
+    ],
+    [
+     33.8256398,
+     -84.3827909
+    ],
+    [
+     33.8256353,
+     -84.3830448
+    ],
+    [
+     33.8255589,
+     -84.3830448
+    ],
+    [
+     33.8255634,
+     -84.383007
+    ],
+    [
+     33.825532,
+     -84.383007
+    ],
+    [
+     33.8255365,
+     -84.3828071
+    ],
+    [
+     33.8255724,
+     -84.3828071
+    ]
+   ],
+   "top": 8.5,
+   "roof": "gable",
+   "roofHeight": 2.5,
+   "wall": "#b8a995",
+   "roofColor": "#77726c",
+   "windows": "separate"
+  }
+ ]
+}
