@@ -84,8 +84,8 @@
     "guessed": 40068,
     "sections": 4785,
     "bridges": 368,
-    "trees": 16292,
-    "mappedTrees": 0,
+    "trees": 91421,
+    "mappedTrees": 75129,
     "joined": 6897,
     "blocks": 5687
   },
@@ -938,6 +938,12 @@
       "license": "ODbL-1.0",
       "url": "https://docs.overturemaps.org/attribution/",
       "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "Survey of Israel, National Canopy Trees 2021, edited by OpenCities",
+      "license": "Open (data.gov.il: \"Other (Open)\")",
+      "url": "https://data.gov.il/dataset/nationalcanopytrees",
+      "used": "Positions of trees and how wide they are. Their heights are typical, not recorded"
     }
   ]
 }
