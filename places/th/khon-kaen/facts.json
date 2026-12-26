@@ -318,7 +318,7 @@
 "w1563402927":{"name":"HEYDAY","use":"restaurant"},
 "w1567777635":{"name":"Café Amazon","use":"cafe"},
 "w1568044436":{"name":"CJ More"},
-"w1590356853":{"name":"Baan Saeng Arun","use":"house"},
+"w1590356853":{"use":"house"},
 "w1593651515":{"name":"เช่ากล้อง 360 ขอนแก่น","website":"https://www.facebook.com/profile.php?id=61597445515124"},
 "r3018957":{"name":"OPD","use":"hospital"},
 "r18642250":{"name":"Faculty of Public Health"},
