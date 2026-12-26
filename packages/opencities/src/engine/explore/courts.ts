@@ -3,6 +3,7 @@ import type { SceneData } from "../build.ts";
 import { GROUND_COLORS } from "../ground-finish.mjs";
 import type { Ground } from "../hills.ts";
 import { fog, sunlight } from "../shaders.ts";
+import { courtGear } from "./court-gear.ts";
 import type { Skin } from "./streets.ts";
 
 const vertexShader = /* glsl */ `
@@ -30,6 +31,22 @@ const fragmentShader = /* glsl */ `
   #ifdef PAVING
   uniform vec3 uPaving;
   #endif
+  // The two scales of pavement detail in sampa.world. Interpolate
+  // between grains and lose each band as it shrinks below a pixel.
+  float grain(ivec2 p) {
+    uvec2 key = uvec2(p);
+    uint bits = (key.x * 1597334677u) ^ (key.y * 3812015801u);
+    bits = (bits ^ (bits >> 16u)) * 2246822519u;
+    return float((bits ^ (bits >> 13u)) & 65535u) / 65535.0 - 0.5;
+  }
+  float band(float size, float pixel) {
+    float fade = 1.0 - smoothstep(size * 0.28, size * 0.65, pixel);
+    if (fade == 0.0) return 0.0;
+    vec2 p = vField.xy / size, f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+    ivec2 b = ivec2(floor(p));
+    return fade * mix(mix(grain(b), grain(b + ivec2(1, 0)), f.x),
+                      mix(grain(b + ivec2(0, 1)), grain(b + ivec2(1, 1)), f.x), f.y);
+  }
   float box(vec2 p, vec2 halfSize) {
     vec2 d = abs(p) - halfSize;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
@@ -48,7 +65,7 @@ const fragmentShader = /* glsl */ `
       float arc = end > 16.5 ? abs(penalty - 9.15) : 100.0;
       float corner = abs(length(p - size) - 1.0);
       line = min(line, min(min(center, goal), min(area, min(penalty, min(arc, corner)))));
-      if (kind < 0.5) c *= 1.0 + 0.095 * cos(p.x * 1.13);
+      if (kind < 0.5) c *= 1.0 + 0.073 * smoothstep(-0.45, 0.45, cos(p.x * 0.54)) - 0.036;
       else c *= vec3(0.88, 1.03, 1.16);
     } else if (kind < 2.5) {
       // Singles tramlines, service boxes and center marks.
@@ -69,14 +86,15 @@ const fragmentShader = /* glsl */ `
     }
     float halfStroke = kind < 1.5 ? 0.06 : 0.032;
     float ink = (1.0 - smoothstep(halfStroke - pixel, halfStroke + pixel, line)) * min(1.0, 3.0 * halfStroke / pixel);
-    float dust = fract(sin(dot(floor(vPos.xz * 12.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    ink *= 1.0 - smoothstep(0.0, pixel + halfStroke, edge);
+    float dust = (0.17 * band(0.062, pixel) + 0.16 * band(0.022, pixel)) * (1.0 - 0.56 * uStorm);
     c = mix(c, vec3(0.93, 0.94, 0.87), ink);
-    c *= 1.0 + 0.18 * dust * (1.0 - smoothstep(0.02, 0.115, pixel));
+    c *= 1.0 + dust;
     c = mix(c * (1.0 - 0.18 * uStorm), vec3(0.90, 0.92, 0.95), uSnow * 0.85);
     #if defined(HILLS) && defined(PHOTO)
       c *= 1.0 - 0.36 * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))) * smoothstep(0.0, 0.3, uDark);
     #endif
-    float fade = 1.0 - smoothstep(0.04, pixel + 0.08, edge);
+    float fade = 1.0 - smoothstep(0.16, 0.7, edge);
     #ifdef PAVING
       fade *= (1.0 - smoothstep(175.0, 300.0, distance(vPos.xz, uPaving.xy))) * uPaving.z;
     #else
@@ -95,8 +113,10 @@ export function markedCourts(scene: THREE.Scene, courts: NonNullable<SceneData["
   mesh.renderOrder = 5.05;
   mesh.visible = false;
   scene.add(mesh);
+  const gear = courtGear(scene, ground, skin);
   let here: typeof courts = [], show = true;
   return {
+    push: gear.push,
     follow(x: number, z: number) {
       const next = courts.filter(([, u, n, , length]) => Math.hypot(u / 2 - x, n / 2 + z) < 380 + length);
       if (next.length === here.length && next.every((c, i) => c === here[i])) return;
@@ -116,9 +136,11 @@ export function markedCourts(scene: THREE.Scene, courts: NonNullable<SceneData["
       mesh.geometry.dispose();
       mesh.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3))
         .setAttribute("aField", new THREE.Float32BufferAttribute(field, 4)).setAttribute("aFinish", new THREE.Float32BufferAttribute(finish, 4)).setIndex(index);
+      gear.build(here);
       mesh.visible = show && here.length > 0;
+      gear.visible(mesh.visible);
     },
-    visible(value: boolean) { show = value; mesh.visible = value && here.length > 0; },
-    dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); material.dispose(); },
+    visible(value: boolean) { show = value; mesh.visible = value && here.length > 0; gear.visible(mesh.visible); },
+    dispose() { gear.dispose(); mesh.removeFromParent(); mesh.geometry.dispose(); material.dispose(); },
   };
 }

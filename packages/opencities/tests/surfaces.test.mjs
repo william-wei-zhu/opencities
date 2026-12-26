@@ -100,3 +100,59 @@ test("a close view batches courts and frees them when the view moves away", () =
   fields.dispose();
   assert.equal(scene.children.length, 0);
 });
+
+test("uprights, the mouth of the goal and the dip of the tennis net stop a walker at the right height", () => {
+  const scene = new Scene(), courts = [
+    [COURT.tennis, 0, 0, 90, 23.77, 10.97, FINISH.clay],
+    [COURT.volleyball, -120, 0, 0, 18, 9, FINISH.sand],
+    [COURT.basketball, 130, 0, 0, 28, 15, FINISH.hard],
+    [COURT.grass, 0, 200, 0, 105, 68, FINISH.turf],
+  ];
+  const fields = markedCourts(scene, courts, () => 8, { uniforms: {}, defines: {} });
+  const touch = (x, z, y = 8) => fields.push({ x, z, y }, 0.35, 1.8);
+  fields.follow(0, 0);
+  const p = { x: 0, z: 0, y: 8 };
+  assert.ok(fields.push(p, 0.35, 1.8));
+  assert.ok(Math.abs(p.z) > 0.35);
+  assert.ok(touch(0, 0.2));
+  assert.ok(!touch(0, 0.2, 8.96));
+  assert.ok(touch(5.1, 0.2, 8.96));
+  assert.ok(touch(-60.15, 0));
+  assert.ok(!touch(-60.15, 0, 10.5));
+  assert.ok(touch(79.5, 0));
+  assert.ok(!touch(77.8, 0));
+  assert.ok(touch(77.8, 0, 9.3));
+  assert.ok(!touch(52.5, -100));
+  assert.ok(touch(52.45, -103.6));
+  assert.ok(touch(53.6, -100));
+  assert.ok(touch(54.5, -100));
+  assert.ok(touch(52.5, -100, 8.9));
+  for (const mesh of scene.children) {
+    assert.ok(mesh.visible);
+    for (const attribute of Object.values(mesh.geometry.attributes)) assert.ok(attribute.array.every(Number.isFinite));
+  }
+  fields.visible(false);
+  assert.ok(scene.children.every((m) => !m.visible));
+  fields.follow(1000, 0);
+  assert.ok(!touch(0, 0.2));
+  fields.dispose();
+  assert.equal(scene.children.length, 0);
+});
+
+test("walking straight at a post or the center strap keeps the same bearing", () => {
+  const c = Math.cos(0.47), s = Math.sin(0.47);
+  for (const [kind, start, limit] of [[COURT.basketball, 10, 14.65 - 0.442], [COURT.tennis, -2, -0.36], [COURT.grass, 50, 54.35 - 0.38 - 0.75 * 1.8 / 2.4]]) {
+    const x = 6500, z = -5450;
+    const court = [kind, x * 2, -2 * z, 0.47 * 180 / Math.PI, kind === COURT.grass ? 105 : 28, 15, FINISH.hard];
+    const fields = markedCourts(new Scene(), [court], () => 2, { uniforms: {}, defines: {} });
+    fields.follow(x, z);
+    const p = { x: x + start * c, y: 2, z: z - start * s };
+    for (let i = 0; i < 180; i++) {
+      const last = { ...p };
+      p.x += 0.23 * c; p.z -= 0.23 * s;
+      fields.push(p, 0.35, 1.8, last.x, last.z);
+    }
+    assert.ok(Math.hypot(p.x - x - c * limit, p.z - z + s * limit) < 0.001);
+    fields.dispose();
+  }
+});

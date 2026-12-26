@@ -48,10 +48,11 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
   const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
-  /** Buildings, and also trees, posts and cars. */
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts);
+  /** Buildings, and also trees, posts, courts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
-    const a = things.push(p, radius, tall), b = walls.push(p, radius, tall, lastX, lastZ);
-    return a || b;
+    const a = things.push(p, radius, tall), field = streets.push?.(p, radius, tall, lastX, lastZ), b = walls.push(p, radius, tall, lastX, lastZ);
+    return a || field || b;
   } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   const stride = (x: number, z: number) => {
@@ -88,6 +89,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     const facing = yaw;
     if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
     else at.set(px, world.ground(px, pz), pz);
+    if (streets.push) streets.follow(at.x, at.z);
     if (!driving) world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
     pitch = 0.12; turn = yaw + Math.PI; away = driving ? 8 : 4.6; rising = 0; above = 0; air = false;
@@ -198,12 +200,12 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     if (on) car!.group.position.copy(at);
     say();
   };
-  if (!await go(start.x, start.z, start.exact)) { avatar.dispose(); return null; }
+  if (!await go(start.x, start.z, start.exact)) { avatar.dispose(); streets.dispose(); return null; }
   pitch = start.rise ?? pitch;
   if (start.high !== undefined) aloft(start.high, start.facing);
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts), surface = { ...city.skin.uniforms, ...city.light };
+  const surface = { ...city.skin.uniforms, ...city.light };
   const clear = city.walks ? [...(city.cycleways ?? []), ...city.walks.map(([, ...line]) => line)] : city.cycleways;
   const posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, clear && roadsOf(clear));
   const who: Body[] = [];

@@ -107,6 +107,7 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
     });
   };
   return {
+    push: fields?.push,
     visible(show: boolean) { fields?.visible(show); for (const m of surfaces) m.visible = show; },
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
     dispose() { fields?.dispose(); for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
