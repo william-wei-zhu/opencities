@@ -1,5 +1,5 @@
 // Stockholm's landmarks, drawn in code and put on the map: City Hall, Riddarholm Church and the Avicii Arena as 3D models, and the Vasa Museum as sections.
-// Plans are from OpenStreetMap. Proportions and colors are estimated from openly licensed photos, listed in SOURCES below.
+// Plans are from OpenStreetMap. Proportions and colors are estimated from openly licensed photos, listed in SOURCES.md in its folder.
 // Run with: node site/scripts/art/stockholm.mjs [city-hall|riddarholm|arena|vasa]. Run it after npm run new.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
