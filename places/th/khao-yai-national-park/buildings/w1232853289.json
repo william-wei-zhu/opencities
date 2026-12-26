@@ -1,5 +1,6 @@
 {
  "id": "w1232853289",
+ "name": "Nong Phak Chi Observation Tower",
  "by": "MrBigleg",
  "shapeSources": [
   "https://www.openstreetmap.org/way/1232853289"
@@ -270,7 +271,7 @@
     ]
    ],
    "base": 8.5,
-   "top": 8.7,
+   "top": 10.3,
    "windows": "none",
    "wall": "#6b5247",
    "roofColor": "#6b5247",

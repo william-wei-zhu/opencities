@@ -138,6 +138,15 @@ test("above the tree line there are no trees, and huts are one low story", () =>
   assert.ok(east.every((x) => x / 2 < 10), "none on the high side");
 });
 
+test("trees stay out of a meadow that the map cuts out of a forest", () => {
+  const at = (e, n) => ({ lat: 35 + n / 111320, lon: 138 + e / (111320 * Math.cos((35 * Math.PI) / 180)) }), square = (r) => [at(-r, -r), at(r, -r), at(r, r), at(-r, r), at(-r, -r)];
+  const forest = { type: "relation", id: 1, tags: { natural: "wood" }, members: [["outer", 900], ["inner", 300]].map(([role, r], i) => ({ type: "way", ref: i, role, geometry: square(r) })) };
+  const { trees } = buildScene({ center: [35, 138], reach: 1000, kind: "park", map: { buildings: [], parts: [], ground: [forest] }, looked: [[35, 138]] });
+  const list = new Int16Array(trees.buffer, trees.byteOffset, trees.length / 2), away = Array.from({ length: list.length / 3 }, (_, i) => Math.max(Math.abs(list[i * 3]), Math.abs(list[i * 3 + 1])) / 2);
+  assert.ok(away.length > 500);
+  assert.ok(away.every((m) => m > 299), "none in the meadow");
+});
+
 /** A blunt cone 100 m short of its real height, on a grid of 101 by 101 spots, 20 m apart. */
 const N = 101, HALF = 1000, blunt = Array.from({ length: N * N }, (_, k) => 5000 - Math.hypot((k % N) - 50, Math.floor(k / N) - 50) * 20);
 const tip = { lat: 28, lon: 87 };

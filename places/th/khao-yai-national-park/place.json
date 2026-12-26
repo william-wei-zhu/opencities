@@ -63,12 +63,13 @@
   "added": "2026-12-26",
   "view": {
     "at": [
-      14.290838,
-      101.386893
+      14.2905,
+      101.3873
     ],
-    "facing": 135,
-    "distance": 520,
-    "rise": 0.3
+    "facing": 150,
+    "distance": 420,
+    "rise": 0.16,
+    "lookUp": 20
   },
   "walk": {
     "at": [
@@ -96,6 +97,18 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
     },
     {
       "name": "OpenStreetMap contributors",

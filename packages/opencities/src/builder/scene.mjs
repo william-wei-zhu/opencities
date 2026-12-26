@@ -323,6 +323,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   // Ground.
   const roads = [], green = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
+  /** The meadows and lakes that the map cuts out of a forest, by the forest's outline. */
+  const clearings = new Map();
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
@@ -334,7 +336,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     } else if (t.natural === "coastline") continue;
     else if (t.natural === "water") { if (t.intermittent !== "yes") { put(water, e, 60); for (const r of holes(e)) { const c = clip(tidy(r) ?? [], h); if (c && area(c) > 300) islands.push(c); } } }
     else if (t.leisure === "swimming_pool") { if (t.location !== "indoor" && t.location !== "roof" && t.covered !== "yes") put(water, e, 150); }
-    else if (t.natural === "wood" || t.landuse === "forest") put(woods, e, 200);
+    else if (t.natural === "wood" || t.landuse === "forest") {
+      const from = woods.length, open = holes(e).map((r) => clip(tidy(r) ?? [], h)).filter((c) => c && area(c) > 300);
+      put(woods, e, 200);
+      if (open.length) for (const r of woods.slice(from)) clearings.set(r, open);
+    }
     else if (t.leisure === "stadium") continue;
     else if (t.leisure || t.landuse) put(green, e, 80);
     else if (leafy && t.natural === "scrub") put(woods, e, 1600);
@@ -435,12 +441,12 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // Forest covers more of a wide map than can be drawn, so it is full where people look from and thins out from there.
     const APART = 24, spots = new Map();
     for (const r of woods) {
-      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
+      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r), open = (clearings.get(r) ?? []).map((c) => [boxOf(c), insideOf(c)]), bare = (q) => open.some(([b, on]) => q[0] >= b[0] && q[1] >= b[1] && q[0] <= b[2] && q[1] <= b[3] && on(q));
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
         const n = i * 7919 + j;
         if (spots.has(n)) continue;
         const q = [Math.round((i + 0.15 + 0.7 * roll(n, 3)) * APART), Math.round((j + 0.15 + 0.7 * roll(n, 4)) * APART)], key = -Math.log(1 - roll(n, 7)) * (1 + (fromEyes(q) / 1200) ** 2);
-        if (key < 12 && holds(q) && !taken.has(spot(...q)) && !wetAt(q) && !tooSteep(q, up) && up(q) + (hills?.low ?? 0) < treeline) spots.set(n, [key, ...q, 19 * (0.65 + 0.6 * roll(n, 5))]);
+        if (key < 12 && holds(q) && !bare(q) && !taken.has(spot(...q)) && !wetAt(q) && !tooSteep(q, up) && up(q) + (hills?.low ?? 0) < treeline) spots.set(n, [key, ...q, 19 * (0.65 + 0.6 * roll(n, 5))]);
       }
     }
     for (const [, ...q] of [...spots.values()].sort((a, b) => a[0] - b[0]).slice(0, FOREST)) trees.push(q);
