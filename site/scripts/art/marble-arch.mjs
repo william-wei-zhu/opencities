@@ -4,12 +4,15 @@
 // The carved figures are simplified. They follow the photos in place, size and pose, but not in every fold.
 // Run with: node site/scripts/art/marble-arch.mjs places/gb/london
 // Or save it as a file: node site/scripts/art/marble-arch.mjs --save out.glb
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
+import { project } from "../../../packages/opencities/src/builder/geo.mjs";
 import { addLandmark } from "../../../packages/opencities/src/builder/landmark.mjs";
 import { grow, masonry } from "./masonry.mjs";
 import { outline } from "./sculpt.mjs";
+import { glb } from "./tools.mjs";
 
 const { PI, cos, sin, hypot, max, min, abs, sqrt, exp, atan2 } = Math;
 /** The middle of the arch, which is turned `TURN` degrees counterclockwise from east. Heights are meters above the paving. */
@@ -300,14 +303,31 @@ export function arch() {
   return k.save();
 }
 
+/** Plain blocks hidden inside the stone on one side of the middle archway. The site takes the outer shape of each model as solid, so these keep people out of the stone and the shut side gates. */
+export function core(side) {
+  const out = [], [c, n] = [cos((TURN * PI) / 180), sin((TURN * PI) / 180)];
+  for (const [u0, u1, deep, top] of [[BIG.r + 0.2, INNER + 0.7, H - 0.35, 10.5], [OUTER - 0.7, W - 0.25, H - 0.35, 10.5], [BIG.r + 0.3, INNER + 0.7, H - 0.9, 12.8], [OUTER - 0.7, W - 0.4, H - 0.9, 12.8], ...[INNER, OUTER].map((u) => [u - 0.45, u + 0.45, H + OUT + 0.4, 2])]) {
+    const p = (i, y, j) => { const u = side * [u0, u1][i], v = [-deep, deep][j]; return [u * c - v * n, [LOW, top][y], -(u * n + v * c)]; };
+    for (const f of [[[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], [[1, 0, 1], [0, 0, 1], [0, 1, 1], [1, 1, 1]], [[1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0]], [[0, 0, 1], [0, 0, 0], [0, 1, 0], [0, 1, 1]], [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]]]) { const q = f.map((k) => p(...k)); for (const k of side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) out.push(...q[k]); }
+  }
+  return glb({ sets: new Map([[STONE, out]]) });
+}
+
 if (process.argv[2] === "--save") writeFileSync(process.argv[3], arch());
 else if (process.argv[2]) {
-  const dir = mkdtempSync(join(tmpdir(), "arch-")), file = join(dir, "arch.glb");
+  const folder = process.argv[2], dir = mkdtempSync(join(tmpdir(), "arch-")), file = join(dir, "arch.glb"), json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
+  const plane = project(json("place.json").center), [x, y] = plane.to({ lat: AT[0], lon: AT[1] }), a = (TURN * PI) / 180, street = groundFrom(json("scene.json").hills)([x, y]);
+  const shared = { building: "w41772567", name: "Marble Arch", by: "jasoncartwright", at: AT, source: "https://environment.data.gov.uk/survey", license: "ODbL-1.0", credit: "Environment Agency, National LIDAR Programme" };
   writeFileSync(file, arch());
-  await addLandmark(process.argv[2], file, {
-    building: "w41772567", id: "marble-arch", name: "Marble Arch", by: "jasoncartwright", at: AT,
-    source: "https://environment.data.gov.uk/survey", license: "ODbL-1.0", credit: "Environment Agency, National LIDAR Programme",
-    notes: "Drawn in site/scripts/art/marble-arch.mjs. Place, direction, size and height measured from the Environment Agency's laser scans of 2012 (0.5 m) and 12 December 2020 (1 m). Levels, archways, columns and panels measured from open photos matched to the scan, good to about 10 cm. The carved figures are simplified, and the pattern of the gates is a simple version. The large gates are drawn open, although they are sometimes shut.",
+  await addLandmark(folder, file, {
+    ...shared, id: "marble-arch",
+    // With a road, people can walk through a model, as through the towers of a bridge. This one is the path under the middle archway, level with the ground.
+    road: { height: Math.round((street + 0.2) * 100) / 100, width: 4.4, ends: [-H, H].map((v) => { const { lat, lon } = plane.from([x - 2 * v * sin(a), y + 2 * v * cos(a)]); return [lat, lon].map((n) => Math.round(n * 1e6) / 1e6); }) },
+    notes: "Drawn in site/scripts/art/marble-arch.mjs. Place, direction, size and height measured from the Environment Agency's laser scans of 2012 (0.5 m) and 12 December 2020 (1 m). Levels, archways, columns and panels measured from open photos matched to the scan, good to about 10 cm. The carved figures and the gates are simplified. The large gates are drawn open, although they are sometimes shut. \"road\" lets people walk through the middle archway.",
   }, console.log);
+  for (const [side, where] of [[-1, "west"], [1, "east"]]) {
+    writeFileSync(file, core(side));
+    await addLandmark(folder, file, { ...shared, id: `marble-arch-${where}`, partly: true, notes: `Plain blocks hidden inside the ${where} side of the arch, so people who roam can't walk through its stone. Made by site/scripts/art/marble-arch.mjs.` });
+  }
   rmSync(dir, { recursive: true });
 }
