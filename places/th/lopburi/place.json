@@ -1,0 +1,181 @@
+{
+  "id": "th/lopburi",
+  "name": "Lopburi",
+  "region": "Lop Buri Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "华富里",
+      "region": "華富里府"
+    },
+    "fr": {
+      "name": "Lopburi",
+      "region": "Lopburi"
+    },
+    "ja": {
+      "name": "ロッブリー",
+      "region": "ロッブリー県"
+    },
+    "ru": {
+      "name": "Лопбури",
+      "region": "Лопбури"
+    }
+  },
+  "kind": "city",
+  "center": [
+    14.7995,
+    100.632
+  ],
+  "reach": 5000,
+  "elevation": 11.4,
+  "population": 26500,
+  "populationSource": "https://www.openstreetmap.org/node/114123520",
+  "qualifies": "Lopburi has about 26,500 people.",
+  "osm": "node/114123520",
+  "wikidata": "Q1363891",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 1325,
+    "drawn": 1325,
+    "recorded": 0,
+    "floors": 10,
+    "guessed": 1315,
+    "sections": 7,
+    "bridges": 39,
+    "trees": 2919,
+    "mappedTrees": 0,
+    "joined": 54332,
+    "blocks": 31880
+  },
+  "relief": 20,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      14.802923,
+      100.614064
+    ],
+    "facing": 105,
+    "distance": 90,
+    "rise": 0.16,
+    "lookUp": 8
+  },
+  "walk": {
+    "at": [
+      14.80285,
+      100.61365
+    ],
+    "facing": 80
+  },
+  "landmarks": [
+    {
+      "id": "w1011171287",
+      "name": "Phra Prang Sam Yot",
+      "names": {
+        "zh": "三峰塔",
+        "es": "Phra Prang Sam Yod",
+        "fr": "Phra Prang Sam Yod",
+        "ja": "プラーン・サームヨート",
+        "de": "Prang Sam Yot"
+      }
+    },
+    {
+      "id": "w40634521",
+      "name": "King Narai's Palace",
+      "wikidata": "Q661271",
+      "names": {
+        "fr": "Phra Narai Ratchaniwet",
+        "ja": "プラ・ナーラーイ・ラチャニウェート",
+        "de": "Narai Ratchaniwet"
+      }
+    },
+    {
+      "id": "w196252384",
+      "name": "Wat Phra Si Rattana Mahathat",
+      "wikidata": "Q1656699",
+      "names": {
+        "fr": "Wat Phra Sri Ratana Mahathat",
+        "ja": "ワット・プラシーラッタナーマハータート",
+        "de": "Wat Phra Sri Rattana Mahathat"
+      }
+    },
+    {
+      "id": "n2066042913",
+      "name": "Prang Khaek",
+      "wikidata": "Q3401317",
+      "names": {
+        "fr": "Prang Khaek"
+      }
+    },
+    {
+      "id": "n14188561438",
+      "name": "Sa Kaeo Circle"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1011171287",
+      "used": "Shape of Phra Prang Sam Yot"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/196252384",
+      "used": "Shape of Great Hall of Wat Phra Si Rattana Mahathat"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/2066042913",
+      "used": "Shape of Prang Khaek"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/40634521",
+      "used": "Shape of King Narai's Palace"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1128114911",
+      "used": "Shape of Phra Kan Shrine"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/14188561438",
+      "used": "Shape of Sa Kaeo Circle"
+    }
+  ]
+}

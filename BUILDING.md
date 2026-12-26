@@ -419,6 +419,12 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **The 2019 scan marks only the ground and the bridges.** That is still good for bridges: it gives each road's height, both decks of the Fort Pitt Bridge, and where the towers stand.
   - **Steel over a road belongs in `bridges/`, and what is under it in a 3D model.** A model without a `road` is solid, so chains or an arch in it would throw people off the bridge. The Three Sisters have their chains and towers in `bridges/`, and their piers, girders and railings in models that stay below the road or beside it. Walk across each bridge to be sure.
   - **A model must follow the road as the map draws it.** Girders set to the scan's road stood 2 m too high near the north bank, and blocked the way.
+- **Lopburi, Thailand:** a low town with Khmer towers and a king's palace in its old center. What it taught us:
+  - **A ruin's outline is often the whole temple ground.** Wat Phra Si Rattana Mahathat is one outline with a tower and a roofless hall inside. Both models name that outline with `partly: true`. The last one added gives the page its name, so add the main one last.
+  - **Overture has ruins that OpenStreetMap lacks.** Prang Khaek is only a point on the map, but Overture had an outline that gave its place and length.
+  - **Check how far apart the stops are.** Phra Kan Shrine is 122 m from Phra Prang Sam Yot, and one arrival could check off both. The shrine is still a model that opens its page, and Prang Khaek took its stop.
+  - **Old stone is darker than it seems.** The first colors looked right alone and far too pale beside the photos. Compare both side by side in daylight.
+  - **Thin ornaments vanish edge-on.** The leaf-shaped stones on a prang need some thickness, or they look like sticks from the side.
 - **Hawaii:** Honolulu was the first. What it taught us:
   - **The US aerial photo covers Oʻahu too,** but the server was often too busy, answering 502 or 504 for minutes at a time. Finished pieces are kept, so run `npm run new` again later, and `npm run measure` after it. White roofs came out mint green, so `photo: 0.45` in the style shows less of the photo.
   - **The photo has no summer date there,** so no trees are planted from it. The woods and single trees come from the map.
