@@ -1,0 +1,69 @@
+{
+ "id": "w1421119721",
+ "name": "Pott's Brau & Backhaus, Anbau",
+ "by": "LordV1st",
+ "shapeSources": [
+  "https://oelder-anzeiger.de/rueckblick-auf-die-eroeffnung-von-potts-glaeserner-brauerei/",
+  "https://www.openstreetmap.org/way/1421119721"
+ ],
+ "notes": "No photo of this newer extension and no published height were found. It is drawn plainly as one storey in the colors of the house, which is an estimate.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.8114722,
+     8.1319359
+    ],
+    [
+     51.8114898,
+     8.1318895
+    ],
+    [
+     51.8114683,
+     8.1317876
+    ],
+    [
+     51.8114006,
+     8.1317183
+    ],
+    [
+     51.8113605,
+     8.13182
+    ]
+   ],
+   "top": 3.9,
+   "wall": "#efeee9",
+   "windows": "glass",
+   "roofColor": "#d9dad7"
+  },
+  {
+   "outline": [
+    [
+     51.8114733,
+     8.1319407
+    ],
+    [
+     51.8114924,
+     8.1318898
+    ],
+    [
+     51.8114705,
+     8.131785
+    ],
+    [
+     51.8114003,
+     8.131713
+    ],
+    [
+     51.8113576,
+     8.1318206
+    ]
+   ],
+   "base": 3.8,
+   "top": 4.3,
+   "wall": "#1f7a56",
+   "windows": "none",
+   "roofColor": "#d9dad7"
+  }
+ ]
+}
