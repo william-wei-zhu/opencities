@@ -432,8 +432,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     for (const [, q] of all.slice(0, CANOPY)) trees.push(q);
     counts.canopy ??= spots.size;
   } else if (eyes.length) {
-    // Forest covers more of a wide map than can be drawn, so it is full where people look from and thins out from there.
-    const APART = 24, spots = new Map();
+    // Forest covers more of a wide map than can be drawn, so it is full where people look from and thins out from there. A town's own parks and graveyards come first.
+    const APART = 24, spots = new Map(), before = trees.length;
+    if (kind !== "park") spread(green, 22, 9, 9000);
     for (const r of woods) {
       const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
@@ -443,7 +444,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
         if (key < 12 && holds(q) && !taken.has(spot(...q)) && !wetAt(q) && !tooSteep(q, up) && up(q) + (hills?.low ?? 0) < treeline) spots.set(n, [key, ...q, 19 * (0.65 + 0.6 * roll(n, 5))]);
       }
     }
-    for (const [, ...q] of [...spots.values()].sort((a, b) => a[0] - b[0]).slice(0, FOREST)) trees.push(q);
+    for (const [, ...q] of [...spots.values()].sort((a, b) => a[0] - b[0]).slice(0, FOREST - (trees.length - before))) trees.push(q);
   } else {
     spread(woods, 7, kind === "park" ? 19 : 12, 45000);
     if (kind !== "park") spread(green, 22, 9, 9000);

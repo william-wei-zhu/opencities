@@ -1,6 +1,7 @@
 // Buildings of North Rhine-Westphalia from the state's own 3D model (LoD2), as EUBUCCO v0.1 shares them for all of Europe under the ODbL.
 // The state's own download server refuses connections from many data centers, so this reads the copy on Source Cooperative.
 // It is one file of 67 GB for Germany (https://flatgeobuf.org), with an index of where everything stands, so only the pieces inside a box are downloaded.
+import { boxOf, fromMercator, METERS, project } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
 
 const FILE = "https://data.source.coop/abry-tudelft/eubucco/flatgeobuf/country/DEU.fgb";
@@ -97,3 +98,38 @@ async function inTurn(list, work) {
 
 /** The model's height stops where the roof begins. The viewer puts a typical roof on a small house by itself, so the walls are all it needs, and the panel never shows them as the building's height. */
 export const wallsOnly = (_, __, m) => ({ eaves: m, roof: "flat", wall: "concrete", year: null });
+
+/** The state's grid is UTM zone 32 (EPSG:25832), in meters east and north, as [longitude, latitude]. */
+const fromGrid = (east, north) => fromMercator(east - 500000, north, 9, 0.9996);
+/** The other way round, by closing in on the spot. */
+export function toGrid([lon, lat]) {
+  let at = [500000, 0];
+  for (let i = 0; i < 9; i++) { const [a, b] = fromGrid(...at); at = [at[0] + (lon - a) * METERS * Math.cos((lat * Math.PI) / 180), at[1] + (lat - b) * METERS]; }
+  return at;
+}
+
+const REGISTER = "https://www.wfs.nrw.de/geobasis/wfs_nw_alkis_vereinfacht", PIECE = 4000;
+/** The question for the areas that the land register calls paths, inside a box of [west, south, east, north] on the state's grid. The service takes no list in pages, so each box is small. */
+export const pathsQuery = ([w, s, e, n]) => `<?xml version="1.0" encoding="UTF-8"?><wfs:GetFeature service="WFS" version="2.0.0" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:fes="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:ave="http://repository.gdi-de.org/schemas/adv/produkt/alkis-vereinfacht/2.0"><wfs:Query typeNames="ave:Nutzung"><fes:Filter><fes:And><fes:BBOX><fes:ValueReference>ave:geometrie</fes:ValueReference><gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832"><gml:lowerCorner>${w} ${s}</gml:lowerCorner><gml:upperCorner>${e} ${n}</gml:upperCorner></gml:Envelope></fes:BBOX><fes:PropertyIsEqualTo><fes:ValueReference>ave:nutzart</fes:ValueReference><fes:Literal>Weg</fes:Literal></fes:PropertyIsEqualTo></fes:And></fes:Filter></wfs:Query></wfs:GetFeature>`;
+
+/** The paths in one answer, by their number in the register: each is a list of rings of [longitude, latitude] corners, the outer one first. The strips of grass beside a path have a note of their own (`bez`) and are left out. */
+export function readPaths(gml) {
+  const out = new Map();
+  for (const [, one] of gml.matchAll(/<(?:\w+:)?Nutzung\b([\s\S]*?)<\/(?:\w+:)?Nutzung>/g)) {
+    const id = one.match(/<(?:\w+:)?oid>([^<]+)/)?.[1];
+    if (!id || /<(?:\w+:)?bez>/.test(one)) continue;
+    [...one.matchAll(/<gml:Polygon\b[\s\S]*?<\/gml:Polygon>/g)].forEach(([shape], i) => out.set(`${id} ${i}`, [...shape.matchAll(/<gml:posList[^>]*>([^<]+)/g)].map(([, list]) => {
+      const n = list.trim().split(/\s+/).map(Number);
+      return Array.from({ length: n.length >> 1 }, (_, k) => fromGrid(n[k * 2], n[k * 2 + 1]));
+    })));
+  }
+  return out;
+}
+
+/** Every path within `half` meters of a place's center, to each side, as rings of points in half meters east and north of it. Farm tracks and footways are too narrow to see in a photo of a whole town, so they are painted into it. */
+export async function nrwPaths([lat, lon], half) {
+  const p = project([lat, lon]), h = half * 2, corner = [[-h, -h], [h, -h], [h, h], [-h, h]].map((q) => { const c = p.from(q); return toGrid([c.lon, c.lat]); }), [w, s, e, n] = boxOf(corner), boxes = [], all = new Map();
+  for (let x = Math.floor(w / PIECE) * PIECE; x < e; x += PIECE) for (let y = Math.floor(s / PIECE) * PIECE; y < n; y += PIECE) boxes.push([x, y, x + PIECE, y + PIECE]);
+  await inTurn(boxes, async (box) => { for (const [id, rings] of readPaths((await getBytes(REGISTER, { body: pathsQuery(box), type: "text/xml; charset=utf-8", timeout: 120_000 })).toString("utf8"))) all.set(id, rings); });
+  return [...all].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, rings]) => rings.map((r) => r.flatMap(([x, y]) => p.to({ lat: y, lon: x }))));
+}

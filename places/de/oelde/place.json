@@ -92,7 +92,21 @@
   "maintainers": [
     "LordV1st"
   ],
-  "photos": null,
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "photoSpots": {
+    "near": [
+      51.8185,
+      8.138
+    ],
+    "mid": [
+      51.812,
+      8.2
+    ]
+  },
   "counts": {
     "mapped": 21240,
     "drawn": 21240,
@@ -100,13 +114,78 @@
     "floors": 59,
     "guessed": 1690,
     "sections": 207,
-    "bridges": 49,
-    "trees": 53929,
+    "bridges": 38,
+    "trees": 91297,
     "mappedTrees": 1297
   },
   "relief": 74,
   "built": "2026-12-26",
   "added": "2026-12-26",
+  "view": {
+    "at": [
+      51.8255,
+      8.1435
+    ],
+    "facing": 62,
+    "distance": 270,
+    "rise": 0.2
+  },
+  "landmarks": [
+    {
+      "id": "w37421696",
+      "name": "St. Johannes",
+      "names": {
+        "de": "St. Johannes",
+        "hi": "सेंट जॉन द बैपटिस्ट चर्च"
+      }
+    },
+    {
+      "id": "w378717156",
+      "name": "Burg Stromberg",
+      "wikidata": "Q1014165",
+      "also": [
+        "w37998693",
+        "w193031468"
+      ],
+      "names": {
+        "de": "Burg Stromberg",
+        "tr": "Stromberg Kalesi"
+      }
+    },
+    {
+      "id": "w64591079",
+      "name": "Haus Nottbeck",
+      "wikidata": "Q1954696",
+      "also": [
+        "w64591072",
+        "w64591105"
+      ],
+      "names": {
+        "de": "Museum für Westfälische Literatur Haus Nottbeck"
+      }
+    },
+    {
+      "id": "w209792318",
+      "name": "Klipp Klapp",
+      "also": [
+        "w35216919"
+      ]
+    },
+    {
+      "id": "w692051091",
+      "name": "Pott's Brauerei",
+      "also": [
+        "w692051090",
+        "w692051089",
+        "w692051088",
+        "w1039998762"
+      ],
+      "names": {
+        "fr": "Pott’s",
+        "de": "Pott’s"
+      }
+    }
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -131,19 +210,18 @@
       "license": "ODbL-1.0 (EUBUCCO); Datenlizenz Deutschland Zero 2.0 (Geobasis NRW)",
       "url": "https://doi.org/10.5281/zenodo.7225259",
       "used": "Heights of walls of buildings that the map has no height for. The roofs on top are typical"
+    },
+    {
+      "name": "Geobasis NRW, Digitale Orthophotos (DOP)",
+      "license": "Datenlizenz Deutschland Zero 2.0",
+      "url": "https://www.bezreg-koeln.nrw.de/geobasis-nrw/produkte-und-dienste/luftbild-und-satellitenbildinformationen/aktuelle-luftbild-und-0",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "Geobasis NRW, land register (ALKIS)",
+      "license": "Datenlizenz Deutschland Zero 2.0",
+      "url": "https://ckan.open.nrw.de/dataset/alkis-nw-grundrissdaten-geo-nrw",
+      "used": "Paths painted into the aerial photos"
     }
-  ],
-  "view": {
-    "at": [51.8255, 8.1435],
-    "facing": 62,
-    "distance": 270,
-    "rise": 0.2
-  },
-  "landmarks": [
-    {"id":"w37421696","name":"St. Johannes","names":{"de":"St. Johannes","hi":"सेंट जॉन द बैपटिस्ट चर्च"}},
-    {"id":"w378717156","name":"Burg Stromberg","wikidata":"Q1014165","also":["w37998693","w193031468"],"names":{"de":"Burg Stromberg","tr":"Stromberg Kalesi"}},
-    {"id":"w64591079","name":"Haus Nottbeck","wikidata":"Q1954696","also":["w64591072","w64591105"],"names":{"de":"Museum für Westfälische Literatur Haus Nottbeck"}},
-    {"id":"w209792318","name":"Klipp Klapp","also":["w35216919"]},
-    {"id":"w692051091","name":"Pott's Brauerei","also":["w692051090","w692051089","w692051088","w1039998762"],"names":{"fr":"Pott’s","de":"Pott’s"}}
   ]
 }
