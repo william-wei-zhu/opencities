@@ -49,7 +49,7 @@
     "guessed": 23051,
     "sections": 12628,
     "bridges": 479,
-    "trees": 173504,
+    "trees": 173503,
     "mappedTrees": 95979,
     "listedTrees": 150000
   },
@@ -95,7 +95,7 @@
       "name": "Environment Agency, National LIDAR Programme",
       "license": "Open Government Licence v3.0",
       "url": "https://environment.data.gov.uk/survey",
-      "used": "Shape of The Oval, and a check on where trees stand in parks"
+      "used": "Shapes of The Oval and Lambeth Palace, and a check on where trees stand in parks"
     },
     {
       "name": "Greater London Authority and GiGL, London Public Realm Trees, November 2025",

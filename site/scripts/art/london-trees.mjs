@@ -1,7 +1,7 @@
 // London's trees, from the councils' own lists and from OpenStreetMap, without building the map again. The map was built with only the 40,000 that were mapped first, and the center stood nearly bare.
 // The winter laser scans of the Environment Agency check the typical trees in parks and woods, so none stands on a lawn or a playing field, and give a height to trees whose council recorded none.
 // Run with: node site/scripts/art/london-trees.mjs, from the main folder, and again after a model or the map changes. The first run downloads about 600 MB.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import london from "../../../packages/opencities/src/builder/cities/gb-london.mjs";
 import { boxOf, insideOf, project } from "../../../packages/opencities/src/builder/geo.mjs";
@@ -60,7 +60,8 @@ const others = rowsOf(mapped).filter((q) => !listed.near(q, 5)), all = [...counc
 
 // Some stand inside a building or a landmark, or on a street, which the map may draw wider than it is. Those up to 2.5 m in move to the curb, and the rest stay out.
 const pairs = (l) => Array.from({ length: l.length >> 1 }, (_, i) => [l[i * 2], l[i * 2 + 1]]), wrong = new Set(), moved = new Map(), where = spread(all);
-const solid = [...scene.buildings.map((r) => r.slice(2)), ...scene.stadiums.map((r) => r.slice(1))].map((l) => pairs(l.filter(Number.isFinite))).filter((r) => r.length > 2).map((r) => [boxOf(r), insideOf(r)]);
+const drawn = readdirSync(`${folder}buildings`).flatMap((f) => json(`buildings/${f}`).sections ?? []).filter((s) => !(s.base > 4)).map((s) => s.outline.map(([lat, lon]) => p.to({ lat, lon })));
+const solid = [...[...scene.buildings.map((r) => r.slice(2)), ...scene.stadiums.map((r) => r.slice(1))].map((l) => pairs(l.filter(Number.isFinite))), ...drawn].filter((r) => r.length > 2).map((r) => [boxOf(r), insideOf(r)]);
 for (const [square, holds] of solid) where.inside(square, (q) => { if (holds(q)) wrong.add(q); });
 const covers = scene.models.map((m) => [boxOf(cornersOf(m).map(([x, , y]) => [x / 5, y / 5])), coverOf(json(`models/${m.name}.json`), place.center)]), streets = [];
 const underModel = ([x, y]) => covers.some(([[x0, y0, x1, y1], c]) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && c([x, y]));
