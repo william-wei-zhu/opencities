@@ -145,10 +145,10 @@ export async function englandTrees(box, { most = 38000 } = {}) {
   for (let r = 3; r + 3 < n; r++) for (let c = 3; c + 3 < n; c++) {
     const k = r * n + c, v = up[k];
     if (v < 35 || v > 350) continue;
-    let top = true, leaves = 0;
-    for (let j = -3; j <= 3 && top; j++) for (let i = -3; i <= 3; i++) { const q = k + j * n + i, o = up[q]; if (o > v || (o === v && (j < 0 || (!j && i < 0)))) { top = false; break; } if (Math.abs(i) < 3 && Math.abs(j) < 3 && o !== EMPTY && last[q] !== EMPTY && o > 20 && o - last[q] > 12) leaves++; }
-    // Along the edge of a roof the two echoes differ too, but only in a line.
-    if (top && leaves >= 9) tops.push({ x: c + 0.5 - half, y: half - r - 0.5, tall: Math.min(28, v / 10), lot: roll(k) });
+    let top = true, leaves = 0, low = v;
+    for (let j = -3; j <= 3 && top; j++) for (let i = -3; i <= 3; i++) { const q = k + j * n + i, o = up[q]; if (o > v || (o === v && (j < 0 || (!j && i < 0)))) { top = false; break; } if (o !== EMPTY && o < low) low = o; if (Math.abs(i) < 3 && Math.abs(j) < 3 && o !== EMPTY && last[q] !== EMPTY && o > 20 && o - last[q] > 12) leaves++; }
+    // Along the edge of a roof the two echoes differ too, but only in a line. Over a river at high tide they differ everywhere, but the water is flat: 80,000 such spots on the Mersey.
+    if (top && leaves >= 9 && v - low >= 10) tops.push({ x: c + 0.5 - half, y: half - r - 0.5, tall: Math.min(28, v / 10), lot: roll(k) });
   }
   const share = (t, by) => Math.min(1, by * (1.25 - Math.min(1, Math.hypot(t.x, t.y) / half)));
   let by = 4;
