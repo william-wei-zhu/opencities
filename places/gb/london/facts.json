@@ -476,7 +476,7 @@
 "w25626412":{"name":"Mandeville House","height":14.2,"use":"apartments"},
 "w25654295":{"name":"Sobell Leisure Centre"},
 "w25655861":{"name":"Evelyn Court","use":"apartments"},
-"w25739565":{"name":"Harrods","height":24.4,"use":"retail","website":"https://www.harrods.com/","wikidata":"Q332474"},
+"w25739565":{"name":"Harrods","use":"retail","website":"https://www.harrods.com/","wikidata":"Q332474"},
 "w25860379":{"name":"Hackney Marshes Pavilion","height":4,"use":"pavilion"},
 "w25861424":{"name":"Brooksby House","use":"industrial"},
 "w25886258":{"name":"Saint Thomas The Apostle","use":"place_of_worship"},
