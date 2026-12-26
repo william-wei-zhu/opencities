@@ -1,0 +1,13 @@
+{
+  "id": "w31110737",
+  "name": "The Shard",
+  "by": "jasoncartwright",
+  "facts": {
+    "height": {
+      "value": 306,
+      "source": "https://www.skyscrapercenter.com/building/the-shard/451",
+      "checked": "2026-12-26"
+    }
+  },
+  "notes": "Height to the highest glass tip, from the street. The building's own site says 309.6 m, which seems to count from sea level: the ground here is about 4 m above it in the Environment Agency's laser scan. The shape is in models/shard.json."
+}
