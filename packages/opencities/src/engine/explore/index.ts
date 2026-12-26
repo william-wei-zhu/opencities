@@ -47,7 +47,7 @@ export type Passing = { x: number; y: number; z: number; held: string[]; way: Wa
 export async function explorer({ tunnels = [], pits, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges, city.rivers), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges, city.rivers, city.crossed), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts, city.rivers);
   /** Buildings, and also trees, posts, courts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {

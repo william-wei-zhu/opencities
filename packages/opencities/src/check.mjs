@@ -106,13 +106,24 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "arch", "mast", "crossed", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
   for (const k of Object.keys(b)) if (!BRIDGE.includes(k)) say(`"${k}" isn't a field we use`);
   for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(b[k], n)) say(`needs "${k}"`);
   if (!["suspension", "truss", "stayed", "arch"].includes(b.type)) say("\"type\" must be suspension, truss, stayed or arch");
+  if (b.crossed !== undefined) {
+    const x = b.crossed, [lo, hi] = Array.isArray(b.towers) ? b.towers : [];
+    if (!(b.type === "stayed" && !b.mast && b.towers?.length === 2 && lo?.deck === b.deck &&
+      size(hi?.deck, 200) && hi.deck > lo?.deck && size(hi.top, 400) && hi.top === lo?.top &&
+      b.stays && b.width >= 10 && HEX.test(b.towerColor) &&
+      size(x?.radius, 2000) && size(x?.land, x.radius) && size(x?.river, x.radius) &&
+      x.land > 6.5 * b.stays && x.river > 7 * b.stays && [x.meet, x.fork, x.tie, x.cap].every(Number.isFinite) &&
+      hi.deck < x.meet && x.meet < x.fork && x.fork < x.tie && x.tie < x.cap && x.cap < hi.top)) {
+      say("\"crossed\" needs two decks on one X with increasing heights, spans long enough for the stays and a radius");
+    }
+  }
   const a = b.arch;
   if (b.type === "arch" && !(size(a?.top, 400) && size(a.thick, 100) && size(a.endThick, 150) && size(a.apart, 100) && a.foot >= 0 && a.top > b.deck && a.top - a.thick > a.foot && a.foot + a.endThick < a.top && (a.panels === undefined || (Number.isInteger(a.panels) && a.panels >= 4 && a.panels <= 60)))) say("needs \"arch\", with its \"top\", \"foot\", \"thick\", \"endThick\" and \"apart\" in meters");
   if (b.type !== "arch" && a !== undefined) say("\"arch\" is only for bridges of that type");

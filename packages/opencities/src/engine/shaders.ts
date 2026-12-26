@@ -271,6 +271,11 @@ export const buildingFragment = /* glsl */ `
     #else
     float over = vPos.y;
     #endif
+    #ifdef FLOODLIGHTS
+    // These coordinates are light levels or distance along a road.
+    // The city lights at street level are far below the mast.
+    if (facade > 5.5) over = tall;
+    #endif
     lit *= mix(0.72, 1.0, smoothstep(0.0, 14.0, over));
     // Street lamps wash the lowest floors.
     if (!roof) lit += paint * vec3(0.55, 0.36, 0.19) * uNight * exp(-max(over, 0.0) / 7.0) * (1.0 - pane);
@@ -299,6 +304,42 @@ export const buildingFragment = /* glsl */ `
         float joint = band(vWall.x * 2.0, 0.498, 0.502, w.x * 2.0) + band(vWall.y * 2.0, 0.498, 0.502, w.y * 2.0);
         lit += paint * mix(warmWhite, neutral, 0.62) * (0.092 + bounce * 0.155) * uNight;
         lit *= 1.0 - joint * 0.21 * clear;
+      }
+    } else
+    #endif
+    #ifdef FLOODLIGHTS
+    // A stayed bridge. Weight the warm and neutral washes by the
+    // face under the light, as on the structures in sampa.world.
+    if (facade > 5.5) {
+      if (kind > 1.5) {
+        lit += vec3(1.0, 0.94, 0.78) * 1.6 * uNight;
+      } else if (kind > 0.5) {
+        // Distance along the deck turns with it, through all four
+        // spans. Thin markings soften as the road recedes.
+        float x = abs(vWall.x), w = max(0.01, fwidth(vWall.x));
+        float stripe = min(abs(x - seed + 0.55), mod(vWall.y, 9.0) < 3.4 ? x : 10.0);
+        float line = (1.0 - smoothstep(0.05 - w * 0.5, 0.09 + w * 0.5, stripe)) * min(1.0, 0.18 / w);
+        vec2 delta = vec2((vWall.x + 2.7) / 10.0, (mod(vWall.y, 28.0) - 14.0) / 16.0);
+        float pool = max(0.0, 1.0 - dot(delta, delta));
+        vec3 lamp = vec3(1.0, 0.86, 0.68) * uNight * (0.16 + 0.77 * pool * pool);
+        lit += lamp * paint;
+        lit = mix(lit, vec3(0.87) * (uShade * 0.74 + 0.36 * uBeam * sun + 0.54 * lamp), line);
+      } else {
+        float wall = 1.0 - smoothstep(0.22, 0.88, abs(n.y));
+        // Formwork joints and slight variation between successive
+        // pours, visible under the X but fading from the skyline.
+        if (seed < 1.5) {
+          vec2 axis = vec2(n.z, -n.x) / max(0.01, length(n.xz));
+          vec2 uv = vec2(dot(axis, vPos.xz) / 1.66, vPos.y / 2.4);
+          vec2 w = fwidth(uv);
+          float seam = band(uv.y + 0.5, 0.492, 0.508, w.y) + 0.67 * band(uv.x + 0.5, 0.494, 0.506, w.x);
+          float nearFace = wall * (1.0 - smoothstep(95.0, 265.0, vDist));
+          float tint = 0.064 * hash(vec3(floor(uv), 1.0)) - 0.034;
+          lit *= 0.83 + nearFace * (tint - 0.29 * seam);
+        }
+        vec3 wash = vec3(1.0, 0.91, 0.77) * vWall.x + vec3(1.0, 0.97, 0.90) * vWall.y;
+        float facing = 0.81 + 0.19 * abs(dot(n.xz, vec2(0.37, 0.93)));
+        lit += (wash + vec3(0.11, 0.086, 0.056)) * (0.18 + 0.69 * paint) * mix(0.42, 1.0, wall) * facing * uNight;
       }
     } else
     #endif

@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groundFrom, knownBridges } from "./bridges.mjs";
+import { crossedBridge } from "./crossed.mjs";
 import { readExtract } from "./extract.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
 import { heightsAlong, heldBy, isOpen, roadsOver } from "./models.mjs";
@@ -27,6 +28,16 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
   // Heights from a scan are better than worked out ones.
   const old = scene.decks ?? [], colors = scene.deckColors, seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
   const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen, along: heightsAlong(kept("models"), p), held: heldBy(kept("models"), p) }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
+  const crosses = written.filter((b) => b.crossed);
+  if (crosses.length || scene.stayed) {
+    // The X is drawn on its new pair of roads. Other bridges and
+    // landmarks use ordinary beams and keep their old positions.
+    const keep = (scene.beams ?? []).filter((b) => !b[8]), stayed = [];
+    const layout = { ground: groundFrom(scene.hills), decks, posts, stayed };
+    scene.beams = keep.concat(crosses.flatMap((b) => crossedBridge(b, p, layout)));
+    if (stayed.length) scene.stayed = stayed;
+    else delete scene.stayed;
+  }
   // Some places leave the color of a bridge with cables to the viewer, which knows it. An empty color here would paint over that.
   const plain = !scene.deckColors && thin.length > 0;
   Object.assign(scene, { roads, decks: [...decks, ...thin.map(([d]) => d)], deckColors: plain ? undefined : [...decks.map(() => ""), ...thin.map(([, c]) => c)], banks, posts });

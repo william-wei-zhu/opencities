@@ -418,9 +418,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const { walks, covered, spans } = kind !== "park" && map.walks?.length ? walksIn(map.walks, drivable, paved, p, h, garden?.inside, { wet: isWet, ground: up }, green) : { walks: [], covered: [], spans: [] };
   /** The raised road nearest a point in half meters. */
   const heightAt = (q, within = 60) => { let best = within, v = null; for (const [, ...f] of decks) for (let i = 0; i < f.length; i += 3) { const d = Math.hypot(q[0] - f[i], q[1] - f[i + 1]); if (d < best) [best, v] = [d, f[i + 2] / 2]; } return v; };
-  const deckColors = decks.map(() => ""), beams = [];
+  const deckColors = decks.map(() => ""), beams = [], stayed = [];
   for (const b of bridges) {
-    const made = shapeBridge(b, center, heightAt);
+    const made = shapeBridge(b, center, heightAt, { ground: up, decks, posts, stayed });
     beams.push(...made.beams);
     for (const c of made.cables) { decks.push(c); deckColors.push(b.color); }
   }
@@ -530,7 +530,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const flat = (rings) => rings.map((r) => r.flat());
   if (hills?.channels?.length) hills.crossings = lowBridges(hills, roads, cycleways, walks, flat(piers));
   return {
-    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), ...(walks.length && { walks }), ...(surfaces.length && { surfaces }), ...(courts.length && { courts }), ...(garden && { gardens: { ids: garden.ids, paths: covered } }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(footbridges.length && { footbridges }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), ...(walks.length && { walks }), ...(surfaces.length && { surfaces }), ...(courts.length && { courts }), ...(garden && { gardens: { ids: garden.ids, paths: covered } }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(footbridges.length && { footbridges }), ...(stayed.length && { stayed }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

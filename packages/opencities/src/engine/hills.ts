@@ -5,6 +5,7 @@ import { type Pit, pitWalls, sunk } from "./pit.ts";
 import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
+import { stayedRoad } from "./stayed.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
@@ -187,13 +188,13 @@ function rail(a: THREE.Vector3, b: THREE.Vector3, out: THREE.Vector3, color: num
   for (let i = first ? 0 : 1; i <= n; i++) bar(at(i / n, 0), at(i / n, 1.03), along, 0.044);
 }
 
-type Raised = { footbridges?: number[]; ground?: (x: number, z: number) => number; /** Which decks are earth ramps. */ banks?: number[]; /** Supports, each as [east, north, height of the road, direction, width of the road]. */ posts?: number[][] };
+type Raised = { footbridges?: number[]; stayed?: number[]; ground?: (x: number, z: number) => number; /** Which decks are earth ramps. */ banks?: number[]; /** Supports, each as [east, north, height of the road, direction, width of the road]. */ posts?: number[][] };
 
 /** Bridges and raised roads: a road on top, a side you can see, and a soffit. Ramps reach the ground, and edges have a low wall except where another road joins. */
 export const deckGeometry = (decks: Deck[], road: string, colors?: string[], raised?: Raised) => decksOf(decks, road, colors, raised)();
 
 /** The same, for making only some of the roads at a time. They still join the others. */
-export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [], footbridges }: Raised = {}) {
+export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [], footbridges, stayed }: Raised = {}) {
   let all: ReturnType<typeof cornersOf>;
   const walks = new Set(footbridges), path = new THREE.Color("#a09990").toArray();
   const top = new THREE.Color(road).toArray(), solid = new Set(banks), concrete = new THREE.Color("#a3a29d").toArray();
@@ -223,6 +224,7 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
       const d = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]);
       return new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(cable ? 1.1 : foot ? width / 2 : width / 2 + 0.8);
     });
+    if (stayed?.includes(index)) { stayedRoad(all, line, across, width); continue; }
     const thick = foot ? 0.32 : cable ? 2.2 : banks ? 1.4 : width > 10 ? 2.6 : 1.8, down = (p: THREE.Vector3) => { const q = p.clone(); q.y = solid.has(index) ? Math.min(p.y - 0.4, ground(p.x, p.z) - 1.5) : p.y - thick; return q; };
     for (let i = 0; i + 1 < line.length; i++) {
       const [a, b, s, t] = [line[i], line[i + 1], across[i], across[i + 1]], [al, ar, bl, br] = [a.clone().sub(s), a.clone().add(s), b.clone().sub(t), b.clone().add(t)];
@@ -263,7 +265,9 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
     box(0, 0.7, width / 2 - 0.4, high - 1.1, high);
     for (const side of width > 9 ? [-width / 4, width / 4] : [0]) box(side, 0.55, 0.55, foot, high - 1);
   }
-  return all.done();
+  const result = all.done();
+  if (stayed?.some((i) => which.includes(i))) result.userData.floodlights = true;
+  return result;
   };
   return Object.assign(draw, { roadAbove: (x: number, y: number, z: number) => joined(-1, x, y, z, 2.5) });
 }

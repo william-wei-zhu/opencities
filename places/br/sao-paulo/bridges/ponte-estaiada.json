@@ -1,0 +1,72 @@
+{
+  "id": "ponte-estaiada",
+  "name": "Ponte Estaiada Octávio Frias de Oliveira",
+  "by": "Iucarassi",
+  "type": "stayed",
+  "facts": {
+    "height": {
+      "value": 138,
+      "source": "https://prefeitura.sp.gov.br/web/comunicacao/w/noticias/125744",
+      "checked": "2026-12-26"
+    }
+  },
+  "deck": 12,
+  "width": 16,
+  "color": "#ffda27",
+  "towerColor": "#d9d4ca",
+  "stays": 18,
+  "towers": [
+    {
+      "at": [
+        -23.6125661,
+        -46.6989579
+      ],
+      "top": 138,
+      "deck": 12
+    },
+    {
+      "at": [
+        -23.6130393,
+        -46.6990743
+      ],
+      "top": 138,
+      "deck": 23.4
+    }
+  ],
+  "ends": [
+    [
+      -23.6128066,
+      -46.6976588
+    ],
+    [
+      -23.6133331,
+      -46.6977883
+    ]
+  ],
+  "crossed": {
+    "radius": 275.1,
+    "land": 140,
+    "river": 150,
+    "meet": 81,
+    "fork": 90,
+    "tie": 107,
+    "cap": 132
+  },
+  "shapeSources": [
+    "https://prefeitura.sp.gov.br/web/comunicacao/w/noticias/125744",
+    "https://prefeitura.sp.gov.br/web/comunicacao/w/noticias/123876",
+    "https://prefeitura.sp.gov.br/web/comunicacao/w/noticias/125616",
+    "https://ibracon.org.br/publicacoes/revistas_ibracon/rev_construcao/pdf/Revista_Concreto_50.pdf#page=25",
+    "https://ibracon.org.br/publicacoes/revistas_ibracon/rev_construcao/pdf/Revista_Concreto_50.pdf#page=27",
+    "https://ibracon.org.br/publicacoes/revistas_ibracon/rev_construcao/pdf/Revista_Concreto_50.pdf#page=28",
+    "https://www.openstreetmap.org/way/96097835",
+    "https://www.openstreetmap.org/way/126052480",
+    "https://www.openstreetmap.org/way/51392253",
+    "https://commons.wikimedia.org/wiki/File:A_ciclovia_sob_a_Ponte_Ot%C3%A1vio_Frias_de_Oliveira._-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Oct%C3%A1vio_Frias_de_Oliveira_Bridge,_2014.jpg",
+    "https://commons.wikimedia.org/wiki/File:Ponte_Estaiada_Octavio_Frias_de_Oliveira.jpg",
+    "https://commons.wikimedia.org/wiki/File:Ponte_Octavio_Frias_03_2014_SAO_7772.JPG",
+    "https://commons.wikimedia.org/wiki/File:Ponte_Oct%C3%A1vio_Frias_de_Oliveira,_S%C3%A3o_Paulo,_Brasil.jpg"
+  ],
+  "notes": "The engineers' figures 1, 4 and 7 give the X, two levels, 275.1 m radius and deck sections. The north approach runs above the south one, following the article and OSM layers 2 and 1. Heights start at the central foundation, not sea level. Arcs fit the two road axes and the bike path through the feet. Each span has 18 pairs of yellow stays, crossing over the river. The grades between supports, cable thickness and spacing, flared feet and floodlights are estimates."
+}

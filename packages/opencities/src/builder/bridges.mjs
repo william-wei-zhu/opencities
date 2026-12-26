@@ -1,5 +1,6 @@
 // The towers, cables and trusses of famous bridges. How high every road is comes from roads.mjs.
 import { project } from "./geo.mjs";
+import { crossedBridge } from "./crossed.mjs";
 
 /** The ground's height in meters at a point in half meters. Matches how the viewer reads the same grid. */
 export function groundFrom(hills) {
@@ -13,7 +14,7 @@ export function groundFrom(hills) {
 }
 
 /** Where somebody has written down a road's height over the water, for points in meters. */
-export const knownBridges = (bridges, p) => bridges.map((b) => {
+export const knownBridges = (bridges, p) => bridges.filter((b) => !b.crossed).map((b) => {
   const spots = b.towers.map((t) => p.to({ lat: t.at[0], lon: t.at[1] })), [q, r] = [spots[0], spots.at(-1)], long = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1;
   return { height: b.deck, whole: b.whole, near: ([u, v]) => { const x = u * 2, y = v * 2, t = ((x - q[0]) * (r[0] - q[0]) + (y - q[1]) * (r[1] - q[1])) / long ** 2; return t >= 0 && t <= 1 && Math.abs((x - q[0]) * (r[1] - q[1]) - (y - q[1]) * (r[0] - q[0])) / long < b.width + 20; } };
 });
@@ -83,7 +84,8 @@ function shapeArch(b, center) {
 }
 
 /** The towers and cables, or trusses, of a contributed bridge, as beams the viewer draws. */
-export function shapeBridge(b, center, heightAt) {
+export function shapeBridge(b, center, heightAt, layout) {
+  if (b.crossed) return { beams: crossedBridge(b, project(center), layout), cables: [] };
   if (b.type === "stayed") return shapeStayed(b, center);
   if (b.type === "arch") return shapeArch(b, center);
   const { to } = project(center), spot = ([lat, lon]) => to({ lat, lon }), beams = [], cables = [];

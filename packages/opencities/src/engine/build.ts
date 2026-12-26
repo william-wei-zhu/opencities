@@ -55,6 +55,8 @@ export type SceneData = {
   deckColors?: string[];
   /** Which decks are paths, with handrails and no hard shoulder. */
   footbridges?: number[];
+  /** Curved viaducts with a pair of stay anchorages at the edges. */
+  stayed?: number[];
   /** Which raised roads are ramps of earth, solid down to the ground. */
   banks?: number[];
   /** What holds up the others, each as [east, north, height of the road, direction, width of the road]. */
@@ -341,7 +343,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const lit = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
-  type Defines = { PAINT?: number; MODEL?: number; DOWNLIGHTS?: number };
+  type Defines = { PAINT?: number; MODEL?: number; DOWNLIGHTS?: number; FLOODLIGHTS?: number };
   const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
   /** Squares that just arrived, on their way to fully visible. */
@@ -350,6 +352,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const makeStanding = (make: Standing["make"], defines: Defines, fresh: boolean, measure: boolean, model?: number): Standing => {
     const geometry = make();
     if (geometry.userData.downlights) defines = { ...defines, DOWNLIGHTS: 1 };
+    if (geometry.userData.floodlights) defines = { ...defines, FLOODLIGHTS: 1 };
     let fade: THREE.ShaderMaterial | undefined;
     try {
       compactOf(geometry);
@@ -421,7 +424,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     (shadow as THREE.Mesh & { boundingSphere?: THREE.Sphere }).boundingSphere = all.getBoundingSphere(new THREE.Sphere());
     shadow.frustumCulled = castTo.y > 0.01;
   };
-  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts, footbridges: data.footbridges }) : null;
+  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts, footbridges: data.footbridges, stayed: data.stayed }) : null;
 
   /** A square full of detailed houses is built a few houses at a time, so a slow phone doesn't freeze. A house stays whole, because its sections share its footing. */
   const inTurn = (parts: Part[]) => {
@@ -649,6 +652,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     walks: data.walks,
     courts: data.courts,
     footbridges: data.footbridges,
+    crossed: data.stayed && { stayed: data.stayed, beams: data.beams },
     /** How far the air is clear, where the style says so. */
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
