@@ -114,13 +114,13 @@
     "recorded": 22296,
     "floors": 167,
     "guessed": 1337,
-    "sections": 2363,
-    "bridges": 1847,
+    "sections": 2362,
+    "bridges": 1849,
     "trees": 64125,
     "mappedTrees": 4125,
     "joined": 345353,
-    "blocks": 83677,
-    "canopy": 79005
+    "blocks": 84051,
+    "canopy": 79026
   },
   "relief": 89,
   "built": "2026-12-26",

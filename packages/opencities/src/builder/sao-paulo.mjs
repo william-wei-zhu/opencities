@@ -18,6 +18,30 @@ export const SAO_PAULO_PHOTO = {
   source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
 };
 
+/** The terrain grid runs the slope of Rua Carlos Comenale right through the MASP.
+ * Keep the open span level with Avenida Paulista. The park plan gives 815 m on the
+ * avenue and 810 on Alameda Jaú. The museum section gives a 13 m drop on the other side.
+ * https://legislacao.prefeitura.sp.gov.br/portaria-conjunta-secretaria-municipal-do-verde-e-do-meio-ambiente-svma-subprefeitura-de-pinheiros-sub-pi-2-de-14-de-setembro-de-2021
+ * https://www.caubr.gov.br/wp-content/uploads/2017/04/livro-masp.pdf#page=24 */
+export function paulista(ground) {
+  const lat0 = -23.5615, lon0 = -46.6559624, k = METERS * Math.cos(lat0 * Math.PI / 180);
+  const a = 43.9 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const unit = (x) => Math.max(0, Math.min(1, x));
+  const fade = (x) => { const t = unit(x); return t * t * (3 - 2 * t); };
+  return (lat, lon) => {
+    const z = ground(lat, lon), east = (lon - lon0) * k, north = (lat - lat0) * METERS;
+    const along = Math.abs(east * c - north * s), across = east * s + north * c;
+    if (z == null || along >= 245 || across <= -425 || across >= 185) return z;
+    // Estimated profile between the three streets. At the sides the descent
+    // begins earlier, along Plínio Figueiredo and Professor Otávio Mendes.
+    const start = 32 - 40 * fade((along - 39) / 28);
+    const park = 5 * unit((-across - 44) / 259);
+    const drop = 13 * unit((across - start) / (72 - start)) + 0.14 * Math.max(0, across - 72);
+    const mix = fade((245 - along) / 182) * fade((across + 425) / 122) * fade((185 - across) / 113);
+    return z + mix * (815 - park - drop - z);
+  };
+}
+
 /** Fill holes in residential districts. Open Buildings v3 gives 0.801 for an estimated
  * 85% precision across the region (S2 cell 94d, not a measure of this city alone).
  * https://storage.googleapis.com/open-buildings-data/v3/score_thresholds_s2_level_4.csv

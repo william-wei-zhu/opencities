@@ -2,18 +2,22 @@
 // building level and sample the slope only for the street furniture around it.
 import { readFileSync } from "node:fs";
 import { groundFrom } from "../../../../packages/opencities/src/builder/bridges.mjs";
+import { groundOf } from "../../../../packages/opencities/src/engine/hills.ts";
 
 let terrain;
 export function slope([lat, lon], degrees) {
   if (!terrain) {
     const read = (file) => JSON.parse(readFileSync("places/br/sao-paulo/" + file + ".json", "utf8"));
-    terrain = { ground: groundFrom(read("scene").hills), center: read("place").center };
+    const { hills } = read("scene");
+    terrain = { foot: groundFrom(hills), surface: groundOf(hills), center: read("place").center };
   }
-  const { ground, center: [la, lo] } = terrain;
+  const { foot, surface, center: [la, lo] } = terrain;
   const x = (lon - lo) * 222640 * Math.cos(la * Math.PI / 180), y = (lat - la) * 222640;
-  const zero = Math.round(ground([x, y]) * 10) / 10, turn = degrees * Math.PI / 180;
-  const a = Math.cos(turn) * 2, b = Math.sin(turn) * 2;
-  return (u, n) => ground([x + a * u - b * n, y + b * u + a * n]) - zero;
+  // The importer anchors the whole model by bilinear interpolation, whereas
+  // the actual pavement follows the two triangles in each terrain cell.
+  const zero = Math.round(foot([x, y]) * 10) / 10, turn = degrees * Math.PI / 180;
+  const a = Math.cos(turn), b = Math.sin(turn);
+  return (u, n) => surface(x / 2 + a * u - b * n, -y / 2 - b * u - a * n) - zero;
 }
 
 /** Strip of paving across a slope. The curb follows the outer edge.

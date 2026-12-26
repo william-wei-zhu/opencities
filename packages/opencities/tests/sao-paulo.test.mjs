@@ -6,7 +6,7 @@ import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+import { paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
 test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
   const center = [-23.56, -46.65], { from } = project(center);
@@ -109,4 +109,20 @@ test("only a plateau city lowers a rooftop bump at 800 m above sea level", () =>
   assert.equal(peak(), 830);
   const lower = peak({ near: 75, ceiling: 900 });
   assert.ok(lower >= 800 && lower < 810);
+});
+
+test("the MASP span stays level with Paulista while the park and the streets descend", () => {
+  const lat = -23.5615, lon = -46.6559624, { from } = project([lat, lon]);
+  const a = 43.9 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const ground = paulista(() => 821);
+  const at = (x, n) => {
+    const p = from([2 * (x * c + n * s), 2 * (n * c - x * s)]);
+    return ground(p.lat, p.lon);
+  };
+  for (const x of [-37, 0, 37]) for (const n of [-40, -24, -10, 10]) assert.equal(at(x, n), 815);
+  assert.ok(Math.abs(at(0, -303) - 810) < 0.01);
+  assert.ok(Math.abs(at(0, 72) - 802) < 0.01);
+  assert.ok(at(50, 24) < at(50, -24));
+  for (const [x, n] of [[250, 0], [-250, 0], [0, 190], [0, -430]]) assert.equal(at(x, n), 821);
+  assert.equal(paulista(() => null)(lat, lon), null);
 });
