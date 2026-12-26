@@ -10,6 +10,7 @@ import { saoJoao } from "./sao-paulo/centro.mjs";
 import { theatro } from "./sao-paulo/theatro.mjs";
 import { esplanada } from "./sao-paulo/esplanada.mjs";
 import { mercado } from "./sao-paulo/mercado.mjs";
+import { ipiranga } from "./sao-paulo/ipiranga.mjs";
 
 const landmarks = {
   "catedral-da-se": ["w8093737", cathedral],
@@ -18,6 +19,7 @@ const landmarks = {
   "theatro-municipal-de-sao-paulo": ["w46927931", theatro],
   "esplanada-lina-bo-bardi": ["w1370081498", esplanada],
   "mercado-municipal-de-sao-paulo": ["r4602996", mercado],
+  "museu-paulista": ["w166784137", ipiranga],
 };
 
 const [folder, ...only] = process.argv.slice(2);

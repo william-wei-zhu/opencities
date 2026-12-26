@@ -195,7 +195,7 @@
 "w164877336":{"name":"Deca Metais","height":6.3,"use":"industrial"},
 "w164877337":{"name":"Deca Metais","height":4.7,"use":"industrial"},
 "w165265472":{"name":"Sacolão Vila Sônia"},
-"w166784137":{"name":"Museu Paulista","height":21,"use":"public","website":"https://museudoipiranga.org.br/","wikidata":"Q371803"},
+"w166784137":{"name":"Museu Paulista","use":"public","website":"https://museudoipiranga.org.br/","wikidata":"Q371803"},
 "w169916333":{"name":"Cobasi"},
 "w169916334":{"name":"Planet Sport"},
 "w170264502":{"name":"Estação Juventus-Mooca","height":4.4,"wikidata":"Q10275993"},
