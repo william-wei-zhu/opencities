@@ -12,7 +12,7 @@ const CELL = 32;
 const STEP = 0.6;
 /** On a roof, people also get over its low edge and up its slope, even when running. */
 const CLIMB = 1.6;
-type Piece = { ax: number; ay: number; az: number; bx: number; by: number; bz: number; half: number; foot: boolean; stayed: boolean; prevX: number; prevZ: number; nextX: number; nextZ: number };
+type Piece = { ax: number; ay: number; az: number; bx: number; by: number; bz: number; half: number; foot: boolean; index: number; stayed: boolean; prevX: number; prevZ: number; nextX: number; nextZ: number };
 export type World = ReturnType<typeof worldOf>;
 
 const inside = (s: Solid, x: number, z: number) => {
@@ -48,7 +48,7 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
     for (const leg of towerWalls(frame.beams ?? [])) put(legs, leg, leg.x0 - 2, leg.z0 - 2, leg.x3 + 2, leg.z3 + 2);
   }
   for (const [index, [width, ...l]] of decks.entries()) if (width >= 2) for (let i = 0; i + 5 < l.length; i += 3) {
-    const p = { ax: l[i] / 2, az: -l[i + 1] / 2, ay: l[i + 2] / 2, bx: l[i + 3] / 2, bz: -l[i + 4] / 2, by: l[i + 5] / 2, foot: walks.has(index), stayed: stayed.has(index), half: width / 2 + (walks.has(index) ? 0 : 0.8),
+    const p = { ax: l[i] / 2, az: -l[i + 1] / 2, ay: l[i + 2] / 2, bx: l[i + 3] / 2, bz: -l[i + 4] / 2, by: l[i + 5] / 2, foot: walks.has(index), index, stayed: stayed.has(index), half: width / 2 + (walks.has(index) ? 0 : 0.8),
       prevX: i ? l[i - 3] - l[i] : 0, prevZ: i ? l[i + 1] - l[i - 2] : 0,
       nextX: i + 8 < l.length ? l[i + 6] - l[i + 3] : 0, nextZ: i + 8 < l.length ? l[i + 4] - l[i + 7] : 0 };
     put(roads, p, Math.min(p.ax, p.bx) - p.half, Math.min(p.az, p.bz) - p.half, Math.max(p.ax, p.bx) + p.half, Math.max(p.az, p.bz) + p.half);
@@ -64,6 +64,7 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
       const top = topOf(x, z);
       if (top <= y + STEP) up = top;
     }
+    let bridgeIndex = -1, nearest = Infinity, walk = -Infinity;
     for (const r of at(roads, x, z)) {
       const dx = r.bx - r.ax, dz = r.bz - r.az, along = ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1);
       // A path meets the bank at the end of the slab. Extending it
@@ -78,9 +79,20 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
       // The steerable part stops at the barrier. A person can
       // still land on the outer walkway.
       const half = driving && r.stayed ? r.half - 2.75 : r.half;
-      if (high > up && high <= y + STEP && Math.hypot(r.ax + dx * t - x, r.az + dz * t - z) <= half) up = high;
+      if (high <= up || high > y + STEP) continue;
+      const distance = Math.hypot(r.ax + dx * t - x, r.az + dz * t - z);
+      if (distance > half) continue;
+      if (!r.foot) { up = high; continue; }
+      // The returns of a station stair can overlap at a tight bend.
+      // Follow the closest flight there, not the one overhead. The
+      // pieces of each deck are consecutive within their cell.
+      if (bridgeIndex !== r.index) {
+        up = Math.max(up, walk);
+        bridgeIndex = r.index; nearest = Infinity;
+      }
+      if (distance < nearest) { nearest = distance; walk = high; }
     }
-    return up;
+    return Math.max(up, walk);
   };
 
   const frameHit = (p: { x: number; y: number; z: number }, radius: number, tall: number) => {

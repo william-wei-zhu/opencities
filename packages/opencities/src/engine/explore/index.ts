@@ -52,7 +52,8 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   /** Buildings, and also trees, posts, courts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
     const a = things.push(p, radius, tall), field = streets.push?.(p, radius, tall, lastX, lastZ), b = walls.push(p, radius, tall, lastX, lastZ);
-    return a || field || b;
+    const train = city.trains?.push(p, radius, tall);
+    return a || field || b || Boolean(train);
   } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   const stride = (x: number, z: number) => {

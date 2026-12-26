@@ -8,6 +8,7 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
+import { railBed } from "./railway.mjs";
 import { levelCourts } from "./surfaces.mjs";
 import { SAO_PAULO_PHOTO } from "./sao-paulo.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
@@ -83,7 +84,7 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
 }
 
 /** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], ponds = [], courts = [], channels = [], peaks = [], say = () => {} } = {}) {
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], ponds = [], courts = [], railway, channels = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
@@ -95,6 +96,7 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   if (channels.length) up = spanChannels(up, across, half, channels, fields?.flat);
   if (ponds.length) up = levelWater(up, across, half, center, ponds, true, fields?.flat);
   if (lakes.length) up = levelWater(up, across, half, center, lakes);
+  if (railway) up = railBed(up, across, half, railway, fields?.flat);
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];

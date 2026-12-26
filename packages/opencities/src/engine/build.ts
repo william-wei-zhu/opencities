@@ -11,6 +11,7 @@ import type { Piece } from "./explore/roofs.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
 import { type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
+import type { Railway } from "./train-path.ts";
 import { buildFalls, type Fall } from "./falls.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
@@ -25,6 +26,8 @@ export type SceneData = {
   /** Real sections of some buildings, which take the place of their plain blocks. */
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
+  /** A pair of rail lines with island stations and a simulated service. */
+  railway?: Railway;
   /** Separate cycle tracks, in the same units as roads. Never used for car routes. */
   cycleways?: [width: number, ...line: number[]][];
   /** Paved paths (0), asphalt (1), earth (2), steps (3) and crossings (4). */
@@ -280,6 +283,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers, broadleaf: look.broadleaf, allTrees: look.allTrees }, scene, () => Array.from(standing, (s) => s.solid.geometry), { ...sun, uTime: time }, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
+  const trains = data.railway && (await import("./trains.ts")).railwayOf(data.railway, ground, scene, { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } });
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
   const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0, edge?: string) => {
@@ -617,6 +621,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
+      trains?.follow(eye);
       detail.follow(eye, target, distance, worn, Boolean(nearGround));
       hills?.follow?.(eye, target, distance);
       nearGround?.follow(target.x, target.z, distance);
@@ -648,6 +653,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     spots,
     country: Boolean(look.country),
+    trains,
     cycleways: data.cycleways,
     walks: data.walks,
     courts: data.courts,
@@ -690,6 +696,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Steps that build what doesn't belong to a square: open stadiums, and towers measured in a laser scan. */
     first(): (() => void)[] {
       return [
+        ...(trains?.first ?? []),
         ...(data.stadiums.some(isBowl) ? [() => void stand(() => buildingGeometry({ stadiums: data.stadiums, buildings: [] }, ground, () => 0, look.glass), {})] : []),
         ...(data.tapers || data.beams ? [() => void stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 })] : []),
       ];
@@ -780,6 +787,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     update(dt: number) {
       time.value += dt;
       drive(dt);
+      trains?.update(time.value);
     },
     dispose() {
       if (closed) return;
@@ -788,6 +796,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       for (const own of standing) takeDown(own);
       hidden.clear();
       for (const paint of skins.values()) paint.dispose();
+      trains?.dispose();
       detail.dispose();
       nearGround?.dispose();
       hills?.dispose();

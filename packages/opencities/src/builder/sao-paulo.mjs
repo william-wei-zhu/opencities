@@ -30,6 +30,120 @@ const local = (lat, lon) => {
   return [x * ca + y * sa, y * ca - x * sa];
 };
 
+// The two crossings over the tracks which the road solver used
+// to leave at ground level, and the elevated station entrances.
+// The Pinheiros transfer is within w393480116. Keep its drawn floor
+// instead of a second, disconnected path under it.
+// https://www.openstreetmap.org/way/320130376
+function stationLinks(map, p, h, ground, edits) {
+  const skip = new Set(), spans = [], posts = [];
+  const drawn = new Set(edits.map((e) => e.id));
+  if (drawn.has("w393480116")) skip.add(320130376);
+  const ways = new Map();
+  for (const w of [...map.ground, ...map.walks ?? []]) if (w.type === "way" && w.tags?.highway && w.geometry?.every(Boolean)) ways.set(w.id, w);
+  const way = (id) => {
+    const points = ways.get(Math.abs(id))?.geometry.map(p.to);
+    if (!points || points.length < 2 || points.some(([x, y]) => Math.abs(x) > h || Math.abs(y) > h)) return [];
+    return id < 0 ? points.reverse() : points;
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / 2;
+  const add = (deck, line, a, b, first) => {
+    let d = 0;
+    const steps = line.map((q, i) => (d += i ? dist(line[i - 1], q) : 0));
+    for (let i = first; i < line.length; i++) {
+      const y = a + (b - a) * (steps[i] / (d || 1));
+      deck.push(...line[i], Math.round(y * 200) / 100);
+    }
+  };
+  // The Cidade Universitária entrance, the student footbridge and the
+  // switchbacks to the bike path meet at two shared nodes. The
+  // automatic solver left the lower end of the ramp in the air.
+  // https://www.openstreetmap.org/way/163637473
+  // https://www.openstreetmap.org/way/340296380
+  // https://www.openstreetmap.org/way/150576587
+  const hall = way(163637473), via = way(974453258), students = way(228078144);
+  const steps = way(512334206), bridge = way(340296380), cycling = way(150576587);
+  const index = (line, point) => point ? line.findIndex((q) => dist(q, point) < 0.75) : -1;
+  const stairsAt = index(students, steps[0]), meet = index(bridge, students.at(-2)), turn = index(bridge, cycling[0]);
+  if (drawn.has("w163637467") && hall.length > 1 && via.length > 1 && stairsAt > 0 && meet > 0 &&
+      turn > meet && turn < bridge.length - 1 && steps.length > 1 && cycling.length > 1) {
+    const top = ground(hall[0]) + 8.5, level = ground(bridge[turn]) + 8.65;
+    const road = [2], ramp = [2], exit = [2.65], stair = [2.3];
+    add(road, bridge.slice(0, meet + 1), ground(bridge[0]) + 0.06, level, 0);
+    add(road, bridge.slice(meet, turn + 1), level, level, 1);
+    add(road, bridge.slice(turn), level, ground(bridge.at(-1)) + 0.05, 1);
+    add(ramp, cycling, level, ground(cycling.at(-1)) + 0.05, 0);
+    add(exit, [...hall, ...via.slice(1), ...students.slice(1, -1)], top, level, 0);
+    add(stair, steps, level, ground(steps.at(-1)) + 0.05, 0);
+    for (const deck of [road, ramp, exit, stair]) spans.push({ deck, color: "#9a8a7a" });
+    for (const id of [163637473, 974453258, 228078144, 340296380, 150576587, 417884771, 512334206, 1008093340, 1008093342, 1008093345]) skip.add(id);
+  }
+
+  // The bicycle link at Vila Olímpia clears the elevated exit
+  // lane of the Marginal as well as the railway. Keep both returns.
+  const run = way(-150576542), west = way(150576541), east = way(228075733);
+  if (run.length && west.length && east.length && dist(west.at(-1), run[0]) < 0.8 && dist(east[0], run.at(-1)) < 0.8) {
+    const deck = [2.3], high = ground(run.at(-1)) + 11;
+    add(deck, west, ground(west[0]) + 0.05, high - 2, 0);
+    add(deck, run, high - 2, high, 1);
+    add(deck, east, high, ground(east.at(-1)) + 0.05, 1);
+    spans.push({ deck, color: "#718285" });
+    for (const [at, y] of [[run[0], high - 2], [run.at(-1), high]]) posts.push([...at, Math.round((y + 1) * 200) / 100, 0, 2.3]);
+    for (const id of [150576542, 150576541, 228075733]) skip.add(id);
+  }
+
+  // Upper floor to street. The station drawings carry on from
+  // these paths down to the island. A negative id reverses a way.
+  for (const [building, id, steps] of [
+    ["w163506056", -163506060, -228075441],
+    ["w163510299", 975825545, 228075640],
+    ["w163510296", 974106487, -228075926],
+    ["w163514666", 967742170, 228077209],
+    ["w1408876511", 163514670, 228077550],
+  ]) {
+    if (!drawn.has(building)) continue;
+    const link = way(id), stairs = way(steps);
+    if (id === 967742170) link.push(...way(967742169).slice(1));
+    if (id === -163506060) link.splice(0, 2);
+    if (!link.length || !stairs.length || dist(link.at(-1), stairs[0]) > 0.8) continue;
+    const deck = [3.6], high = ground(link[0]) + 8.5, street = ground(stairs.at(-1)) + 0.05;
+    const end = id === 974106487 ? street + 6.4 : high;
+    if (id === 974106487) {
+      // The same raised motorway exit crosses this entrance too.
+      const mid = link[0].map((x, i) => (x + link.at(-1)[i]) / 2);
+      add(deck, [link[0], mid, link.at(-1)], high, end, 0);
+      deck[6] = Math.round((high + 5.35) * 200) / 100;
+    } else add(deck, link, high, end, 0);
+    add(deck, stairs, end, street, 1);
+    spans.push({ deck, color: "#858783" });
+    posts.push([...stairs[0], Math.round((end + 1) * 200) / 100, 0, 3.6]);
+    skip.add(Math.abs(steps));
+    skip.add(Math.abs(id));
+  }
+  return { skip, spans, posts };
+}
+
+// The two station nodes with a building only at the entrance have
+// separate platform ways. Leave a gap for their elevated halls.
+// https://www.openstreetmap.org/way/228076142
+// https://www.openstreetmap.org/way/228078251
+// https://commons.wikimedia.org/wiki/Category:Vila_Ol%C3%ADmpia_train_station
+// https://commons.wikimedia.org/wiki/Category:Cidade_Universit%C3%A1ria_train_station
+export const esmeralda = {
+  name: "Linha 9 - Esmeralda", links: stationLinks,
+  // The entrance is not necessarily in the middle of the island.
+  // Project the ends of the long station roofs onto each running line.
+  // https://www.openstreetmap.org/way/163506056
+  // https://www.openstreetmap.org/way/163514666
+  // https://www.openstreetmap.org/way/1408876511
+  // https://www.openstreetmap.org/way/163514663
+  offsets: { 4143521761: 29, 4128458354: 11, 4143233251: -13, 4143229056: -10 },
+  shades: {
+    4143521770: { from: -25, to: 1, post: "#c5c2b5", solar: true },
+    4143229055: { from: -15, to: 6, post: "#999491" },
+  },
+};
+
 // The western light well looks like a small house from the air. Both the
 // skylights and the planted banks are part of the terrace drawing.
 // The low hedges and clipped trees of the formal garden have their own

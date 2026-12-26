@@ -1,10 +1,13 @@
 // How much graphics memory a place's shapes take. It builds them the way the viewer does, so it needs no browser.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Scene } from "three";
+import { railwayOf } from "./engine/trains.ts";
 import { buildingGeometry } from "./engine/build.ts";
 import { compact } from "./engine/corners.ts";
 import { applyEdits } from "./engine/data.ts";
 import { decksOf, groundOf } from "./engine/hills.ts";
+import { landmarkGeometry } from "./engine/landmarks.ts";
 import { modelGeometry } from "./engine/models.ts";
 import { partGeometry } from "./engine/parts.ts";
 import { cut } from "./engine/squares.ts";
@@ -19,7 +22,18 @@ export function weightOf(data, center, look, stream = false) {
   const ground = groundOf(data.hills), known = () => 0, { base, spots, rows } = cut(data, center, look.tiles, known, stream);
   let bytes = 0;
   const add = (g) => { compact(g); for (const a of [g.index, ...Object.values(g.attributes)]) bytes += a.array.byteLength; };
-  const roads = decksOf(base.decks ?? [], look.road, base.deckColors, { ground, banks: base.banks ?? (base.posts && []), posts: base.posts, footbridges: base.footbridges });
+  const roads = decksOf(base.decks ?? [], look.road, base.deckColors, { ground, banks: base.banks ?? (base.posts && []), posts: base.posts, footbridges: base.footbridges, stayed: base.stayed });
+  if (base.tapers || base.beams) add(landmarkGeometry(base.tapers ?? [], base.beams ?? [], ground));
+  if (base.railway) {
+    const scene = new Scene();
+    const trains = railwayOf(base.railway, ground, scene, { defines: {}, uniforms: {} });
+    for (const step of trains.first) step();
+    for (const mesh of scene.children) {
+      const { index, attributes } = mesh.geometry;
+      for (const a of [index, ...Object.values(attributes), mesh.instanceMatrix]) if (a) bytes += a.array.byteLength;
+    }
+    trains.dispose();
+  }
   for (const { key, d = [], o = [] } of spots) {
     const { b, p, t, m = [] } = rows.get(key);
     if (b.length) add(buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...row]) => row) }, ground, known, look.glass, b.map(([n]) => n), stream));
