@@ -41,6 +41,14 @@ export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
 
+/** Woods the map lacks at a place, with their credit, or null. `ground` keeps them off bare rock, steeper than about 60 degrees. */
+export async function cityWoods(center, box, say, ground) {
+  const city = cityAt(center), D = 15 / METERS;
+  if (!city?.woods) return null;
+  const wall = ground ? (lat, lon) => Math.hypot(ground(lat + D, lon) - ground(lat - D, lon), ground(lat, lon + D) - ground(lat, lon - D)) > 52 : undefined;
+  return { ways: await city.woods(box, say, wall), source: city.woodsSource };
+}
+
 /** Whom to credit for the bare ground, where that isn't already the source of the building heights. */
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
 /** Whether that ground covers the whole map, so the world's heights are used only beyond it. */
