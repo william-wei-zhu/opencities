@@ -92,7 +92,98 @@ function altino(height) {
   return k.sections;
 }
 
-const builders = { w191607149: altino };
+/** Move each wall of a clockwise plan out by d. The corner goes where the two
+ * offset lines meet. Use on buildings with fairly square corners. */
+function walls(ring) {
+  const normals = ring.map(([x, n], i) => {
+    const [u, v] = ring[(i + 1) % ring.length], l = Math.hypot(u - x, v - n);
+    return [(n - v) / l, (u - x) / l];
+  });
+  const offset = (d) => ring.map(([x, n], i) => {
+    const [a, b] = normals[i], [u, v] = normals.at(i - 1);
+    const t = d / (1 + a * u + b * v);
+    return [x + (a + u) * t, n + (b + v) * t];
+  });
+  return { normals, offset };
+}
+
+/** Edifício Martinelli. sampa.world's granite plinth, pink wings, false mansard
+ * and stepped penthouse, on the mapped outline facing Avenida São João. */
+function martinelli(height) {
+  const angle = -30.4, k = plan([-23.5455261, -46.6352446], angle);
+  const pink = "#c69c8f", trim = "#d3b8aa", stone = "#d8c6b7", slate = "#666b6b", granite = "#937d72";
+  const tower = [[-22.93, 15.88], [-23.08, 10.06], [-14.66, 9.82], [-14.51, 15.86], [-4.51, 15.85],
+    [-4.67, 10.01], [3.91, 9.76], [4.06, 15.84], [13.78, 15.83], [13.62, 9.5], [22, 9.26], [22.16, 15.83],
+    [33, 15.82], [34.97, 13.51], [36.5, -14.26], [22.27, -14.71], [22.2, -6.33], [14.14, -6.34],
+    [14.2, -14.96], [4, -15.29], [3.95, -6.62], [-4.17, -6.62], [-4.09, -15.55], [-14.55, -15.88],
+    [-14.62, -3.72], [-35.33, -3.75], [-36.5, 13.17], [-33.74, 15.88]];
+  const foot = tower.slice(12), { normals, offset } = walls(tower);
+  k.part(foot, 0, 6.84, "#76695e", "glass");
+  k.part(foot, 6.84, 20.94, granite, "separate");
+  for (let i = -10; i <= 10; i++) k.box(i * 3.12 - 0.37, 15.9, 0.61, 0.52, 0, 16.2, "#ad9381");
+  for (const [y, h, d] of [[6.73, 0.31, 0.23], [16.1, 0.34, 0.31], [20.38, 0.72, 0.68]]) {
+    k.part(walls(foot).offset(d), y, y + h, "#b39c88");
+  }
+  k.part(tower, 20.94, 71.5, pink, "separate");
+  k.part(tower, 71.5, 80.6, "#d7b298", "separate");
+  for (const [y, h, d] of [[54.07, 0.35, 0.31], [57.41, 0.43, 0.42], [67.2, 0.46, 0.39], [71.12, 0.77, 0.75], [79.42, 1.19, 0.62]]) {
+    k.part(offset(d), y, y + h, trim);
+  }
+
+  // A strip of slate on each edge, sloping up to a level terrace.
+  const roof = offset(-1.03), terrace = 87.2;
+  k.part(roof, 80.52, terrace, slate, "none", "#a69885");
+  for (const [i, [x, n]] of normals.entries()) {
+    const j = (i + 1) % tower.length;
+    const slopeToward = (Math.atan2(x, n) * 180 / PI - angle + 360) % 360;
+    k.part([tower[i], tower[j], roof[j], roof[i]], 80.41, 86.98, slate, "none", slate, { roof: "slope", slopeToward: two(slopeToward), roofHeight: 6.46 });
+  }
+  k.part(offset(-0.72), 86.75, 87.32, "#af9a8a", "none", "#aa9582");
+  const dormer = (x, n, turn) => {
+    const [a, b] = normals[turn], tab = (d, w, h, low, high, color) => {
+      k.part([[-w, -h], [w, -h], [w, h], [-w, h]].map(([u, v]) => [x + b * u + (v + d) * a, n - a * u + (v + d) * b]), low, high, color);
+    };
+    tab(-0.27, 0.83, 0.57, 80.46, 83.52, stone);
+    tab(0.27, 0.54, 0.12, 80.8, 83.08, "#51565b");
+  };
+  for (const i of [13, 14, 18, 22, 25]) {
+    const [x, n] = tower[i], [a, b] = tower[i + 1];
+    const count = Math.round(Math.hypot(x - a, n - b) / 3.13);
+    for (let j = 0; j < count; j++) {
+      const t = (j + 0.5) / count;
+      dormer(x + (a - x) * t, n + (b - n) * t, i);
+    }
+  }
+  for (const x of [-28.28, -9.53, 8.92, 27.54]) {
+    const w = Math.abs(x) > 20 ? 10.74 : 9.74;
+    for (const side of [-1, 1]) {
+      const col = x + side * (w / 2 - 0.21);
+      k.box(col, 15.85, 0.56, 0.47, 21.04, 79.81, trim);
+      k.box(col - side * 0.53, 14.91, 0.58, 0.59, 86.92, 89.95, stone, "none", granite, { roof: "pointed", roofHeight: 1.88 });
+    }
+    for (const dx of [-3.09, 0, 3.09]) dormer(x + dx, 15.85, 3);
+  }
+
+  // End pavilions, the owner's house and its raised middle. The west pavilion
+  // sits on the shorter wing on Rua Líbero Badaró.
+  for (const [x, n, w, d] of [[-28.1, 5.78, 6.3, 9.0], [28, 0.28, 7.6, 15.4]]) {
+    k.box(x, n, w, d, terrace, 89.92, "#c9b3a1", "separate");
+    k.box(x, n, w + 0.49, d + 0.49, 89.91, 90.38, "#958c85");
+  }
+  const x = 0.53, n = -0.21;
+  k.box(x, n, 29.2, 10.18, terrace, 93.62, "#d6c1ae", "separate");
+  k.box(x, n, 30.01, 10.97, 93.54, 94.11, "#b7ab9b");
+  k.box(x, n, 13.36, 8.17, 94, 96.61, "#c7af9f");
+  k.box(x, n, 8.93, 6.89, 96.5, 102.07, "#cab39e", "separate");
+  k.box(x, n, 9.57, 7.5, 101.93, 102.66, "#b6a395");
+  k.box(x, n, 7.7, 6.15, 102.58, 103.35, "#d0b8a6");
+  for (const dx of [-3.65, 3.65]) for (const dn of [-3, 3]) {
+    k.box(x + dx, n + dn, 0.68, 0.65, 102.62, height, trim, "none", "#b8a898", { roof: "pointed", roofHeight: 2.02 });
+  }
+  return k.sections;
+}
+
+const builders = { w191607149: altino, w191607150: martinelli };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
