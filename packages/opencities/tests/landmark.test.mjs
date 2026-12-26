@@ -47,6 +47,23 @@ test("one command puts a model on the map, light far away and detailed up close"
   await addLandmark(folder, glb, { ...about, turn: 90 });
   assert.equal(JSON.parse(readFileSync(join(folder, "scene.json"))).models.length, 1);
 });
+test("a garden keeps its paths up close and only its off-center fountain for collisions", async () => {
+  const folder = town(), glb = join(folder, "garden.glb"), far = join(folder, "fountain.glb");
+  writeFileSync(glb, await boxGlb());
+  writeFileSync(far, await boxGlb({ nodes: [{ mesh: 0, translation: [6, 0, 0], scale: [0.2, 0.2, 0.2] }] }));
+  const options = { ...about, turn: 90, scale: 2 };
+  await addLandmark(folder, glb, options);
+  const near = () => readFileSync(join(folder, "near/example-tower.bin")), full = near();
+  await addLandmark(folder, glb, { ...options, far });
+  assert.deepEqual(near(), full, "the close-up model is unchanged");
+  const { corners } = JSON.parse(readFileSync(join(folder, "models/example-tower.json")));
+  const axis = (j) => { let v = 0; return corners.filter((_, i) => i % 3 === j).map((d) => v += d); };
+  assert.equal(Math.max(...axis(1)), 120, "the fountain is scaled, in decimeters");
+  assert.equal(Math.max(...axis(2)), -80, "the fountain stays south of center after turning");
+  assert.equal(Math.min(...axis(2)), -160);
+  writeFileSync(glb, await boxGlb({ nodes: [{ mesh: 0, scale: [35, 1, 1] }] }));
+  await assert.rejects(addLandmark(folder, glb, { ...options, far }), /500 m/);
+});
 test("a model never hides behind a building someone already shaped", async () => {
   const folder = town(), glb = join(folder, "tower.glb");
   writeFileSync(glb, await boxGlb());
