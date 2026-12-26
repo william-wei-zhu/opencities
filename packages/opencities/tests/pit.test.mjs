@@ -40,3 +40,9 @@ test("a pit needs a name, corners on the map and a floor with heights", () => {
   assert.equal(checkPits([{ ...good, floor: [[[52, 21], [52, 21.001], [52.001, 21]]] }], at).length, 1);
   assert.equal(checkPits(Array.from({ length: 33 }, () => good), at).length, 1);
 });
+test("two pieces that share a side at the same heights have no wall between them", () => {
+  // The side that they share runs into the wall in the south at a sharp angle, so a look beside its end would find the street.
+  const sharp = [{ edge: [[0, 0], [60, 0], [60, 20], [0, 20]], floor: [[[0, 0, 36], [60, 0, 36], [60, 0.5, 36]], [[0, 0, 36], [60, 0.5, 36], [60, 20, 36], [0, 20, 36]]] }];
+  const { position, normal } = pitWalls(sharp, street, (ring) => ring.slice(2).map((_, i) => [0, i + 1, i + 2]));
+  for (let i = 0; i < position.length; i += 3) if (normal[i + 1] === 0) assert.ok([0, 60].includes(position[i]) || [0, 20].includes(position[i + 2]), `a wall inside at ${position.slice(i, i + 3)}`);
+});

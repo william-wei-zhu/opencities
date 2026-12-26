@@ -1,0 +1,3 @@
+{"id":"w852779742","name":"Żuraw mandżurski","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/852779742","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.25698969,21.02463157],[52.25701499,21.02469743],[52.25710347,21.02460623],[52.25710015,21.02459772],[52.25712601,21.02457102],[52.25710395,21.02451383],[52.2570766,21.02454189]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

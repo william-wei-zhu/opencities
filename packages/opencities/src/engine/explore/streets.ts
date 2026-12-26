@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { pairs } from "../facades.ts";
 import type { Ground } from "../hills.ts";
+import { inPit, type Pit } from "../pit.ts";
 import { streetFragment, streetVertex } from "../shaders.ts";
 
 type Road = [width: number, ...line: number[]];
@@ -9,7 +10,8 @@ export type Skin = { defines: Record<string, number>; uniforms: Record<string, T
 const REACH = 280, AGAIN = 70, STEP = 3;
 
 /** Real streets around a person: asphalt, sidewalks, lines and crossings. The map alone has only a picture of the ground. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, country = false) {
+export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, country = false, pits: Pit[] = []) {
+  const cut = inPit(pits);
   // Where three or more arms meet is a crossing. A street that only changes its name isn't.
   const arms = new Map<string, { n: number; half: number }>(), key = (x: number, y: number) => `${x},${y}`;
   for (const [w, ...l] of roads) for (let i = 0; i < l.length; i += 2) {
@@ -54,7 +56,9 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
           if (Math.hypot(p.x - cx, -p.y - cz) > REACH + 20) { before = -1; continue; }
           const free = meets.reduce((m, [j, h]) => Math.min(m, Math.abs(at - j) - h), 99), start = into.position.length / 3;
           for (let k = 0; k <= across; k++) { const u = (k / across) * 2 - 1, x = p.x + side.x * half * u, z = -(p.y + side.y * half * u); into.position.push(x, ground(x, z) + 0.03, z); into.road.push(u * half, free, w / 2, at); }
-          if (before >= 0) for (let k = 0; k < across; k++) into.index.push(before + k, before + k + 1, start + k, start + k, before + k + 1, start + k + 1);
+          // A street isn't draped down the walls of a pit, whose own floor is drawn.
+          const open = (...corners: number[]) => !pits.length || !corners.some((c) => cut(into.position[c * 3], into.position[c * 3 + 2]));
+          if (before >= 0) for (let k = 0; k < across; k++) if (open(before + k, before + k + 1, start + k, start + k + 1)) into.index.push(before + k, before + k + 1, start + k, start + k, before + k + 1, start + k + 1);
           before = start;
         }
       };
