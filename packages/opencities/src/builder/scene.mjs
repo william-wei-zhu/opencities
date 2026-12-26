@@ -4,7 +4,7 @@ import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 // What only some cities ask for is looked up here, so a new option never touches the long lines below.
-import { arcadesIn, raisesRails } from "./records.mjs";
+import { arcadesIn, mostTreesIn, raisesRails } from "./records.mjs";
 import { RAILS, railsIn } from "./roads.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { sinkSea } from "./ground.mjs";
@@ -27,6 +27,8 @@ const BOAT = /^(boat|houseboat|ship)$/;
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 /** The most buildings a map draws. Past this, the smallest ones far from the center are left out. */
 export const MOST = 26000;
+/** The most trees taken from the map or a city's list, unless the city's own file has `mostTrees`. */
+const MAPPED = 40000;
 /** The most trees added from the photo. */
 const CANOPY = 60000;
 /** Past this many times more buildings than can be drawn, leaving some out would empty whole districts, so small houses are joined into blocks instead. */
@@ -161,6 +163,9 @@ export function includeCompleted(map, ids) {
     delete b.tags.construction;
   }
 }
+
+/** Meters from the ground to the top of a mapped tree. Few have a height on the map, so the rest get a usual one for a street. */
+export const treeHeight = (e) => Math.min(30, Math.max(3, number(e.tags.height) ?? 6 + 5 * roll(e.id, 2)));
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
 export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
@@ -352,7 +357,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     if (e.type === "node") {
       const at = p.to(e);
       if (Math.max(...at.map(Math.abs)) > h) continue;
-      if (t.natural === "tree") mappedTrees.push([...at, Math.min(30, Math.max(3, number(t.height) ?? 6 + 5 * roll(e.id, 2))), shapeFrom(t)]);
+      if (t.natural === "tree") mappedTrees.push([...at, treeHeight(e), shapeFrom(t)]);
       else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
     } else if (t.natural === "coastline") continue;
     else if (t.natural === "water" || t.water === "reflecting_pool") { if (t.intermittent !== "yes") { put(water, e, 60); for (const r of holes(e)) { const c = clip(tidy(r) ?? [], h); if (c && area(c) > 300) islands.push(c); } } }
@@ -418,7 +423,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // The city's list and the map often hold the same tree.
   if (planted.length) { const seen = new Set(); for (let i = mappedTrees.length - 1; i >= 0; i--) { const k = spot(mappedTrees[i][0], mappedTrees[i][1]); if (i < fromMap && seen.has(k)) mappedTrees.splice(i, 1); else seen.add(k); } }
   if (planted.length) mappedTrees.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-  const trees = (craggy && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, 40000);
+  const trees = (craggy && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, mostTreesIn(center) ?? MAPPED);
   for (const [x, y] of trees) taken.add(spot(x, y));
   const spread = (rings, apart, tall, room) => {
     const total = rings.reduce((s, r) => s + area(r), 0), step = Math.max(apart, Math.sqrt(total / Math.max(1, room))) * 2;

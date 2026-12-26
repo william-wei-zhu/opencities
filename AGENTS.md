@@ -86,6 +86,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
 | `places/<country>/<place>/about.json` | What the building panel says besides `facts.json`: addresses, opening hours, websites and official records from OpenStreetMap and Wikidata. Made by a command. See "What a building's page says" |
 | `places/<country>/<place>/sights.json` | The pages of a park's named peaks and waterfalls, by OpenStreetMap node such as `n6256710614`. Made by a command. To correct one, fix it on OpenStreetMap or Wikidata and run the command again |
+| `places/<country>/<place>/rails.json` | Tracks, platforms and trains with their timetable. Made by a script, so far only for Warsaw. See "Tracks and trains" |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/engine/explore` | Walking, driving and hovering around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
 | `packages/opencities/src/engine/explore/rides`, `explore/gear` | What people can ride and fly with while roaming, besides the car and the jetpack. `explore/kit.ts` lists the choices, and how many people fit on each: everything that can be chosen takes someone along |
@@ -221,9 +222,20 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
 - `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone`, `bands`, or `lit`, which glows after dark), then three corner numbers for each triangle.
+- `open` is true when people can walk in among its parts, such as a portal with the road in front of it. Otherwise its highest point over a spot stops them, even a wire.
 - A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it. If you measured the road, add `along`: its middle line from one side to the other, as `[lat, lon, height]` in meters above the map's zero. `npm run roads` and `npm run new` then lay the map's road on those heights, and leave out the map's own posts between the two `ends`, where the model has piers. The line may go on past the ends, over an approach that you measured too. Run `npm run roads` after adding it. Heights must be within 200 m of the map's lowest ground.
 - `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `SOURCES.md` in the place's folder.
 - `near` is true when the model has a detailed version. One light model can be at most 600 KB.
+
+## Tracks and trains
+
+A place with a `rails.json` has tracks with their beds, slopes, bridges, wires and platforms, and trains that run on them. The viewer loads the file and `engine/rails.ts` only after the first view is up, so they don't slow the opening down. A place without the file loads neither.
+
+- `places/pl/warsaw` is the example. `site/scripts/art/warsaw-rails.mjs` makes its file from OpenStreetMap's tracks and the survey office's ground heights. What it can't read from a map is in `warsaw-rails.json` beside it: where the stations are, what the trains look like, and which stations each route calls at.
+- `Rails` in `engine/rails.ts` describes the format, and `npm run check` tests it.
+- Run the script again after the map's ground changes. With `--cut` it digs the cuttings into the ground first. Do that once, on a freshly built map, then run it without `--cut`, and then run the scripts of landmarks that stand beside the cuttings.
+- Trains stop at their stations and slow down for them. The timetable repeats every `period` seconds, and the script picks starting times at which no two trains meet on one track.
+- `trains()` on the running city lists the trains and where they are. `trains(90)` sets the timetable to its 90th second, so a film can show the same trains in every take.
 
 ## Add a business
 

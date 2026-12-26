@@ -1,0 +1,49 @@
+{
+  "id": "w196700814",
+  "name": "Teatr WARSawy",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 14.5,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/196700814",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/"
+  ],
+  "notes": "The walls have the map's usual windows, and the plaster color is estimated. Roof planes come from the survey office's LoD2 model, chimneys and heights from its laser grid, and the plan from OpenStreetMap. Windows, ornament and colors are estimated from photos, and walls that face the yard have typical windows.",
+  "sections": [
+    {"outline": [[52.2523319, 21.0083612], [52.2523335, 21.0083655], [52.2523991, 21.0083224], [52.2524556, 21.0085561], [52.2523955, 21.0085957], [52.2523387, 21.008366], [52.2523339, 21.0083692]], "top": 4.77, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521372, 21.0085362], [52.2522976, 21.0084281], [52.252272, 21.0085373], [52.2522028, 21.008584]], "top": 12.96, "roof": "slope", "roofHeight": 1.25, "slopeToward": 248, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521757, 21.0086878], [52.2522027, 21.0085841], [52.2522721, 21.0085373], [52.2523361, 21.0085797]], "top": 12.96, "roof": "slope", "roofHeight": 1.25, "slopeToward": 68, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2523179, 21.0083438], [52.2523267, 21.008338], [52.2523338, 21.0083691], [52.252339, 21.008366], [52.2523957, 21.0085955], [52.2523898, 21.0085994], [52.2523958, 21.0086236], [52.252393, 21.0086254], [52.252391, 21.0086176], [52.2523767, 21.0086133], [52.2523125, 21.0083712], [52.2523243, 21.0083437], [52.2523154, 21.0083495]], "top": 9.41, "roof": "slope", "roofHeight": 4.57, "slopeToward": 337, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521654, 21.0087266], [52.2523585, 21.0085964], [52.2523768, 21.0086133], [52.2521566, 21.0087588]], "top": 10.18, "roof": "slope", "roofHeight": 1.03, "slopeToward": 68, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521757, 21.008688], [52.2523361, 21.0085798], [52.2523584, 21.0085963], [52.2521655, 21.0087264]], "top": 10.63, "roof": "slope", "roofHeight": 0.47, "slopeToward": 68, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2523929, 21.0086255], [52.2521497, 21.0087856], [52.2521495, 21.0087849], [52.2521566, 21.0087589], [52.2523768, 21.0086134], [52.2523909, 21.0086175]], "top": 9.21, "roof": "slope", "roofHeight": 3.53, "slopeToward": 68, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.252308, 21.0083942], [52.2522977, 21.0084279], [52.2521371, 21.0085361], [52.2521138, 21.0085229]], "top": 10.64, "roof": "slope", "roofHeight": 0.52, "slopeToward": 248, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2520941, 21.008509], [52.2523126, 21.0083712], [52.2523127, 21.0083714], [52.252308, 21.0083941], [52.2521137, 21.0085229]], "top": 10.16, "roof": "slope", "roofHeight": 0.95, "slopeToward": 248, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521373, 21.0085364], [52.2522027, 21.008584], [52.2521757, 21.0086876]], "top": 12.96, "roof": "slope", "roofHeight": 1.25, "slopeToward": 157, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.252336, 21.0085795], [52.2522721, 21.0085372], [52.2522977, 21.0084283]], "top": 12.96, "roof": "slope", "roofHeight": 1.25, "slopeToward": 338, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2520802, 21.008504], [52.2520794, 21.0085007], [52.2523179, 21.0083438], [52.2523155, 21.0083493], [52.2523245, 21.0083437], [52.2523127, 21.0083713], [52.2520941, 21.0085092], [52.2520832, 21.0085022]], "top": 9.41, "roof": "slope", "roofHeight": 3.76, "slopeToward": 249, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521654, 21.0087265], [52.2521566, 21.0087586], [52.2520942, 21.0085092], [52.2521138, 21.0085231]], "top": 10.17, "roof": "slope", "roofHeight": 0.97, "slopeToward": 158, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521371, 21.0085363], [52.2521756, 21.0086878], [52.2521654, 21.0087263], [52.2521139, 21.0085232]], "top": 10.63, "roof": "slope", "roofHeight": 0.47, "slopeToward": 158, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2520802, 21.0085041], [52.2520833, 21.0085023], [52.2520941, 21.0085091], [52.2521565, 21.0087587], [52.2521495, 21.0087847]], "top": 9.21, "roof": "slope", "roofHeight": 3.2, "slopeToward": 158, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2523585, 21.0085962], [52.2523361, 21.0085796], [52.2522977, 21.0084281], [52.252308, 21.0083944]], "top": 10.63, "roof": "slope", "roofHeight": 0.52, "slopeToward": 337, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2523081, 21.0083943], [52.2523127, 21.0083716], [52.2523767, 21.0086129], [52.2523586, 21.0085963]], "top": 10.16, "roof": "slope", "roofHeight": 0.98, "slopeToward": 338, "windows": "separate", "wall": "#b98672", "roofColor": "#96503c"},
+    {"outline": [[52.2521389, 21.008725], [52.2521544, 21.0087166], [52.2521654, 21.0087705], [52.2521503, 21.0087787], [52.2521475, 21.0087674]], "base": 6.16, "top": 13.88, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2521379, 21.0087242], [52.2521549, 21.008715], [52.2521664, 21.0087713], [52.2521499, 21.0087803], [52.2521468, 21.0087679]], "base": 13.7, "top": 13.88, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2523419, 21.0084324], [52.2523291, 21.0084393], [52.252315, 21.00837], [52.2523277, 21.0083631]], "base": 6.17, "top": 9.53, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2523429, 21.0084332], [52.2523286, 21.008441], [52.2523139, 21.0083692], [52.2523282, 21.0083614]], "base": 9.35, "top": 9.53, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2522276, 21.0086512], [52.2522314, 21.0086669], [52.2521792, 21.008701], [52.2521754, 21.0086853]], "base": 9.99, "top": 12.01, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.252228, 21.0086494], [52.2522325, 21.0086676], [52.2521788, 21.0087027], [52.2521743, 21.0086845]], "base": 11.83, "top": 12.01, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2524033, 21.0083947], [52.2523893, 21.0083372], [52.2523989, 21.008331], [52.2524128, 21.0083885]], "base": 4.38, "top": 14.43, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2524029, 21.0083964], [52.2523882, 21.0083365], [52.2523993, 21.0083293], [52.2524138, 21.0083892]], "base": 14.25, "top": 14.43, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2524518, 21.0085508], [52.252443, 21.0085565], [52.2524305, 21.0085054], [52.2524393, 21.0084996]], "base": 4.32, "top": 14.47, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2524529, 21.0085515], [52.2524425, 21.0085582], [52.2524294, 21.0085047], [52.2524398, 21.0084979]], "base": 14.29, "top": 14.47, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"},
+    {"outline": [[52.2522547, 21.0086309], [52.2522582, 21.0086425], [52.2522332, 21.0086629], [52.2522297, 21.0086514]], "base": 10.03, "top": 11.99, "windows": "none", "wall": "#e4ded2", "roofColor": "#b6b2a8"},
+    {"outline": [[52.2522551, 21.0086292], [52.2522593, 21.0086431], [52.2522329, 21.0086647], [52.2522286, 21.0086508]], "base": 11.81, "top": 11.99, "windows": "none", "wall": "#c9c3b9", "roofColor": "#c9c3b9"}
+  ]
+}

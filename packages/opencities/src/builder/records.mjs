@@ -29,6 +29,9 @@ export const raisesRails = (center) => Boolean(cityAt(center)?.rails);
 /** The streets whose shops stand back under the floors above them. */
 export const arcadesIn = (center) => cityAt(center)?.arcades ?? [];
 
+/** How many mapped trees are drawn, where that is more than usual. */
+export const mostTreesIn = (center) => cityAt(center)?.mostTrees;
+
 /** The satellite picture that shows how green a city without open aerial photos is, or undefined. */
 export const greeneryIn = (center) => cityAt(center)?.greenery;
 
