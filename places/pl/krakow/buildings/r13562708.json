@@ -1,0 +1,24 @@
+{
+  "id": "r13562708",
+  "name": "Barbican",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 18.7,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/13562708",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:2015_Krak%C3%B3w,_Barbakan_02.jpg",
+    "https://commons.wikimedia.org/wiki/File:20180114_Barbakan_w_Krakowie_0125_DxO.jpg",
+    "https://commons.wikimedia.org/wiki/File:Barbacana_de_Crac%C3%B2via_-_Sud.jpg",
+    "https://commons.wikimedia.org/wiki/File:2025,_Krak%C3%B3w,_Barbakan,_Planty_(1).jpg",
+    "https://commons.wikimedia.org/wiki/File:2025,_Krak%C3%B3w,_Barbakan,_Planty_(8).jpg",
+    "https://commons.wikimedia.org/wiki/File:Barbakan-Wn%C4%99trze-POL,_Krak%C3%B3w.jpg",
+    "https://commons.wikimedia.org/wiki/File:Barbakan-WidokWn%C4%99trzaWStron%C4%99Szyi-POL,_Krak%C3%B3w.jpg"
+  ],
+  "notes": "The shape is the 3D model in models/barbican.json, drawn by site/scripts/art/barbican.mjs. The plan, roofs and turrets are measured in the survey office's laser surface model, and the height is its highest point, on a spire, above the court. The balls and flags reach about 2 to 3 m higher, estimated from photos. Loopholes, corbels and gates were measured in photos. The map has no moat here, so the model stands half a meter lower than in the laser data."
+}

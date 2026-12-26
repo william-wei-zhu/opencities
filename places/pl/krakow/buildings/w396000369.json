@@ -1,0 +1,22 @@
+{
+  "id": "w396000369",
+  "name": "Sigismund Tower",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 59,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/396000369",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:Krakow_-_Wawel_Cathedral_from_balloon_-_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krakau-Wawel-22-Kathedrale-Tuerme-2014-gje.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krakow_katedra_elew_pn.jpg",
+    "https://commons.wikimedia.org/wiki/File:Wawel_Cathedral,_Krak%C3%B3w,_Poland,_2019.jpg"
+  ],
+  "notes": "The shape is the 3D model in models/sigismund-tower.json, drawn by site/scripts/art/wawel-cathedral.mjs, with the treasury beside the tower. Widths and roofs follow the survey office's LoD2 model, and the top its laser grid. The stages of the helmet and the windows are estimated from photos."
+}

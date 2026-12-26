@@ -1,0 +1,24 @@
+{
+  "id": "w26195267",
+  "name": "St. Mary's Basilica",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 81,
+      "source": "https://krakow.pl/turystyka/1699,artykul,wieza-mariacka.html",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/26195267",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:Ko%C5%9Bci%C3%B3%C5%82Mariacki-WidokZWie%C5%BCyRatuszowej-POL,_Krak%C3%B3w.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krakow_2024_035_St_Mary_Basilica_-_Top_North_Tower.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krakow_2024_036_St_Mary_Basilica_-_Top_South_Tower.jpg",
+    "https://commons.wikimedia.org/wiki/File:Bazylika_Mariacka_w_Krakowie_07.jpg",
+    "https://commons.wikimedia.org/wiki/File:Ko%C5%9Bci%C3%B3%C5%82_Mariacki_(7822098178).jpg",
+    "https://commons.wikimedia.org/wiki/File:Saint_Mary_Basilica_in_Krak%C3%B3w,_Poland,_September_2019.jpg"
+  ],
+  "notes": "The shape is the 3D model in models/st-mary-s-basilica.json, drawn by site/scripts/art/st-mary.mjs. The city gives 81 m for the taller tower. The laser and photos put its flag about 80.5 m above the square."
+}
