@@ -19,6 +19,10 @@
     "ru": {
       "name": "Кхонкэн",
       "region": "Кхонкэн"
+    },
+    "th": {
+      "name": "ขอนแก่น",
+      "region": "จังหวัดขอนแก่น"
     }
   },
   "kind": "city",
@@ -115,10 +119,10 @@
     "rise": -0.25
   },
   "landmarks": [
-    {"id":"w1559845274","name":"Phra Mahathat Kaen Nakhon","names":{"de":"Phra Mahathat Kaen Nakhon"}},
-    {"id":"w1365254582","name":"Khon Kaen City Gate"},
-    {"id":"w106646063","name":"Khon Kaen City Pillar Shrine"},
-    {"id":"w186928606","name":"Khon Kaen National Museum","wikidata":"Q15959888","names":{"ar":"متحف خون كاين الوطني"}},
-    {"id":"w108766824","name":"Wat Thung Setthi","wikidata":"Q37925696","names":{"de":"Wat Thung Setthi"}}
+    {"id":"w1559845274","name":"Phra Mahathat Kaen Nakhon","names":{"de":"Phra Mahathat Kaen Nakhon","th":"พระมหาธาตุแก่นนคร"}},
+    {"id":"w1365254582","name":"Khon Kaen City Gate","names":{"th":"ประตูเมืองขอนแก่น"}},
+    {"id":"w106646063","name":"Khon Kaen City Pillar Shrine","names":{"th":"ศาลหลักเมืองขอนแก่น"}},
+    {"id":"w186928606","name":"Khon Kaen National Museum","wikidata":"Q15959888","names":{"ar":"متحف خون كاين الوطني","th":"พิพิธภัณฑสถานแห่งชาติ ขอนแก่น"}},
+    {"id":"w108766824","name":"Wat Thung Setthi","wikidata":"Q37925696","names":{"de":"Wat Thung Setthi","th":"วัดทุ่งเศรษฐี"}}
   ]
 }
