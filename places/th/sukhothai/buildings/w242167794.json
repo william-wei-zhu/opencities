@@ -1,0 +1,110 @@
+{
+ "id": "w242167794",
+ "name": "Main Chedi",
+ "by": "MrBigleg",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/242167794"
+ ],
+ "notes": "Only the outline is from OpenStreetMap. The height, the columns or steps and the colors are typical of the ruins around it, so that it doesn't look like a house.",
+ "sections": [
+  {
+   "outline": [
+    [
+     17.017641,
+     99.709021
+    ],
+    [
+     17.017643,
+     99.709161
+    ],
+    [
+     17.017504,
+     99.709164
+    ],
+    [
+     17.017502,
+     99.709023
+    ]
+   ],
+   "top": 1.2,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0176287,
+     99.7090338
+    ],
+    [
+     17.0176303,
+     99.7091486
+    ],
+    [
+     17.0175163,
+     99.7091511
+    ],
+    [
+     17.0175147,
+     99.7090355
+    ]
+   ],
+   "base": 1.2,
+   "top": 3,
+   "windows": "none",
+   "wall": "#7d5a48",
+   "roofColor": "#7d5a48"
+  },
+  {
+   "outline": [
+    [
+     17.017615,
+     99.7090481
+    ],
+    [
+     17.0176162,
+     99.7091349
+    ],
+    [
+     17.01753,
+     99.7091367
+    ],
+    [
+     17.0175288,
+     99.7090493
+    ]
+   ],
+   "base": 3,
+   "top": 4.92,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0176013,
+     99.7090623
+    ],
+    [
+     17.0176021,
+     99.7091211
+    ],
+    [
+     17.0175437,
+     99.7091224
+    ],
+    [
+     17.0175429,
+     99.7090632
+    ]
+   ],
+   "base": 4.92,
+   "top": 7.2,
+   "windows": "none",
+   "wall": "#b9a98c",
+   "roofColor": "#b9a98c"
+  }
+ ]
+}

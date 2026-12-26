@@ -1,0 +1,110 @@
+{
+ "id": "w242169144",
+ "name": "Chedi Hayod",
+ "by": "MrBigleg",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/242169144"
+ ],
+ "notes": "Only the outline is from OpenStreetMap. The height, the columns or steps and the colors are typical of the ruins around it, so that it doesn't look like a house.",
+ "sections": [
+  {
+   "outline": [
+    [
+     17.016305,
+     99.703681
+    ],
+    [
+     17.016322,
+     99.703838
+    ],
+    [
+     17.016162,
+     99.703857
+    ],
+    [
+     17.016144,
+     99.703701
+    ]
+   ],
+   "top": 1.2,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0162921,
+     99.7036969
+    ],
+    [
+     17.016306,
+     99.7038256
+    ],
+    [
+     17.0161748,
+     99.7038412
+    ],
+    [
+     17.0161601,
+     99.7037133
+    ]
+   ],
+   "base": 1.2,
+   "top": 3,
+   "windows": "none",
+   "wall": "#7d5a48",
+   "roofColor": "#7d5a48"
+  },
+  {
+   "outline": [
+    [
+     17.0162777,
+     99.7037145
+    ],
+    [
+     17.0162883,
+     99.7038119
+    ],
+    [
+     17.0161891,
+     99.7038237
+    ],
+    [
+     17.0161779,
+     99.7037269
+    ]
+   ],
+   "base": 3,
+   "top": 4.92,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0162634,
+     99.7037322
+    ],
+    [
+     17.0162705,
+     99.7037981
+    ],
+    [
+     17.0162033,
+     99.7038061
+    ],
+    [
+     17.0161958,
+     99.7037406
+    ]
+   ],
+   "base": 4.92,
+   "top": 7.2,
+   "windows": "none",
+   "wall": "#b9a98c",
+   "roofColor": "#b9a98c"
+  }
+ ]
+}
