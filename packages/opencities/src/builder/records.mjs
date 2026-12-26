@@ -7,10 +7,11 @@ import { GEDTM, townGround } from "./gedtm.mjs";
 import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealand.mjs";
 import { DBGT, lazioGround, lazioTrees, lazioVolumes, newer, roofOver, tiers, tooTall } from "./lazio.mjs";
 import { getJson } from "./net.mjs";
+import { nrwWalls, wallsOnly } from "./nrw.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
 import { doubtful, polandBlocks } from "./poland.mjs";
-import { PORTUGAL, portugalGround } from "./portugal.mjs";
+import { mapterhornGround, PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
 
@@ -108,6 +109,12 @@ export const CITIES = [
   {
     box: [48.62, 11.5, 48.75, 11.73], outlines: bavariaHouses, sections: addRoofs,
     source: { name: "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2", used: "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors" },
+  },
+  // Oelde. The state's 3D model and laser scan cover all of North Rhine-Westphalia, so another town there only needs a box of its own.
+  {
+    box: [51.74, 8.0, 51.91, 8.29], outlines: nrwWalls, roof: wallsOnly, ground: (box, say) => mapterhornGround(box, say, "North Rhine-Westphalia"), whole: true,
+    groundSource: { name: "Geobasis NRW, Digitales Geländemodell (DGM1), through Mapterhorn", license: "Datenlizenz Deutschland Zero 2.0", url: "https://mapterhorn.com/attribution/", used: "Ground heights" },
+    source: { name: "Geobasis NRW, 3D building models LoD2, through EUBUCCO v0.1", license: "ODbL-1.0 (EUBUCCO); Datenlizenz Deutschland Zero 2.0 (Geobasis NRW)", url: "https://doi.org/10.5281/zenodo.7225259", used: "Heights of walls of buildings that the map has no height for. The roofs on top are typical" },
   },
   // Prague. Every roof's gutter, ridge and color are measured, so roofs are drawn as they stand.
   {
