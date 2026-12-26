@@ -77,8 +77,9 @@ async function readTile(layer, name) {
   const tif = filesIn(zip).find((f) => /\.tiff?$/i.test(f.name));
   const { data, info } = await sharp(tif.read()).toColourspace("b-w").raw({ depth: "float" }).toBuffer({ resolveWithObject: true });
   if (info.width !== TILE || info.height !== TILE || info.channels !== 1) throw new Error("The Environment Agency's heights came back in another form.");
-  const up = new Float32Array(data.buffer, data.byteOffset, TILE * TILE);
-  return Int16Array.from(up, (v) => (v > -50 && v < 1400 ? Math.round(v * 10) : EMPTY));
+  const up = new Float32Array(data.buffer, data.byteOffset, TILE * TILE), out = new Int16Array(TILE * TILE).fill(EMPTY);
+  for (let k = 0; k < out.length; k++) if (up[k] > -50 && up[k] < 1400) out[k] = Math.round(up[k] * 10);
+  return out;
 }
 
 /** Heights in decimeters above the sea on a square grid around a center, a spot every `cell` meters, row by row from the northwest. Squares that lie wholly at sea don't exist, and stay empty. */
@@ -123,9 +124,11 @@ export async function englandGround(box, say = () => {}) {
   };
 }
 
-/** What stands above the ground, in decimeters. */
-async function above(layer, center, half) {
-  const [ground, all] = await Promise.all([once("ground", center, half), once(layer, center, half)]), up = Int16Array.from(all.up, (v, k) => (v === EMPTY || ground.up[k] === EMPTY ? EMPTY : Math.max(0, v - ground.up[k])));
+/** What stands above the ground on a square meter grid around a center, in decimeters, for the roofs here and for a script that shapes one landmark. `layer` is "last" or "first". */
+export async function above(layer, center, half) {
+  const [ground, all] = await Promise.all([once("ground", center, half), once(layer, center, half)]), up = new Int16Array(all.up.length).fill(EMPTY);
+  // Written out, because `from` makes a list of 150 million numbers first.
+  for (let k = 0; k < up.length; k++) if (all.up[k] !== EMPTY && ground.up[k] !== EMPTY) up[k] = Math.max(0, all.up[k] - ground.up[k]);
   return { up, n: all.n, half };
 }
 
@@ -150,5 +153,5 @@ export async function englandTrees(box, { most = 38000 } = {}) {
   const share = (t, by) => Math.min(1, by * (1.25 - Math.min(1, Math.hypot(t.x, t.y) / half)));
   let by = 4;
   while (by > 0.02 && tops.reduce((s, t) => s + share(t, by), 0) > most) by *= 0.95;
-  return tops.filter((t) => t.lot < share(t, by)).map(({ x, y, tall }) => ({ lat: center[0] + y / METERS, lon: center[1] + x / kx, tall }));
+  return tops.filter((t) => t.lot < share(t, by)).map(({ x, y, tall }) => ({ lat: center[0] + y / METERS, lon: center[1] + x / kx, tall, scanned: true }));
 }
