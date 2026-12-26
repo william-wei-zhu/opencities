@@ -1,0 +1,3 @@
+{"id":"w41483392","name":"Ptaki drapieżne","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/41483392","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.2573015,21.02113839],[52.25732849,21.02120998],[52.25738468,21.02115332],[52.25748291,21.02105455],[52.25745583,21.02098311]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}
