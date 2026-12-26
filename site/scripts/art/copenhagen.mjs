@@ -109,3 +109,7 @@ for (const [number, h] of Object.entries(HOUSES)) {
   save(id, "Church of Our Saviour", { height: { value: 90, source: "https://en.wikipedia.org/wiki/Church_of_Our_Saviour,_Copenhagen", checked: DAY } }, ["https://en.wikipedia.org/wiki/Church_of_Our_Saviour,_Copenhagen", "https://vorfrelserskirke.dk/taarnet/", "https://www.openstreetmap.org/way/25607908"],
     "The church's own page puts the end of the outside stair, 150 of 400 steps, at 86 m. The body and the tower follow OpenStreetMap's sections. The width of the spire, the lantern and the figure are estimated.", out);
 }
+
+// Rosenborg Castle. The map's own sections, which have the colors of sand, in their red brick and green copper.
+save("w25524592", "Rosenborg Castle", {}, ["https://www.openstreetmap.org/way/25524592", "https://commons.wikimedia.org/wiki/File:Rosenborg_Castle_01.jpg"],
+  "The shape follows OpenStreetMap's sections. The colors are estimated from a photo, and the pale sandstone bands are left out.", JSON.parse(readFileSync(new URL("./copenhagen-rosenborg.json", import.meta.url), "utf8")));
