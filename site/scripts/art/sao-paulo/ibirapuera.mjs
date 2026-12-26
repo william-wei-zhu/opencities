@@ -174,7 +174,41 @@ function oca(plan, height) {
   return k.sections;
 }
 
+/** A white wedge with the external stage on its high side. The south
+ * entrance is a notch between the two sloping sides of the roof. */
+function auditorium(plan) {
+  const k = plan(center, angle), x = 56.36;
+  const white = "#e5e4e0", red = "#cf2528", dark = "#443a3c", base = "#c5bbb1";
+  const shell = [[30.08, 249.51], [43.24, 165.18], [52.05, 165.18], [52.05, 183.6],
+    [60.67, 183.6], [60.67, 165.13], [69.48, 165.13], [82.93, 250.43]];
+  k.part(shell, 0, 26.25, white, "none", "#dfddd6", { roof: "slope", roofHeight: 25.91, slopeToward: 180 - angle });
+  k.box(x, 183.4, 8.64, 0.85, 0, 6.0, "#4e4544", "glass");
+  k.box(x, 167.55, 8.59, 31.42, 0, 0.14, base);
+  k.box(x, 174.75, 4.1, 16, 0.13, 0.154, "#514d48");
+  for (const q of [-1, 1]) {
+    k.box(x + q * 4.31, 162.54, 0.22, 5.46, 0, 0.37, white);
+    k.box(x + q * 4.26, 181.47, 0.21, 4.54, 0, 4.59, "#832c32");
+    k.box(x + q * 8.88, 162.41, 8.2, 0.87, 0, 0.55, white, "none", white, slab(0, 0.38));
+  }
+  // A simple red canopy in two flat planes, with no emblem or artwork.
+  k.box(x, 182.65, 8.76, 3.25, 5.31, 6.78, red, "none", red, slab(0, -15.9));
+  k.box(x, 167.2, 8.76, 0.61, 6.63, 12.12, red, "none", red, slab(0, -8.54));
+
+  // A 20 by 6 m sliding door opens onto a raised platform at the lawn.
+  const back = (w, offset, depth, bottom, top, color, options) => {
+    const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) =>
+      [x + i * w / 2, 249.97 + i * w * 0.00869 + offset + j * depth / 2]);
+    k.part(ring, bottom, top, color, "none", color, options);
+  };
+  back(56.7, -0.1, 4.65, 0, 1.63, white);
+  back(42.5, 2.7, 6.4, 1.56, 1.88, "#d9d6cd", { roof: "slab" });
+  back(20.48, 0.15, 0.48, 1.81, 8.11, dark);
+  back(20, 0.37, 0.25, 1.88, 7.88, red);
+  return k.sections;
+}
+
 export const ibirapuera = (plan) => ({
+  w125450896: () => auditorium(plan),
   w27030322: (height) => oca(plan, height),
   r2738162: () => marquise(plan),
 });

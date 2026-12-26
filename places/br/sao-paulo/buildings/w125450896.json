@@ -1,0 +1,42 @@
+{
+  "id": "w125450896",
+  "name": "Auditório Ibirapuera",
+  "by": "Iucarassi",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/125450896",
+    "https://prefeitura.sp.gov.br/documents/d/meio_ambiente/arq-ibi-a-01-ap-101-r01-auditorio-ibirapuera-pdf#page=1",
+    "https://prefeitura.sp.gov.br/documents/d/meio_ambiente/arq-ibi-a-01-ap-102-r01-auditorio-ibirapuera-pdf#page=1",
+    "https://prefeitura.sp.gov.br/documents/d/meio_ambiente/arq-ibi-a-01-ap-103-r00-auditorio-ibirapuera-pdf#page=1",
+    "https://prefeitura.sp.gov.br/documents/d/meio_ambiente/arq-ibi-a-01-ap-104-r00-arena-externa-auditorio-ibirapuera-pdf#page=1",
+    "https://prefeitura.sp.gov.br/web/comunicacao/w/noticias/140254",
+    "https://prefeitura.sp.gov.br/w/noticia/auditorio-do-ibirapuera-recebe-o-nome-de-oscar",
+    "https://www.itaucultural.org.br/auditorio-ibirapuera",
+    "https://revistaprojeto.com.br/acervo/oscar-niemeyer-auditorio-sao-14-12-2005/",
+    "https://ibracon.org.br/publicacoes/revistas_ibracon/rev_construcao/pdf/Revista_Concreto_50.pdf#page=61",
+    "https://commons.wikimedia.org/wiki/File:2560x1920_Building_in_Parque_do_Ibirapuera.jpg",
+    "https://commons.wikimedia.org/wiki/File:Auditorio_Ibirapuera_1.JPG",
+    "https://commons.wikimedia.org/wiki/File:Audit%C3%B3rio_-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Audit%C3%B3rio_Ibirapuera_(3409579993).jpg",
+    "https://commons.wikimedia.org/wiki/File:Audit%C3%B3rio_Ibirapuera_4.JPG",
+    "https://commons.wikimedia.org/wiki/File:Audit%C3%B3rio_Ibirapuera_Parque_do_Ibirapuera_S%C3%A3o_Paulo_2019-5759.jpg"
+  ],
+  "notes": "The wedge follows the mapped footprint, with the 20 × 6 m outdoor stage door facing the lawn. The 26 m rear elevation is an estimate from that door and the photographed wall proportions. The city's 28 m measurement refers to the stage. The entrance recess, landing and red canopy are schematic. No interior, signage or sculpture.",
+  "sections": [
+    {"outline":[[-23.5854797,-46.6569954],[-23.585998,-46.6563789],[-23.5859486,-46.6563114],[-23.5858193,-46.656424],[-23.585771,-46.656358],[-23.5859007,-46.6562451],[-23.5858513,-46.6561776],[-23.5851771,-46.6565962]],"top":26.25,"wall":"#e5e4e0","roofColor":"#dfddd6","windows":"none","roof":"slope","roofHeight":25.91,"slopeToward":141.4},
+    {"outline":[[-23.5858238,-46.6564203],[-23.5857754,-46.6563541],[-23.5857694,-46.6563593],[-23.5858178,-46.6564255]],"top":6,"wall":"#4e4544","roofColor":"#4e4544","windows":"glass"},
+    {"outline":[[-23.5860422,-46.6562297],[-23.5859941,-46.6561639],[-23.5857735,-46.656356],[-23.5858216,-46.6564218]],"top":0.14,"wall":"#c5bbb1","roofColor":"#c5bbb1","windows":"none"},
+    {"outline":[[-23.585925,-46.6563037],[-23.585902,-46.6562723],[-23.5857897,-46.6563701],[-23.5858126,-46.6564015]],"base":0.13,"top":0.15,"wall":"#514d48","roofColor":"#514d48","windows":"none"},
+    {"outline":[[-23.585987,-46.6562794],[-23.5859857,-46.6562777],[-23.5859474,-46.6563111],[-23.5859486,-46.6563128]],"top":0.37,"wall":"#e5e4e0","roofColor":"#e5e4e0","windows":"none"},
+    {"outline":[[-23.5858505,-46.6563976],[-23.5858494,-46.6563959],[-23.5858175,-46.6564237],[-23.5858187,-46.6564253]],"top":4.59,"wall":"#832c32","roofColor":"#832c32","windows":"none"},
+    {"outline":[[-23.5860197,-46.6563582],[-23.5859738,-46.6562954],[-23.5859677,-46.6563007],[-23.5860136,-46.6563635]],"top":0.55,"wall":"#e5e4e0","roofColor":"#e5e4e0","windows":"none","roof":"slab","shift":[-0.24,0.3]},
+    {"outline":[[-23.5859387,-46.6562134],[-23.5859374,-46.6562117],[-23.5858991,-46.6562451],[-23.5859003,-46.6562468]],"top":0.37,"wall":"#e5e4e0","roofColor":"#e5e4e0","windows":"none"},
+    {"outline":[[-23.5858028,-46.6563323],[-23.5858016,-46.6563307],[-23.5857697,-46.6563584],[-23.5857709,-46.6563601]],"top":4.59,"wall":"#832c32","roofColor":"#832c32","windows":"none"},
+    {"outline":[[-23.5859202,-46.6562222],[-23.5858742,-46.6561593],[-23.5858681,-46.6561647],[-23.5859141,-46.6562275]],"top":0.55,"wall":"#e5e4e0","roofColor":"#e5e4e0","windows":"none","roof":"slab","shift":[-0.24,0.3]},
+    {"outline":[[-23.5858378,-46.6564088],[-23.5857887,-46.6563417],[-23.5857659,-46.6563616],[-23.585815,-46.6564287]],"base":5.31,"top":6.78,"wall":"#cf2528","roofColor":"#cf2528","windows":"none","roof":"slab","shift":[9.92,-12.43]},
+    {"outline":[[-23.585937,-46.6563224],[-23.5858879,-46.6562553],[-23.5858836,-46.656259],[-23.5859327,-46.6563262]],"base":6.63,"top":12.12,"wall":"#cf2528","roofColor":"#cf2528","windows":"none","roof":"slab","shift":[5.33,-6.67]},
+    {"outline":[[-23.5855086,-46.6569962],[-23.5851839,-46.6565679],[-23.5851513,-46.6565963],[-23.5854759,-46.6570247]],"top":1.63,"wall":"#e5e4e0","roofColor":"#e5e4e0","windows":"none"},
+    {"outline":[[-23.5854544,-46.6569544],[-23.5852111,-46.6566333],[-23.5851661,-46.6566725],[-23.5854095,-46.6569935]],"base":1.56,"top":1.88,"wall":"#d9d6cd","roofColor":"#d9d6cd","windows":"none","roof":"slab"},
+    {"outline":[[-23.5853885,-46.6568737],[-23.5852712,-46.656719],[-23.5852679,-46.6567219],[-23.5853851,-46.6568766]],"base":1.81,"top":8.11,"wall":"#443a3c","roofColor":"#443a3c","windows":"none"},
+    {"outline":[[-23.5853848,-46.6568739],[-23.5852702,-46.6567229],[-23.5852685,-46.6567244],[-23.585383,-46.6568755]],"base":1.88,"top":7.88,"wall":"#cf2528","roofColor":"#cf2528","windows":"none"}
+  ]
+}
