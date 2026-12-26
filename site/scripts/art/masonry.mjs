@@ -97,6 +97,14 @@ export function masonry() {
     },
     /** Takes `y` meters off the height of everything. */
     lower(y) { for (const list of [...s.sets.values(), ...pictures.map((p) => p.position)]) for (let i = 1; i < list.length; i += 3) list[i] -= y; },
+    /** Moves every surface, including the ones with pictures, in the model's axes. */
+    move(x, y, z) {
+      for (const list of [...s.sets.values(), ...pictures.map((p) => p.position)]) for (let i = 0; i < list.length; i += 3) {
+        list[i] += x;
+        list[i + 1] += y;
+        list[i + 2] += z;
+      }
+    },
     /** Turns everything counterclockwise seen from above. */
     turn(degrees) {
       s.turn(degrees);

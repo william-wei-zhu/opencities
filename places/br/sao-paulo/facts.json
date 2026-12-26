@@ -10458,5 +10458,6 @@
 "r21123248":{"name":"Piqueri","use":"yes;train_station","website":"https://www.tictrens.com.br/linha7-rubi/piqueri-5"},
 "r21633142":{"name":"Drogaria São Paulo","height":6,"use":"pharmacy"},
 "r21742730":{"name":"Condomínio Edifício Donato","height":32.9,"use":"apartments;yes"},
-"w425691597":{"name":"Edifício São João"}
+"w425691597":{"name":"Edifício São João"},
+"w1370081498":{"name":"Esplanada Lina Bo Bardi"}
 }

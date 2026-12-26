@@ -2,6 +2,7 @@
 // The building files keep each measurement, the open sources and what was estimated.
 // These are basic volumes with the map's own windows. Reserve detailed models for older buildings.
 import { readFileSync, writeFileSync } from "node:fs";
+import { aboveStreet } from "./street.mjs";
 
 const { cos, sin, PI } = Math;
 const two = (x) => Math.round(100 * x) / 100;
@@ -328,12 +329,12 @@ function italia(height) {
 function masp(height) {
   const k = plan([-23.5615, -46.6559624], -43.9);
   const red = "#d8322b", slab = "#b1a99b", edge = "#959084", steel = "#333438", tint = "#656866";
-  const y = 0.16, x = -0.25, n = -0.4;
+  const y = 0.1, x = -0.25, n = -0.4;
   const span = (width, depth, low, high, ...colors) => k.box(x, n, width, depth, low + y, high + y, ...colors);
 
   // The esplanade and the two reflecting pools. Keep the middle of the span
   // open at street level, including the view through to the valley.
-  k.box(x, 0.67, 70.2, 35, 0, y, edge, "none", "#aea798");
+  k.box(x, 0.65, 70.2, 34.96, 0, y, edge, "none", "#a6a49c");
   for (const side of [-1, 1]) {
     const pool = x + side * 39.06;
     k.box(pool, 1, 7.99, 32.4, 0, y, edge);
@@ -369,7 +370,7 @@ function masp(height) {
     const top = landing + 3.06 * (i + 1) / 16;
     k.box(30.04, -3.83 + i * 0.316, 3.17, 0.327, top - 0.53, top, stair);
   }
-  return k.sections;
+  return aboveStreet(k.sections, 815);
 }
 
 /** The MASP annex. In the same frame as the old building, the long face
@@ -378,16 +379,15 @@ function masp(height) {
 function bardi() {
   const k = plan([-23.5615, -46.6559624], -43.9);
   const x = 63.25, n = 9.64, w = 15.3, d = 30.46, front = n - d / 2;
-  // The site's 24 m terrain grid gives a mean footing of 812.77 m here.
-  const street = 815 - 812.77, ledge = street + 5.95;
+  const ledge = 5.95;
   const frame = "#b6b1a8", lobby = "#65808b", graphite = "#242934", lip = "#555a62";
-  const core = (lo, hi, color, extra = 0) => k.box(x, n, w + extra, d + extra, street + lo, street + hi, color);
+  const core = (lo, hi, color, extra = 0) => k.box(x, n, w + extra, d + extra, lo, hi, color);
 
   // Recessed glazing, concrete piers and the lower entrance on the slope.
   k.box(x + 0.19, n + 0.28, 14.22, 28.88, 0, ledge, lobby, "glass");
   for (const u of [-7.1, -1.5, 3.3, 7.1]) k.box(x + u, front + 0.71, 0.6, 1.15, 0, ledge, frame);
   for (let i = 1; i < 6; i++) k.box(x - 7.13, front + i * 5.8, 0.96, 0.62, 0, ledge, frame);
-  k.box(x - 7.25, n + 0.7, 0.84, 28.8, street - 0.28, street, frame);
+  k.box(x - 7.25, n + 0.7, 0.84, 28.8, -0.28, 0, frame);
   k.part([[55.8, 24.15], [71, 24.15], [71, -0.2], [73.2, -0.2], [73.2, 10.9], [76.2, 10.9], [79.3, 38.55], [55.9, 38.55]], 0, ledge + 0.15, "#777983", "none", "#838286");
   k.box(56.01, 31.4, 0.72, 12.6, 0, ledge - 0.27, "#576c70", "glass");
   k.box(65, 32, 18.9, 13.6, ledge + 0.14, ledge + 0.61, graphite);
@@ -395,25 +395,25 @@ function bardi() {
   core(5.95, 69.65, graphite);
   // A few glimpses of glass show through the metal. The rest stays dark at night.
   for (const level of [6.6, 11.9, 23.9, 35.9, 47.9, 53.9, 59.9]) {
-    k.box(x + 5.12, front + 0.05, 2.6, 0.27, street + level, street + level + 2.35, "#4d6268", "glass");
+    k.box(x + 5.12, front + 0.05, 2.6, 0.27, level, level + 2.35, "#4d6268", "glass");
   }
   for (const level of [6.48, 12.1, 18, 23.9, 29.8, 35.7, 48, 54]) {
-    k.box(x - 7.58, n - 1.5, 0.28, level < 10 ? 21.6 : 10, street + level, street + level + 3.65, "#38434e", "glass");
+    k.box(x - 7.58, n - 1.5, 0.28, level < 10 ? 21.6 : 10, level, level + 3.65, "#38434e", "glass");
   }
   for (const side of [-1, 1]) {
     const face = (length, count, at) => {
       const strip = [];
       for (let i = 0; i <= count * 2; i++) strip.push(at(length * (i / (2 * count) - 0.5), i % 2 ? 0.19 : -0.26));
       strip.push(at(length / 2, -0.38), at(-length / 2, -0.38));
-      k.part(strip, ledge, street + 69.6, "#414755");
+      k.part(strip, ledge, 69.6, "#414755");
     };
     face(w - 0.12, 23, (u, j) => [x + u, n + side * (d / 2 + j)]);
     face(d - 0.12, 46, (u, j) => [x + side * (w / 2 + j), n + u]);
   }
   for (const v of [5.95, 10.94, 16.9, 22.85, 28.8, 34.75, 40.7, 46.65, 52.6, 58.55, 64.5, 69.62]) core(v - 0.13, v, lip, 0.49);
   core(69.65, 69.75, "#646770", 0.16);
-  k.box(x + 2.46, n - 4.77, 5.5, 10.35, street + 69.75, street + 70.5, "#777978");
-  return k.sections;
+  k.box(x + 2.46, n - 4.77, 5.5, 10.35, 69.75, 70.5, "#777978");
+  return aboveStreet(k.sections, 815);
 }
 
 const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp, r18874084: bardi };

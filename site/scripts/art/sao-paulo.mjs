@@ -8,12 +8,14 @@ import { cathedral } from "./sao-paulo/se.mjs";
 import { luz } from "./sao-paulo/luz.mjs";
 import { saoJoao } from "./sao-paulo/centro.mjs";
 import { theatro } from "./sao-paulo/theatro.mjs";
+import { esplanada } from "./sao-paulo/esplanada.mjs";
 
 const landmarks = {
   "catedral-da-se": ["w8093737", cathedral],
   "estacao-da-luz": ["w8105832", luz],
   "edificio-sao-joao": ["w425691597", saoJoao],
   "theatro-municipal-de-sao-paulo": ["w46927931", theatro],
+  "esplanada-lina-bo-bardi": ["w1370081498", esplanada],
 };
 
 const [folder, ...only] = process.argv.slice(2);

@@ -149,6 +149,7 @@ test("the MASP span stays level with Paulista while the park and the streets des
   };
   for (const x of [-37, 0, 37]) for (const n of [-40, -24, -10, 10]) assert.equal(at(x, n), 815);
   assert.ok(Math.abs(at(0, -303) - 810) < 0.01);
+  assert.ok(Math.abs(at(-3, 45.5) - 805.5) < 0.5);
   assert.ok(Math.abs(at(0, 72) - 802) < 0.01);
   assert.ok(at(50, 24) < at(50, -24));
   for (const [x, n] of [[250, 0], [-250, 0], [0, 190], [0, -430]]) assert.equal(at(x, n), 821);

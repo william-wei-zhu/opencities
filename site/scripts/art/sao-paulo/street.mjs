@@ -3,21 +3,56 @@
 import { readFileSync } from "node:fs";
 import { groundFrom } from "../../../../packages/opencities/src/builder/bridges.mjs";
 import { groundOf } from "../../../../packages/opencities/src/engine/hills.ts";
+import { zeroOf } from "../../../../packages/opencities/src/engine/sea.mjs";
 
 let terrain;
-export function slope([lat, lon], degrees) {
+function city() {
   if (!terrain) {
     const read = (file) => JSON.parse(readFileSync("places/br/sao-paulo/" + file + ".json", "utf8"));
-    const { hills } = read("scene");
-    terrain = { foot: groundFrom(hills), surface: groundOf(hills), center: read("place").center };
+    const { hills } = read("scene"), place = read("place");
+    terrain = { foot: groundFrom(hills), surface: groundOf(hills), low: zeroOf(hills, place), center: place.center };
   }
-  const { foot, surface, center: [la, lo] } = terrain;
+  return terrain;
+}
+
+export function slope([lat, lon], degrees, level) {
+  const { foot, surface, low, center: [la, lo] } = city();
   const x = (lon - lo) * 222640 * Math.cos(la * Math.PI / 180), y = (lat - la) * 222640;
   // The importer anchors the whole model by bilinear interpolation, whereas
   // the actual pavement follows the two triangles in each terrain cell.
-  const zero = Math.round(foot([x, y]) * 10) / 10, turn = degrees * Math.PI / 180;
+  const zero = level == null ? Math.round(foot([x, y]) * 10) / 10 : level - low, turn = degrees * Math.PI / 180;
   const a = Math.cos(turn), b = Math.sin(turn);
   return (u, n) => surface(x / 2 + a * u - b * n, -y / 2 - b * u - a * n) - zero;
+}
+
+/** Sections stand on the mean ground under their base corners. Put the
+ * building's zero at a surveyed street level instead, even on a steep lot. */
+export function aboveStreet(sections, level) {
+  const { surface, low, center: [la, lo] } = city();
+  const east = 111320 * Math.cos(la * Math.PI / 180);
+  const points = sections.filter((s) => !s.base).flatMap((s) => s.outline);
+  const y = points.reduce((sum, [a, b]) => sum + surface((b - lo) * east, (la - a) * 111320), 0) / points.length;
+  const raise = (v) => Math.round(100 * (v + level - low - y)) / 100;
+  for (const section of sections) {
+    section.top = raise(section.top);
+    if (section.base) section.base = raise(section.base);
+  }
+  return sections;
+}
+
+/** Give a drawing made from the top of a hill a street-level origin at its
+ * foot. The light model stretches the lowest 30 cm down to the terrain.
+ * On a terrace we want that to be the foundation, never the paving. */
+export function fromStreet(k, from, at, level) {
+  const { center: [lat, lon], foot, low } = city();
+  const east = 111320 * Math.cos(lat * Math.PI / 180);
+  const shift = ([a, b]) => {
+    const x = (b - lon) * east, y = (a - lat) * 111320;
+    return [x, Math.round(foot([x * 2, y * 2]) * 10) / 10, -y];
+  };
+  const start = shift(from), end = shift(at);
+  if (level != null) start[1] = level - low;
+  k.move(start[0] - end[0], start[1] - end[1], start[2] - end[2]);
 }
 
 /** Strip of paving across a slope. The curb follows the outer edge.

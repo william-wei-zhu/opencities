@@ -20,8 +20,10 @@ export const SAO_PAULO_PHOTO = {
 
 /** The terrain grid runs the slope of Rua Carlos Comenale right through the MASP.
  * Keep the open span level with Avenida Paulista. The park plan gives 815 m on the
- * avenue and 810 on Alameda Jaú. The museum section gives a 13 m drop on the other side.
+ * avenue and 810 on Alameda Jaú. The museum section gives a 13 m drop on the
+ * other side and a lower entrance 9.5 m below the terrace at the head of the steps.
  * https://legislacao.prefeitura.sp.gov.br/portaria-conjunta-secretaria-municipal-do-verde-e-do-meio-ambiente-svma-subprefeitura-de-pinheiros-sub-pi-2-de-14-de-setembro-de-2021
+ * https://www.caubr.gov.br/wp-content/uploads/2017/04/livro-masp.pdf#page=28
  * https://www.caubr.gov.br/wp-content/uploads/2017/04/livro-masp.pdf#page=24 */
 export function paulista(ground) {
   const lat0 = -23.5615, lon0 = -46.6559624, k = METERS * Math.cos(lat0 * Math.PI / 180);
@@ -32,11 +34,11 @@ export function paulista(ground) {
     const z = ground(lat, lon), east = (lon - lon0) * k, north = (lat - lat0) * METERS;
     const along = Math.abs(east * c - north * s), across = east * s + north * c;
     if (z == null || along >= 245 || across <= -425 || across >= 185) return z;
-    // Estimated profile between the three streets. At the sides the descent
-    // begins earlier, along Plínio Figueiredo and Professor Otávio Mendes.
-    const start = 32 - 40 * fade((along - 39) / 28);
+    // The terrace covers a hillside. Keep the entrance clear on the 24 m grid.
+    // The longer side streets start downhill earlier and reach the square later.
+    const side = fade((along - 37) / 29), start = 11 - 19 * side, end = 57 + 15 * side;
     const park = 5 * unit((-across - 44) / 259);
-    const drop = 13 * unit((across - start) / (72 - start)) + 0.14 * Math.max(0, across - 72);
+    const drop = 13 * unit((across - start) / (end - start)) + 0.14 * Math.max(0, across - 72);
     const mix = fade((245 - along) / 182) * fade((across + 425) / 122) * fade((185 - across) / 113);
     return z + mix * (815 - park - drop - z);
   };
