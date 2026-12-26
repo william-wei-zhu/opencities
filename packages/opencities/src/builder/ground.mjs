@@ -8,6 +8,7 @@ import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
+import { countsFromSea } from "./records.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 
@@ -82,7 +83,7 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
 }
 
 /** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets; `fromSea` raises anything below the sea to 0, so a few false pits don't lift the shore above the water. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, fromSea = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
@@ -90,7 +91,8 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   if (known) { const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((center[0] * Math.PI) / 180); up = Array.from(up, (v, k) => { const z = known(center[0] - (Math.floor(k / across) * cell - half) / METERS, center[1] + ((k % across) * cell - half) / kx); return z === undefined ? v : z ?? Math.min(v, 2); }); }
   if (tall && !known) up = levelWater(bareGround(up, across, half, center, tall), across, half, center, lakes);
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
-  up = Array.from(up, (v) => Math.max(v, fromSea ? 0 : -5));
+  const lowest = countsFromSea(center) ? 0 : -5;
+  up = Array.from(up, (v) => Math.max(v, lowest));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (forceFlat || (relief < 25 && !keep)) return { hills: null, relief, flat: { up, half, across } };
   return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
