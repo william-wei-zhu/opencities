@@ -1,0 +1,31 @@
+{
+  "id": "w519761661",
+  "name": "Vistula Boulevards pavilion",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 5.3,
+      "source": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/519761661",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution",
+    "https://commons.wikimedia.org/wiki/File:Bulwary_wi%C5%9Blane_w_Warszawie_2026b.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pedestrian_and_bicycle_footbridge_over_the_Vistula_River%2C_Warsaw_(5).jpg"
+  ],
+  "notes": "Outline from OpenStreetMap, heights from the survey office's laser scan, slatted ends from its aerial photo of 2025. The spacing of the slats and the railing is estimated from photos.",
+  "sections": [
+    {"outline":[[52.2470679,21.0209789],[52.2468963,21.0212288],[52.2469354,21.0212981],[52.247106,21.0210496]],"top":0.84,"windows":"none","wall":"#a9a7a1","roofColor":"#8d8c88"},
+    {"outline":[[52.2470676,21.0209872],[52.2469015,21.0212291],[52.2469326,21.0212844],[52.247098,21.0210436]],"base":0.84,"top":3.99,"windows":"none","wall":"#39444a","roofColor":"#3b3f41"},
+    {"outline":[[52.2470665,21.0209829],[52.246899,21.0212269],[52.2469344,21.0212897],[52.247101,21.021047]],"base":3.99,"top":4.29,"windows":"none","wall":"#3b3f41","roofColor":"#77766f"},
+    {"outline":[[52.2470661,21.0209844],[52.2468999,21.0212264],[52.2469003,21.0212271],[52.2470665,21.0209851]],"base":5.24,"top":5.31,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2470661,21.0209844],[52.2468999,21.0212264],[52.2469002,21.0212269],[52.2470663,21.0209849]],"base":4.74,"top":4.79,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2470997,21.0210469],[52.2469344,21.0212877],[52.2469348,21.0212883],[52.2471001,21.0210476]],"base":5.24,"top":5.31,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2470997,21.0210469],[52.2469344,21.0212877],[52.2469347,21.0212881],[52.2471,21.0210473]],"base":4.74,"top":4.79,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2470661,21.0209844],[52.2470657,21.020985],[52.2470996,21.021048],[52.2471,21.0210475]],"base":5.24,"top":5.31,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"},
+    {"outline":[[52.2469003,21.0212259],[52.2468999,21.0212264],[52.2469347,21.0212882],[52.2469351,21.0212876]],"base":5.24,"top":5.31,"windows":"none","wall":"#3b3f41","roofColor":"#3b3f41"}
+  ]
+}

@@ -1,0 +1,3 @@
+{"id":"w582546732","name":"Budynek w warszawskim zoo","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/582546732","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.2553522,21.02427663],[52.25520574,21.02388347],[52.25517995,21.02390905],[52.25532651,21.02430237]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

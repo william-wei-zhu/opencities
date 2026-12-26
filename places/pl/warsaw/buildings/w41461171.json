@@ -1,0 +1,3 @@
+{"id":"w41461171","name":"Ptaki wodne","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/41461171","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.25705599,21.02131396],[52.25710021,21.02143485],[52.2571105,21.02142502],[52.25715219,21.02138423],[52.25717949,21.02135768],[52.25722213,21.021316],[52.25717791,21.02119495]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

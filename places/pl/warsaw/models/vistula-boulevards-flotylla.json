@@ -1,0 +1,18 @@
+{
+  "id": "vistula-boulevards-flotylla",
+  "name": "Vistula Boulevards, Vistula Flotilla",
+  "building": "w1069063279",
+  "by": "pablo-mano",
+  "at": [
+    52.232353,
+    21.041166
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/vistula-boulevards.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "partly": true,
+  "replaces": [],
+  "notes": "Lawns, beds, lamps, benches, stairs and shelters stand where OpenStreetMap maps them in December 2026. The edge of the bank, the walls and the steps follow GUGiK's 1 m ground heights and aerial photo of 2025. The size of the slabs, the bands on the squares, the number of steps, the railings and the plants are simplified. Colors are estimated from openly licensed photos on Wikimedia Commons.",
+  "corners": [1,6,1,-1,0,1,0,11,0,1,0,-1,-2,-11,0,0,11,0,1,-11,-1,0,11,0],
+  "faces": [["#4a5054","plain",0,1,2,0,2,3,1,4,5,1,5,2,4,6,7,4,7,5,6,0,3,6,3,7,2,5,7,2,7,3]]
+}

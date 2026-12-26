@@ -48,6 +48,10 @@ export const isOpen = (way, known, p) => !way.tags.tunnel || (way.tags.tunnel ==
 
 /** A contributed model as the viewer draws it: counted from the map's center and standing on its ground. `ground` takes a point in half meters and gives meters. */
 export function placeModel(m, center, ground) {
+  const gates = m.gates?.map(({ width, height, ends }) => [width * 10, height * 10, ...ends.flatMap((at) => spotOf({ at }, center))].map(Math.round));
+  return { ...standing(m, center, ground), ...(gates && { gates }) };
+}
+function standing(m, center, ground) {
   const [east, north] = spotOf(m, center), spot = [east / 5, north / 5];
   // A bridge's own road lies just under the map's, so the two never flicker.
   const foot = Math.round(10 * (m.road ? m.road.height - 0.2 : ground(spot))), last = [0, 0, 0], all = cornersOf(m), low = m.road ? all.reduce((l, c) => Math.min(l, c[1]), 0) + 3 : 3;
@@ -57,5 +61,5 @@ export function placeModel(m, center, ground) {
     const z = up <= low ? Math.min(foot + up, Math.round(10 * ground([px / 5, py / 5])) - 3) : foot + up;
     return [px, z, py].map((v, j) => { const d = v - last[j]; last[j] = v; return d; });
   });
-  return { name: m.id, id: m.building, ...(m.near && { near: [Math.round(east), Math.round(north)] }), ...(m.road && { open: true }), foot, corners, faces: m.faces };
+  return { name: m.id, id: m.building, ...(m.near && { near: [Math.round(east), Math.round(north)] }), ...((m.road || m.open) && { open: true }), foot, corners, faces: m.faces };
 }

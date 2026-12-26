@@ -21,5 +21,5 @@
     "https://commons.wikimedia.org/wiki/File:Top_of_St._John's_Cathedral_in_Warsaw_(22408).jpg",
     "https://commons.wikimedia.org/wiki/File:Plac_Zamkowy_Warszawa_09.jpg"
   ],
-  "notes": "Height is to the cross on the front gable. Roofs, gables, chapels and the sacristy follow the survey office's laser scan, 0.5 m grid, and the plan follows OpenStreetMap. The scan sees thin tops poorly, so the crosses and the turret's tip are partly estimated. Windows, niches, the frieze and all colors are estimated from photos. No photo showed the low chapels on the north side, so their walls and windows are guesses. Drawn by site/scripts/art/sections.mjs."
+  "notes": "Height is to the cross on the front gable. Roofs, gables, chapels and the sacristy follow the survey office's laser scan, 0.5 m grid, and the plan follows OpenStreetMap. The scan sees thin tops poorly, so the crosses and the turret's tip are partly estimated. Windows, niches, the frieze and all colors are estimated from photos. No photo showed the low chapels on the north side, so their walls and windows are guesses. The detailed model is drawn by site/scripts/art/st-john.mjs and includes the bell tower and the link to the Castle."
 }
