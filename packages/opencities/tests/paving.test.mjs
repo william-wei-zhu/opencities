@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Scene } from "three";
+import { roadGeometry } from "../src/engine/build.ts";
 import { smallMap } from "../src/engine/explore/map.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
@@ -12,6 +13,17 @@ import { STYLES } from "../src/engine/styles.ts";
 
 const skin = { uniforms: {}, defines: {} }, ground = (x, z) => x * 0.01 + z * 0.03;
 const roads = [[9, -960, 0, 960, 0], [6, -130, 240, 0, 240], [6, 0, 320, 0, 240, 0, 50], [9, 2400, 0, 3200, 0]];
+
+test("the painted road joins bends in half-meter coordinates without an empty triangle at a repeated point", () => {
+  const geometry = roadGeometry([[5, 10, -8, 10, -8, 20, -8, 20, -18], [3, -20, 20]]);
+  const p = geometry.attributes.position;
+  assert.equal(p.count, 12);
+  assert.deepEqual([p.getX(0), p.getY(0), p.getZ(0)], [3.5, 0, 6.5]);
+  assert.deepEqual([p.getX(2), p.getZ(2)], [11.5, 1.5]);
+  assert.deepEqual([p.getX(6), p.getZ(6)], [7.5, 2.5]);
+  assert.deepEqual([p.getX(8), p.getZ(8)], [12.5, 10.5]);
+  assert.equal(roadGeometry([]).attributes.position.count, 0);
+});
 
 test("the close ground draws only once a block, snaps to pixels, keeps islands dry and never changes the whole map", (t) => {
   const before = globalThis.document, drawn = [], transforms = [];

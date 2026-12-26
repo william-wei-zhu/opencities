@@ -172,23 +172,29 @@ export function flatGeometry(rings: THREE.Vector2[][]) {
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
 }
 
+/** Write straight into the buffer. A large city has over 80,000 stretches
+ * including its footpaths. Building vectors and a growable array for them
+ * used to stall the first frame on a phone. */
 export function roadGeometry(roads: SceneData["roads"]) {
-  const position: number[] = [];
-  for (const [width, ...flat] of roads) {
-    const line = pairs(flat);
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]];
-      const d = b.clone().sub(a);
-      if (d.lengthSq() < 0.01) continue;
+  let size = 0, i = 0;
+  for (const line of roads) if (line.length > 3) size += (line.length - 3) * 9;
+  const position = new Float32Array(size);
+  const add = (x: number, y: number) => { position[i] = x; position[i + 2] = -y; i += 3; };
+  for (const line of roads) {
+    const half = line[0] / 2, extra = line[0] * 0.3;
+    for (let k = 3; k + 1 < line.length; k += 2) {
+      const x = line[k - 2] / 2, y = line[k - 1] / 2, u = line[k] / 2, v = line[k + 1] / 2;
+      const dx = u - x, dy = v - y, length2 = dx * dx + dy * dy;
+      if (length2 < 0.01) continue;
       // Run each piece slightly long so bends have no gaps.
-      const along = d.clone().normalize().multiplyScalar(width * 0.3);
-      const side = new THREE.Vector2(-d.y, d.x).normalize().multiplyScalar(width / 2);
-      const [p, q] = [a.clone().sub(along), b.clone().add(along)];
-      const [ax, ay, bx, by, cx, cy, dx, dy] = [p.x - side.x, p.y - side.y, q.x - side.x, q.y - side.y, q.x + side.x, q.y + side.y, p.x + side.x, p.y + side.y];
-      position.push(ax, 0, -ay, bx, 0, -by, cx, 0, -cy, ax, 0, -ay, cx, 0, -cy, dx, 0, -dy);
+      const unit = 1 / Math.sqrt(length2), a = dx * unit, b = dy * unit;
+      const px = x - a * extra, py = y - b * extra, qx = u + a * extra, qy = v + b * extra;
+      const sx = -b * half, sy = a * half;
+      add(px - sx, py - sy); add(qx - sx, qy - sy); add(qx + sx, qy + sy);
+      add(px - sx, py - sy); add(qx + sx, qy + sy); add(px + sx, py + sy);
     }
   }
-  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(position.subarray(0, i), 3));
 }
 
 /** A small car, in the same double size as the plain one: a body, a cabin that narrows toward the roof, and wheels. */
@@ -290,7 +296,15 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const paving = paths?.length ? { geometry: roadGeometry(paths), color: "#b6aa97", over: true } : null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    const paint = [
+      layer(data.land, look.ground), { ...layer(data.green, look.green), over: true },
+      layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground),
+      ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true },
+      { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true },
+    ];
+    // Triangulating the parks and raising the hills are each a full task.
+    await rest();
+    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
@@ -443,7 +457,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   // Street lamps on both sides of every street, nearest the center first. They are only drawn after dark.
   const spots: [x: number, y: number, z: number, wide: number][] = [], glow = { value: 0 };
-  for (const [wide, ...line] of (look.country ? [] : [...data.roads]).sort((a, b) => Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]))) {
+  const distance2 = (road: Road) => road[1] ** 2 + road[2] ** 2;
+  for (const [wide, ...line] of (look.country ? [] : [...data.roads]).sort((a, b) => distance2(a) - distance2(b))) {
     if (spots.length > (detail.small ? 7000 : 20000)) break;
     let next = 20, side = 1;
     for (let i = 0; i + 3 < line.length; i += 2) {
