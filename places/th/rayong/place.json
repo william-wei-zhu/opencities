@@ -72,36 +72,11 @@
     "rise": -0.12
   },
   "landmarks": [
-    {
-      "id": "n2711505254",
-      "name": "Phra Chedi Klang Nam",
-      "wikidata": "Q30673285",
-      "names": {}
-    },
-    {
-      "id": "w168899785",
-      "name": "Wat Pa Pradu",
-      "wikidata": "Q1702650",
-      "names": {
-        "de": "Wat Pa Pradu"
-      }
-    },
-    {
-      "id": "w1571239114",
-      "name": "King Taksin Shrine"
-    },
-    {
-      "id": "n4626780495",
-      "name": "Wat Khot Thimtharam",
-      "wikidata": "Q104164645",
-      "names": {
-        "de": "Wat Khot Thimtharam"
-      }
-    },
-    {
-      "id": "w1558593604",
-      "name": "Shrine of Phra Phuttha Angkhirot"
-    }
+    {"id":"n2711505254","name":"Phra Chedi Klang Nam","wikidata":"Q30673285","names":{}},
+    {"id":"w168899785","name":"Wat Pa Pradu","wikidata":"Q1702650","names":{"de":"Wat Pa Pradu"}},
+    {"id":"w1571239114","name":"King Taksin Shrine"},
+    {"id":"n4626780495","name":"Wat Khot Thimtharam","wikidata":"Q104164645","names":{"de":"Wat Khot Thimtharam"}},
+    {"id":"w1558593604","name":"Shrine of Phra Phuttha Angkhirot"}
   ],
   "sources": [
     {
