@@ -14,7 +14,7 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
-import { ipiranga, mercado, paulista, saoPauloHouses } from "./sao-paulo.mjs";
+import { ipiranga, mercado, paulista, saoPauloGardens, saoPauloHouses } from "./sao-paulo.mjs";
 
 const OVERTURE_HOUSES = { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" };
 
@@ -127,7 +127,7 @@ export const CITIES = [
   },
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
-    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true,
+    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, gardens: saoPauloGardens,
     outlines: overturePieces, houses: saoPauloHouses, source: { ...OVERTURE_HOUSES, short: "Overture, Microsoft, Google Open Buildings" },
     ground: async (box, say, ways) => ipiranga(paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 })))),
     groundSource: { ...GEDTM, short: "OpenGeoHub GEDTM30 (adapted)" }, step: 24,
@@ -147,6 +147,13 @@ export const CITIES = [
   },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
+
+/** A garden gets its own planting only while its drawing is on this map. */
+export function gardensOf(center, models) {
+  const gardens = cityAt(center)?.gardens;
+  const drawn = gardens && models.filter((m) => Object.hasOwn(gardens, m.id)).map((m) => gardens[m.id]);
+  return drawn?.length ? (spot) => drawn.some((inside) => inside(spot)) : null;
+}
 
 /** An inventory takes precedence over the map. Estimated crowns only fill gaps in it. */
 export async function cityTrees(center, box) {

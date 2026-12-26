@@ -5,7 +5,7 @@ import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
 import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
-import { hasCycleways } from "../src/builder/records.mjs";
+import { gardensOf, hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
@@ -26,6 +26,24 @@ test("São Paulo keeps confident roofs off the streets, courts, pools and mapped
   const houses = [home(0), home(50), home(100, 0.8), home(150), home(200), home(250), home(300), home(350, 0.9, "Microsoft"), home(400, 0.84, "Microsoft")];
   const extra = saoPauloHouses([...houses, home(450)], [houses[0].ring], { center, ground });
   assert.deepEqual(extra, [houses[6], houses[7]]);
+});
+
+test("only Ipiranga's own drawings replace the trees and keep an extra house off the light well", () => {
+  const center = [-23.5855774, -46.609716], { from } = project(center);
+  const terrace = { id: "esplanada-do-museu-paulista" }, garden = { id: "jardim-frances-do-ipiranga" };
+  assert.equal(gardensOf(center, [{ id: "museu-paulista" }]), null);
+  assert.equal(gardensOf([-22.94, -43.2], [garden]), null);
+  const tree = (id, x, y) => ({ type: "node", id, ...from([x, y]), tags: { natural: "tree", height: "5" } });
+  const map = { buildings: [], parts: [], ground: [tree(1, 25, 33), tree(2, 0, 206), tree(3, -206, 210)] };
+  const ring = [[-143, -24], [-134, -24], [-134, -14], [-143, -14]].map(from).map(({ lat, lon }) => [lon, lat]);
+  const make = (...models) => {
+    const { trees, counts, scene } = buildScene({ center, reach: 1000, kind: "city", map, garden: gardensOf(center, models), more: [{ ring }], crowns: [] });
+    return [counts.trees, trees.length, scene.buildings.length];
+  };
+  assert.deepEqual(make(), [3, 18, 1]);
+  assert.deepEqual(make(terrace), [2, 12, 0]);
+  assert.deepEqual(make(garden), [2, 12, 1]);
+  assert.deepEqual(make(terrace, garden), [1, 6, 0]);
 });
 
 test("cycle tracks are clipped and kept separate from traffic, raised decks and park paths", () => {

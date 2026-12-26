@@ -181,6 +181,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **Cut a repeating picture at the edge of each copy,** and leave a gap of under a tenth of a percent. Otherwise the simplifier joins the copies and the slabs smear into stripes.
 - **A small landmark can do without a close-up version.** Each one takes 5 MB of a phone's 45 MB for its shadow alone. Eight around one square pushed each other out, and the park's paths vanished. Leave `near` out for simple shapes, such as a cross or a tent.
 - **Check the mapped trees in a park.** A big city can have more mapped trees than the 40,000 the builder keeps, and a park in the middle can lose most of its own.
+- **A formal garden may have its own planting.** In São Paulo the ordinary trees stood through the terrace at Museu Paulista, and an estimate from the air put a house on a light well. `gardens` in `builder/records.mjs` reserves each planted area only while its model is present. Keep the outline tight so the surrounding wood stays. Rebuild the place after adding or removing a garden.
+- **Steps on a slope.** At Ipiranga a low step in the light shape sank into the ground. Keep the treads above the lowest 30 cm and draw a short slope to the soil at the bottom. Check the way up and the way down, including the turn at the landing.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
 
 ## Overpasses and interchanges

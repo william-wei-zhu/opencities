@@ -179,7 +179,7 @@ export function includeCompleted(map, ids) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], crowns = null, canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], crowns = null, garden, canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   // On a wide map people look from a few spots, given as [lat, lon], and not from the middle.
@@ -236,6 +236,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // Houses from the city's own file that the map doesn't have. They have no map id, so they are always joined.
     for (const [i, q] of more.entries()) {
       const ring = tidy(simplify(q.ring.map(([lon, lat]) => p.to({ lat, lon })), 0.7));
+      if (garden && ring && garden(p.from(middle(ring)))) continue;
       if (ring && area(ring) >= 12 && Math.max(...middle(ring).map(Math.abs)) <= h * 0.985) houses.push({ id: 0, n: i, t: q.m ? { height: String(q.m) } : {}, ring, size: area(ring), box: boxOf(ring) });
     }
   } else if (found.length > most) {
@@ -479,8 +480,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     spread(woods, 7, kind === "park" ? 19 : 12, 45000);
     if (kind !== "park") spread(green, 22, 9, 9000);
   }
-  const list = new Int16Array(trees.length * 3);
-  trees.forEach(([x, y, t], i) => list.set([x, y, Math.round(t * 10)], i * 3));
+  // A close-up garden draws its own trees. Do this last so an absent
+  // canopy survey cannot fill the same paths with typical trees either.
+  const shown = garden ? trees.filter((q) => !garden(p.from(q))) : trees;
+  const list = new Int16Array(shown.length * 3);
+  shown.forEach(([x, y, t], i) => list.set([x, y, Math.round(t * 10)], i * 3));
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
@@ -488,6 +492,6 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     half,
     facts,
     trees: Buffer.from(list.buffer),
-    counts: { mapped, drawn: found.length, recorded, floors, guessed: found.length - recorded - floors, sections: parts.length, bridges: decks.length, trees: trees.length, mappedTrees: mappedTrees.length, ...counts },
+    counts: { mapped, drawn: found.length, recorded, floors, guessed: found.length - recorded - floors, sections: parts.length, bridges: decks.length, trees: shown.length, mappedTrees: mappedTrees.length, ...counts },
   };
 }

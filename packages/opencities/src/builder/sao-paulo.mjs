@@ -29,6 +29,23 @@ const local = (lat, lon) => {
   return [x * ca + y * sa, y * ca - x * sa];
 };
 
+// The western light well looks like a small house from the air. Both the
+// skylights and the planted banks are part of the terrace drawing.
+// The low hedges and clipped trees of the formal garden have their own
+// heights and spacing, unlike the surrounding wood. Leave that wood in.
+// https://hf.arq.br/projeto/museu-paulista/
+// https://rpaa.com.br/arte-paisagem/jardim-frances-do-museu-do-ipiranga/
+export const saoPauloGardens = {
+  "esplanada-do-museu-paulista"({ lat, lon }) {
+    const [x, n] = local(lat, lon);
+    return n > -9 && n < 52 && Math.abs(x) < (n < 10 ? 74 : n < 40 ? 85 : 58);
+  },
+  "jardim-frances-do-ipiranga"({ lat, lon }) {
+    const [x, n] = local(lat, lon), u = Math.abs(x - 1.9);
+    return n > 46 && n < 190 && u < 74 && (n < 163 || (n - 163) ** 2 + Math.max(0, u - 47) ** 2 < 27 ** 2);
+  },
+};
+
 /** The raw grid climbs through the two wings. Average the levels at the
  * ends, then use the relative drops estimated from the museum section.
  * The retaining wall stands above its foot here. The raised square and
