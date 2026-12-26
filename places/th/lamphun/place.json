@@ -1,0 +1,104 @@
+{
+  "id": "th/lamphun",
+  "name": "Lamphun",
+  "region": "Lamphun Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Lamphun",
+      "region": "Lamphun"
+    },
+    "ja": {
+      "name": "ラムプーン",
+      "region": "ラムプーン県"
+    },
+    "th": {
+      "name": "ลำพูน",
+      "region": "จังหวัดลำพูน"
+    }
+  },
+  "kind": "city",
+  "center": [
+    18.584,
+    99.009
+  ],
+  "reach": 4000,
+  "elevation": 292,
+  "population": 14000,
+  "populationSource": "https://www.openstreetmap.org/node/306247723",
+  "qualifies": "Lamphun has about 14,000 people.",
+  "osm": "node/306247723",
+  "wikidata": "Q1211214",
+  "style": "chiang-mai",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 19961,
+    "drawn": 19961,
+    "recorded": 3,
+    "floors": 2,
+    "guessed": 19956,
+    "sections": 12,
+    "bridges": 54,
+    "trees": 9942,
+    "mappedTrees": 7,
+    "joined": 21832,
+    "blocks": 13504
+  },
+  "relief": 15,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      18.577323,
+      99.0079
+    ],
+    "facing": 310,
+    "distance": 190,
+    "rise": 0.26,
+    "lookUp": 12
+  },
+  "walk": {
+    "at": [
+      18.577449,
+      99.0081
+    ],
+    "facing": 250,
+    "rise": -0.2
+  },
+  "landmarks": [
+    {"id":"w204923654","name":"Wat Phra That Hariphunchai","wikidata":"Q2552374","names":{"ja":"ワット・プラタートハリプンチャイ","de":"Wat Phra That Hariphunchai","th":"วัดพระธาตุหริภุญชัยวรมหาวิหาร"}},
+    {"id":"w205183273","name":"Wat Chammathewi","wikidata":"Q1799983","names":{"ja":"ワット・チャーマテーウィー","de":"Wat Chamadevi","th":"วัดจามเทวี"}},
+    {"id":"w1474138959","name":"Chedi Ku Chang","wikidata":"Q136696280","names":{"th":"เจดีย์กู่ช้าง"}},
+    {"id":"w82746581","name":"Lamphun Railway Station","wikidata":"Q11347448","names":{"fr":"Lamphun","ja":"ラムプーン駅","hi":"लाम फुन","th":"สถานีรถไฟลำพูน"}},
+    {"id":"n1628628252","name":"Wat Phra Yuen","wikidata":"Q2552369","names":{"ja":"ワット・プラユーン","de":"Wat Phra Yuen","th":"วัดพระยืน"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
