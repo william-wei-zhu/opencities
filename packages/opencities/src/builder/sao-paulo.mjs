@@ -3,15 +3,50 @@
 import { inflateSync } from "node:zlib";
 import sharp from "sharp";
 import { describe } from "./gedtm.mjs";
-import { fromMercator, METERS } from "./geo.mjs";
+import { boxOf, fromMercator, insideOf, METERS, middle, project, sites } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
+import { unmapped } from "./rio.mjs";
+import { ROADS } from "./roads.mjs";
+import { join } from "./shapes.mjs";
 
 const SCENE = "CBERS4A_WPM_PCA_RGB321_20250227_203_143";
 const FILE = `https://data.inpe.br/bdc/data/CB4A-WPM-PCA-FUSED/v001/203/143/2025/2/${SCENE}.tif`;
 export const SAO_PAULO_PHOTO = {
   country: "br", area: [-23.61, -46.71, -23.5, -46.59], read: saoPauloPhoto,
+  // About six meters per pixel across the widest view, as on the 12 km map.
+  farSize: [2560, 1280],
   source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
 };
+
+/** Fill holes in residential districts. Open Buildings v3 gives 0.801 for an estimated
+ * 85% precision across the region (S2 cell 94d, not a measure of this city alone).
+ * https://storage.googleapis.com/open-buildings-data/v3/score_thresholds_s2_level_4.csv
+ * Microsoft's scores have a different scale. Keep only its strongest detections. */
+export function saoPauloHouses(pieces, taken, { center, ground }) {
+  const { to } = project(center), line = (g) => (g ?? []).filter(Boolean).map(to);
+  const keep = pieces.filter((p) => p.confidence >= (p.found === "Google" ? 0.801 : 0.9));
+  // Check the middle and points near the corners. In particular, open courts,
+  // road junctions and pools can look like roofs when seen from above.
+  const samples = unmapped(keep, taken).map((house) => {
+    const ring = house.ring.map(([lon, lat]) => to({ lat, lon })), [x, y] = middle(ring);
+    return { house, points: [[x, y], ...ring.map(([u, v]) => [x * 0.25 + u * 0.75, y * 0.25 + v * 0.75])] };
+  });
+  const { blocked, mark, beside } = sites(samples.flatMap((q) => q.points));
+  for (const e of ground) {
+    const t = e.tags ?? {}, width = ROADS[t.highway];
+    if (width && t.tunnel !== "yes") {
+      const q = line(e.geometry);
+      for (let i = 1; i < q.length; i++) beside(...q[i - 1], ...q[i], width);
+    } else if (t.natural === "water" || /^(pitch|swimming_pool|stadium)$/.test(t.leisure)) {
+      const rings = e.type === "way" ? [line(e.geometry)] : join((e.members ?? []).filter((m) => m.role !== "inner").map((m) => line(m.geometry)));
+      for (const ring of rings) {
+        if (ring.length <= 3 || ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) continue;
+        mark(...boxOf(ring), insideOf(ring));
+      }
+    }
+  }
+  return samples.filter(({ points }) => !points.some((q) => blocked.has(q))).map(({ house }) => house);
+}
 
 /** UTM zone 23 south. Invert the existing meter-to-degree transform at a few points per photograph. */
 export function utm23(lon, lat) {

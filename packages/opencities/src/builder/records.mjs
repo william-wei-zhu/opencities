@@ -14,6 +14,9 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
+import { saoPauloHouses } from "./sao-paulo.mjs";
+
+const OVERTURE_HOUSES = { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" };
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
 export const CITIES = [
@@ -93,7 +96,7 @@ export const CITIES = [
   // The map lacks most houses uphill, so Overture's outlines fill them in. They have no heights, so each gets the usual one for its size.
   {
     box: [-41.35, -71.85, -40.95, -71.1], outlines: overturePieces, houses: unmapped, mountains: true,
-    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+    source: OVERTURE_HOUSES,
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
@@ -125,6 +128,7 @@ export const CITIES = [
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
     box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS,
+    outlines: overturePieces, houses: saoPauloHouses, source: OVERTURE_HOUSES,
     ground: (box, say, ways) => townGround(box, say, ways, { near: 75, ceiling: 900 }), groundSource: GEDTM,
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
@@ -203,7 +207,7 @@ export function towers(tags, line, m) {
 }
 
 /** Adds the city's height to buildings without one. Returns the city's credit line, or null if nothing was added. */
-export async function addRecords(buildings, center, box, country, say, drawn = []) {
+export async function addRecords(buildings, center, box, country, say, drawn = [], ground = []) {
   if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
   if (!city) return null;
@@ -219,7 +223,7 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
       if (said > 0 && city.wrong?.(b.tags, said, m)) { delete b.tags.height; said = NaN; }
       if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
-    const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
+    const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3), { center, ground }) ?? [] };
     return added || extra.houses.length ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
   }
   if (!city.read) return null;

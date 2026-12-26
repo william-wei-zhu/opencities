@@ -56,3 +56,28 @@ export function fromMercator(east, north, lon0, K) {
   const lat = up.reduce((s, d, i) => s + d * Math.sin(2 * (i + 1) * w), w), lon = Math.atan2(Math.sinh(v), Math.cos(u));
   return [lon0 + lon * deg, lat * deg].map((d) => Math.round(d * 1e7) / 1e7);
 }
+
+/** Index sites in half meters so streets and buildings can rule out nearby candidates.
+ * Only the first two entries of each site are used for distance. */
+export function sites(points) {
+  const cells = new Map(), cell = (x) => Math.floor(x / 32);
+  for (const q of points) {
+    const key = cell(q[0]) * 7919 + cell(q[1]);
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(q);
+  }
+  const blocked = new Set();
+  const mark = (w, s, e, n, hits) => {
+    for (let i = cell(w); i <= cell(e); i++) for (let j = cell(s); j <= cell(n); j++) {
+      for (const q of cells.get(i * 7919 + j) ?? []) if (!blocked.has(q) && hits(q)) blocked.add(q);
+    }
+  };
+  const beside = (x, y, a, b, r) => {
+    const dx = a - x, dy = b - y, d = dx * dx + dy * dy || 1;
+    mark(Math.min(x, a) - r, Math.min(y, b) - r, Math.max(x, a) + r, Math.max(y, b) + r, ([u, v]) => {
+      const t = Math.max(0, Math.min(1, ((u - x) * dx + (v - y) * dy) / d));
+      return (u - x - t * dx) ** 2 + (v - y - t * dy) ** 2 <= r * r;
+    });
+  };
+  return { blocked, mark, beside };
+}

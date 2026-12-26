@@ -1,7 +1,7 @@
 // WRI and Meta's open canopy height estimates. Each pixel gives meters above the ground.
 // In São Paulo this also finds trees along narrow streets outside the mapped parks.
 import { inflateSync } from "node:zlib";
-import { boxOf, EARTH, inside } from "./geo.mjs";
+import { boxOf, EARTH, inside, sites } from "./geo.mjs";
 import { levelsOf } from "./newzealand.mjs";
 import { getBytes } from "./net.mjs";
 
@@ -82,29 +82,12 @@ async function crownsIn([s, w, n, e], names) {
  * boxes overlap. Index the candidates, then test only nearby walls and paving.
  * Map coordinates are in half meters. */
 export function freeCrowns(crowns, { to, h, wetAt, buildings, roads, decks, trees }) {
-  const cells = new Map(), cell = (x) => Math.floor(x / 32), points = [];
+  const points = [];
   for (const t of crowns) {
-    const q = to(t), [x, y] = q;
-    if (Math.max(Math.abs(x), Math.abs(y)) > h || wetAt(q)) continue;
-    const key = cell(x) * 7919 + cell(y);
-    if (!cells.has(key)) cells.set(key, []);
-    q.push(t.tall);
-    cells.get(key).push(q);
-    points.push(q);
+    const q = to(t);
+    if (Math.max(Math.abs(q[0]), Math.abs(q[1])) <= h && !wetAt(q)) points.push([...q, t.tall]);
   }
-  const blocked = new Set();
-  const mark = (w, s, e, n, hits) => {
-    for (let i = cell(w); i <= cell(e); i++) for (let j = cell(s); j <= cell(n); j++) {
-      for (const q of cells.get(i * 7919 + j) ?? []) if (!blocked.has(q) && hits(q)) blocked.add(q);
-    }
-  };
-  const beside = (x, y, a, b, r) => {
-    const dx = a - x, dy = b - y, d = dx * dx + dy * dy || 1;
-    mark(Math.min(x, a) - r, Math.min(y, b) - r, Math.max(x, a) + r, Math.max(y, b) + r, ([u, v]) => {
-      const t = Math.max(0, Math.min(1, ((u - x) * dx + (v - y) * dy) / d));
-      return (u - x - t * dx) ** 2 + (v - y - t * dy) ** 2 <= r * r;
-    });
-  };
+  const { blocked, mark, beside } = sites(points);
   for (const [x, y] of trees) beside(x, y, x, y, 10);
   for (const [lines, stride] of [[roads, 2], [decks, 3]]) for (const [width, ...line] of lines) {
     for (let k = stride; k < line.length; k += stride) beside(line[k - stride], line[k - stride + 1], line[k], line[k + 1], width + 1);

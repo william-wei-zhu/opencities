@@ -6,7 +6,26 @@ import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { SAO_PAULO_PHOTO, sampleCity, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+import { SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+
+test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
+  const center = [-23.56, -46.65], { from } = project(center);
+  const square = (x, d = 12) => [[x - d, -d], [x + d, -d], [x + d, d], [x - d, d], [x - d, -d]].map(from);
+  const home = (x, confidence = 0.801, found = "Google") => ({
+    main: true, confidence, found, ring: square(x, 8).slice(0, -1).map(({ lat, lon }) => [lon, lat]),
+  });
+  const road = (x, tags = {}) => ({ type: "way", tags: { highway: "residential", ...tags }, geometry: [[x, -20], [x, 20]].map(from) });
+  const lake = square(250);
+  const ground = [
+    road(60), road(300, { tunnel: "yes" }),
+    { type: "way", tags: { leisure: "pitch" }, geometry: square(150) },
+    { type: "way", tags: { leisure: "swimming_pool" }, geometry: square(200) },
+    { type: "relation", tags: { natural: "water" }, members: [{ geometry: lake.slice(0, 3) }, { geometry: lake.slice(2) }] },
+  ];
+  const houses = [home(0), home(50), home(100, 0.8), home(150), home(200), home(250), home(300), home(350, 0.9, "Microsoft"), home(400, 0.84, "Microsoft")];
+  const extra = saoPauloHouses(houses, [houses[0].ring], { center, ground });
+  assert.deepEqual(extra, [houses[6], houses[7]]);
+});
 
 test("São Paulo reads the CBERS pass without changing Rio or the rest of Brazil", () => {
   assert.equal(photosAt("br", [-23.557, -46.648]), SAO_PAULO_PHOTO);
