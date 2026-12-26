@@ -1,0 +1,3 @@
+{"id":"w41483322","name":"Lampart Amurski","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/41483322","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"],"notes":"The outline is from OpenStreetMap and the roof follows the aerial photo. Walls, windows, colors and the height are estimated.",
+"sections":[
+{"outline":[[52.25963885,21.02064381],[52.2595268,21.02074943],[52.25958061,21.02090175],[52.25969266,21.02079628]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

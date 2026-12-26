@@ -4,11 +4,12 @@ import { type Pit, pitWalls, sunk } from "./pit.ts";
 import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
+import { type Fine, finerOf } from "./fine.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
-export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Roads that run through a hill. */ tunnels?: Tunnel[]; /** Squares and stairs below the street. */ pits?: Pit[] };
+export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Finer ground in some of the squares. */ fine?: Fine; /** Roads that run through a hill. */ tunnels?: Tunnel[]; /** Squares and stairs below the street. */ pits?: Pit[] };
 /** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
 export type Beyond = Hills & { ring: number; /** It has no photo of its own. */ bare?: boolean };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
@@ -20,13 +21,19 @@ const FLAT: Ground = () => 0;
 
 export function groundOf(hills?: Hills): Ground {
   if (!hills) return FLAT;
-  const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
+  const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1), finer = hills.fine ? finerFor(hills) : null, n = hills.fine?.across ?? 1;
+  /** Two flat triangles in a square, the same ones the ground is drawn with, so nothing floats or sinks. */
+  const flat = (list: Float32Array, at: number, row: number, u: number, v: number) => {
+    const a = list[at], b = list[at + 1], d = list[at + row], e = list[at + row + 1];
+    return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v);
+  };
   const plain: Ground = (x, z) => {
     const c = Math.min(across - 1.001, Math.max(0, (x + half) / cell)), r = Math.min(across - 1.001, Math.max(0, (z + half) / cell));
     const i = Math.floor(c), j = Math.floor(r), u = c - i, v = r - j, at = j * across + i;
-    const [a, b, d, e] = [up[at], up[at + 1], up[at + across], up[at + across + 1]];
-    // The same two triangles the ground is drawn with, so nothing floats or sinks.
-    return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v);
+    const own = finer?.get(at);
+    if (!own) return flat(up, at, across, u, v);
+    const a = Math.min(n - 1, Math.floor(u * n)), b = Math.min(n - 1, Math.floor(v * n));
+    return flat(own, b * (n + 1) + a, n + 1, u * n - a, v * n - b);
   };
   return hills.pits?.length ? sunk(plain, hills.pits) : plain;
 }
@@ -44,6 +51,13 @@ function heightsOf(hills: Hills) {
     kept.set(hills, up);
   }
   return up;
+}
+
+const keptFiner = new WeakMap<Hills, Map<number, Float32Array>>();
+function finerFor(hills: Hills) {
+  let finer = keptFiner.get(hills);
+  if (!finer) keptFiner.set(hills, (finer = finerOf(hills, heightsOf(hills))));
+  return finer;
 }
 
 /** Where a building stands on a slope: the lowest ground under it, and how far its middle is above that. */
@@ -89,7 +103,7 @@ export function paintFlat(renderer: THREE.WebGLRenderer, paint: Paint, [west, no
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
 export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string) {
-  const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
+  const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills), hills.fine && finerFor(hills));
   const map = { value: null as THREE.Texture | null };
   const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
   if (hills.tunnels) portals(material, hills.tunnels);

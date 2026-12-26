@@ -45,6 +45,8 @@ export type SceneData = {
   peaks?: [name: string, x: number, y: number, up: number, known?: number][];
   /** Bridges and raised freeways, for cities with hills. */
   decks?: Deck[];
+  /** Paved ground that a landmark's own model draws, for people to walk on. Written like `decks`. */
+  floors?: Deck[];
   /** One color for the sides of each deck, or "" for concrete. */
   deckColors?: string[];
   /** Which raised roads are ramps of earth, solid down to the ground. */
@@ -283,7 +285,10 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const farms = FIELDS.map((color, k) => ({ color, rings: (data.fields ?? []).filter(([shade]) => shade === k).map(([, ...r]) => r) })).filter(({ rings }) => rings.length);
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, ...farms.map(({ rings, color }) => ({ ...layer(rings, color), over: true })), layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    const paint = [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, ...farms.map(({ rings, color }) => ({ ...layer(rings, color), over: true })), layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }];
+    // The layers and the ground each take a while on a phone, so the page gets a moment between them.
+    await rest();
+    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {

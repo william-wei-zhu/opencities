@@ -203,22 +203,22 @@
       "used": "Ground heights"
     },
     {
-      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024 and LoD2, edited by OpenCities",
       "license": "Free for any use, with the source named",
       "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
-      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan. Roofs of the Warsaw Zoo's pavilions and of the university buildings"
     },
     {
       "name": "Główny Urząd Geodezji i Kartografii (GUGiK), surface model (NMPT), edited by OpenCities",
       "license": "Free for any use, with the source named",
       "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
-      "used": "Shapes of the Copernicus Science Centre, POLIN Museum, National Stadium, Złota 44, Palace of Culture and Science, Royal Castle, Palace on the Isle, St. John's Archcathedral and the ten bridges over the Vistula, with the heights of their roads. Heights of the marquees at the Saxon Palace site, the Wodozbiór and its mound, and the trees of the Saxon Garden. The roof of Warszawa Centralna station, and the depth of the sunken square at Centrum metro station with its pavilion, steps and trees"
+      "used": "Shapes of the Copernicus Science Centre, POLIN Museum, National Stadium, Złota 44, Palace of Culture and Science, Royal Castle, Palace on the Isle, St. John's Archcathedral and the ten bridges over the Vistula, with the heights of their roads. Heights of the marquees at the Saxon Palace site, the Wodozbiór and its mound, and the trees of the Saxon Garden. The roof of Warszawa Centralna station, and the depth of the sunken square at Centrum metro station with its pavilion, steps and trees. Heights of the pavilions and vessels of the Vistula Boulevards, of 14 skyscrapers, of the buildings of three universities, of the buildings and terraces of the Royal Łazienki, and of the trees there and in the Warsaw Zoo"
     },
     {
       "name": "Główny Urząd Geodezji i Kartografii (GUGiK), aerial photo of April 27, 2025, edited by OpenCities",
       "license": "Free for any use, with the source named",
       "url": "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/",
-      "used": "The two digs on Piłsudski Square where the Saxon Palace and Brühl Palace stood"
+      "used": "The two digs on Piłsudski Square where the Saxon Palace and Brühl Palace stood. Edges, squares, gangways and moored vessels of the Vistula Boulevards. Paths, bare ground and some trees of the Warsaw Zoo"
     },
     {
       "name": "pablo-mano",
@@ -249,6 +249,36 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/centrum.mjs",
       "used": "Shapes of Warszawa Centralna station and the sunken square at Centrum metro station, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), ground heights (NMT) 2025, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/",
+      "used": "Ground of the Warsaw Escarpment and the banks of the Vistula between the Citadel and Trasa Łazienkowska"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/vistula-boulevards.mjs",
+      "used": "Shapes of the Vistula Boulevards with their pavilions and moored vessels, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/warsaw-towers.mjs",
+      "used": "Shapes of 14 skyscrapers in the city center, made from OpenStreetMap data and GUGiK's surface model (NMPT)"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/zoo.mjs",
+      "used": "Shapes of the Warsaw Zoo's paths, water, enclosures, aviaries and rocks, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/lazienki.mjs",
+      "used": "Shapes of the Royal Łazienki: its ground, paths, ponds, gardens, bridges, Amphitheatre and monuments, made from OpenStreetMap and GUGiK data"
     },
     {
       "name": "pablo-mano",

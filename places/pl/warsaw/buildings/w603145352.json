@@ -1,0 +1,17 @@
+{
+  "id": "w603145352",
+  "name": "Vistula Boulevards kiosk",
+  "by": "pablo-mano",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/603145352",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution",
+    "https://commons.wikimedia.org/wiki/File:Bulwary_wi%C5%9Blane_w_Warszawie_2026b.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pedestrian_and_bicycle_footbridge_over_the_Vistula_River%2C_Warsaw_(5).jpg"
+  ],
+  "notes": "A small dark kiosk. Outline from OpenStreetMap, color from the survey office's aerial photo of 2025. The height is estimated.",
+  "sections": [
+    {"outline":[[52.2434315,21.0272468],[52.2433732,21.0273568],[52.2433866,21.0273788],[52.243445,21.0272688]],"top":3.05,"windows":"none","wall":"#44484a","roofColor":"#5b5e5e"},
+    {"outline":[[52.2434341,21.027239],[52.2433688,21.0273621],[52.2433839,21.0273867],[52.2434492,21.0272637]],"base":3.05,"top":3.25,"windows":"none","wall":"#2f3335","roofColor":"#6a6c6a"}
+  ]
+}
