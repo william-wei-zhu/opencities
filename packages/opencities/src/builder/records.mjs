@@ -121,6 +121,8 @@ export const CITIES = [
     source: { ...DBGT, used: "Ground heights, heights of buildings that the map has no height for, up to the gutter, and the tiers of tall ones" },
     trees: { source: { ...DBGT, used: "Positions of trees. Their heights are typical, not recorded" }, read: (box) => lazioTrees([374], box) },
   },
+  // São Paulo. Remove the towers from the terrain while keeping the ridge along Avenida Paulista.
+  { box: [-23.61, -46.71, -23.50, -46.59], bare: 40 },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
   // Nazaré, whose old town stands on a sea cliff 110 m high, so it needs bare rock although it has no mountains, and a height every 10 m, or the cliff becomes a slope. The laser scan covers all of mainland Portugal, and another town only needs a box of its own.

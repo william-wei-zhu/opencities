@@ -1,0 +1,150 @@
+{
+  "id": "br/sao-paulo",
+  "name": "São Paulo",
+  "region": "São Paulo",
+  "country": "Brazil",
+  "names": {
+    "zh": {
+      "name": "圣保罗",
+      "region": "圣保罗州"
+    },
+    "es": {
+      "name": "San Pablo",
+      "region": "San Pablo"
+    },
+    "fr": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "ja": {
+      "name": "サンパウロ",
+      "region": "サンパウロ"
+    },
+    "de": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "pt": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "it": {
+      "name": "San Paolo",
+      "region": "San Paolo"
+    },
+    "ko": {
+      "name": "상파울루",
+      "region": "상파울루"
+    },
+    "hi": {
+      "name": "साओ पाउलो",
+      "region": "साओ पाउलो"
+    },
+    "pl": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "ru": {
+      "name": "Сан-Паулу",
+      "region": "Сан-Паулу"
+    },
+    "he": {
+      "name": "סאו פאולו",
+      "region": "סאו פאולו"
+    },
+    "fi": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "ar": {
+      "name": "ساو باولو",
+      "region": "ساو باولو"
+    },
+    "id": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "tr": {
+      "name": "Sao Paulo",
+      "region": "Sao Paulo"
+    },
+    "vi": {
+      "name": "São Paulo",
+      "region": "São Paulo"
+    },
+    "ne": {
+      "name": "साओ पाउलो",
+      "region": "साओ पाउलो"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -23.557,
+    -46.648
+  ],
+  "reach": 6000,
+  "population": 11451999,
+  "populationSource": "https://www.openstreetmap.org/relation/298285",
+  "qualifies": "São Paulo has about 11,451,999 people.",
+  "osm": "relation/298285",
+  "wikidata": "Q174",
+  "style": "rio",
+  "maintainers": [
+    "Iucarassi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 271243,
+    "drawn": 26000,
+    "recorded": 24803,
+    "floors": 150,
+    "guessed": 1047,
+    "sections": 2279,
+    "bridges": 1733,
+    "trees": 30519,
+    "mappedTrees": 3450,
+    "joined": 245243,
+    "blocks": 51905
+  },
+  "relief": 91,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      -23.54658,
+      -46.64451
+    ],
+    "facing": 188,
+    "distance": 490,
+    "rise": 0.51
+  },
+  "walk": {
+    "at": [
+      -23.5460631,
+      -46.6447906
+    ],
+    "facing": 158,
+    "rise": -0.49
+  },
+  "landmarks": [
+    {"id":"w8100248","name":"Edifício Copan","names":{"zh":"科潘大厦","es":"Edificio Copan","fr":"Edifício Copan","ja":"コパン・ビルディング","de":"Edifício Copan","pt":"Edifício Copan","it":"Edificio Copan","ko":"에디피시오 코판","pl":"Edifício Copan","ru":"Копан","fi":"Edifício Copan","id":"Edifício Copan","tr":"Copan Apartman Kompleksi","vi":"Edifício Copan"}},
+    {"id":"w1370081491","name":"MASP","names":{"zh":"圣保罗艺术博物馆","es":"Museo de Arte de São Paulo","fr":"Musée d'art de São Paulo","ja":"サンパウロ美術館","de":"Museu de Arte de São Paulo","pt":"Museu de Arte de São Paulo","it":"Museo d'arte di San Paolo","ko":"상파울루 미술관","pl":"Museu de Arte de São Paulo","ru":"Художественный музей Сан-Паулу","he":"מוזיאון האמנות של סאו פאולו","fi":"São Paulon taidemuseo","ar":"متحف ساو باولو للفن","id":"Museum Kesenian São Paulo","tr":"São Paulo Sanat Müzesi"}},
+    {"id":"w8093737","name":"Catedral da Sé","names":{"zh":"圣保罗主教座堂","es":"Catedral Metropolitana de São Paulo","fr":"Cathédrale métropolitaine de São Paulo","ja":"サンパウロ大聖堂","de":"Catedral da Sé","pt":"Catedral Metropolitana de São Paulo","it":"Cattedrale Metropolitana di San Paolo","pl":"Katedra w São Paulo","ru":"Собор Сан-Паулу","he":"קתדרלת סאו פאולו","ar":"كاتدرائية ساو باولو","id":"Katedral Metropolitan São Paulo","tr":"São Paulo Katedrali"}},
+    {"id":"w191607149","name":"Farol Santander","names":{"zh":"阿尔蒂诺·阿兰特斯大厦","es":"Edificio Altino Arantes","fr":"Altino Arantes","ja":"アルティーノアランチスビル","de":"Edifício do Banespa","pt":"Edifício Altino Arantes","it":"Edifício Altino Arantes","ko":"Edifício Altino Arantes","pl":"Edifício Altino Arantes","ru":"Здание-Алтин-Арантиса","he":"בניין אלטינו ארנטס","fi":"Edifício Altino Arantes","ar":"بناء التشدق اللاتينية","id":"Edifício Altino Arantes","tr":"Altino Arantes Binası","vi":"Edifício Altino Arantes"}},
+    {"id":"w8105832","name":"Estação da Luz","names":{"zh":"卢兹车站","es":"Luz","fr":"Luz","ja":"ルス駅","de":"Estação da Luz","pt":"Estação da Luz","it":"Stazione di Luz","ru":"Луз","id":"Stasiun Luz","tr":"Luz Garı"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}
