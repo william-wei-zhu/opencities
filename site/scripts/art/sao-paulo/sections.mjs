@@ -183,7 +183,82 @@ function martinelli(height) {
   return k.sections;
 }
 
-const builders = { w191607149: altino, w191607150: martinelli };
+/** The Copan. Two cubic arcs estimated from Instituto Pedra's plan on p. 35,
+ * with the ends checked against the INPE photograph. The opening curve looks
+ * toward Avenida Ipiranga. No coordinates from the traced outline. */
+function copan(height) {
+  const k = plan([-23.54658, -46.64451], 0);
+  const ivory = "#dedbcf", concrete = "#b2afa5", glass = "#455253", roof = "#938f83";
+  const courses = [[[-46, -37], [-35, -2], [-31, 9], [0, 4]], [[0, 4], [31, -1], [34, 4], [58, 31]]];
+  // Average the outward directions on both sides of each point as in
+  // sampa.world. The common tangent keeps consecutive strips together.
+  const path = [];
+  const steps = 12;
+  for (const [i, arc] of courses.entries()) for (let j = i; j <= steps; j++) {
+    const t = j / steps, a = 1 - t, weights = [a ** 3, 3 * t * a ** 2, 3 * t ** 2 * a, t ** 3];
+    path.push([0, 1].map((axis) => weights.reduce((v, w, n) => v + arc[n][axis] * w, 0)));
+  }
+  const normals = path.slice(1).map(([x, n], i) => {
+    const dx = x - path[i][0], dn = n - path[i][1], length = Math.hypot(dx, dn);
+    return [-dn / length, dx / length];
+  });
+  const offset = (i, d, u = 0) => {
+    const [a, b] = normals[Math.max(0, i - 1)], [c, e] = normals[Math.min(i, normals.length - 1)];
+    return [path[i][0] + ((a + c) * d + (b + e) * u) / 2, path[i][1] + ((b + e) * d - (a + c) * u) / 2];
+  };
+  const end = path.length - 1, edge = (d) => path.map((_, i) => offset(i, d));
+  const band = (a, b, ...rest) => k.part([...edge(a), ...edge(b).reverse()], ...rest);
+  const cap = (l, r, a, b, ...rest) => k.part([...edge(a).slice(l, r + 1), ...edge(b).slice(l, r + 1).reverse()], ...rest);
+  const upright = (i, a, b, r, ...rest) => k.part([offset(i, a, -r), offset(i, a, r), offset(i, b, r), offset(i, b, -r)], ...rest);
+
+  // Approximate pitch from the sampa.world drawing. The top of the wall
+  // and the lift enclosure over it are separate heights.
+  const first = 15.7, floors = 32, pitch = 3.03, last = first + floors * pitch;
+  band(-8.01, 8.12, 0, first - 3, "#a89e8d", "separate");
+  for (const base of [4.32, 8.32, 12.25]) band(-8.28, 8.48, base, base + 0.46, ivory);
+  band(-7.14, 7.42, first - 3, first, "#89877f");
+  band(-7.81, 7.81, first, last, "#bcb8ac", "bands");
+  band(7.55, 7.98, first + 0.08, last - 0.07, glass, "glass");
+  for (const i of [0, end]) upright(i, -7.9, 8.04, 0.21, first - 3, last, ivory);
+  band(-7.97, 8.14, last, last + 0.44, ivory, "none", roof);
+  // The broad service core on the rear face and the three smaller stairs.
+  upright(13, -13.93, -7.3, 1.95, 11.82, height, "#ada79b", "separate", roof);
+  upright(13, -15.9, -12.47, 6.91, 11.7, height - 0.2, concrete, "separate", roof);
+  for (const i of [2, 18, 23]) {
+    const [x, n] = offset(i, -8.71);
+    k.round(x, n, 1.77, 10, 11.39, last + 1.14, concrete, "bands", roof);
+  }
+  // Low service rooms and the projecting concrete lip around the roof.
+  band(-8.26, 8.75, last + 0.44, last + 0.71, "#e0dccd", "none", "#8d8a80");
+  for (const [l, r, top] of [[0, 2, 115], [4, 6, 114.91], [8, 11, 114.54], [13, 15, 114.62], [17, 19, 114.87], [21, 24, 115]]) {
+    cap(l, r, -4.34, 3.07, last + 0.7, Math.min(height, top), "#b5b0a4", "none", "#777872");
+  }
+
+  // Floor-level shades and two intermediate ones, apart from the two gaps
+  // on the north side documented by Instituto Pedra (p. 37). The two
+  // interruptions leave 92 bands. The service elevations are unshaded.
+  for (let j = 0; j < floors; j++) {
+    for (let i = 0; i < 3; i++) {
+      if (i && (j === 14 || j === 22)) continue;
+      const y = first + 0.27 + (j + i / 3) * pitch;
+      band(8.42, 9.46, y, y + 0.13, "#e6e0d0", "none", "#c2bcae");
+    }
+  }
+  const points = edge(8.52);
+  let at = 1.23;
+  for (let i = 1; i <= end; i++) {
+    const [x, n] = points[i - 1], dx = points[i][0] - x, dn = points[i][1] - n, span = Math.hypot(dx, dn);
+    while (at < span) {
+      const point = (u, v) => [x + (dx * (at + u) - dn * v) / span, n + (dn * (at + u) + dx * v) / span];
+      k.part([point(-0.117, -0.64), point(0.117, -0.64), point(0.117, 0.54), point(-0.117, 0.54)], first, last, "#9e988e");
+      at += 3.43;
+    }
+    at -= span;
+  }
+  return k.sections;
+}
+
+const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
