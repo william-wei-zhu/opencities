@@ -18,6 +18,22 @@ const inside = (s: Solid, x: number, z: number) => {
   return is;
 };
 
+/** The nearest spot within 4 m where a model has no wall, or null. */
+function clear(s: Solid, p: { x: number; y: number; z: number }, roof: (s: Solid, x: number, z: number) => number): [number, number] | null {
+  for (let r = 0.2; r <= 4; r += 0.2) for (let i = 0; i < 16; i++) {
+    const x = p.x + r * Math.cos((i * Math.PI) / 8), z = p.z + r * Math.sin((i * Math.PI) / 8);
+    if (roof(s, x, z) <= p.y + STEP) return [x, z];
+  }
+  return null;
+}
+
+/** The ground for people on foot, with the floors that a landmark's own model draws over it, such as a paved bank above a river. Each is written like a raised road: its width, then its middle line with heights. */
+export function pavedOn(ground: Ground, floors: Deck[] = []): Ground {
+  if (!floors.length) return ground;
+  const { bridge } = worldOf([], ground, floors);
+  return (x, z) => Math.max(ground(x, z), bridge(x, 1e5, z));
+}
+
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
 export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = []) {
   const sunken = nearPit(pits);
@@ -100,6 +116,9 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
           // Above this part of the roof there is no wall. From outside, look just past the edge.
           const past = isIn || near < 1e-6 ? 0 : -(near + 0.4) / near, high = roof(s, p.x + nx * past, p.z + nz * past);
           if (high <= p.y + (p.y > ground(p.x, p.z) + 2 ? CLIMB : STEP)) continue;
+          // A 3D model's outline also covers its courtyards and gardens. Step back to the nearest open spot, not out of the whole outline.
+          const free = isIn && s.rough ? clear(s, p, roof) : null;
+          if (free) { p.x = free[0]; p.z = free[1]; moved = touched = true; continue; }
           const k = near > 1e-6 ? (isIn ? -(near + radius) : radius - near) / near : 0;
           p.x += nx * k; p.z += nz * k;
           moved = touched = true;
