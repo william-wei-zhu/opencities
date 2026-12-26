@@ -4,7 +4,7 @@ import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 // What only some cities ask for is looked up here, so a new option never touches the long lines below.
-import { arcadesIn, raisesRails } from "./records.mjs";
+import { arcadesIn, lawnsIn, raisesRails } from "./records.mjs";
 import { RAILS, railsIn } from "./roads.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { sinkSea } from "./ground.mjs";
@@ -55,6 +55,7 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
   if (raisesRails(center)) questions[2].push(RAILS);
+  if (lawnsIn(center)) questions[3].push('relation["landuse"~"^(grass|recreation_ground|meadow)$"]');
   // A downloaded map also shows the coast beyond the edge, so the city doesn't end in open sea.
   const c = p.from([-k * BEYOND, -k * BEYOND]), d = p.from([k * BEYOND, k * BEYOND]), answers = extract ? readExtract(extract, questions, box, [c.lat, c.lon, d.lat, d.lon]) : [];
   // One question at a time, as the free service asks.
