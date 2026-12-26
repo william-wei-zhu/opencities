@@ -79,7 +79,7 @@ async function create(query) {
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
   const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy });
+  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy, access: old?.access });
   // Buildings checked again after the map's construction tags were last updated.
   if (old?.completed?.length) includeCompleted(map, old.completed.map((c) => c.id));
   // Towers the map draws before they are finished, listed by hand in place.json.
@@ -125,7 +125,7 @@ async function create(query) {
   const about = {
     id, name: place.name, region: old?.region ?? place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach, ...(flat && { elevation: elevationOf(flat.up, flat, scene) }), ...(old?.completed && { completed: old.completed }),
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
-    osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(looked.length && { photoSpots: spots }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }), ...(old?.landmarks && { landmarks: old.landmarks }), ...(old?.named && { named: old.named }), ...(old?.unfinished && { unfinished: old.unfinished }),
+    osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(looked.length && { photoSpots: spots }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.access && { access: old.access }), ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }), ...(old?.landmarks && { landmarks: old.landmarks }), ...(old?.named && { named: old.named }), ...(old?.unfinished && { unfinished: old.unfinished }),
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: survey || (surveyor && wholeGround(center)) ? "The mountains beyond the map" : surveyor ? "Ground heights along the water" : "Ground heights" },

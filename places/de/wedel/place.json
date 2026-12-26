@@ -1,0 +1,202 @@
+{
+  "id": "de/wedel",
+  "name": "Wedel",
+  "region": "Schleswig-Holstein",
+  "country": "Germany",
+  "names": {
+    "zh": {
+      "name": "韦德尔",
+      "region": "石勒苏益格—荷尔斯泰因州"
+    },
+    "es": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "fr": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "ja": {
+      "name": "Wedel",
+      "region": "シュレースヴィヒ＝ホルシュタイン州"
+    },
+    "de": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "pt": {
+      "name": "Wedel",
+      "region": "Eslésvico-Holsácia"
+    },
+    "it": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "ko": {
+      "name": "Wedel",
+      "region": "슐레스비히홀슈타인"
+    },
+    "hi": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "pl": {
+      "name": "Wedel",
+      "region": "Szlezwik-Holsztyn"
+    },
+    "ru": {
+      "name": "Ведель",
+      "region": "Шлезвиг-Гольштейн"
+    },
+    "he": {
+      "name": "ודל",
+      "region": "שלזוויג-הולשטיין"
+    },
+    "fi": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "ar": {
+      "name": "فيدل",
+      "region": "شليسفيغ هولشتاين"
+    },
+    "id": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "tr": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "vi": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    },
+    "ne": {
+      "name": "Wedel",
+      "region": "Schleswig-Holstein"
+    }
+  },
+  "kind": "city",
+  "center": [
+    53.577,
+    9.7
+  ],
+  "reach": 4000,
+  "population": 32289,
+  "populationSource": "https://www.openstreetmap.org/relation/3370039",
+  "qualifies": "Wedel has about 32,289 people.",
+  "osm": "relation/3370039",
+  "wikidata": "Q4356",
+  "style": "wedel",
+  "maintainers": [
+    "dnsm"
+  ],
+  "photos": [
+    800,
+    1840,
+    4200
+  ],
+  "counts": {
+    "mapped": 11723,
+    "drawn": 11723,
+    "recorded": 7584,
+    "floors": 950,
+    "guessed": 3189,
+    "sections": 4814,
+    "bridges": 18,
+    "trees": 62490,
+    "mappedTrees": 2490,
+    "canopy": 187699
+  },
+  "relief": 25,
+  "built": "2026-12-26",
+  "added": "2026-12-25",
+  "access": true,
+  "view": {
+    "at": [
+      53.5843,
+      9.6981
+    ],
+    "facing": 200,
+    "distance": 450,
+    "rise": 0.3
+  },
+  "landmarks": [
+    {
+      "id": "n72690517",
+      "name": "Wedeler Roland",
+      "wikidata": "Q19965491",
+      "names": {
+        "de": "Wedeler Roland"
+      }
+    },
+    {
+      "id": "n2108859107",
+      "name": "Willkomm-Höft",
+      "wikidata": "Q2235086",
+      "names": {
+        "zh": "歡迎海角",
+        "fr": "Station d'accueil des navires de Willkomm-Höft",
+        "ja": "ウェルカムポイント",
+        "de": "Schiffsbegrüßungsanlage Willkomm-Höft"
+      }
+    },
+    {
+      "id": "w56995722",
+      "name": "Hamburger Yachthafen"
+    },
+    {
+      "id": "w26694911",
+      "name": "Immanuelkirche",
+      "names": {
+        "de": "Immanuelkirche"
+      }
+    },
+    {
+      "id": "w37119519",
+      "name": "Reepschlägerhaus",
+      "names": {
+        "de": "Reepschlägerhaus"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "GeoBasis-DE/LVermGeo SH, ground model DGM5, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/dl-dgm5.html",
+      "used": "Ground heights, with the dikes and the bank of the Elbe"
+    },
+    {
+      "name": "GeoBasis-DE/LVermGeo SH, 3D building models LoD2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/",
+      "used": "Heights of buildings that the map has no height for, and shapes and colors of roofs"
+    },
+    {
+      "name": "Photo of the Roland by Dguendel, Wikimedia Commons, used as a pattern",
+      "license": "CC-BY-4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Wedel,_Marktplatz,_Roland_und_Immanuelkirche.JPG",
+      "used": "Shape of Wedeler Roland"
+    },
+    {
+      "name": "GeoBasis-DE/LVermGeo SH, DOP20, with LGLN (2026), DOP20, across the Elbe, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://dienste.gdi-sh.de/WMS_SH_DOP20col_OpenGBD?service=wms&version=1.3.0&request=getCapabilities",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}

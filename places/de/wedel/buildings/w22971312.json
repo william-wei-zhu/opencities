@@ -1,0 +1,13 @@
+{
+ "id": "w22971312",
+ "name": "Heizkraftwerk Wedel",
+ "by": "dnsm",
+ "facts": {
+  "height": {
+   "value": 151,
+   "source": "https://de.wikipedia.org/wiki/Heizkraftwerk_Wedel",
+   "checked": "2026-12-26"
+  }
+ },
+ "notes": "Height of both chimneys. The state's surface model (bDOM, 2024) shows 149.1 and 149.9 m, which fits, because it rounds off narrow tops."
+}

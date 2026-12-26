@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { signalsNear } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { copyTraffic, drivesLeft, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf } from "../src/engine/traffic.ts";
+import { copyTraffic, drivesLeft, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf, wayOf } from "../src/engine/traffic.ts";
 
 const car = (at, speed, total = 400) => ({ points: [], lengths: [total], total, at, speed, now: Math.abs(speed), route: 0 });
 test("pieces of a street become one, and side streets stay apart", () => {
@@ -54,4 +54,11 @@ test("a different set of roads never receives half the traffic", () => {
   assert.equal(copyTraffic(cars, source.slice(0, 1)), false);
   assert.equal(copyTraffic(cars, source), false);
   assert.deepEqual(cars.map((c) => c.at), [0, 0]);
+});
+test("cars go one way in a one-way street", () => {
+  const one = [[0, 0, 100, 0, 200, 0]];
+  assert.equal(wayOf([10, 1, 190, 1], one), 1);
+  assert.equal(wayOf([190, 1, 10, 1], one), -1);
+  assert.equal(wayOf([100, -50, 100, 50], one), 0, "a street that crosses it");
+  assert.equal(wayOf([10, 20, 190, 20], one), 0, "a street beside it");
 });

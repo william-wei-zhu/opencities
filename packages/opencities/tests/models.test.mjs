@@ -122,3 +122,11 @@ test("a bridge's measured heights carry the map's road, and its own piers replac
   assert.ok(lay({}).some((x) => x < 150));
   assert.ok(lay({ held }).length > 0 && lay({ held }).every((x) => x >= 149));
 });
+
+test("a court is paving, which counts only when asked for", async () => {
+  const { coverOf } = await import("../src/builder/models.mjs");
+  const court = { at: [0, 0], corners: [0, 0, 0, 200, 0, 0, 0, 0, 200], faces: [["#b4694a", 0, 0, 1, 2]] };
+  assert.equal(coverOf(court, [0, 0])([5, 5]), false);
+  assert.equal(coverOf(court, [0, 0], true)([5, 5]), true);
+  assert.deepEqual(coverOf(court, [0, 0], true).box, [0, 0, 40, 40]);
+});

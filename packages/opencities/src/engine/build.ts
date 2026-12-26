@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Car, clearAhead, copyTraffic, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
+import { type Car, clearAhead, copyTraffic, joined, lanesOf, moveCars, type Road, type Rules, wayOf } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { compact, cornersOf, letGo } from "./corners.ts";
@@ -24,6 +24,8 @@ export type SceneData = {
   /** Real sections of some buildings, which take the place of their plain blocks. */
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
+  /** Busy one-way streets, as lines in the direction cars may go. */
+  oneway?: number[][];
   green: number[][];
   water: number[][];
   /** Set only where the sea is in view: everything outside it is water. */
@@ -455,7 +457,9 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   await rest();
 
   // Traffic on the main roads.
-  const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, streets = joined(data.roads.filter(busy)), routes = streets.map(([, ...r]) => pairs(r));
+  const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, main = data.roads.filter(busy), single = data.oneway ? main.filter(([, ...l]) => wayOf(l, data.oneway!)) : [],
+    // A one-way street isn't joined to one with traffic both ways, so every route has one rule.
+    streets = single.length ? [...joined(main.filter((r) => !single.includes(r))), ...joined(single)] : joined(main), ways = streets.map(([, ...l]) => (single.length ? wayOf(l, data.oneway!) : 0)), routes = streets.map(([, ...r]) => pairs(r));
   const raised = new Map<THREE.Vector2[], number[]>();
   for (const [w, ...line] of decks) {
     if (w < 9 || Math.hypot(line[0], line[1]) > 12_000) continue;
@@ -475,6 +479,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     let r = 0;
     while (r < totals.length - 1 && pick > totals[r]) pick -= totals[r++];
     cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at: rand() * totals[r], speed: (rand() > 0.5 ? 1 : -1) * (9 + rand() * 7), now: 9, route: r });
+    if (ways[r]) cars[cars.length - 1].speed = Math.abs(cars[cars.length - 1].speed) * ways[r];
   }
   // Real car proportions, in the scene's half meters.
   const body: THREE.BufferGeometry = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);

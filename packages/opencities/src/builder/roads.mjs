@@ -9,7 +9,7 @@
 // the loop is found exactly, and gives way in this order: smoothness, neighbors, steepness, and a crossing only when nothing else is left.
 
 /** How wide each kind of road is drawn, in meters. */
-export const ROADS = { motorway: 16, trunk: 14, primary: 13, secondary: 11, tertiary: 9, residential: 6, unclassified: 6, living_street: 5, pedestrian: 5, motorway_link: 7, trunk_link: 7, primary_link: 7, secondary_link: 7, tertiary_link: 7 };
+export const ROADS = { motorway: 16, trunk: 14, primary: 13, secondary: 11, tertiary: 9, residential: 6, unclassified: 6, living_street: 5, pedestrian: 5, access: 5, motorway_link: 7, trunk_link: 7, primary_link: 7, secondary_link: 7, tertiary_link: 7 };
 /** From one road's surface to the next: room for a truck, and the bridge itself. Then the least that still looks right. */
 const CLEAR = 6.6, LEAST = 4.6;
 /** Meters of climb for each meter of road. A bridge that doesn't have to clear a road climbs more gently. */

@@ -1,0 +1,187 @@
+{
+ "id": "w26694911",
+ "name": "Immanuelkirche",
+ "by": "dnsm",
+ "facts": {
+  "height": {
+   "value": 48,
+   "source": "https://www.shmf.de/de/spielort/immanuelkirche-302",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://commons.wikimedia.org/wiki/File:Wedel,_die_Immanuelkirche.JPG",
+  "https://commons.wikimedia.org/wiki/File:Wedel,_Marktplatz,_Roland_und_Immanuelkirche.JPG",
+  "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/"
+ ],
+ "notes": "The nave's 13.9 m comes from the state's 3D building models (LoD2), which leave out the tower. The heights of the brick shaft, the glazed belfry and the foot of the spire are estimated from photos, scaled to the published 48 m. The city's history page still gives about 28 m, the tower before it was raised in 2009.",
+ "sections": [
+  {
+   "outline": [
+    [
+     53.584758,
+     9.698364
+    ],
+    [
+     53.584758,
+     9.698739
+    ],
+    [
+     53.584627,
+     9.698738
+    ],
+    [
+     53.584628,
+     9.698364
+    ]
+   ],
+   "top": 13.9,
+   "roof": "gable",
+   "roofHeight": 6,
+   "wall": "#9a5c48",
+   "roofColor": "#55575a",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     53.584743,
+     9.698223
+    ],
+    [
+     53.584743,
+     9.698364
+    ],
+    [
+     53.584653,
+     9.698364
+    ],
+    [
+     53.584653,
+     9.698223
+    ]
+   ],
+   "top": 15.6,
+   "wall": "#9a5c48",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     53.584743,
+     9.698223
+    ],
+    [
+     53.584743,
+     9.698364
+    ],
+    [
+     53.584653,
+     9.698364
+    ],
+    [
+     53.584653,
+     9.698223
+    ]
+   ],
+   "base": 15.6,
+   "top": 17.4,
+   "wall": "#4d5558",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     53.584747,
+     9.6982162
+    ],
+    [
+     53.584747,
+     9.6983708
+    ],
+    [
+     53.584649,
+     9.6983708
+    ],
+    [
+     53.584649,
+     9.6982162
+    ]
+   ],
+   "base": 17.4,
+   "top": 21,
+   "roof": "pointed",
+   "roofHeight": 3.5,
+   "wall": "#7d4a42",
+   "roofColor": "#7d4a42",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     53.5847229,
+     9.6983109
+    ],
+    [
+     53.5847083,
+     9.6983354
+    ],
+    [
+     53.5846877,
+     9.6983354
+    ],
+    [
+     53.5846731,
+     9.6983109
+    ],
+    [
+     53.5846731,
+     9.6982761
+    ],
+    [
+     53.5846877,
+     9.6982516
+    ],
+    [
+     53.5847083,
+     9.6982516
+    ],
+    [
+     53.5847229,
+     9.6982761
+    ]
+   ],
+   "base": 18.6,
+   "top": 46.4,
+   "roof": "pointed",
+   "roofHeight": 27.7,
+   "wall": "#7d4a42",
+   "roofColor": "#7d4a42",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     53.5846994,
+     9.6982959
+    ],
+    [
+     53.5846966,
+     9.6982959
+    ],
+    [
+     53.5846966,
+     9.6982911
+    ],
+    [
+     53.5846994,
+     9.6982911
+    ]
+   ],
+   "base": 44.5,
+   "top": 48,
+   "wall": "#4a4644",
+   "windows": "none"
+  }
+ ]
+}

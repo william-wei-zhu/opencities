@@ -41,6 +41,22 @@ export function joined(roads: Road[]): Road[] {
   return out;
 }
 
+/** Which way cars may go on a street: 1 along its line, -1 back, or 0 for both. `oneway` holds the one-way streets, as lines in the direction of traffic. */
+export function wayOf(line: number[], oneway: number[][]): 1 | -1 | 0 {
+  let along = 0, total = 0;
+  for (let i = 0; i + 3 < line.length; i += 2) {
+    const [ax, ay, bx, by] = line.slice(i, i + 4), dx = bx - ax, dy = by - ay, long = Math.hypot(dx, dy), x = (ax + bx) / 2, y = (ay + by) / 2;
+    total += long;
+    let best = 4, way = 0;
+    for (const l of oneway) for (let j = 0; j + 3 < l.length; j += 2) {
+      const ex = l[j + 2] - l[j], ey = l[j + 3] - l[j + 1], d = Math.hypot(ex, ey) || 1, t = Math.max(0, Math.min(1, ((x - l[j]) * ex + (y - l[j + 1]) * ey) / (d * d))), off = Math.hypot(l[j] + ex * t - x, l[j + 1] + ey * t - y), turn = (dx * ex + dy * ey) / (d * (long || 1));
+      if (off < best && Math.abs(turn) > 0.8) { best = off; way = Math.sign(turn); }
+    }
+    along += way * long;
+  }
+  return Math.abs(along) > total / 2 ? (along > 0 ? 1 : -1) : 0;
+}
+
 /** Where cars wait on one route, from its crossings. Crossings close together count as one, so nobody waits in the middle. */
 export function stopsOf(crossings: { at: number; half: number; first: boolean }[], total: number): Stop[] {
   const groups: { from: number; to: number; first: boolean; last: boolean }[] = [];

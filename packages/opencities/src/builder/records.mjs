@@ -13,6 +13,7 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
+import { holsteinGround, holsteinRoofs, WEDEL } from "./schleswigholstein.mjs";
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
 export const CITIES = [
@@ -131,6 +132,12 @@ export const CITIES = [
     source: { ...DBGT, used: "Ground heights, heights of buildings that the map has no height for, up to the gutter, and the tiers of tall ones" },
     trees: { source: { ...DBGT, used: "Positions of trees. Their heights are typical, not recorded" }, read: (box) => lazioTrees([374], box) },
   },
+  // Wedel, on the Elbe just outside Hamburg. The survey ends at the state's border, so Hamburg keeps the map's heights. `step`: a dike is only about 50 meters wide, and the usual 32 meters between ground heights would lose it.
+  {
+    box: WEDEL, outlines: holsteinRoofs, ground: holsteinGround, step: 12, hilly: true,
+    groundSource: { name: "GeoBasis-DE/LVermGeo SH, ground model DGM5, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/dl-dgm5.html", used: "Ground heights, with the dikes and the bank of the Elbe" },
+    source: { name: "GeoBasis-DE/LVermGeo SH, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/", used: "Heights of buildings that the map has no height for, and shapes and colors of roofs" },
+  },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
   // Nazaré, whose old town stands on a sea cliff 110 m high, so it needs bare rock although it has no mountains, and a height every 10 m, or the cliff becomes a slope. The laser scan covers all of mainland Portugal, and another town only needs a box of its own.
@@ -217,6 +224,17 @@ export function heightsFrom(outlines) {
   };
 }
 
+/** Looks up the measured roof of a building, where the survey has one of about the same size and height in the same spot. A roof over part of a building says nothing about the rest. */
+export function roofsFrom(outlines) {
+  const CELL = 0.0005, grid = new Map(), key = ([x, y]) => Math.floor(x / CELL) * 1e6 + Math.floor(y / CELL);
+  for (const o of outlines) if (o.roof) { const q = { ...o, size: sizeOf(o.ring) }, k = key(middle(o.ring)); (grid.get(k) ?? grid.set(k, []).get(k)).push(q); }
+  return (line, m) => {
+    const c = middle(line), size = sizeOf(line);
+    for (const dx of [0, -CELL, CELL]) for (const dy of [0, -CELL, CELL]) for (const q of grid.get(key([c[0] + dx, c[1] + dy])) ?? []) if (Math.abs(q.m - m) < 0.5 && size > q.size * 0.7 && size < q.size * 1.4 && inside(middle(q.ring), line)) return q;
+    return null;
+  };
+}
+
 /** Cities often record a mall and the tower beside it as one building. A wide building with few floors can't be that tall, so its floors are the better guide. */
 export function towers(tags, line, m) {
   const floors = parseFloat(tags?.["building:levels"]), wide = sizeOf(line) / 2 * METERS ** 2 * Math.cos((line[0][1] * Math.PI) / 180);
@@ -232,13 +250,14 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
   if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
+    const roofAt = roofsFrom(pieces);
     let added = 0;
     for (const b of buildings) {
       const line = lineOf(b), m = line.length > 3 ? heightAt(line) : null; let said = parseFloat(b.tags?.height);
       if (!m || towers(b.tags, line, m)) continue;
       // A height that can't be right makes way for the city's, or for the floors where those are the better guide.
       if (said > 0 && city.wrong?.(b.tags, said, m)) { delete b.tags.height; said = NaN; }
-      if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
+      if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; const top = b.tags["roof:shape"] ? null : roofAt(line, m); if (top) { b.tags["roof:shape"] = top.roof; b.tags["roof:height"] ??= String(top.rise); if (top.colour && !b.tags["roof:material"]) b.tags["roof:colour"] ??= top.colour; } } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
     const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
     return added || extra.houses.length ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;

@@ -1,0 +1,17 @@
+{
+  "id": "kz-gedenkstatte-neuengamme",
+  "name": "KZ-Gedenkstätte Neuengamme",
+  "building": "n297703385",
+  "by": "dnsm",
+  "at": [
+    53.584261,
+    9.72773
+  ],
+  "source": "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "notes": "Made for OpenCities. The stone of 1986 follows an exhibition panel by the Neuengamme memorial (https://www.lernwerkstatt-neuengamme.de/medien/pdf/Rathausausstellung_2004_Frauenaußenlager_43.pdf), used only to look at. That it has an information board is from the Federal Agency for Civic Education (bpb). Measures and surroundings are estimated.",
+  "corners": [-16,1,-12,0,0,28,0,-7,0,0,0,-28,32,0,0,0,0,28,0,7,0,0,0,-28,-21,-4,16,10,0,-1,0,0,-7,-10,0,1,1,30,0,8,0,0,0,0,6,-8,0,0,7,-16,0,0,1,0,-6,0,0,0,-1,0,13,2,-3,1,0,0,-1,-15,0,1,0,0,4,15,0,1,0,0,-1,-15,0,1,0,0,1,10,0,0,5,0,-7,-5,0,-29,6,-18,0,0,6,0,-17,0,0,0,-6,38,0,0,0,0,5,0,17,0,0,0,-5],
+  "faces": [["#9a9384","plain",0,1,2,0,2,3,4,5,6,4,6,7,3,2,5,3,5,4,7,6,1,7,1,0,4,7,0,4,0,3,2,1,6,2,6,5],["#94705f","plain",8,9,10,8,10,11,12,13,14,12,14,15,11,10,13,11,13,12,10,9,14,10,14,13,9,8,15,9,15,14,8,11,12,8,12,15],["#463a34","plain",16,17,18,16,18,19,19,18,17,19,17,16],["#8e9396","plain",20,21,22,20,22,23,23,22,21,23,21,20,24,25,26,24,26,27,27,26,25,27,25,24],["#dfe2e4","plain",28,29,20,28,20,30,30,20,29,30,29,28],["#47603a","plain",31,32,33,31,33,34,35,36,37,35,37,38,34,33,36,34,36,35,38,37,32,38,32,31,35,38,31,35,31,34,33,32,37,33,37,36]]
+}
