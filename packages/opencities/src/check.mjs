@@ -78,7 +78,7 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
     if (s.roof && !["flat", "pointed", "dome", "gable", "slope"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable or slope`);
-    if (s.windows && !["auto", "separate", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands or none`);
+    if (s.windows && !["auto", "separate", "glass", "bands", "none", "lit"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands, none or lit`);
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });

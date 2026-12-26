@@ -166,7 +166,7 @@ To go back, remove `MAPS_ONLY` and `MAPS_URL` and build the site again. `npm run
 **Add as much detail as you like. People see it up close, and a simple version from far away.** This works on today's map. The shared map's test page doesn't load detail up close yet, so its tiles hold each contributed building in full.
 
 - **Two versions of each building,** as two steps on the ladder of detail (rule 3). The simple one is in the map square and is seen from far away. The detailed one is a file of its own that loads within about 600 meters, and leaves memory when people move away.
-- **Nobody makes the simple version by hand.** `npm run landmark` makes it for a 3D model. For a building made of sections, the site makes it when it prepares the map, in `packages/opencities/src/engine/heavy.ts`.
+- **Nobody makes the simple version by hand.** `npm run landmark` makes it for a 3D model. For a building made of sections, the site makes it when it prepares the map, in `packages/opencities/src/engine/heavy.ts`. It tries a few ways, and keeps the one closest to the real shape.
 - **The nearest buildings get their detail first.** Only so much detail is open at once, set by `ROOM` in `packages/opencities/src/engine/near.ts`. A street full of detailed buildings shows the closest ones in full.
 
 | What | Limit |
@@ -174,7 +174,7 @@ To go back, remove `MAPS_ONLY` and `MAPS_URL` and build the site again. `npm run
 | 3D model up close, on computers | 1,200 KB and 260,000 triangles for each file |
 | 3D model up close, on phones | 600 KB and 130,000 triangles for each file. `npm run landmark` aims for 45,000 |
 | Light version of a 3D model, in `models/` | 600 KB |
-| Building made of sections, in `buildings/` | 2,000 sections and about 45,000 triangles. Above 5,000 it gets a simple version of about 4,000 |
+| Building made of sections, in `buildings/` | 2,000 sections and about 45,000 triangles. Above 5,000 it gets a simple version of about 4,000, or up to 5,000 for an open frame such as a Ferris wheel |
 | All detail open at once, on computers | 650,000 triangles and 250 MB of graphics memory |
 | All detail open at once, on phones | 140,000 triangles and 45 MB of graphics memory |
 | Whole place, without the detail up close | A 10 MB download, and 250 MB of graphics memory for shapes |

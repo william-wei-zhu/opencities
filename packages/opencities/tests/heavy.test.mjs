@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { applyEdits } from "../src/engine/data.ts";
 import { checkBuilding } from "../src/check.mjs";
-import { HEAVY, lighten, simpler, trianglesOf } from "../src/engine/heavy.ts";
+import { HEAVY, lighten, SIMPLE, simpler, trianglesOf, wrong } from "../src/engine/heavy.ts";
 import { makeRoom, ROOM } from "../src/engine/near.ts";
 import { partGeometry } from "../src/engine/parts.ts";
 import { cut } from "../src/engine/squares.ts";
@@ -25,6 +25,30 @@ test("a simple version keeps the height and the outline, and is much lighter", (
 });
 test("the estimate of triangles is close to what is drawn", () => {
   for (const [place, id] of HEAVIES) { const parts = partsOf(place, id), real = drawn(parts).index.count / 3; assert.ok(Math.abs(sum(parts) - real) < real * 0.35, `${id}: ${sum(parts)} and ${real}`); }
+});
+test("an open frame such as a Ferris wheel keeps its shape, and isn't filled in", () => {
+  const parts = partsOf("ae/dubai", "w1047288986"), { parts: few } = lighten(parts), a = boxOf(parts), b = boxOf(few);
+  const holds = (list) => list.reduce((n, p) => { const at = []; for (let i = 10; i < p.length; i += 2) at.push([p[i] / 2, p[i + 1] / 2]); return n + Math.abs(at.reduce((s, [x, y], i) => { const [u, v] = at[(i + 1) % at.length]; return s + x * v - u * y; }, 0) / 2) * (p[0] - p[1] - p[3] / 2); }, 0);
+  assert.ok(sum(parts) > HEAVY && sum(few) <= HEAVY, `it has ${sum(few)}`);
+  assert.ok(Math.abs(holds(few) / holds(parts) - 1) < 0.05, `it holds ${holds(few) / holds(parts)} times as much`);
+  for (const k of ["x", "y", "z"]) assert.ok(Math.abs(a.min[k] - b.min[k]) < 2 && Math.abs(a.max[k] - b.max[k]) < 2, k);
+});
+test("a simple version stays close to the real shape, also for arches, rings and leaning beams", () => {
+  // The most that may change from solid to air or back, as a share of the building: the Burj Al Arab, the Dubai Frame, the Museum of the Future and the Burj Khalifa. The grid alone gives 0.22, 0.05, 0.38 and 0.26.
+  for (const [id, most] of [["w12700546", 0.08], ["w386649647", 0.03], ["r23154417", 0.15], ["w446646206", 0.15]]) {
+    const parts = partsOf("ae/dubai", id), few = simpler(parts), off = wrong(parts, few);
+    assert.ok(sum(few) <= SIMPLE, `${id} has ${sum(few)}`);
+    assert.ok(off < most, `${id} is ${off} off`);
+    assert.ok(few.every((p) => p.every((v) => typeof v !== "number" || Number.isFinite(v))), id);
+  }
+  assert.equal(wrong(partsOf("ae/dubai", "w12700546"), partsOf("ae/dubai", "w12700546")), 0);
+});
+test("walls that glow after dark are allowed, and drawn as such", () => {
+  const { center } = json("ae/dubai/place.json"), at = (n, e) => [center[0] + n / 111320, center[1] + e / 100000], lit = (windows) => ({ id: "w1", name: "Lit", by: "someone", shapeSources: ["https://example.org/plan"], notes: "Estimated.", sections: [{ outline: [at(0, 0), at(0, 20), at(20, 20), at(20, 0)], top: 30, wall: "#eeeeee", windows }] });
+  const drawnWith = (windows) => drawn(applyEdits({ buildings: [], parts: [] }, { buildings: { w1: lit(windows) }, businesses: [] }, center).parts), looks = (g) => Object.values(g.attributes).map((a) => [...a.array].join()).join();
+  assert.deepEqual(checkBuilding(lit("lit"), "w1.json", { center, outlines: new Map() }).filter((m) => m.includes("windows")), []);
+  assert.equal(checkBuilding(lit("neon"), "w1.json", { center, outlines: new Map() }).filter((m) => m.includes("windows")).length, 1);
+  assert.notEqual(looks(drawnWith("lit")), looks(drawnWith("none")));
 });
 test("light buildings, and those from the open map, stay whole", () => {
   const ring = [0, 0, 40, 0, 40, 40, 0, 40], light = [[60, 0, 0, 0, 0, 0, "", "", 1_000_005, "w5", ...ring]], many = Array.from({ length: 500 }, () => [60, 0, 0, 0, 0, 0, "", "", 7, "w6", ...ring]);
