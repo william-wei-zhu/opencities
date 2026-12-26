@@ -18,6 +18,27 @@ export const SAO_PAULO_PHOTO = {
   source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
 };
 
+const unit = (x) => Math.max(0, Math.min(1, x));
+const fade = (x) => { const t = unit(x); return t * t * (3 - 2 * t); };
+
+/** The market stands on the floodplain. In the coarse grid the slope runs
+ * through it, from the roofs on Rua da Cantareira down into the canal.
+ * Level the hall at the estimate under its center. Stop at the riverbank.
+ * https://www.openstreetmap.org/relation/4602996
+ * https://vitruvius.com.br/revistas/read/projetos/03.036/2259 */
+export function mercado(ground) {
+  const lat0 = -23.5417394, lon0 = -46.6294214, k = METERS * Math.cos(lat0 * Math.PI / 180);
+  const mid = ground(lat0, lon0), a = 68 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  if (mid == null) return ground;
+  return (lat, lon) => {
+    const z = ground(lat, lon), east = (lon - lon0) * k, north = (lat - lat0) * METERS;
+    const along = Math.abs(east * c + north * s), across = north * c - east * s;
+    if (z == null || along >= 225 || across <= -86 || across >= 175) return z;
+    const mix = fade((225 - along) / 122) * fade((across + 86) / 24) * fade((175 - across) / 99);
+    return z + mix * (mid - z);
+  };
+}
+
 /** The terrain grid runs the slope of Rua Carlos Comenale right through the MASP.
  * Keep the open span level with Avenida Paulista. The park plan gives 815 m on the
  * avenue and 810 on Alameda Jaú. The museum section gives a 13 m drop on the
@@ -28,8 +49,6 @@ export const SAO_PAULO_PHOTO = {
 export function paulista(ground) {
   const lat0 = -23.5615, lon0 = -46.6559624, k = METERS * Math.cos(lat0 * Math.PI / 180);
   const a = 43.9 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-  const unit = (x) => Math.max(0, Math.min(1, x));
-  const fade = (x) => { const t = unit(x); return t * t * (3 - 2 * t); };
   return (lat, lon) => {
     const z = ground(lat, lon), east = (lon - lon0) * k, north = (lat - lat0) * METERS;
     const along = Math.abs(east * c - north * s), across = east * s + north * c;

@@ -7,7 +7,7 @@ import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+import { mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
 test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
   const center = [-23.56, -46.65], { from } = project(center);
@@ -137,6 +137,22 @@ test("only a plateau city lowers a rooftop bump at 800 m above sea level", () =>
   assert.equal(peak(), 830);
   const lower = peak({ near: 75, ceiling: 900 });
   assert.ok(lower >= 800 && lower < 810);
+});
+
+test("the two market entrances meet the same hall floor and the Tamanduateí keeps its level", () => {
+  const lat = -23.5417394, lon = -46.6294214, { from } = project([lat, lon]);
+  const a = 68 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const slope = (y, x) => 725 + (y - lat) * 6700 - (x - lon) * 8300, ground = mercado(slope);
+  const point = (x, n) => from([2 * (x * c - n * s), 2 * (n * c + x * s)]);
+  for (const x of [-77, -33, 0, 33, 77]) for (const n of [-52, 0, 52]) {
+    const p = point(x, n);
+    assert.equal(ground(p.lat, p.lon), 725);
+  }
+  for (const [x, n] of [[0, -90], [-240, 0], [230, 0], [0, 185]]) {
+    const p = point(x, n);
+    assert.equal(ground(p.lat, p.lon), slope(p.lat, p.lon));
+  }
+  assert.equal(mercado(() => null)(lat, lon), null);
 });
 
 test("the MASP span stays level with Paulista while the park and the streets descend", () => {
