@@ -1,6 +1,6 @@
 // Hangs the London Eye's 32 capsules inside their round frames.
 // The wheel comes from Boris Bikes, where it turns: a shader carries each capsule along with the rim and keeps its floor level. The shape on this map was saved with the wheel turned a little and the capsules left behind, 3.3 m along the rim from their frames.
-// This moves only the capsules, in the light, detailed and phone shapes. Running it again changes nothing.
+// This moves only the capsules, in the light, detailed and phone shapes. Running it again changes nothing, except that it puts the wheel back in scene.json. So after a merge conflict in scene.json, take the newest one and run this.
 // Run with: node site/scripts/art/london-eye.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -53,12 +53,13 @@ function light() {
   const model = json("models/london-eye.json"), points = [];
   for (let i = 0, p = [0, 0, 0]; i < model.corners.length; i += 3) points.push((p = p.map((v, j) => v + model.corners[i + j])));
   const of = capsules(points.map(([e, u, n]) => [e / 10, u / 10, -n / 10]), model.faces.flatMap((f) => f.slice(2)));
-  if (!of) return false;
-  const now = points.map(([e, u, n], i) => { const [x, y, z] = MOVES[of[i]] ?? [0, 0, 0]; return [e + Math.round(x * 10), u + Math.round(y * 10), n - Math.round(z * 10)]; });
-  const moved = { ...model, corners: now.flatMap((p, i) => (i ? p.map((v, j) => v - now[i - 1][j]) : p)) };
-  saveModel(LONDON, moved);
-  writeFileSync(`${LONDON}/scene.json`, JSON.stringify(addToScene(json("scene.json"), moved, json("place.json").center)));
-  return true;
+  if (of) {
+    const now = points.map(([e, u, n], i) => { const [x, y, z] = MOVES[of[i]] ?? [0, 0, 0]; return [e + Math.round(x * 10), u + Math.round(y * 10), n - Math.round(z * 10)]; });
+    model.corners = now.flatMap((p, i) => (i ? p.map((v, j) => v - now[i - 1][j]) : p));
+    saveModel(LONDON, model);
+  }
+  writeFileSync(`${LONDON}/scene.json`, JSON.stringify(addToScene(json("scene.json"), model, json("place.json").center)));
+  return Boolean(of);
 }
 
 await MeshoptEncoder.ready;
