@@ -60,28 +60,11 @@
     "rise": 0.2
   },
   "landmarks": [
-    {
-      "id": "w1344569865",
-      "name": "Wat Phothisomphon",
-      "wikidata": "Q13020925"
-    },
-    {
-      "id": "n4585547189",
-      "name": "Nong Prajak Yellow Duck"
-    },
-    {
-      "id": "w1344565721",
-      "name": "Udon Thani City Pillar Shrine",
-      "wikidata": "Q13021400"
-    },
-    {
-      "id": "n757650160",
-      "name": "Udon Thani City Museum"
-    },
-    {
-      "id": "w1151938444",
-      "name": "Central Udon"
-    }
+    {"id":"w1344569865","name":"Wat Phothisomphon","wikidata":"Q13020925","names":{"de":"Wat Pothisompon"}},
+    {"id":"n4585547189","name":"Nong Prajak Yellow Duck"},
+    {"id":"w1344565721","name":"Udon Thani City Pillar Shrine","wikidata":"Q13021400","names":{"de":"Stadtpfeiler von Udon Thani"}},
+    {"id":"n757650160","name":"Udon Thani City Museum"},
+    {"id":"w1151938444","name":"Central Udon"}
   ],
   "sources": [
     {
