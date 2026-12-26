@@ -1,0 +1,37 @@
+{
+  "id": "w8105832",
+  "name": "Estação da Luz",
+  "by": "Iucarassi",
+  "facts": {
+    "height": {
+      "value": 52,
+      "source": "https://vitruvius.com.br/revistas/read/arquitextos/12.136/4034",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/8105832",
+    "https://vitruvius.com.br/revistas/read/arquitextos/12.136/4034",
+    "https://caubr.gov.br/a-arquitetura-da-estacao-da-luz-artigo-de-beatriz-mugayar-kuhl/",
+    "https://www.museudalinguaportuguesa.org.br/aproveite-sua-ida-ao-museu-no-fim-de-semana-para-tambem-conhecer-de-perto-o-predio-da-estacao-da-luz/",
+    "https://www.openstreetmap.org/way/453409290",
+    "https://www.openstreetmap.org/way/1466919862",
+    "https://www.openstreetmap.org/way/261016304",
+    "https://www.openstreetmap.org/way/261016305",
+    "https://www.openstreetmap.org/way/261016337",
+    "https://www.openstreetmap.org/way/261016338",
+    "https://www.openstreetmap.org/way/945537578",
+    "https://www.openstreetmap.org/way/1467142492",
+    "https://www.openstreetmap.org/way/91862125",
+    "https://commons.wikimedia.org/wiki/File:2023-01-07_Esta%C3%A7%C3%A3o_da_Luz.jpg",
+    "https://commons.wikimedia.org/wiki/File:Antigo_rel%C3%B3gio_central_de_toda_a_cidade_de_S%C3%A3o_Paulo.jpg",
+    "https://commons.wikimedia.org/wiki/File:Caminhada_Noturna_no_Centro_-_Esta%C3%A7%C3%A3o_da_Luz_(5807512681).jpg",
+    "https://commons.wikimedia.org/wiki/File:CPTM_9500.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dentro_da_Esta%C3%A7ao_da_Luz_-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dois_Lados.jpg",
+    "https://commons.wikimedia.org/wiki/File:Estacao_da_Luz.jpg",
+    "https://commons.wikimedia.org/wiki/File:Esta%C3%A7ao_da_Luz_-_Suas_Bel%C3%ADssimas_Arquiteturas_e_vale_a_pena_conhecer_-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Esta%C3%A7%C3%A3o_da_Luz_(3395855901).jpg"
+  ],
+  "notes": "The 52 m clock tower follows Victor Hugo Mori in Vitruvius. Kühl gives about 60 m above the sunken tracks, a different reference, a 3.3 m dial and a 150 by 39 m train shed. The mapped 19.2 m describes a lower roof. Reworked from my own sampa.world station using the OpenStreetMap tower, wing, platform and footbridge positions. The arcades, pavilion roofs, glazing, sidewalk, lighting and proportions are estimated. The tracks are depicted at map grade. The four dials show one fixed time."
+}

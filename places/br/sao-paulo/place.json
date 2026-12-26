@@ -167,7 +167,7 @@
       "name": "Iucarassi",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/sao-paulo.mjs",
-      "used": "Shape of Catedral da Sé"
+      "used": "Landmark models, including adaptations from the author's own sampa.world project"
     },
     {
       "name": "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities",
