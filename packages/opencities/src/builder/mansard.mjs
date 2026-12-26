@@ -50,10 +50,10 @@ export const piecesOf = (b) => (b.official?.pieces ?? []).flatMap((o) => {
 
 /** Windows in a stone wall, for an old building whose roof is flat or too odd to shape. */
 const plainRow = (b, wall) => [Math.round((b.how === 2 && !b.typical ? b.height : b.official.eaves) * 2), 0, 0, 0, 0, 4, WALL[wall] ?? "", ""];
-/** A roof whose gutter, ridge and color were all measured. A house between two others keeps its walls straight there. */
+/** A roof whose gutter, ridge and color were all measured, over walls whose color a city may know as `walls`. A house between two others keeps its walls straight there. */
 function measuredRow(b, joined) {
   const { eaves, rise, shape, across, color } = b.official, sides = joined(b), low = b.how === 2 && !b.typical ? Math.max(3, b.height - rise) : eaves, kind = shape === 1 && sides ? 5 : shape;
-  return [Math.round((low + rise) * 2), 0, kind, Math.round(rise * 2), kind === 5 ? sides : across, low < 30 ? 4 : 0, "", color];
+  return [Math.round((low + rise) * 2), 0, kind, Math.round(rise * 2), kind === 5 ? sides : across, low < 30 ? 4 : 0, b.official.walls ?? "", color];
 }
 /** A typical roof over a recorded gutter, or null for a flat one. Its color comes from the recorded material. */
 export function roofRow(b, joined, roll) {

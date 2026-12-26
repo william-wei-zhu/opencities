@@ -13,6 +13,8 @@ export const STYLES: Record<string, Look> = {
   london: { walls: ["#a58d62", "#8f5a46", "#cfcabd", "#b39a6c", "#e2dccd", "#9a958a"], roofs: ["#7d7f80", "#94928d", "#62676b"], ground: "#a09c93", road: "#5f6064", green: "#5f7d47", tiles: ["#565c62", "#666a6d", "#7a5546", "#4d5358"], glass: 0.6 },
   // Red and brown Georgian brick, yellow brick, gray granite and limestone, painted render and some blue-gray glass, with slate roofs.
   dublin: { walls: ["#8f5745", "#a06a52", "#b39b78", "#a9a69d", "#cfc8b8", "#7e5648", "#c4b69c"], roofs: ["#83868a", "#979692", "#6a6f75"], ground: "#9e9b93", road: "#606165", green: "#5b7d45", tiles: ["#575c63", "#646a70", "#4d535a", "#73675f"], glass: 0.45 },
+  // Gray and cream roughcast, buff and red-brown brick and pale sandstone, under slate and brown tiles. The old tenements get the color of their own stone, blond or red, from the builder.
+  glasgow: { walls: ["#cdc7b9", "#b7b1a5", "#bfa57d", "#9c6550", "#c9b592", "#8b6a59"], roofs: ["#85878a", "#969490", "#696e73"], ground: "#9c998f", road: "#5f6064", green: "#5a7c45", tiles: ["#575d63", "#62676b", "#4d535a", "#7c5a4b"], wild: "#667a4e", glass: 0.5 },
   // Pale tile, mortar and concrete, with gray roof decks, and dark or blue-gray tiles on small houses.
   tokyo: { walls: ["#dcd3c3", "#b8b2a7", "#c6a98a", "#e6e1d6", "#9c7a64", "#cdbb9e"], roofs: ["#b0aea6", "#8d938e", "#c9c5ba"], ground: "#a5a197", road: "#5f6165", green: "#5c7a47", tiles: ["#565b61", "#636a72", "#4e5a68", "#6e6a66"], glass: 0.5 },
   // Cream limestone and plaster, with gray zinc roofs.
