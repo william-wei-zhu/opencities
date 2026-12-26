@@ -102,6 +102,32 @@ function marquise(plan) {
       arm(3.09, 0.61, 1.24, x === -25 ? 2.3 : 1.47, 3.55, 4.45);
     }
   }
+
+  // MAM shares this roof. Its entrance turns toward the sculpture
+  // garden. Keep a passage around the galleries to reach the Bienal.
+  const rear = [[-30.3, -104.4], [-37.7, -59.5], [-42.62, -36.9], [-44.64, -24]];
+  const front = [[-30.21, -21.5], [-23.14, -21.1], [-20.25, -21.61], [-17.11, -23.48],
+    [-14.12, -26.4], [-12, -30.3], [-10.83, -35.92], [-10.76, -40.26], [-11.25, -49.7]];
+  const hall = [...rear, front[0], [-29.48, -51.78], front.at(-1), [-18.71, -103.85]];
+  const glass = [...front, [-29.5, -51.82]], frame = "#454541";
+  k.part(hall, 0, 4.03, "#e0dcd1");
+  k.part(glass, 0, 0.32, frame);
+  k.part(glass, 0.32, 3.83, "#777671", "glass");
+  k.part(glass, 3.83, 4.02, frame);
+  // A dark doorway where the solid and the glazed walls meet.
+  k.box(-30.27, -21.4, 4.56, 1.1, 2.39, 4.02, "#393b37", "none", frame, { roof: "slab" });
+  k.box(-30.27, -21.26, 3.3, 0.49, 0.18, 2.39, "#21292a", "glass");
+  for (const side of [-1, 1]) k.box(-30.27 + side * 1.88, -21.4, 0.57, 1.02, 0, 2.4, frame);
+  k.box(-30.27, -21.13, 0.18, 0.54, 0, 2.44, frame);
+  // The brick-colored strip in front of the curved glass.
+  const path = [[-39, -17.55], [-25, -17.07], [-20, -17.47], [-15.36, -19.4], [-11.92, -22.48],
+    [-9.37, -26.4], [-8.16, -30.3], [-7.78, -35.92], [-7.81, -40.26], [-9.18, -49.7], [-15.61, -104]];
+  const right = path.map(([x, n], i) => {
+    const [x0, n0] = path[Math.max(i - 1, 0)], [x1, n1] = path[Math.min(i + 1, path.length - 1)];
+    const d = Math.hypot(x1 - x0, n1 - n0);
+    return [x - (n1 - n0) * 0.65 / d, n + (x1 - x0) * 0.65 / d];
+  });
+  k.part([...path, ...right.reverse()], 0.14, 0.17, "#aa7864");
   return k.sections;
 }
 
