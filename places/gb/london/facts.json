@@ -24060,7 +24060,7 @@
 "r1735273":{"name":"Cumberland House","height":21,"use":"apartments"},
 "r1739043":{"name":"1-37 St Mary Abbots Court","height":21,"use":"apartments"},
 "r1767022":{"name":"Charles Rowan House","height":17.6,"use":"residential"},
-"r1789966":{"name":"County Hall","height":45,"architect":"Ralph Knott","use":"commercial","wikidata":"Q2916209"},
+"r1789966":{"name":"County Hall","architect":"Ralph Knott","use":"commercial","wikidata":"Q2916209"},
 "r1799219":{"name":"Holden House","height":17.6},
 "r1801665":{"name":"Bentinck Mansions","height":10.8,"use":"apartments"},
 "r1817062":{"name":"Fountain House","height":18,"use":"apartments"},
