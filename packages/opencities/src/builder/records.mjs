@@ -98,6 +98,8 @@ export const CITIES = [
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
   // Phuket's south, where wooded hills up to about 500 m stand between the beaches and go on past the map's edge. `fromSea`: a few false pits of 5 m would lift every beach above the water. `step`: at 25 m, the ground of a map this wide froze a phone for longer than Rio does.
   { box: [7.7, 98.2, 8.22, 98.5], mountains: true, fromSea: true, step: 30 },
+  // Bangkok stands on a river plain 1 to 2 m above the sea. The world's heights hold the tops of its towers, which look like hills.
+  { box: [13.48, 100.32, 13.98, 100.95], bare: true, flat: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
   { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
@@ -135,6 +137,19 @@ export const CITIES = [
   {
     box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
+  // Quy Nhon, on the coast of Gia Lai. OpenStreetMap has only a few hundred buildings here, so Overture's outlines fill in the houses.
+  // Tháp Đôi's two towers are drawn as a 3D model, so Overture's footprints of them are left out.
+  {
+    box: [13.68, 109.14, 13.86, 109.33], houses: unmapped, mountains: true,
+    async outlines(box, say) {
+      const [lat, lon] = [13.7862534, 109.2110825], kx = 111320 * Math.cos((lat * Math.PI) / 180), ky = 111320;
+      return (await overturePieces(box, say)).filter(({ ring }) => {
+        const [y, x] = [ring.reduce((s, q) => s + q[1], 0) / ring.length, ring.reduce((s, q) => s + q[0], 0) / ring.length];
+        return Math.hypot((y - lat) * ky, (x - lon) * kx) > 18;
+      });
+    },
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
