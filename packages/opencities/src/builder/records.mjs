@@ -134,6 +134,11 @@ export const CITIES = [
     box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
+  // The Las Vegas valley, with Henderson and North Las Vegas. The map has about half of its houses.
+  {
+    box: [35.9, -115.42, 36.36, -114.88], outlines: overturePieces, houses: unmapped,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 

@@ -17,7 +17,7 @@ function matrixOf({ matrix, translation: t = [0, 0, 0], rotation: [x, y, z, w] =
 export function surfaceOf(m = {}) {
   const name = (m.name ?? "").toLowerCase(), pbr = m.pbrMetallicRoughness ?? {}, glows = (m.emissiveFactor ?? []).some((v) => v > 0.1);
   if (pbr.baseColorTexture) return glows || m.emissiveTexture ? 10 : 11;
-  for (const [words, kind] of [[/glass|window|glazing/, 8], [/lamp|glow/, 9], [/brick/, 2], [/gold|gilt|brass/, 6], [/roof|slate|lead|copper|tile/, 3], [/metal|steel|iron|alumin|chrome/, 5], [/block|ashlar|masonry/, 0], [/stone|marble|concrete|plaster|stucco/, 1], [/paint/, 4]]) if (words.test(name)) return kind;
+  for (const [words, kind] of [[/glass|window|glazing/, 8], [/neon/, 12], [/lamp|glow/, 9], [/brick/, 2], [/gold|gilt|brass/, 6], [/roof|slate|lead|copper|tile/, 3], [/metal|steel|iron|alumin|chrome/, 5], [/block|ashlar|masonry/, 0], [/stone|marble|concrete|plaster|stucco/, 1], [/paint/, 4]]) if (words.test(name)) return kind;
   if (glows) return 9;
   if (m.alphaMode === "BLEND") return 8;
   // The format's own default is fully metal, so only a written setting counts.

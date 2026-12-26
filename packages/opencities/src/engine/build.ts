@@ -454,6 +454,18 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   await rest();
 
+  // Famous lights, such as those of the Las Vegas Strip. Nobody downloads them before the first night.
+  let famous: ReturnType<typeof import("./neon.ts").neon> | null = null, asked = 0;
+  const lightUp = async () => {
+    const [{ neon }, r] = await Promise.all([import("./neon.ts"), fetch(`${extras.base}/lights.json`)]);
+    if (!r.ok) throw new Error(`Lights: ${r.status}`);
+    const lights = await r.json();
+    if (closed) return;
+    famous = neon(lights, extras.lights!, ground, { uNight: light.uniforms.uNight, uFar, uTime: time, uScale: scale }, detail.small, extras.base, { roads: data.roads, sun: { uSun: light.uniforms.uSun, uBeam: light.uniforms.uBeam, uShade: light.uniforms.uShade } }, true);
+    famous.close(real);
+    scene.add(famous.group);
+  };
+
   // Traffic on the main roads.
   const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, streets = joined(data.roads.filter(busy)), routes = streets.map(([, ...r]) => pairs(r));
   const raised = new Map<THREE.Vector2[], number[]>();
@@ -577,7 +589,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     terrainStatus: () => hills?.status() ?? null,
     /** Draws things at their real size, for someone standing in the street. */
-    close(on: boolean) { real = on; traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
+    close(on: boolean) { real = on; famous?.close(on); traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
     /** What a new surface needs to share the city's light, shadows and weather. */
     skin: { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } },
     /** What a landmark's detailed version needs from the city. */
@@ -718,8 +730,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       ballpark.value = 0.04 + 0.5 * night;
       glow.value = night * 0.85;
       lamps.visible = night > 0.05;
+      if (famous) famous.night(night > 0.02);
+      // Names and round screens show by day too, once the city itself is up.
+      else if (extras.lights && (night > 0.02 || time.value > 1.5) && !asked) { asked = 1; lightUp().catch(() => setTimeout(() => { asked = 0; }, 10_000)); }
       bulb.value = scale.value * (real ? 0.16 : 1);
     },
+    /** After a picture is drawn: what a camera would add to a bright street at night. */
+    finish(renderer: THREE.WebGLRenderer) { famous?.finish(renderer); },
     update(dt: number) {
       time.value += dt;
       drive(dt);
@@ -734,6 +751,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       detail.dispose();
       hills?.dispose();
       past?.dispose();
+      famous?.dispose();
       for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {

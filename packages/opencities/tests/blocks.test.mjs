@@ -45,10 +45,13 @@ test("raised roads and flat roofs store each corner once", () => {
 test("houses that another map adds stay apart where there is room, and are joined where there isn't", () => {
   // Four houses of 12 m, 2 m apart, a little north of the center.
   const M = 1 / 111320, house = (i) => ({ m: 4, ring: [[i * 14, 100], [i * 14 + 12, 100], [i * 14 + 12, 112], [i * 14, 112]].map(([x, y]) => [x * M, y * M]) });
-  const built = (most) => buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [] }, more: [0, 1, 2, 3].map(house), most });
+  const built = (most, many = 4) => buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [] }, more: [0, 1, 2, 3, 4, 5].slice(0, many).map(house), most });
   const apart = built(4);
   assert.equal(apart.scene.buildings.length, 4);
   assert.deepEqual([apart.counts.drawn, apart.counts.recorded, apart.counts.guessed, apart.counts.joined], [4, 4, 0, undefined]);
+  // One too many: the smallest is left out, and the others keep their shapes.
+  const fewer = built(5, 6);
+  assert.deepEqual([fewer.scene.buildings.length, fewer.counts.drawn, fewer.counts.joined], [5, 5, undefined]);
   const joined = built(3);
   assert.ok(joined.scene.buildings.length < 4, `${joined.scene.buildings.length}`);
   assert.equal(joined.counts.joined, 4);

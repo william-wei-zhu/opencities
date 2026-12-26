@@ -1,0 +1,14 @@
+// The outline and roof of Allegiant Stadium, from the public 2022 laser scan. Shared by its model and its lights. Angles run counterclockwise from east.
+import { along } from "./tools.mjs";
+
+export const PLACE = [36.090744, -115.183308];
+/** Every ten degrees, counterclockwise from east: how far the roof reaches, and its height at a quarter, half, 0.7, 0.88 and 0.98 of the way there. */
+const { PI, cos, sin } = Math;
+const SCAN = [[127.5, 60.3, 58.4, 55, 53.2, 51.4], [132, 60, 58, 54.4, 52.4, 51.2], [134, 60.1, 58, 53.8, 51.5, 50.5], [138.5, 60, 57.4, 53.9, 50.4, 49], [143, 59.6, 57.1, 52.3, 49.4, 47.4], [147, 59.4, 56.7, 52.3, 48.2, 46.3], [147, 59.4, 56.6, 52.8, 48, 45.3], [147, 59.5, 56.6, 52.5, 47.8, 45.4], [146, 59.4, 56.6, 52.5, 48.3, 46.5], [143, 59.7, 56.7, 52.5, 49.3, 47.6], [138, 60, 57.1, 53.8, 50.5, 49.1], [134, 60, 58.1, 53.8, 51.5, 50.3], [131.5, 60.1, 57.7, 54.4, 52.4, 51.5], [129, 59.9, 57.9, 54.9, 53.2, 52.3], [126, 60.3, 58.5, 55.3, 53.7, 52.6], [125.5, 60.3, 58.3, 55.4, 54, 52.6], [127, 60.3, 58.3, 55.4, 53.9, 53], [127.5, 60.3, 58.8, 55.3, 53.7, 53], [129.5, 60.1, 58.3, 54.9, 53.2, 52.4], [134, 60.3, 58, 54.4, 52.4, 51.3], [138, 59.9, 58, 54, 51.6, 50.3], [143, 59.9, 57.5, 53.3, 50.5, 48.9], [147.5, 59.5, 57.2, 53.2, 49.2, 47.4], [150.5, 59.8, 57, 53.3, 48.5, 45.9], [152, 59.5, 56.6, 52.7, 47.8, 45.5], [152, 59.7, 56.6, 52.9, 48, 45.2], [149.5, 60, 57.1, 53.2, 48.7, 45.9], [146, 59.7, 57.4, 54.1, 49.6, 47.7], [142, 60, 57.5, 54.4, 50.6, 49], [137, 60.1, 58, 54.8, 51.7, 50.2], [133, 60.3, 57.9, 55.4, 52.8, 51.5], [131, 60, 58.2, 54.9, 53.3, 52.3], [129, 60.3, 58.5, 55.1, 53.7, 52.9], [127.5, 60.4, 58.3, 55.4, 53.9, 53.2], [127, 60.3, 58.3, 55.3, 53.9, 53.2], [128, 60, 58.5, 55.1, 53.5, 52.7]];
+export const TOP = 60.9, smooth = (k) => { const l = SCAN.map((r) => r[k]); return l.map((_, i) => [-2, -1, 0, 1, 2].reduce((t, d) => t + l[(i + d + 36) % 36] * [0.08, 0.24, 0.36, 0.24, 0.08][d + 2], 0)); }, COLS = [0, 1, 2, 3, 4, 5].map(smooth);
+/** A column of the scan at any angle, on a smooth curve through its points. */
+const read = (k, a) => { const x = (((a / 10) % 36) + 36) % 36, i = Math.floor(x), t = x - i, [p, q, r, w] = [-1, 0, 1, 2].map((d) => COLS[k][(i + d + 36) % 36]); return q + 0.5 * t * (r - p + t * (2 * p - 5 * q + 4 * r - w + t * (3 * (q - r) + w - p))); };
+export const reach = (a) => read(0, a), roofAt = (a, f) => along([[0, TOP], [0.25, read(1, a)], [0.5, read(2, a)], [0.7, read(3, a)], [0.88, read(4, a)], [0.98, read(5, a)], [1, read(5, a) - 0.5]], f);
+export const round = (a, r, up) => [r * cos((a * PI) / 180), up, -r * sin((a * PI) / 180)];
+/** The wall: how far out it stands at a share of its height. It leans out, and rounds off under the roof. */
+export const lean = (h) => (h < 0.9 ? 1 - 0.082 * (1 - h / 0.9) ** 1.25 : 1 - 0.012 * ((h - 0.9) / 0.1) ** 2), rim = (a) => roofAt(a, 0.985), wall = (a, h, out = 0) => round(a, reach(a) * lean(h) + out, rim(a) * h);

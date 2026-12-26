@@ -1,0 +1,71 @@
+{
+ "id": "w134795273",
+ "name": "The Cosmopolitan of Las Vegas",
+ "by": "tbrecheisen",
+ "facts": {
+  "height": {
+   "value": 184,
+   "source": "https://www.skyscrapercenter.com/building/cosmopolitan-boulevard-tower/2178",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/134795273",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The 2022 laser scan has nothing higher than about 153 m over the street, so the top is the published height. The tower's walls are read from the scan. Colors are estimated from photos.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.1099799,
+     -115.1743999
+    ],
+    [
+     36.1099709,
+     -115.173816
+    ],
+    [
+     36.1103347,
+     -115.1737604
+    ],
+    [
+     36.1103796,
+     -115.1738048
+    ],
+    [
+     36.1103886,
+     -115.1743887
+    ]
+   ],
+   "top": 31.5,
+   "wall": "#d3c4aa",
+   "roofColor": "#cfc8bb",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     36.1099461,
+     -115.1743438
+    ],
+    [
+     36.1099641,
+     -115.1737323
+    ],
+    [
+     36.1103683,
+     -115.1737434
+    ],
+    [
+     36.1103683,
+     -115.1743549
+    ]
+   ],
+   "top": 184,
+   "wall": "#7f8f9b",
+   "roofColor": "#a9a9a6",
+   "windows": "glass"
+  }
+ ]
+}
