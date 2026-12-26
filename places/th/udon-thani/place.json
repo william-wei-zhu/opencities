@@ -15,6 +15,10 @@
     "ru": {
       "name": "Удонтхани",
       "region": "Удонтхани"
+    },
+    "th": {
+      "name": "อุดรธานี",
+      "region": "จังหวัดอุดรธานี"
     }
   },
   "kind": "city",
@@ -60,11 +64,11 @@
     "rise": 0.2
   },
   "landmarks": [
-    {"id":"w1344569865","name":"Wat Phothisomphon","wikidata":"Q13020925","names":{"de":"Wat Pothisompon"}},
-    {"id":"n4585547189","name":"Nong Prajak Yellow Duck"},
-    {"id":"w1344565721","name":"Udon Thani City Pillar Shrine","wikidata":"Q13021400","names":{"de":"Stadtpfeiler von Udon Thani"}},
-    {"id":"n757650160","name":"Udon Thani City Museum"},
-    {"id":"w1151938444","name":"Central Udon","wikidata":"Q5060226","names":{}}
+    {"id":"w1344569865","name":"Wat Phothisomphon","wikidata":"Q13020925","names":{"de":"Wat Pothisompon","th":"วัดโพธิสมภรณ์"}},
+    {"id":"n4585547189","name":"Nong Prajak Yellow Duck","names":{"th":"เป็ดเหลืองยักษ์"}},
+    {"id":"w1344565721","name":"Udon Thani City Pillar Shrine","wikidata":"Q13021400","names":{"de":"Stadtpfeiler von Udon Thani","th":"ศาลหลักเมืองอุดรธานี"}},
+    {"id":"n757650160","name":"Udon Thani City Museum","names":{"th":"พิพิธภัณฑ์เมืองอุดรธานี"}},
+    {"id":"w1151938444","name":"Central Udon","wikidata":"Q5060226","names":{"th":"เซ็นทรัล อุดร"}}
   ],
   "sources": [
     {
