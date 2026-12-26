@@ -420,7 +420,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **Steel over a road belongs in `bridges/`, and what is under it in a 3D model.** A model without a `road` is solid, so chains or an arch in it would throw people off the bridge. The Three Sisters have their chains and towers in `bridges/`, and their piers, girders and railings in models that stay below the road or beside it. Walk across each bridge to be sure.
   - **A model must follow the road as the map draws it.** Girders set to the scan's road stood 2 m too high near the north bank, and blocked the way.
 - **Phetchaburi, Thailand:** a low town below a hill with a palace on its peaks. What it taught us:
-  - **Build a wooded hill again after its models are in.** The first build fills a mapped wood evenly with trees, and they grew through the halls on the peak. The same `npm run new` command keeps them off a model's terrace.
+  - **Build a wooded hill again after its models are in.** The first build fills a mapped wood evenly with trees before it knows where the models stand. Running the same `npm run new` command again keeps them off each model's terrace.
   - **Give a model on a peak a deep foot.** The ground falls away on every side, so the terraces here reach 6 to 7 m below their middle. Otherwise the downhill corners float.
   - **Split a temple with separate towers.** A model is solid inside its whole outline, so Wat Kamphaeng Laeng's five ruins are five models with `partly: true`, and people can walk between them.
   - **One prang on the map can stand for five.** Wat Mahathat's outline covers only the great prang. The four around it came from photos and the published distance around the base.
