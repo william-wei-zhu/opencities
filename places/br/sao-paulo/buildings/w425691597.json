@@ -1,0 +1,28 @@
+{
+  "id": "w425691597",
+  "name": "Edifício São João",
+  "by": "Iucarassi",
+  "facts": {
+    "height": {
+      "value": 143,
+      "source": "https://revistarestauro.com.br/fachadas-da-rua-sao-bento-no-triangulo-historico-de-sao-paulo-legislacao-materiais-e-tecnicas-construtivas-referencias-para-a-manutencao-e-conservacao/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/425691597",
+    "https://revistarestauro.com.br/fachadas-da-rua-sao-bento-no-triangulo-historico-de-sao-paulo-legislacao-materiais-e-tecnicas-construtivas-referencias-para-a-manutencao-e-conservacao/",
+    "https://www.openstreetmap.org/way/425691464",
+    "https://www.openstreetmap.org/way/425691468",
+    "https://www.openstreetmap.org/way/425691888",
+    "https://www.openstreetmap.org/way/425691891",
+    "https://gestaourbana.prefeitura.sp.gov.br/wp-content/uploads/2022/11/Web_Ficha-dos-Edif%C3%ADcios-REV2022.pdf#page=548",
+    "https://exame.com/mercado-imobiliario/predio-historico-do-banco-do-brasil-ganhara-paineis-publicitarios-no-centro-de-sp/",
+    "https://commons.wikimedia.org/wiki/File:At_S%C3%A3o_Paulo_2018_202_cropped.jpg",
+    "https://commons.wikimedia.org/wiki/File:Avenida_Sao_Joao,_Sao_Paulo_2006.jpg",
+    "https://commons.wikimedia.org/wiki/File:Caminhada_Noturna_23_November_2017_75.jpg",
+    "https://commons.wikimedia.org/wiki/File:Werner_Haberkorn_-_Av._S%C3%A3o_Jo%C3%A3o_-_S%C3%A3o_Paulo_-_Brasil.jpg",
+    "https://commons.wikimedia.org/wiki/File:Werner_Haberkorn_-_Parcial_Anhangaba%C3%BA_-_S%C3%A3o_Paulo_-_Brasil_2.jpg"
+  ],
+  "notes": "Five unnamed outlines give the stepped wings of the same building, the former Banco do Brasil headquarters by Caio Pedro Moacyr. SP Urbanismo (pp. 548–549) documents the black granite base, beige tile and entrance on Rua São Bento. A single low-detail shape keeps the five outlines together. I followed Revista Restauro for the 143 m top, estimating the top setback above the map's 135.5 m, bay spacing and colors. The rooftop sign is omitted."
+}
