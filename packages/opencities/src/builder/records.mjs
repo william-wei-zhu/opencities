@@ -88,13 +88,6 @@ export const CITIES = [
   },
   // Milford Sound, in New Zealand's Fiordland. The laser scan covers the village and the valleys to the east.
   { box: MILFORD, ground: milfordGround, groundSource: COUNTRY, whole: true, roofs: milfordRoofs, source: SCAN },
-  // Samut Prakan stands on the flat mouth of the Chao Phraya. The map lacks most houses in the old town and along the river, and the world's heights read its roofs as ground.
-  {
-    box: [13.5, 100.45, 13.66, 100.7], bare: true, flat: true, outlines: overturePieces,
-    // Phra Samut Chedi is a 3D model without a building on the map, so its outline here would be drawn as a house inside it.
-    houses: (pieces, taken) => unmapped(pieces, [...taken, [[100.58666, 13.60015], [100.58696, 13.60015], [100.58696, 13.60045], [100.58666, 13.60045]]]),
-    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
-  },
   // Bariloche stands on a lake in the Andes, with Cerro Otto inside its map. The world's heights are fine there, because it has few tall buildings.
   // The map lacks most houses uphill, so Overture's outlines fill them in. They have no heights, so each gets the usual one for its size.
   {

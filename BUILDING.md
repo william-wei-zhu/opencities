@@ -440,10 +440,6 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **Sparse tower-biased heights inflate a low-rise city.** Only ~3% of Baghdad's mapped buildings had heights or floors, mostly towers and ministries, which pushed the default median estimate to 25 m and turned two-story historic landmarks into 40–50 m blocks. Adding `iq: { towers: true }` to `LOCAL` in `builder/sections.mjs` restored realistic 1–2 story neighborhoods (median 6.5 m).
   - **Unfinished projects are often mapped as finished.** Al-Rahman Mosque (halted in 2003, 84 m dome), the Central Bank of Iraq tower (170 m, still under construction) and apartment towers inside `landuse=construction` polygons (Downtown Baghdad, Royal City) are tagged `building=yes` in OpenStreetMap and need `"unfinished"` entries in `place.json` when inside the map's reach.
   - **Flat roofs matter in Mesopotamia.** `desert` gives small houses pitched terracotta tile roofs (`tiles`), so a flat-roofed buff-brick style (`baghdad`) fits Iraqi neighborhoods much better.
-- **Samut Prakan,** a Thai town beside Bangkok. What it taught us:
-  - **The town and its province share a name.** `npm run new -- "Samut Prakan, Thailand"` finds the province, which is far too big. Look up the municipality by its Thai name, and give `--name "Samut Prakan"`.
-  - **The map lacks most houses.** Overture had about 146,000 more outlines, including nearly all of the old town, so it uses `outlines: overturePieces, houses: unmapped`, as Bariloche does.
-  - **An outline can place a landmark that the map lacks.** Phra Samut Chedi isn't a building on the map. Its outline in Overture gave the spot and the width of its 3D model. Leave that outline out of `houses`, or it is drawn as a house inside the model.
 - **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
 ## Limits today, and ideas to try
