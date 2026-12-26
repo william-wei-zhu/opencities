@@ -1,0 +1,113 @@
+{
+  "id": "th/phrae",
+  "name": "Phrae",
+  "region": "Phrae Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Phrae",
+      "region": "Phrae"
+    },
+    "ja": {
+      "name": "プレー",
+      "region": "プレー県"
+    },
+    "ru": {
+      "name": "Пхрэ",
+      "region": "Пхрэ"
+    },
+    "th": {
+      "name": "แพร่",
+      "region": "จังหวัดแพร่"
+    }
+  },
+  "kind": "city",
+  "center": [
+    18.116,
+    100.17
+  ],
+  "reach": 5200,
+  "population": 17971,
+  "populationSource": "https://www.openstreetmap.org/node/409978675",
+  "qualifies": "Phrae has about 17,971 people.",
+  "osm": "node/409978675",
+  "wikidata": "Q1207145",
+  "style": "chiang-mai",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 316,
+    "drawn": 316,
+    "recorded": 3,
+    "floors": 3,
+    "guessed": 310,
+    "sections": 16,
+    "bridges": 8,
+    "trees": 44974,
+    "mappedTrees": 2,
+    "joined": 68678,
+    "blocks": 39340
+  },
+  "relief": 71,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      18.0863,
+      100.20446
+    ],
+    "facing": 300,
+    "distance": 170,
+    "rise": 0.27,
+    "lookUp": 8
+  },
+  "walk": {
+    "at": [
+      18.144006,
+      100.139042
+    ],
+    "facing": 310,
+    "rise": -0.1
+  },
+  "landmarks": [
+    {"id":"w540201653","name":"Wat Phra That Cho Hae","wikidata":"Q4926259","names":{"ja":"ワット・プラタートチョーヘー","de":"Wat Phra That Cho Hae","th":"วัดพระธาตุช่อแฮ"}},
+    {"id":"w1491381433","name":"Wat Phra That Chom Chaeng","wikidata":"Q16004221","names":{"de":"Wat Phra That Chom Chaeng","th":"วัดพระธาตุจอมแจ้ง"}},
+    {"id":"w1226068525","name":"Wat Chom Sawan","wikidata":"Q18330870","names":{"de":"Wat Chom Sawan","th":"วัดจอมสวรรค์"}},
+    {"id":"w433838558","name":"Khum Chao Luang"},
+    {"id":"w1491381436","name":"Wat Luang","wikidata":"Q102290954","names":{"de":"Wat Luang","th":"วัดหลวง"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
