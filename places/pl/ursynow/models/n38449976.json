@@ -1,0 +1,17 @@
+{
+  "id": "n38449976",
+  "name": "Wzgórze Trzech Szczytów (Kazurka)",
+  "building": "n38449976",
+  "by": "pablo-mano",
+  "at": [
+    52.136991,
+    21.042937
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/kazurka.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "notes": "The hill, its jumps and its banked turns are the ground itself, from GUGiK's laser scan. Bare earth, the asphalt pump track, the paved lookout and the trees are traced from GUGiK's aerial photo. Tracks under trees are left out where the photo doesn't show them. The bench is placed by eye.",
+  "corners": [11,13,41,-88,-3,-4,-2,1,-10,5,1,-17,2,0,-5,3,1,7,30,0,-29,7,0,7,-48,-2,32,85,2,-59,33,-1,-4,-40,0,-2,34,0,28,21,1,57,14,0,-15,-9,0,-20,-40,-1,-60,17,0,5],
+  "faces": [["#c9c5ba","plain",0,1,2,3,4,5,4,6,7,8,3,5,5,4,7,5,7,0,2,8,5,0,2,5,7,9,10,7,10,0,7,6,11,7,11,9,0,10,12,13,0,14,0,12,14,10,15,12,16,17,10,16,10,9,11,16,9,15,14,12]]
+}
