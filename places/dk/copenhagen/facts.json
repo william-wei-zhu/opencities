@@ -913,7 +913,7 @@
 "w133137606":{"name":"St. Petri Skole","use":"school","website":"https://www.sanktpetriskole.dk/","wikidata":"Q1203955"},
 "w133137632":{"wikidata":"Q93501594"},
 "w133138380":{"wikidata":"Q95714095"},
-"w133138381":{"name":"Domhuset","use":"government","wikidata":"Q3436369","height":12.7},
+"w133138381":{"name":"Domhuset","use":"government","wikidata":"Q3436369"},
 "w133139669":{"wikidata":"Q95948851"},
 "w133139679":{"wikidata":"Q107185433"},
 "w133139681":{"wikidata":"Q107185451"},
@@ -2406,5 +2406,13 @@
 "r21130145":{"name":"Erhvervscollege Valby","height":10.1,"use":"dormitory"},
 "r21214584":{"name":"Skolen i Sydhavnen","height":21.5,"use":"school","website":"http://www.sis.kk.dk/","wikidata":"Q122926295"},
 "r21669552":{"year":"2017","use":"apartments"},
-"r21804875":{"name":"Klostergården","use":"monastery","wikidata":"Q12304541"}
+"r21804875":{"name":"Klostergården","use":"monastery","wikidata":"Q12304541"},
+"n2922024387":{"name":"Det Gyldne Tårn"},
+"w625771792":{"name":"Dragespringvandet"},
+"w25822563":{"name":"Gammeltorv"},
+"w89694236":{"name":"Himmelskibet"},
+"w25607749":{"name":"Krinsen"},
+"w24739672":{"name":"Nytorv"},
+"w175208408":{"name":"Kastellet"},
+"w549543686":{"name":"Rådhuspladsen"}
 }

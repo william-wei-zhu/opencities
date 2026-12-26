@@ -139,6 +139,12 @@
       "used": "Buildings, streets, water, parks"
     },
     {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/",
+      "used": "Plans of the squares, paths, monuments and rides"
+    },
+    {
       "license": "CC BY 4.0",
       "url": "https://www.dmikg.dk/om-dmi-kort-og-grunddata/vilkaar-og-priser",
       "name": "Klimadatastyrelsen, Danmarks Højdemodel (DHM/Terræn), through Mapterhorn",

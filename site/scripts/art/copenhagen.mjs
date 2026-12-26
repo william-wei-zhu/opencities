@@ -113,3 +113,9 @@ for (const [number, h] of Object.entries(HOUSES)) {
 // Rosenborg Castle. The map's own sections, which have the colors of sand, in their red brick and green copper.
 save("w25524592", "Rosenborg Castle", {}, ["https://www.openstreetmap.org/way/25524592", "https://commons.wikimedia.org/wiki/File:Rosenborg_Castle_01.jpg"],
   "The shape follows OpenStreetMap's sections. The colors are estimated from a photo, and the pale sandstone bands are left out.", JSON.parse(readFileSync(new URL("./copenhagen-rosenborg.json", import.meta.url), "utf8")));
+
+// The squares script installs all standalone models, including the Tivoli rides.
+await import("./copenhagen-palace.mjs");
+await import("./copenhagen-kastellet.mjs");
+await import("./copenhagen-tivoli.mjs");
+await import("./copenhagen-squares.mjs");
