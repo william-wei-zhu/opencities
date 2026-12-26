@@ -79,10 +79,10 @@
   },
   "kind": "city",
   "center": [
-    -23.557,
-    -46.648
+    -23.5615,
+    -46.66
   ],
-  "reach": 6000,
+  "reach": 6800,
   "population": 11451999,
   "populationSource": "https://www.openstreetmap.org/relation/298285",
   "qualifies": "São Paulo has about 11,451,999 people.",
@@ -93,25 +93,36 @@
     "Iucarassi"
   ],
   "photos": [
-    1200,
-    2760,
-    6300
+    1360,
+    3128,
+    7140
   ],
-  "counts": {
-    "mapped": 271243,
-    "drawn": 26000,
-    "recorded": 24803,
-    "floors": 150,
-    "guessed": 1047,
-    "sections": 2273,
-    "bridges": 1657,
-    "trees": 59330,
-    "mappedTrees": 3450,
-    "joined": 245243,
-    "blocks": 52666,
-    "canopy": 55880
+  "photoSpots": {
+    "near": [
+      -23.5464,
+      -46.6388
+    ],
+    "mid": [
+      -23.558,
+      -46.641
+    ]
   },
-  "relief": 91,
+  "most": 23800,
+  "counts": {
+    "mapped": 314720,
+    "drawn": 23800,
+    "recorded": 22296,
+    "floors": 167,
+    "guessed": 1337,
+    "sections": 2363,
+    "bridges": 1847,
+    "trees": 64125,
+    "mappedTrees": 4125,
+    "joined": 345353,
+    "blocks": 83677,
+    "canopy": 79005
+  },
+  "relief": 89,
   "built": "2026-12-26",
   "added": "2026-12-26",
   "view": {
@@ -156,6 +167,12 @@
       "license": "CC BY 4.0",
       "url": "https://zenodo.org/records/18887460",
       "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
     },
     {
       "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
