@@ -365,7 +365,7 @@ else if (process.argv[2]) {
   await addLandmark(process.argv[2], file, {
     building: "w24553580", id: "tate-britain", name: "Tate Britain", by: "jasoncartwright", at: AT,
     source: "https://environment.data.gov.uk/survey", license: "ODbL-1.0", credit: "Environment Agency, National LIDAR Programme",
-    notes: "Drawn in site/scripts/art/tate-britain.mjs. Position, walls and roofs measured from the Environment Agency's 1 m laser scan of 12 December 2020. The outline on the map is about 4 m too far southwest. Portico, windows, pavilions and statues measured from open photos matched to the scan. The north half of the front is drawn like the south half, and the long side and the back are estimated. The wings of 1979 and 1987 are plain shapes. The flag and the bronze groups on the terrace are left out.",
+    notes: "Drawn in site/scripts/art/tate-britain.mjs. Position, walls and roofs measured from the Environment Agency's 1 m laser scan of 12 December 2020. The outline on the map is about 4 m too far southeast, toward the river. Portico, windows, pavilions and statues measured from open photos matched to the scan. The north half of the front is drawn like the south half, and the long side and the back are estimated. The wings of 1979 and 1987 are plain shapes. The flag and the bronze groups on the terrace are left out.",
   }, console.log);
   rmSync(dir, { recursive: true });
 }
