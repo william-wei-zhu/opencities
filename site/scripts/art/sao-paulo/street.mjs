@@ -10,9 +10,18 @@ function city() {
   if (!terrain) {
     const read = (file) => JSON.parse(readFileSync("places/br/sao-paulo/" + file + ".json", "utf8"));
     const { hills } = read("scene"), place = read("place");
-    terrain = { foot: groundFrom(hills), surface: groundOf(hills), low: zeroOf(hills, place), center: place.center };
+    terrain = { foot: groundFrom(hills), surface: groundOf(hills), low: zeroOf(hills, place), center: place.center, hills };
   }
   return terrain;
+}
+
+/** Position on the drawn terrain grid. The diagonal of every cell runs
+ * from its north-east to its south-west corner. */
+export function grid([lat, lon], degrees) {
+  const { center: [la, lo], hills: { half, across } } = city();
+  const x = (lon - lo) * 111320 * Math.cos(la * Math.PI / 180), z = (la - lat) * 111320;
+  const turn = degrees * Math.PI / 180, a = Math.cos(turn), b = Math.sin(turn), step = 2 * half / (across - 1);
+  return (u, n) => [(x + half + a * u - b * n) / step, (z + half - b * u - a * n) / step];
 }
 
 export function slope([lat, lon], degrees, level) {

@@ -11,6 +11,7 @@ import { theatro } from "./sao-paulo/theatro.mjs";
 import { esplanada } from "./sao-paulo/esplanada.mjs";
 import { mercado } from "./sao-paulo/mercado.mjs";
 import { ipiranga } from "./sao-paulo/ipiranga.mjs";
+import { terrace } from "./sao-paulo/ipiranga-terrace.mjs";
 
 const landmarks = {
   "catedral-da-se": ["w8093737", cathedral],
@@ -20,6 +21,7 @@ const landmarks = {
   "esplanada-lina-bo-bardi": ["w1370081498", esplanada],
   "mercado-municipal-de-sao-paulo": ["r4602996", mercado],
   "museu-paulista": ["w166784137", ipiranga],
+  "esplanada-do-museu-paulista": ["w680090112", terrace],
 };
 
 const [folder, ...only] = process.argv.slice(2);
@@ -27,7 +29,7 @@ if (!folder) throw new Error("Choose a folder for the GLB files.");
 mkdirSync(folder, { recursive: true });
 for (const id of only.length ? only : Object.keys(landmarks)) {
   const [building, draw] = landmarks[id];
-  const { k, at, adapted, replaces = [], estimate } = await draw();
+  const { k, at, adapted, replaces = [], estimate, far, partly } = await draw();
   const { name, by, facts } = estimate ?? JSON.parse(readFileSync(`places/br/sao-paulo/buildings/${building}.json`, "utf8"));
   let triangles = 0, top = -Infinity;
   for (const [material, p] of k.s.sets) {
@@ -40,7 +42,14 @@ for (const id of only.length ? only : Object.keys(landmarks)) {
   writeFileSync(file, k.save());
   console.log(`${name}: ${triangles.toLocaleString("en")} triangles, ${top.toFixed(2)} m.`);
   const credit = adapted ? `Adapted by ${by} from their own sampa.world ${adapted}.` : "Drawn for OpenCities.";
-  const extra = replaces.length ? " --replaces " + replaces.join(",") : "";
+  let extra = replaces.length ? " --replaces " + replaces.join(",") : "";
+  if (partly) extra += " --partly";
+  if (far) {
+    // Only permanent obstacles and surfaces underfoot belong in this file.
+    const light = join(folder, id + "-far.glb");
+    writeFileSync(light, far.save());
+    extra += ` --far "${light}"`;
+  }
   const notes = estimate?.notes ?? `See buildings/${building}.json for the measurements, estimates and open references.`;
   console.log(`npm run landmark -- places/br/sao-paulo "${file}" --building ${building}${extra} --name "${name}" --at="${at.join(",")}" --by ${by} --source https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/sao-paulo.mjs --license MIT --notes "${credit} ${notes}"`);
 }
