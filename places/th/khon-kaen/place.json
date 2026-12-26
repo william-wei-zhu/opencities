@@ -1,0 +1,128 @@
+{
+  "id": "th/khon-kaen",
+  "name": "Khon Kaen",
+  "region": "Khon Kaen Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "孔敬",
+      "region": "孔敬府"
+    },
+    "fr": {
+      "name": "Khon Kaen",
+      "region": "Khon Kaen"
+    },
+    "ja": {
+      "name": "コーンケン",
+      "region": "コーンケン県"
+    },
+    "ru": {
+      "name": "Кхонкэн",
+      "region": "Кхонкэн"
+    },
+    "th": {
+      "name": "ขอนแก่น",
+      "region": "จังหวัดขอนแก่น"
+    }
+  },
+  "kind": "city",
+  "center": [
+    16.4335,
+    102.8345
+  ],
+  "reach": 6000,
+  "population": 114459,
+  "populationSource": "https://www.openstreetmap.org/relation/18156179",
+  "qualifies": "Khon Kaen has about 114,459 people.",
+  "osm": "relation/18156179",
+  "wikidata": "Q876526",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 1870,
+    "drawn": 1870,
+    "recorded": 2,
+    "floors": 148,
+    "guessed": 1720,
+    "sections": 40,
+    "bridges": 25,
+    "trees": 45932,
+    "mappedTrees": 5,
+    "joined": 117388,
+    "blocks": 55238
+  },
+  "relief": 54,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1559845274",
+      "used": "Shape of Phra Mahathat Kaen Nakhon"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1365254582",
+      "used": "Shape of Khon Kaen City Gate"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/106646063",
+      "used": "Shape of Khon Kaen City Pillar Shrine"
+    }
+  ],
+  "view": {
+    "at": [
+      16.408094,
+      102.8343
+    ],
+    "facing": 52,
+    "distance": 420,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      16.40815,
+      102.83335
+    ],
+    "facing": 94,
+    "rise": -0.25
+  },
+  "landmarks": [
+    {"id":"w1559845274","name":"Phra Mahathat Kaen Nakhon","names":{"de":"Phra Mahathat Kaen Nakhon","th":"พระมหาธาตุแก่นนคร"}},
+    {"id":"w1365254582","name":"Khon Kaen City Gate","names":{"th":"ประตูเมืองขอนแก่น"}},
+    {"id":"w106646063","name":"Khon Kaen City Pillar Shrine","names":{"th":"ศาลหลักเมืองขอนแก่น"}},
+    {"id":"w186928606","name":"Khon Kaen National Museum","wikidata":"Q15959888","names":{"ar":"متحف خون كاين الوطني","th":"พิพิธภัณฑสถานแห่งชาติ ขอนแก่น"}},
+    {"id":"w108766824","name":"Wat Thung Setthi","wikidata":"Q37925696","names":{"de":"Wat Thung Setthi","th":"วัดทุ่งเศรษฐี"}}
+  ]
+}
