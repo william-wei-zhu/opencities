@@ -638,6 +638,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
   // Landmarks with a detailed version show it when the view comes close.
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
+  const paved = STYLES[place.style]?.paving;
+  let paving: ReturnType<typeof import("./explore/streets.ts").streetView> | undefined;
+  let pavingState: "idle" | "loading" | "failed" | "ready" = "idle";
   const sights: import("./near.ts").Spot[] = [];
   let looking = false, closeEpoch = 0;
   const rewall = (rows: Rows) => {
@@ -704,6 +707,22 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     else if (vehicle?.frame) chase(vehicle.frame);
     else { aim(); city.far.value = Math.max(hazeAt(cam.distance), air); city.follow(camera.position, look, cam.distance); }
+    if (paved) {
+      const distance = person || vehicle?.frame ? Infinity : cam.distance;
+      // A car on a marked lane needs the proportions it has at street level.
+      if (Number.isFinite(distance)) city.close(distance < 340);
+      if (distance >= 420 && pavingState === "failed") pavingState = "idle";
+      if (distance < 420 && pavingState === "idle") {
+        pavingState = "loading";
+        import("./explore/streets.ts").then(({ streetView }) => {
+          if (gone()) return;
+          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin);
+          pavingState = "ready";
+          wake();
+        }, () => { pavingState = "failed"; });
+      }
+      paving?.follow(look.x, look.z, distance);
+    }
     updateDemand();
     checkLanding();
     if (changedSquares) {
@@ -1049,6 +1068,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.geometry.dispose();
     edge.material.dispose();
     close?.dispose();
+    paving?.dispose();
     next?.dispose();
     city.dispose();
     disposeRenderer();

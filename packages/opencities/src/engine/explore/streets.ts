@@ -8,8 +8,7 @@ export type Skin = { defines: Record<string, number>; uniforms: Record<string, T
 /** How far streets are drawn in detail, how far someone walks before they are drawn again, and how long each piece is. */
 const REACH = 280, AGAIN = 70, STEP = 3;
 
-/** Real streets around a person: asphalt, sidewalks, lines and crossings. The map alone has only a picture of the ground. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, country = false) {
+function crossings(roads: Road[], green: number[][]) {
   // Where three or more arms meet is a crossing. A street that only changes its name isn't.
   const arms = new Map<string, { n: number; half: number }>(), key = (x: number, y: number) => `${x},${y}`;
   for (const [w, ...l] of roads) for (let i = 0; i < l.length; i += 2) {
@@ -19,6 +18,39 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   }
   const parks = green.map((g) => { const ring = pairs(g); return { ring, box: new THREE.Box2().setFromPoints(ring) }; });
   const inPark = (p: THREE.Vector2) => parks.some(({ ring, box }) => { if (!box.containsPoint(p)) return false; let is = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) is = !is; } return is; });
+  return { roads, arms, key, inPark };
+}
+
+/** A close view needs just a few streets. Test the bounds of each line before
+ * unpacking its corners. Long lines can cross the view with both ends outside. */
+function near<T extends number[]>(lines: T[], start: number) {
+  const box = new Float32Array(lines.length * 4);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let w = Infinity, e = -Infinity, n = Infinity, s = -Infinity;
+    for (let j = start; j < line.length; j += 2) {
+      w = Math.min(w, line[j]); e = Math.max(e, line[j]);
+      n = Math.min(n, -line[j + 1]); s = Math.max(s, -line[j + 1]);
+    }
+    box[4 * i] = w; box[4 * i + 1] = n; box[4 * i + 2] = e; box[4 * i + 3] = s;
+  }
+  return (x: number, z: number) => {
+    const r = REACH + 20, w = (x - r) * 2, e = (x + r) * 2, n = (z - r) * 2, s = (z + r) * 2;
+    const here: T[] = [];
+    for (let j = 0; j < box.length; j += 4) if (box[j] <= e && box[j + 1] <= s && box[j + 2] >= w && box[j + 3] >= n) here.push(lines[j / 4]);
+    return here;
+  };
+}
+
+function localStreets(roads: Road[], green: number[][]) {
+  const streets = near(roads, 1), parks = near(green, 0);
+  return (x: number, z: number) => crossings(streets(x, z), parks(x, z));
+}
+
+/** Asphalt, sidewalks, lines and crossings. The widths come from the map, and the markings are typical. */
+export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false) {
+  const nearby = skin.uniforms.uPaving ? localStreets(lines, green) : null;
+  const fixed = nearby ? null : crossings(lines, green);
   const mesh = (order: number, walk: number) => {
     const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: skin.defines, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
     m.renderOrder = order; m.frustumCulled = false;
@@ -29,6 +61,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   let cx = Infinity, cz = Infinity;
 
   const build = () => {
+    const { roads, arms, key, inPark } = fixed ?? nearby!(cx, cz);
     const sets = [sides, asphalt].map(() => ({ position: [] as number[], road: [] as number[], index: [] as number[] }));
     for (const [w, ...flat] of roads) {
       const line = pairs(flat);
@@ -67,7 +100,27 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
     });
   };
   return {
+    visible(show: boolean) { sides.visible = asphalt.visible = show; },
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
     dispose() { for (const m of [sides, asphalt]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
+  };
+}
+
+/** The hillside picture can be several meters per pixel. Reuse the street
+ * surfaces for the last few hundred meters of zoom, centered on the target. */
+export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin) {
+  const focus = new THREE.Vector3();
+  const patch = streetsOf(scene, roads, green, ground, {
+    defines: { ...skin.defines, PAVING: 1 },
+    uniforms: { ...skin.uniforms, uPaving: { value: focus } },
+  });
+  return {
+    follow(x: number, z: number, distance: number) {
+      patch.visible(distance < 420);
+      if (distance >= 420) return;
+      focus.set(x, z, 1 - THREE.MathUtils.smoothstep(distance, 225, 420));
+      patch.follow(x, z);
+    },
+    dispose: patch.dispose,
   };
 }
