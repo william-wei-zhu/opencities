@@ -2,7 +2,7 @@
  * map node and the distance in meters along each running direction
  * to its platform center. A carriage can be on a different bend
  * from its neighbor, even when the front has reached a straight. */
-export type Railway = { tracks: [number[], number[]]; stations: [number, number, number][] };
+export type Railway = { labels?: Record<number, string>; tracks: [number[], number[]]; stations: [number, number, number][] };
 export type Track = ReturnType<typeof trackOf>;
 
 // Adapted from the distance lookup in sampa.world's transit-math.

@@ -55,7 +55,6 @@ function canopy({ box }, runs, wide = 6.45, post = silver, roof = "#b2b4af") {
         box(s * (wide / 2 - 0.09), d, 0.16, step, 4.92, 5.38, silver);
       }
       if (i % 2 === 0) {
-        box(0, d, 2.6, 0.12, 3.65, 4.11, green);
         for (const x of [-1, 1]) box(x, d + 1.32, 0.43, 2.07, 1.46, 1.9, "#9e8261");
       }
     }
@@ -112,6 +111,7 @@ function interchange(k) {
   for (const m of [2, 18]) stairs(k, 0, m, m === 2 ? -1 : 1, 3, height, 14);
   box(0, 10, 24, 19, 14.3, 14.76, silver, light);
   for (const side of [-1, 1]) {
+    // The earlier access is closed off at the glazed concourse.
     box(side * 11.34, 10, 0.35, 17.65, height, 13.46, glass, undefined, "glass");
     for (const s of [-1, 1]) box(6.6 * s, 10 + side * 8.65, 9.4, 0.27, height, 13.46, glass, undefined, "glass");
     for (const x of [-11, -1.8, 1.8, 11]) box(x, 10 + side * 7.45, 0.68, 0.68, 0, 14.44, red);

@@ -131,6 +131,8 @@ function stationLinks(map, p, h, ground, edits) {
 // https://commons.wikimedia.org/wiki/Category:Cidade_Universit%C3%A1ria_train_station
 export const esmeralda = {
   name: "Linha 9 - Esmeralda", links: stationLinks,
+  // Use the station names without commercial suffixes.
+  names: { 4143521761: "Morumbi", 4143521759: "Berrini", 4143233251: "Hebraica-Rebouças" },
   // The entrance is not necessarily in the middle of the island.
   // Project the ends of the long station roofs onto each running line.
   // https://www.openstreetmap.org/way/163506056

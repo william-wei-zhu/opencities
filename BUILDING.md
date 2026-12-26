@@ -210,6 +210,9 @@ What we have learned so far about building cities, towns and national parks, and
 - **A post never stands on another road,** and a ramp's solid sides leave room for the roads beside it.
 - **A freeway in a trench stays on the ground,** and the streets over it go up, because the ground can only be cut open for a small square or stairs. See "Cut the ground open" below.
 
+- **Keep both directions of a railway.** Between Morumbi and Cidade Universitária the [inland](https://www.openstreetmap.org/relation/419411) and [riverside](https://www.openstreetmap.org/relation/2183694) lines spread apart around seven stations. In `builder/railway.mjs`, level both tracks together, keep road supports clear and measure each platform against the path of a whole car on the bend. A fixed offset left a large gap at the doors. The motion is a simulation. The [eight-car dimensions](https://diariodotransporte.com.br/2021/01/29/cptm-esclarece-reducao-da-distancia-entre-os-trens-e-plataformas-e-parametros-de-composicoes-em-concessao-das-linhas-8-e-9/) are nominal.
+- **Walk back from the station.** The far entrance can have its own unnamed building. Keep a contributed one out of the joined blocks when rebuilding. On a tight stair return two flights may overlap. Follow the closer flight there, then try the same turn from below.
+
 ## Street level
 
 - **`npm run new` writes `street.json`,** for a street-level view. Roaming around loads `street.json` for its shop signs.

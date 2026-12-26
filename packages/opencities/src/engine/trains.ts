@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Ground } from "./hills.ts";
 import type { Skin } from "./explore/streets.ts";
 import { fog, sunlight } from "./shaders.ts";
-import { carriage, cars, GAP, type Railway, serviceOf, trackOf, WIDTH } from "./train-path.ts";
+import { carriage, cars, GAP, islandAt, type Track, type Railway, serviceOf, trackOf, WIDTH } from "./train-path.ts";
 import { trackGeometry, trackMaterial } from "./rails.ts";
 import { trainCar } from "./train-car.ts";
 
@@ -11,7 +11,7 @@ const vertexShader = /* glsl */ `
   attribute vec2 aTravel;
   attribute vec3 aState;
   varying vec3 vPos; varying vec3 vColor; varying float vDist;
-  flat varying float vKind;
+  flat varying float vKind; varying float vLevel;
   void main() {
     vec3 p = position;
     float open = aState.x;
@@ -28,6 +28,7 @@ const vertexShader = /* glsl */ `
       vKind = 0.0;
       vColor *= 0.28;
     }
+    vLevel = p.y;
     vPos = (instanceMatrix * vec4(p, 1.0)).xyz;
     vec4 mv = modelViewMatrix * vec4(vPos, 1.0);
     vDist = -mv.z;
@@ -39,7 +40,7 @@ const fragmentShader = /* glsl */ `
   ${sunlight}
   uniform float uStorm;
   varying vec3 vPos; varying vec3 vColor; varying float vDist;
-  flat varying float vKind;
+  flat varying float vKind; varying float vLevel;
   void main() {
     vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
     vec3 eye = normalize(cameraPosition - vPos);
@@ -51,9 +52,13 @@ const fragmentShader = /* glsl */ `
     float shine = 0.07 + 0.21 * pow(1.0 - max(0.0, dot(eye, n)), 2.0);
     vec3 color = vColor * uShade * 0.89 + uBeam * light * (0.43 * vColor * max(0.0, dot(n, uSun)) + glint * shine);
     if (vKind == 1.0) {
-      color += shine * uHorizon;
+      vec3 reflected = reflect(-eye, n);
+      float horizon = smoothstep(-0.13, 0.21, reflected.y);
+      color *= 0.68 + 0.36 * horizon;
+      color += (shine + 0.13 * horizon) * uHorizon;
       color = mix(color, vec3(1.0, 0.88, 0.63) * (0.72 - abs(n.y)), uNight * 0.78);
     }
+    if (vKind == 0.0) color *= (0.74 + 0.28 * smoothstep(0.94, 3.16, vLevel));
     if (vKind == 2.0) color += vColor * uNight * vec3(0.7, 0.62, 0.51);
     if (vKind == 3.0 || vKind == 4.0) color = vColor * (1.0 + uNight * 0.72);
     gl_FragColor = vec4(haze(color, vDist), 1.0);
@@ -82,6 +87,63 @@ export function besideTrain(bodies: Body[], p: Person, radius: number, tall: num
   return touched;
 }
 
+// One small canvas for the whole line, as in the destination
+// displays in sampa.world. The place names come from map data.
+function platformNames(line: Railway, paths: Track[], ground: Ground, skin: Skin) {
+  const count = line.stations.length;
+  if (!line.labels || !count) return;
+  const position: number[] = [], uv: number[] = [], index: number[] = [];
+  const canvas = typeof document === "undefined" ? null : document.createElement("canvas");
+  if (canvas) { canvas.width = 512; canvas.height = 80 * count; }
+  const pen = canvas?.getContext("2d");
+  for (const [i, stop] of line.stations.entries()) {
+    const { middle } = islandAt(paths, stop);
+    if (pen) {
+      pen.fillStyle = "#075e50"; pen.fillRect(0, i * 80, 512, 80);
+      pen.fillStyle = "#20c794"; pen.fillRect(0, i * 80 + 69, 512, 10);
+      pen.font = "bold 48px sans-serif"; pen.textAlign = "center";
+      pen.fillStyle = "#fff"; pen.fillText(line.labels[stop[0]] ?? "", 256, i * 80 + 53, 472);
+    }
+    for (const m of [-68, -43, 43, 68]) {
+      const [x, n] = middle(m), [u, v] = middle(m + 1), y = ground(x, -n);
+      const k = Math.hypot(u - x, v - n) || 1;
+      for (const s of [-1, 1]) {
+        const dx = s * (u - x) / k, dn = s * (v - n) / k;
+        const at = (w: number, h: number) => position.push(x + dx * 0.34 + dn * w, y + h, -n - dn * 0.34 + dx * w);
+        const start = position.length / 3;
+        for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+          const w = (a - 0.5) * 4.02;
+          at(w, 4.11 - b * 0.61);
+          uv.push(1 - a, 1 - (i + 0.03 + b * 0.94) / count);
+        }
+        index.push(start, start + 1, start + 2, start, start + 2, start + 3);
+        for (const arm of [-1.28, 1.28]) {
+          const k = position.length / 3;
+          at(arm - 0.038, 5.09); at(arm + 0.038, 5.09); at(arm + 0.038, 4.11); at(arm - 0.038, 4.11);
+          for (let j = 0; j < 4; j++) uv.push(0.01, 1 - (i + 0.12) / count);
+          index.push(k, k + 1, k + 2, k, k + 2, k + 3);
+        }
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3))
+    .setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)).setIndex(index);
+  const map = canvas && new THREE.CanvasTexture(canvas);
+  const material = new THREE.ShaderMaterial({
+    uniforms: { ...skin.uniforms, uBoard: { value: map } },
+    vertexShader: `varying vec2 vUv; varying float vDist;
+      void main() {
+        vUv = uv;
+        vec4 p = modelViewMatrix * vec4(position, 1.0);
+        vDist = -p.z; gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `${fog}
+      varying vec2 vUv; varying float vDist; uniform sampler2D uBoard;
+      void main() { gl_FragColor = vec4(haze(texture2D(uBoard, vUv).rgb * (0.78 * uShade + 0.53 * uNight), vDist), 1.0); }`,
+  });
+  return { signs: new THREE.Mesh(g, material), map };
+}
+
 // Adapted from sampa.world's transit-trains. One matrix per car,
 // and a much lighter body in distant views. Both levels share a
 // clock, so the train keeps its exact position when they switch.
@@ -93,6 +155,8 @@ export function railwayOf(line: Railway, ground: Ground, scene: THREE.Scene, ski
     const phase = i ? (service.legs.at(-2)?.from ?? 0) + 2.5 : (service.legs[1]?.depart ?? 0) + 56;
     return { path, stops, service, phase };
   });
+  const boards = platformNames(line, routes.map((route) => route.path), ground, skin);
+  if (boards) scene.add(boards.signs);
   const count = routes.reduce((n, r) => n + r.service.count, 0), matrix = new THREE.Matrix4();
   const paint = new THREE.ShaderMaterial({ ...skin, vertexShader, fragmentShader, side: THREE.DoubleSide });
   const models = [false, true].flatMap((near) => [false, true].map((cab) => {
@@ -146,6 +210,6 @@ export function railwayOf(line: Railway, ground: Ground, scene: THREE.Scene, ski
     follow(view: THREE.Vector3) { eye.copy(view); },
     update,
     push: (p: Person, radius: number, tall: number) => besideTrain(bodies, p, radius, tall),
-    dispose() { for (const { mesh } of models) mesh.dispose(); },
+    dispose() { boards?.map?.dispose(); for (const { mesh } of models) mesh.dispose(); },
   };
 }

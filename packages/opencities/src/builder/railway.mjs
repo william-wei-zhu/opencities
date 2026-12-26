@@ -34,7 +34,7 @@ function separate(points, opposite) {
   }), 0.07).flat().map((v) => Math.round(v * 100) / 100);
 }
 
-export function railwayOf(elements, [lat, lon], half, { name, offsets }) {
+export function railwayOf(elements, [lat, lon], half, { name, offsets, names }) {
   const scale = METERS * Math.cos(lat * Math.PI / 180);
   const here = (q) => [(q.lon - lon) * 2 * scale, (q.lat - lat) * 2 * METERS];
   const ways = elements.filter((w) => w.type === "way" && w.tags.railway === "rail" && w.tags.name === name &&
@@ -61,14 +61,15 @@ export function railwayOf(elements, [lat, lon], half, { name, offsets }) {
   // Stable order keeps the stop positions reproducible.
   tracks.sort((a, b) => a[1] - b[1]);
   const paths = tracks.map(trackOf);
-  const stations = [];
+  const stations = [], labels = {};
   for (const e of elements) if (e.type === "node" && e.tags.railway === "station") {
     const [x, y] = here(e), at = paths.map((p) => p.near(x / 2, -y / 2));
     if (at.some(({ gap, along }, i) => gap > 16 || along < 92 || paths[i].length - along < 92)) continue;
     const shift = offsets?.[e.id] ?? 0;
+    if (e.tags.name) labels[e.id] = names?.[e.id] ?? e.tags.short_name ?? e.tags.name;
     stations.push([e.id, round(at[0].along + shift), round(at[1].along - shift)]);
   }
-  return { tracks, stations: stations.sort((a, b) => a[1] - b[1]) };
+  return { tracks, labels, stations: stations.sort((a, b) => a[1] - b[1]) };
 }
 
 // A 24 m terrain cell can include the edge of the river on one
