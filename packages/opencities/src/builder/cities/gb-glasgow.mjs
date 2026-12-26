@@ -12,7 +12,7 @@ export const STONES = { blond: ["#cdb488", "#c6ab80", "#d3bd95", "#bba27a", "#a8
 
 const KINDS = /^(yes|residential|apartments|terrace|house|detached|semidetached_house|retail|commercial|office|school|hotel|pub|church|hall|public|civic)$/;
 /** Buildings whose stone a photo shows, by map id: George House, and the newer part of the City Chambers. The Riverside Museum isn't stone at all. */
-const SEEN = { 905726: "blond", 199383239: "blond", 13348001: "zinc" };
+const SEEN = { 905726: "blond", 199383239: "blond", 13348001: "zinc", 169116496: "blond", 169116497: "blond" };
 /** Scottish and Welsh slate, which covers nearly every old roof here. */
 const SLATES = ["#575d63", "#62676b", "#4f555c", "#6b6e71"];
 

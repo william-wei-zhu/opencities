@@ -120,12 +120,12 @@
     [55.8256653, -4.250732],
     [55.8256159, -4.250788]
    ],
-   "top": 20,
+   "top": 18,
    "windows": "none",
    "wall": "#c8ccce",
    "roofColor": "#8e979d",
    "roof": "slope",
-   "roofHeight": 12,
+   "roofHeight": 10.8,
    "slopeToward": 63
   }
  ]

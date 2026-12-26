@@ -104,7 +104,7 @@
     "recorded": 43652,
     "floors": 95,
     "guessed": 453,
-    "sections": 27601,
+    "sections": 27575,
     "bridges": 1112,
     "trees": 87580,
     "mappedTrees": 85655,
@@ -123,14 +123,7 @@
     "distance": 430,
     "rise": 0.2
   },
-  "walk": {
-    "at": [
-      55.86822,
-      -4.29158
-    ],
-    "facing": 57,
-    "rise": -0.12
-  },
+  "walk": { "at": [55.86768, -4.29077], "facing": 7, "rise": -0.12 },
   "landmarks": [
     {
       "id": "w26605473",
