@@ -248,7 +248,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry) => {
-    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uTime: time, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
     return shadow;
   };
@@ -272,7 +272,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const landmarks = new Map<number, Standing["solid"]>(), hidden = new Set<number>();
   let closed = false;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
-  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => Array.from(standing, (s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
+  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers, broadleaf: look.broadleaf, allTrees: look.allTrees }, scene, () => Array.from(standing, (s) => s.solid.geometry), { ...sun, uTime: time }, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
 
   // Flat layers are painted in order without depth, so they never flicker against each other.

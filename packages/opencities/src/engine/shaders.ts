@@ -5,7 +5,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** Draw the street markings too when the map is close to the ground. */ paving?: boolean; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** Draw the street markings too when the map is close to the ground. */ paving?: boolean; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Forked trunks and spreading crowns. */ broadleaf?: boolean; /** Keep trees more than 4.5 km from the opening views on phones too. */ allTrees?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -619,10 +619,29 @@ const tree = /* glsl */ `
   attribute vec4 aTree;
   attribute vec3 aGround; // the ground's height there, and its slope east and south
   uniform float uGrown;
+  #ifdef BROADLEAF
+  uniform float uTime; uniform float uStorm;
+  // The two traveling gusts of sampa.world's foliage-motion. Leaves
+  // and their shadows move together, while the base stays put.
+  float gust(vec2 p) {
+    return 0.23 * sin(dot(p, vec2(0.151, 0.187)) - uTime * 0.638)
+         + 0.11 * sin(dot(p, vec2(0.91, -0.77)) - uTime * 2.798);
+  }
+  #endif
   vec3 stand(vec3 p, out mat2 turn) {
     float a = aTree.w * 43.0, wide = 0.85 + 0.4 * fract(aTree.w * 17.3);
     turn = mat2(cos(a), sin(a), -sin(a), cos(a));
+    #ifdef BROADLEAF
+    float crown = smoothstep(0.32, 0.68, p.y);
+    p.xz *= 1.0 + crown * vec2(0.22, -0.18) * (fract(aTree.w * 7.43) - 0.5);
+    p.x += crown * (fract(aTree.w * 5.61) - 0.5) * 0.127 * p.y;
+    p.y += crown * (1.0 - p.y) * (fract(aTree.w * 3.79) - 0.5) * 0.38;
+    #endif
     p.xz = turn * p.xz * wide;
+    #ifdef BROADLEAF
+    float near = 1.0 - smoothstep(150.0, 350.0, distance(cameraPosition.xz, aTree.xy));
+    if (near > 0.0) p.xz += vec2(0.8, 0.6) * gust(aTree.xy) * (0.014 + 0.046 * uStorm) * near * crown * max(0.0, p.y);
+    #endif
     return p * aTree.z * uGrown + vec3(aTree.x, aGround.x, aTree.y);
   }
 `;
@@ -642,8 +661,16 @@ export const treeVertex = /* glsl */ `
     // street camera clips at just 30 cm, so walking under it is unchanged.
     float near = projectionMatrix[3].z / (projectionMatrix[2].z - 1.0);
     float h = aTree.z * uGrown;
+    #ifdef BROADLEAF
+    vec3 crown = vec3(aTree.x, aGround.x + 0.73 * h, aTree.y);
+    // A broad crown can cover the whole lens before the near plane
+    // cuts it. Allow for its width and leave room to see past it.
+    float width = 0.85 + 0.4 * fract(aTree.w * 17.3);
+    float gap = length((cameraPosition - crown) * vec3(1.0, 1.5, 1.0)) - (0.46 * width + 0.36) * h;
+    #else
     vec3 crown = vec3(aTree.x, aGround.x + 0.62 * h, aTree.y);
     float gap = distance(cameraPosition, crown) - 0.37 * h;
+    #endif
     vCover = near < 1.0 ? 1.0 : smoothstep(near, near + 4.0, gap);
     vec4 mv = modelViewMatrix * vec4(vPos, 1.0);
     vDist = -mv.z;
@@ -666,10 +693,25 @@ export const treeFragment = /* glsl */ `
     if (vCover < 1.0 && hash(vec3(gl_FragCoord.xy, vSeed)) >= vCover) discard;
     vec3 n = normalize(vNormal2), eye = normalize(cameraPosition - vPos);
     float close = 1.0 - smoothstep(350.0, 1100.0, vDist), clump = noise(vPos * 1.5);
+    #ifdef BROADLEAF
+    vec3 c;
+    if (vLeaf > 0.5) {
+      float tuft = close > 0.0 ? noise(vPos * 4.2 + 7.0) : 0.5;
+      if (tuft > 0.47 + 1.1 * abs(dot(n, eye)) + (1.0 - close)) discard;
+      // Mature crowns run from the olive of the original trees to cooler greens.
+      vec3 green = mix(vec3(0.201, 0.285, 0.18), vec3(0.341, 0.387, 0.216), vSeed);
+      float flecks = 1.0 - smoothstep(45.0, 165.0, vDist);
+      float light = smoothstep(0.31, 0.69, tuft * 0.8 + clump * 0.2);
+      c = green * (1.0 + close * (clump - 0.5) * 0.67 + flecks * (light - 0.5) * 0.32);
+    } else {
+      c = vec3(0.36, 0.30, 0.245) * (1.0 + 0.34 * (noise(vPos * vec3(12.0, 0.85, 12.0)) - 0.5));
+    }
+    #else
     // Leaves end raggedly, so the outline never looks like a ball.
     if (vLeaf > 0.5 && close > 0.0 && noise(vPos * 2.6 + 7.0) > 0.42 + 1.5 * abs(dot(n, eye)) + (1.0 - close)) discard;
     vec3 green = mix(vec3(0.22, 0.28, 0.15), vec3(0.34, 0.37, 0.21), vSeed);
     vec3 c = vLeaf > 0.5 ? green * (1.0 + close * (clump - 0.5) * 0.75) : vec3(0.34, 0.29, 0.24);
+    #endif
     c = mix(c, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(-0.1, 0.6, n.y + (clump - 0.5) * 0.6) * 0.85);
     float sun = max(dot(n, uSun) * 0.75 + 0.25, 0.0) * (1.0 - uStorm * 0.75) * reached(vPos, n);
     c *= uShade * mix(vec3(0.50, 0.54, 0.62), vec3(0.64, 0.68, 0.75), 0.5 + 0.5 * n.y) + uBeam * sun * 0.72;
@@ -681,6 +723,10 @@ export const treeFragment = /* glsl */ `
 export const treeShadowVertex = /* glsl */ `
   ${tree}
   uniform vec3 uSun;
+  #ifdef BROADLEAF
+  attribute float aLeaf;
+  varying vec3 vShade;
+  #endif
   varying float vDist;
   void main() {
     mat2 turn;
@@ -688,7 +734,12 @@ export const treeShadowVertex = /* glsl */ `
     // Slide along the sunlight until it meets the slope.
     vec2 ray = uSun.xz / uSun.y, off = p.xz - aTree.xy;
     p.xz -= ray * (p.y - aGround.x - dot(aGround.yz, off)) / max(0.3, 1.0 - dot(aGround.yz, ray));
-    p.y = aGround.x + dot(aGround.yz, p.xz - aTree.xy) + (aGround.x == 0.0 ? 0.0 : 0.5);
+    float above = 0.5;
+    #ifdef BROADLEAF
+    above = mix(0.022, above, smoothstep(0.0, 8.0, distance(p.xz, aTree.xy)));
+    vShade = vec3(p.xz, aLeaf);
+    #endif
+    p.y = aGround.x + dot(aGround.yz, p.xz - aTree.xy) + (aGround.x == 0.0 ? 0.0 : above);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -698,7 +749,22 @@ export const treeShadowVertex = /* glsl */ `
 export const shadowFragment = /* glsl */ `
   uniform float uStorm; uniform float uFar; uniform float uDark; uniform vec3 uGround;
   varying float vDist;
-  void main() { gl_FragColor = vec4(vec3(0.13, 0.16, 0.24) * uGround, uDark * (1.0 - uStorm * 0.8) * (1.0 - smoothstep(uFar * 0.4, uFar, vDist))); }
+  #ifdef BROADLEAF
+  varying vec3 vShade;
+  #endif
+  void main() {
+    float opacity = uDark * (1.0 - uStorm * 0.8) * (1.0 - smoothstep(uFar * 0.4, uFar, vDist));
+    #ifdef BROADLEAF
+    if (vShade.z > 0.5 && vDist < 110.0) {
+      // Shafts of light between leaves, visible under the trees.
+      vec2 p = vShade.xy * 3.9, f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+      vec4 spots = fract(sin(dot(floor(p), vec2(12.9898, 78.233)) + vec4(0.0, 12.9898, 78.233, 91.2228)) * 43758.5453);
+      float through = mix(mix(spots.x, spots.y, f.x), mix(spots.z, spots.w, f.x), f.y);
+      opacity *= 1.0 - 0.68 * smoothstep(0.58, 0.95, through) * (1.0 - smoothstep(35.0, 90.0, vDist));
+    }
+    #endif
+    gl_FragColor = vec4(vec3(0.13, 0.16, 0.24) * uGround, opacity);
+  }
 `;
 
 /** Streets around a person. `aRoad` is how far across, how far from the nearest crossing, half the road's width, and how far along. */
