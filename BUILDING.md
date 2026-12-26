@@ -428,7 +428,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **The 2019 scan marks only the ground and the bridges.** That is still good for bridges: it gives each road's height, both decks of the Fort Pitt Bridge, and where the towers stand.
   - **Steel over a road belongs in `bridges/`, and what is under it in a 3D model.** A model without a `road` is solid, so chains or an arch in it would throw people off the bridge. The Three Sisters have their chains and towers in `bridges/`, and their piers, girders and railings in models that stay below the road or beside it. Walk across each bridge to be sure.
   - **A model must follow the road as the map draws it.** Girders set to the scan's road stood 2 m too high near the north bank, and blocked the way.
-- **Rayong, Thailand:** a flat town at the mouth of its river. What it taught us:
+- **Rayong:** a flat town at the mouth of its river. What it taught us:
   - **A temple here is often only its grounds on the map.** OpenStreetMap has no outline for the halls of Wat Pa Pradu, Wat Lum or Wat Khot. The model takes the temple's id and an `at`, and Overture's outline gives the hall's place, size and direction.
   - **Overture's outline can be the fence.** Around Phra Chedi Klang Nam it is 15 m wide, far more than the chedi. Compare it with a photo taken from far away, where near and far parts have the same scale.
   - **Check where people start walking beside a river.** The water's edge drawn on the map isn't sharp, so a spot 24 m from the chedi stood in the water.

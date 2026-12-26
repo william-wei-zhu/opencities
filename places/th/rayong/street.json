@@ -323,7 +323,7 @@
 {"id":"n6879752364","name":"CIMB Thai","kind":"bank","at":[12.68229,101.27161],"address":"ถนนสุขุมวิท"},
 {"id":"n6883158373","name":"Speed Limit Coffee Shop","kind":"cafe","at":[12.69198,101.26613],"cuisine":"coffee_shop"},
 {"id":"n7035589589","name":"ครัวบ้านปลา","kind":"restaurant","at":[12.65881,101.27858]},
-{"id":"n7114558185","name":"Whisky Bar @Ben's","kind":"fast_food","at":[12.66596,101.27457],"cuisine":"steak_house;sushi;sausage;arab","website":"https://www.facebook.com/ben.denobrega"},
+{"id":"n7114558185","name":"Whisky Bar @Ben's","kind":"fast_food","at":[12.66596,101.27457],"cuisine":"steak_house;sushi;sausage;arab"},
 {"id":"n7647941159","name":"ซอยตันมันไก่","kind":"restaurant","at":[12.69843,101.23856],"cuisine":"thai","address":"52/25 ถนนสุขุมวิท (นครระยอง 3)","hours":"Mo-Su 09:00-20:00"},
 {"id":"n8643804677","name":"Wha't the Beef","kind":"restaurant","at":[12.68735,101.24783],"cuisine":"steak_house;beef","address":"22/21 ซอยร่วมพัฒนา 2","hours":"Mo-Su 10:00-22:00"},
 {"id":"n8668172341","name":"ร้านที่นี่จ่าตุ๋ย สาขา 9 ระยอง","kind":"furniture","at":[12.70928,101.27649],"address":"4/15 ระยอง-บ้านค่าย","hours":"Mo-Su 09:00-19:00"},
