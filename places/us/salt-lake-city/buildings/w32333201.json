@@ -1,0 +1,189 @@
+{
+ "id": "w32333201",
+ "name": "Church Office Building",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 128,
+   "source": "https://www.skyscrapercenter.com/building/lds-office-building/9551",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/32333201",
+  "https://commons.wikimedia.org/wiki/File:LDS_Church_Office_Building_(36017247383).jpg"
+ ],
+ "notes": "The three slabs and the wide base follow OpenStreetMap and the 2013 laser scan. The top of the middle slab uses the published height, which is within half a meter of the scan. Antennas are left out, and the colors are estimated from a photo.",
+ "sections": [
+  {
+   "outline": [
+    [
+     40.7706712,
+     -111.8898325
+    ],
+    [
+     40.7707521,
+     -111.8898325
+    ],
+    [
+     40.7707521,
+     -111.8894708
+    ],
+    [
+     40.7707521,
+     -111.8892573
+    ],
+    [
+     40.7707521,
+     -111.8889015
+    ],
+    [
+     40.7706667,
+     -111.8889015
+    ],
+    [
+     40.7706712,
+     -111.8885101
+    ],
+    [
+     40.7712596,
+     -111.8885101
+    ],
+    [
+     40.7712596,
+     -111.8885694
+    ],
+    [
+     40.7712596,
+     -111.8900994
+    ],
+    [
+     40.7712596,
+     -111.890218
+    ],
+    [
+     40.7706712,
+     -111.890218
+    ]
+   ],
+   "top": 17.5,
+   "wall": "#dad5c8",
+   "roofColor": "#c9c4b7",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     40.7711922,
+     -111.8895004
+    ],
+    [
+     40.7708194,
+     -111.8895004
+    ],
+    [
+     40.7708105,
+     -111.8895004
+    ],
+    [
+     40.7708105,
+     -111.8892395
+    ],
+    [
+     40.7708194,
+     -111.8892395
+    ],
+    [
+     40.7711922,
+     -111.8892395
+    ],
+    [
+     40.7712057,
+     -111.8892395
+    ],
+    [
+     40.7712057,
+     -111.8895004
+    ]
+   ],
+   "top": 121.5,
+   "wall": "#dad5c8",
+   "roofColor": "#c9c4b7",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     40.7711922,
+     -111.8895004
+    ],
+    [
+     40.7711922,
+     -111.8896843
+    ],
+    [
+     40.7708194,
+     -111.8896843
+    ],
+    [
+     40.7708194,
+     -111.8895004
+    ]
+   ],
+   "top": 111.0,
+   "wall": "#dad5c8",
+   "roofColor": "#c9c4b7",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     40.7711922,
+     -111.8890557
+    ],
+    [
+     40.7711922,
+     -111.8892395
+    ],
+    [
+     40.7708194,
+     -111.8892395
+    ],
+    [
+     40.7708194,
+     -111.8890557
+    ]
+   ],
+   "top": 111.5,
+   "wall": "#dad5c8",
+   "roofColor": "#c9c4b7",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     40.7709991,
+     -111.8894649
+    ],
+    [
+     40.7709991,
+     -111.8892751
+    ],
+    [
+     40.7711922,
+     -111.8892751
+    ],
+    [
+     40.7711922,
+     -111.8894649
+    ]
+   ],
+   "base": 121,
+   "top": 128,
+   "wall": "#dad5c8",
+   "roofColor": "#c9c4b7",
+   "windows": "none"
+  }
+ ]
+}

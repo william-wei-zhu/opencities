@@ -1,0 +1,173 @@
+{
+  "id": "us/salt-lake-city",
+  "name": "Salt Lake City",
+  "region": "Utah",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "盐湖城",
+      "region": "犹他州"
+    },
+    "es": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "fr": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "ja": {
+      "name": "ソルトレイクシティ",
+      "region": "ユタ州"
+    },
+    "de": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "pt": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "it": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "ko": {
+      "name": "솔트레이크시티",
+      "region": "유타"
+    },
+    "hi": {
+      "name": "सॉल्ट लेक सिटी",
+      "region": "यूटा"
+    },
+    "pl": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "ru": {
+      "name": "Солт-Лейк-Сити",
+      "region": "Юта"
+    },
+    "he": {
+      "name": "סולט לייק סיטי",
+      "region": "יוטה"
+    },
+    "fi": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "ar": {
+      "name": "سولت ليك",
+      "region": "يوتا"
+    },
+    "id": {
+      "name": "Kota Salt Lake",
+      "region": "Utah"
+    },
+    "tr": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "vi": {
+      "name": "Thành phố Salt Lake",
+      "region": "Utah"
+    },
+    "ne": {
+      "name": "Salt Lake City",
+      "region": "Utah"
+    },
+    "th": {
+      "name": "ซอลต์เลกซิตี",
+      "region": "Utah"
+    }
+  },
+  "kind": "city",
+  "center": [
+    40.766,
+    -111.88
+  ],
+  "reach": 6000,
+  "population": 200133,
+  "populationSource": "https://www.openstreetmap.org/relation/198770",
+  "qualifies": "Salt Lake City has about 200,133 people.",
+  "osm": "relation/198770",
+  "wikidata": "Q23337",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 77483,
+    "drawn": 26000,
+    "recorded": 74,
+    "floors": 1216,
+    "guessed": 24710,
+    "sections": 2638,
+    "bridges": 675,
+    "trees": 75076,
+    "mappedTrees": 25983,
+    "canopy": 49093,
+    "measured": 24641,
+    "notMeasured": 1360
+  },
+  "relief": 675,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2016 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2016 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      40.7710305,
+      -111.8906747
+    ],
+    "facing": 62,
+    "distance": 950,
+    "rise": 0.32
+  },
+  "walk": {
+    "at": [
+      40.7711563,
+      -111.8922166
+    ],
+    "facing": 161,
+    "rise": -0.16
+  },
+  "landmarks": [
+    {"id":"r15568838","name":"Salt Lake Temple","wikidata":"Q1122206","names":{"zh":"盐湖城圣殿","es":"Templo de Salt Lake","fr":"Temple de Salt Lake City","de":"Salt-Lake-Tempel","pt":"Templo de Salt Lake","it":"Tempio di Salt Lake","ko":"솔트레이크 성전","pl":"Salt Lake Temple","ru":"Храм Солт-Лейк","he":"מקדש סולט לייק","fi":"Salt Laken temppeli"}},
+    {"id":"w32920861","name":"Utah State Capitol","wikidata":"Q2627661","names":{"zh":"犹他州议会大厦","es":"Capitolio del Estado de Utah","fr":"Capitole de l'État de l'Utah","ja":"ユタ州会議事堂","pt":"Capitólio Estadual do Utah","it":"Campidoglio dello Utah","ru":"Капитолий штата Юта","he":"קפיטול מדינת יוטה"}},
+    {"id":"w33155164","name":"City and County Building","wikidata":"Q2215330","names":{"zh":"鹽湖城市政廳","fr":"Salt Lake City and County Building","de":"Salt Lake City and County Building"}},
+    {"id":"w466188203","name":"Cathedral of the Madeleine","wikidata":"Q2942483","names":{"zh":"馬德琳主教座堂","es":"Catedral de la Magdalena de Salt Lake City","fr":"Cathédrale Sainte-Madeleine de Salt Lake City","pl":"Katedra św. Marii Magdaleny w Salt Lake City","ru":"Собор Святой Марии Магдалины","id":"Katedral Salt Lake City"}},
+    {"id":"w154223785","name":"Natural History Museum of Utah","wikidata":"Q3915972","names":{"zh":"猶他自然歷史博物館","fr":"Musée d'histoire naturelle de l'Utah","ja":"ユタ自然史博物館","de":"Natural History Museum of Utah","pt":"Museu de História Natural de Utah"}}
+  ]
+}

@@ -113,10 +113,21 @@ export function fromScan(ring, found, size) {
   return { main, peak, low, high, line: all[cut][2], split: high - low };
 }
 
+/** The year a building was finished on the map, or NaN, which is neither before nor after any scan. */
+const yearBuilt = (fact) => Number(/^\d{4}/.exec(fact?.year ?? "")?.[0] ?? NaN);
+
 /** Whether a building surely stood when the scan was made: the map gives an earlier year, or it is a house, which is never as tall as a new tower. */
 export function stoodBefore(fact, year) {
-  const built = Number(/^\d{4}/.exec(fact?.year ?? "")?.[0]);
-  return (built > 0 && built < year) || ["house", "detached", "semidetached_house", "terrace", "bungalow"].includes(fact?.use);
+  return yearBuilt(fact) < year || ["house", "detached", "semidetached_house", "terrace", "bungalow"].includes(fact?.use);
+}
+
+/**
+ * Whether a building came after the scan. `up` is the main roof the scan has there and `peak` its highest point, both above the ground, and `was` is the map's height.
+ * An empty lot reads as a roof at street level. Where the map gives a height or floors, a scan far below them saw whatever stood there before.
+ */
+export function builtSince({ up, peak }, was, fact, year) {
+  if (up < 2 || yearBuilt(fact) > year) return true;
+  return was > (fact?.height ? 8 : 28) && peak < was * 0.6 && !stoodBefore(fact, year);
 }
 
 /** Whether a scan marks roofs at all. One that doesn't has a handful by mistake at most. */
@@ -203,8 +214,7 @@ export async function measure(folder, say = console.log) {
       continue;
     }
     const s = fromScan(b.ring, b.got, b.cells);
-    // Guesses are rarely this tall, so a recorded height far above the scan means it was built since, unless the map says it is older.
-    if (!s || (b.was > 28 && s.peak - b.ground < b.was * 0.6 && !stoodBefore(known[b.id], found.year))) { if (s) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was); continue; }
+    if (!s || builtSince({ up: s.main - b.ground, peak: s.peak - b.ground }, b.was, known[b.id], found.year)) { if (s && b.was > 28) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was); continue; }
     counts.scan++;
     const towers = s.split > Math.max(8, (s.low - b.ground) * 0.35) ? towersOf(b.ring, b.got.filter((p) => p[2] >= s.line)) : [];
     const share = towers.reduce((t, r) => t + Math.abs(area(r)), 0) / b.size;
@@ -226,6 +236,10 @@ export async function measure(folder, say = console.log) {
     const ground = under(g.flatMap((p) => pairs(p.slice(10)))), old = g.map((p) => [p[0] / 2, p[1] / 2]), tall = Math.max(...old.map(([t]) => t));
     // If the scan saw the tall part, the building is older than the scan, and its low parts can be trusted too.
     const standing = g.some((p, i) => { const { size, seen } = views[nth.get(p)]; return old[i][0] > tall * 0.8 && seen.length >= Math.max(6, size * 0.5) && ranked(seen.sort((x, y) => x - y), 0.5) - ground > old[i][0] * 0.75; });
+    // If most of its flat roofs are far below the map, it was built since, and the scan saw what stood there before. A spire always reads lower than its tip.
+    const tested = g.map((p, i) => [views[nth.get(p)], p[2] ? 0 : old[i][0]]).filter(([{ size, seen }, top]) => top > 6 && seen.length >= Math.max(6, size * 0.5)), sum = (list) => list.reduce((t, [{ size }]) => t + size, 0);
+    if (yearBuilt(known[g[0][9]]) > found.year) { counts.kept++; continue; }
+    if (!standing && tall > 8 && !stoodBefore(known[g[0][9]], found.year) && sum(tested.filter(([{ seen }, top]) => ranked(seen.sort((x, y) => x - y), 0.5) - ground < top * 0.6)) > sum(tested) * 0.6) { counts.kept++; continue; }
     const fresh = g.map((p, i) => {
       const { size, seen, said } = views[nth.get(p)], q = p[2] ? 0.95 : 0.5;
       let a = seen.length >= Math.max(6, size * 0.5) ? ranked(seen.sort((x, y) => x - y), q) - ground : null;

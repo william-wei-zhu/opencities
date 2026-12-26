@@ -1,0 +1,48 @@
+{
+ "id": "w1242571118",
+ "name": "Unnamed building",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1242571118",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "OpenStreetMap maps the upper floors of this building and not the ones below them, so 1 of its sections hung in the air. They now reach down to the ground or the roof below. The outlines and colors are from OpenStreetMap.",
+ "sections": [
+  {
+   "outline": [
+    [
+     40.7701412,
+     -111.8379359
+    ],
+    [
+     40.7706398,
+     -111.8379478
+    ],
+    [
+     40.7706488,
+     -111.8379537
+    ],
+    [
+     40.7706218,
+     -111.8379952
+    ],
+    [
+     40.7706173,
+     -111.8379952
+    ],
+    [
+     40.7701637,
+     -111.8379834
+    ],
+    [
+     40.7701322,
+     -111.8379537
+    ]
+   ],
+   "top": 18.0,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}
