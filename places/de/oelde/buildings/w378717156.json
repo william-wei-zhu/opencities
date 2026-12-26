@@ -11,10 +11,11 @@
  },
  "shapeSources": [
   "https://commons.wikimedia.org/wiki/File:Stromberg_-_Paulusturm_-_1.jpg",
+  "https://commons.wikimedia.org/wiki/File:Stromberg_-_Paulusturm_-_3.jpg",
   "https://doi.org/10.5281/zenodo.7225259",
   "https://www.openstreetmap.org/way/378717156"
  ],
- "notes": "The source says the tower is about 30 m high. That is taken to include the weathervane. The walls end at 18.9 m in the state's 3D model. The gate, the openings, the dormers and the outside stairs are estimated from the photo, which shows one side; the opposite side is drawn alike.",
+ "notes": "The source says the tower is about 30 m high. That is taken to include the weathervane. The walls end at 18.9 m in the state's 3D model. The gate, the openings, the dormers and the outside stairs are estimated from the photos, and so are the slanted corners above the brick course.",
  "sections": [
   {
    "outline": [
@@ -82,6 +83,70 @@
     ]
    ],
    "base": 5.4,
+   "top": 6.6,
+   "wall": "#cbc5b8",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     51.8007943,
+     8.2033612
+    ],
+    [
+     51.8007749,
+     8.2034895
+    ],
+    [
+     51.8008521,
+     8.2035199
+    ],
+    [
+     51.8008714,
+     8.2033916
+    ]
+   ],
+   "base": 6.6,
+   "top": 6.85,
+   "wall": "#9a5a48",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     51.8008667,
+     8.2034155
+    ],
+    [
+     51.8008547,
+     8.2034952
+    ],
+    [
+     51.8008373,
+     8.2035123
+    ],
+    [
+     51.8007902,
+     8.2034937
+    ],
+    [
+     51.8007796,
+     8.2034656
+    ],
+    [
+     51.8007916,
+     8.2033859
+    ],
+    [
+     51.800809,
+     8.2033688
+    ],
+    [
+     51.8008561,
+     8.2033874
+    ]
+   ],
+   "base": 6.85,
    "top": 18.9,
    "wall": "#cbc5b8",
    "windows": "none",
@@ -186,20 +251,36 @@
   {
    "outline": [
     [
-     51.8007931,
-     8.203358
+     51.8008696,
+     8.2034144
     ],
     [
-     51.800773,
-     8.2034914
+     51.800857,
+     8.2034984
     ],
     [
-     51.8008533,
-     8.2035231
+     51.800838,
+     8.203517
     ],
     [
-     51.8008734,
-     8.2033897
+     51.8007882,
+     8.2034974
+    ],
+    [
+     51.8007767,
+     8.2034667
+    ],
+    [
+     51.8007893,
+     8.2033827
+    ],
+    [
+     51.8008083,
+     8.2033641
+    ],
+    [
+     51.8008581,
+     8.2033837
     ]
    ],
    "base": 18.7,

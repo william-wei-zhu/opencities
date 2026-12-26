@@ -1,0 +1,107 @@
+{
+ "id": "w254252472",
+ "name": "Nebengebäude am Parkplatz",
+ "by": "LordV1st",
+ "shapeSources": [
+  "https://oelder-anzeiger.de/rueckblick-auf-die-eroeffnung-von-potts-glaeserner-brauerei/",
+  "https://www.openstreetmap.org/way/254252472",
+  "https://doi.org/10.5281/zenodo.7225259"
+ ],
+ "notes": "3.2 m is measured by the state survey (LoD2). Colors follow the photos.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.8114539,
+     8.1326889
+    ],
+    [
+     51.8113985,
+     8.1328283
+    ],
+    [
+     51.8114439,
+     8.1328754
+    ],
+    [
+     51.8114992,
+     8.132736
+    ]
+   ],
+   "top": 2.8,
+   "wall": "#f0efea",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     51.8114528,
+     8.1326809
+    ],
+    [
+     51.8113936,
+     8.13283
+    ],
+    [
+     51.811445,
+     8.1328834
+    ],
+    [
+     51.8115042,
+     8.1327342
+    ]
+   ],
+   "base": 2.8,
+   "top": 3.2,
+   "wall": "#1f7a56",
+   "windows": "none",
+   "roofColor": "#a58a6c"
+  },
+  {
+   "outline": [
+    [
+     51.8114537,
+     8.1326827
+    ],
+    [
+     51.8114503,
+     8.1326912
+    ],
+    [
+     51.8114552,
+     8.1326963
+    ],
+    [
+     51.8114586,
+     8.1326878
+    ]
+   ],
+   "top": 2.8,
+   "wall": "#8f4638",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     51.8113984,
+     8.132822
+    ],
+    [
+     51.811395,
+     8.1328306
+    ],
+    [
+     51.8113999,
+     8.1328357
+    ],
+    [
+     51.8114033,
+     8.1328271
+    ]
+   ],
+   "top": 2.8,
+   "wall": "#8f4638",
+   "windows": "none"
+  }
+ ]
+}

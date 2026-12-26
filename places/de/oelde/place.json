@@ -142,8 +142,8 @@
   "landmarks": [
     {"id":"w37421696","name":"St. Johannes","names":{"de":"St. Johannes","hi":"सेंट जॉन द बैपटिस्ट चर्च"}},
     {"id":"w378717156","name":"Burg Stromberg","wikidata":"Q1014165","also":["w37998693","w193031468"],"names":{"de":"Burg Stromberg","tr":"Stromberg Kalesi"}},
-    {"id":"w64591079","name":"Haus Nottbeck","wikidata":"Q1954696","names":{"de":"Museum für Westfälische Literatur Haus Nottbeck"}},
-    {"id":"w209792318","name":"Klipp Klapp"},
-    {"id":"w692051091","name":"Pott's Brauerei","also":["w692051090"],"names":{"fr":"Pott’s","de":"Pott’s"}}
+    {"id":"w64591079","name":"Haus Nottbeck","wikidata":"Q1954696","also":["w64591072","w64591105"],"names":{"de":"Museum für Westfälische Literatur Haus Nottbeck"}},
+    {"id":"w209792318","name":"Klipp Klapp","also":["w35216919"]},
+    {"id":"w692051091","name":"Pott's Brauerei","also":["w692051090","w692051089","w692051088","w1039998762"],"names":{"fr":"Pott’s","de":"Pott’s"}}
   ]
 }

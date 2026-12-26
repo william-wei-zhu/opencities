@@ -2,13 +2,20 @@
  "id": "w37421696",
  "name": "St. Johannes",
  "by": "LordV1st",
+ "facts": {
+  "height": {
+   "value": 43.612,
+   "source": "https://heimatverein-oelde.de/oelder-wasser/",
+   "checked": "2026-12-26"
+  }
+ },
  "shapeSources": [
   "https://commons.wikimedia.org/wiki/File:Oelde_-_St._Johannes_-_3.jpg",
   "https://commons.wikimedia.org/wiki/File:St._Johannes_der_T%C3%A4ufer_(Kirche_in_Oelde).JPG",
   "https://de.wikipedia.org/wiki/St._Johannes_(Oelde)",
   "https://www.openstreetmap.org/way/37421696"
  ],
- "notes": "No published height of the tower was found, so none is given as a fact. Its 43 m are measured in the first photo against the width of the tower on the map, and may be off by about 2 m. The rest of the west front was measured in the same photo. The height of the nave's ridge, the windows on its long sides, the choir, the chapel, the sacristies, the color of the roof and all other colors are estimated.",
+ "notes": "The height is that of the tower, which the local history society had measured. The west front was measured in the first photo against the width of the tower on the map. The height of the nave's ridge, the windows on its long sides, the choir, the chapel, the sacristies, the color of the roof and all other colors are estimated.",
  "sections": [
   {
    "outline": [
@@ -2011,7 +2018,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 37.8,
+   "top": 38.17,
    "wall": "#9c8f78",
    "windows": "none",
    "roofColor": "#55595e"
@@ -2091,8 +2098,8 @@
      8.1438372
     ]
    ],
-   "base": 37.2,
-   "top": 37.9,
+   "base": 37.54,
+   "top": 38.27,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2116,7 +2123,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2139,8 +2146,8 @@
      8.1438307
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2163,8 +2170,8 @@
      8.1438309
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2188,7 +2195,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2212,7 +2219,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2235,8 +2242,8 @@
      8.1438301
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2259,8 +2266,8 @@
      8.1438309
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2283,8 +2290,8 @@
      8.1438288
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2307,8 +2314,8 @@
      8.1438288
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2331,8 +2338,8 @@
      8.1438318
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2355,8 +2362,8 @@
      8.1438307
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2379,8 +2386,8 @@
      8.1438296
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2404,7 +2411,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2427,8 +2434,8 @@
      8.1438072
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2451,8 +2458,8 @@
      8.14381
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2476,7 +2483,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2500,7 +2507,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2523,8 +2530,8 @@
      8.1438023
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2547,8 +2554,8 @@
      8.1438094
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2571,8 +2578,8 @@
      8.1437962
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2595,8 +2602,8 @@
      8.1437962
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2619,8 +2626,8 @@
      8.1438217
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2643,8 +2650,8 @@
      8.1438112
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2667,8 +2674,8 @@
      8.1437987
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2692,7 +2699,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2715,8 +2722,8 @@
      8.1437669
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2739,8 +2746,8 @@
      8.1437706
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -2764,7 +2771,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2788,7 +2795,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2811,8 +2818,8 @@
      8.1437604
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2835,8 +2842,8 @@
      8.1437698
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -2859,8 +2866,8 @@
      8.1437532
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2883,8 +2890,8 @@
      8.1437532
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2907,8 +2914,8 @@
      8.1437865
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2931,8 +2938,8 @@
      8.1437728
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2955,8 +2962,8 @@
      8.143759
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -2980,7 +2987,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3003,8 +3010,8 @@
      8.1437334
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3027,8 +3034,8 @@
      8.1437357
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3052,7 +3059,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3076,7 +3083,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3099,8 +3106,8 @@
      8.1437291
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3123,8 +3130,8 @@
      8.1437352
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3147,8 +3154,8 @@
      8.143725
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3171,8 +3178,8 @@
      8.143725
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3195,8 +3202,8 @@
      8.1437462
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3219,8 +3226,8 @@
      8.1437373
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3243,8 +3250,8 @@
      8.1437283
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3268,7 +3275,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3291,8 +3298,8 @@
      8.1437262
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3315,8 +3322,8 @@
      8.1437259
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3340,7 +3347,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3364,7 +3371,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3387,8 +3394,8 @@
      8.1437267
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3411,8 +3418,8 @@
      8.143726
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3435,8 +3442,8 @@
      8.143728
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3459,8 +3466,8 @@
      8.143728
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3483,8 +3490,8 @@
      8.1437281
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3507,8 +3514,8 @@
      8.1437292
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3531,8 +3538,8 @@
      8.1437303
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3556,7 +3563,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3579,8 +3586,8 @@
      8.1437496
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3603,8 +3610,8 @@
      8.1437477
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3628,7 +3635,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3652,7 +3659,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3675,8 +3682,8 @@
      8.1437546
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3699,8 +3706,8 @@
      8.1437474
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3723,8 +3730,8 @@
      8.1437606
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3747,8 +3754,8 @@
      8.1437606
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3771,8 +3778,8 @@
      8.1437352
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3795,8 +3802,8 @@
      8.1437476
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3819,8 +3826,8 @@
      8.1437562
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -3844,7 +3851,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3867,8 +3874,8 @@
      8.1437899
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3891,8 +3898,8 @@
      8.1437862
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -3916,7 +3923,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3940,7 +3947,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3963,8 +3970,8 @@
      8.1437964
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -3987,8 +3994,8 @@
      8.143787
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -4011,8 +4018,8 @@
      8.1438036
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4035,8 +4042,8 @@
      8.1438036
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4059,8 +4066,8 @@
      8.1437703
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4083,8 +4090,8 @@
      8.1437841
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4107,8 +4114,8 @@
      8.143798
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4132,7 +4139,7 @@
     ]
    ],
    "base": 28.2,
-   "top": 33.6,
+   "top": 33.77,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -4155,8 +4162,8 @@
      8.1438235
     ]
    ],
-   "base": 33.6,
-   "top": 34.3,
+   "base": 33.77,
+   "top": 34.5,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -4179,8 +4186,8 @@
      8.1438211
     ]
    ],
-   "base": 34.3,
-   "top": 34.9,
+   "base": 34.5,
+   "top": 35.13,
    "wall": "#2c3036",
    "windows": "none"
   },
@@ -4204,7 +4211,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -4228,7 +4235,7 @@
     ]
    ],
    "base": 28.0,
-   "top": 34.4,
+   "top": 34.61,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -4251,8 +4258,8 @@
      8.1438277
     ]
    ],
-   "base": 34.9,
-   "top": 35.5,
+   "base": 35.13,
+   "top": 35.76,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -4275,8 +4282,8 @@
      8.1438216
     ]
    ],
-   "base": 35.5,
-   "top": 36.4,
+   "base": 35.76,
+   "top": 36.7,
    "wall": "#a48d6b",
    "windows": "none"
   },
@@ -4299,8 +4306,8 @@
      8.1438319
     ]
    ],
-   "base": 37.8,
-   "top": 38.2,
+   "base": 38.17,
+   "top": 38.59,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4323,8 +4330,8 @@
      8.1438319
     ]
    ],
-   "base": 39.1,
-   "top": 39.4,
+   "base": 39.53,
+   "top": 39.84,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4347,8 +4354,8 @@
      8.1438106
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4371,8 +4378,8 @@
      8.1438196
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4395,8 +4402,8 @@
      8.1438285
     ]
    ],
-   "base": 38.2,
-   "top": 39.1,
+   "base": 38.59,
+   "top": 39.53,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4420,7 +4427,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4443,8 +4450,8 @@
      8.143822
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4467,8 +4474,8 @@
      8.1438231
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4494,7 +4501,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4517,8 +4524,8 @@
      8.1437886
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4541,8 +4548,8 @@
      8.1437897
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4568,7 +4575,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4591,8 +4598,8 @@
      8.1437493
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4615,8 +4622,8 @@
      8.1437497
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4642,7 +4649,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4665,8 +4672,8 @@
      8.143727
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4689,8 +4696,8 @@
      8.1437265
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4716,7 +4723,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4739,8 +4746,8 @@
      8.1437349
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4763,8 +4770,8 @@
      8.1437337
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4790,7 +4797,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4813,8 +4820,8 @@
      8.1437682
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4837,8 +4844,8 @@
      8.1437671
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4864,7 +4871,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4887,8 +4894,8 @@
      8.1438076
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4911,8 +4918,8 @@
      8.1438072
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -4938,7 +4945,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 32.0,
+   "top": 32.09,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4961,8 +4968,8 @@
      8.1438298
     ]
    ],
-   "base": 32.0,
-   "top": 39.6,
+   "base": 32.09,
+   "top": 40.05,
    "wall": "#7d705c",
    "windows": "none"
   },
@@ -4985,8 +4992,8 @@
      8.1438304
     ]
    ],
-   "base": 39.6,
-   "top": 43.0,
+   "base": 40.05,
+   "top": 43.61,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -5012,7 +5019,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 36.5,
+   "top": 36.81,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -5038,7 +5045,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 36.5,
+   "top": 36.81,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -5064,7 +5071,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 36.5,
+   "top": 36.81,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
@@ -5090,7 +5097,7 @@
     ]
    ],
    "base": 26.4,
-   "top": 36.5,
+   "top": 36.81,
    "wall": "#7d705c",
    "windows": "none",
    "roof": "pointed",
