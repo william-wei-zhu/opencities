@@ -18,11 +18,11 @@ export const groundOf = (tileAt, zoom = ZOOM, size = SIZE) => (lat, lon) => {
   return weight > 0.3 ? sum / weight : null;
 };
 
-/** The bare ground inside a box of [south, west, north, east], as a function of latitude and longitude. */
-export async function portugalGround([s, w, n, e], say = () => {}) {
+/** The bare ground inside a box of [south, west, north, east], as a function of latitude and longitude. `whose` names the scan while it is read. */
+export async function mapterhornGround([s, w, n, e], say = () => {}, whose = "the country") {
   const px = (lon) => Math.floor(((lon + 180) / 360) * 2 ** ZOOM), py = (lat) => Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** ZOOM), edge = 0.001, tiles = new Map(), wanted = [];
   for (let x = px(w - edge); x <= px(e + edge); x++) for (let y = py(n + edge); y <= py(s - edge); y++) wanted.push([x, y]);
-  say(`Reading ${wanted.length} squares of bare ground from Portugal's laser scan...`);
+  say(`Reading ${wanted.length} squares of bare ground from ${whose}'s laser scan...`);
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let t; (t = wanted.pop()); ) {
       const b = await getBytes(`${TILES}/${ZOOM}/${t.join("/")}.webp`).catch((err) => { if (/answered 404/.test(err.message)) return null; throw err; });
@@ -34,3 +34,5 @@ export async function portugalGround([s, w, n, e], say = () => {}) {
   }));
   return groundOf((x, y) => tiles.get(`${x},${y}`));
 }
+
+export const portugalGround = (box, say) => mapterhornGround(box, say, "Portugal");

@@ -141,3 +141,11 @@ export function readExtract(file, lists, [south, west, north, east], coast = [so
   }
   return out;
 }
+
+/** Completes lakes and rivers that the edge of the file cut open, because a shore that never closes is left out as if it were land. `ask` fetches whole relations by number. */
+export async function wholeWater(elements, ask) {
+  const cut = elements.filter((e) => e.type === "relation" && e.tags?.natural === "water" && e.members.some((m) => m.type === "way" && m.role !== "inner" && !m.geometry?.length));
+  if (!cut.length) return elements;
+  const whole = new Map((await ask(cut.map((e) => e.id))).map((e) => [e.id, e]));
+  return elements.map((e) => (cut.includes(e) ? whole.get(e.id) ?? e : e));
+}

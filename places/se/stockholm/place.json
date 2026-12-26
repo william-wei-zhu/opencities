@@ -1,0 +1,257 @@
+{
+  "id": "se/stockholm",
+  "name": "Stockholm",
+  "region": null,
+  "country": "Sweden",
+  "names": {
+    "zh": {
+      "name": "斯德哥尔摩",
+      "region": null
+    },
+    "es": {
+      "name": "Estocolmo",
+      "region": null
+    },
+    "fr": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "ja": {
+      "name": "ストックホルム",
+      "region": null
+    },
+    "de": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "pt": {
+      "name": "Estocolmo",
+      "region": null
+    },
+    "it": {
+      "name": "Stoccolma",
+      "region": null
+    },
+    "ko": {
+      "name": "스톡홀름",
+      "region": null
+    },
+    "hi": {
+      "name": "स्टॉकहोम",
+      "region": null
+    },
+    "pl": {
+      "name": "Sztokholm",
+      "region": null
+    },
+    "ru": {
+      "name": "Стокгольм",
+      "region": null
+    },
+    "he": {
+      "name": "סטוקהולם",
+      "region": null
+    },
+    "fi": {
+      "name": "Tukholma",
+      "region": null
+    },
+    "ar": {
+      "name": "ستوكهولم",
+      "region": null
+    },
+    "id": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "tr": {
+      "name": "Stokholm",
+      "region": null
+    },
+    "vi": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "ne": {
+      "name": "स्टकहोम",
+      "region": null
+    },
+    "th": {
+      "name": "สตอกโฮล์ม",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    59.3262,
+    18.0716
+  ],
+  "reach": 6000,
+  "population": 984748,
+  "populationSource": "https://www.openstreetmap.org/node/25929985",
+  "qualifies": "Stockholm has about 984,748 people.",
+  "osm": "node/25929985",
+  "wikidata": "Q1754",
+  "style": "stockholm",
+  "maintainers": [
+    "jgerell"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 43957,
+    "drawn": 26000,
+    "recorded": 1623,
+    "floors": 13147,
+    "guessed": 11230,
+    "sections": 10321,
+    "bridges": 1287,
+    "trees": 55511,
+    "mappedTrees": 6533
+  },
+  "relief": 54,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      59.327,
+      18.0575
+    ],
+    "facing": 300,
+    "distance": 900,
+    "rise": 0.24
+  },
+  "landmarks": [
+    {
+      "id": "r29368",
+      "name": "Stockholm City Hall",
+      "names": {
+        "zh": "斯德哥爾摩市政廳",
+        "es": "Ayuntamiento de Estocolmo",
+        "fr": "Hôtel de ville de Stockholm",
+        "ja": "ストックホルム市庁舎",
+        "de": "Rathaus Stockholm",
+        "pt": "Conselho Municipal de Estocolmo",
+        "it": "Municipio di Stoccolma",
+        "ko": "스톡홀름 시청",
+        "pl": "Stadshuset",
+        "ru": "Стокгольмская ратуша",
+        "he": "בניין עיריית סטוקהולם",
+        "fi": "Tukholman kaupungintalo",
+        "id": "Balai Kota Stockholm",
+        "vi": "Tòa thị chính Stockholm",
+        "th": "ศาลาว่าการเมืองสต็อกโฮล์ม"
+      }
+    },
+    {
+      "id": "w27288534",
+      "name": "Vasa Museum",
+      "names": {
+        "zh": "瓦萨沉船博物馆",
+        "es": "Museo Vasa",
+        "fr": "Musée Vasa",
+        "de": "Vasa-Museum",
+        "pt": "Museu do Vasa",
+        "it": "Museo Vasa",
+        "ko": "바사 박물관",
+        "pl": "Muzeum Vasa",
+        "ru": "Музей ”Васа”",
+        "he": "מוזיאון ואסה",
+        "fi": "Vasan museo",
+        "ar": "متحف فاسا",
+        "id": "Museum Vasa",
+        "tr": "Vasa Müzesi",
+        "th": "พิพิธภัณฑ์เรือวอซา"
+      }
+    },
+    {
+      "id": "r34394",
+      "name": "Royal Palace",
+      "names": {
+        "zh": "斯德哥尔摩王宫",
+        "es": "Palacio Real de Estocolmo",
+        "fr": "Palais royal de Stockholm",
+        "ja": "ストックホルム宮殿",
+        "de": "Stockholmer Schloss",
+        "pt": "Palácio Real de Estocolmo",
+        "it": "Palazzo Reale di Stoccolma",
+        "pl": "Zamek Królewski w Sztokholmie",
+        "ru": "Королевский дворец в Стокгольме",
+        "he": "ארמון סטוקהולם",
+        "fi": "Tukholman kuninkaanlinna",
+        "ar": "قصر ستوكهولم",
+        "id": "Istana Stockholm",
+        "tr": "Stokholm Sarayı",
+        "vi": "Cung điện Stockholm",
+        "th": "พระราชวังสต็อกโฮล์ม"
+      }
+    },
+    {
+      "id": "w25431325",
+      "name": "Avicii Arena",
+      "names": {
+        "zh": "球形體育館",
+        "es": "Avicii Arena",
+        "fr": "Avicii Arena",
+        "ja": "アヴィーチー・アリーナ",
+        "pt": "Avicii Arena",
+        "it": "Ericsson Globe",
+        "ko": "에릭슨 글로브",
+        "pl": "Ericsson Globe",
+        "ru": "Глобен-Арена",
+        "he": "אריקסון גלוב",
+        "fi": "Globen",
+        "ar": "أفيتشي أرينا",
+        "id": "Ericsson Globe",
+        "tr": "Ericsson Globe",
+        "th": "อะวีชีอะรีนา"
+      }
+    },
+    {
+      "id": "w23841420",
+      "name": "Riddarholm Church",
+      "names": {
+        "zh": "骑士岛教堂",
+        "es": "Iglesia de Riddarholmen",
+        "fr": "Église de Riddarholm",
+        "ja": "リッダルホルム教会",
+        "de": "Riddarholmkirche",
+        "pt": "Igreja de Riddarholmen",
+        "it": "Chiesa di Riddarholmen",
+        "hi": "रिद्दरहोम चर्च",
+        "pl": "Kościół Riddarholmen w Sztokholmie",
+        "ru": "Церковь Риддархольмена",
+        "he": "כנסיית רידרהולם",
+        "fi": "Riddarholmskyrkan",
+        "ar": "كنيسة ریدارهولمن",
+        "tr": "Riddarholm Kilisesi",
+        "th": "โบสถ์ริดดาร์ฮ็อลเมน"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Lantmäteriet, Markhöjdmodell, through Mapterhorn",
+      "license": "CC0",
+      "url": "https://www.lantmateriet.se/sv/geodata/vara-produkter/produktlista/markhojdmodell-nedladdning/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "OpenCities, landmarks of Stockholm drawn in code",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm.mjs",
+      "used": "Shape of Stockholm City Hall"
+    }
+  ]
+}

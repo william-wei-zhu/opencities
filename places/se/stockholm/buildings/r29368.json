@@ -1,0 +1,12 @@
+{
+ "id": "r29368",
+ "name": "Stockholm City Hall",
+ "by": "jgerell",
+ "facts": {
+  "height": {
+   "value": 106,
+   "source": "https://stadshuset.stockholm/en/visit-stockholm-city-hall/city-hall-tower",
+   "checked": "2026-12-26"
+  }
+ }
+}
