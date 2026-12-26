@@ -142,7 +142,7 @@ export function lowestOf(hills) {
 export function checkModel(m, file, { center, reach, outlines, low = 0 }) {
   const bad = [], say = (x) => x && bad.push(x);
   if (!NAME.test(m.id ?? "") || file !== `${m.id}.json`) say("\"id\" must be simple, such as tower-bridge, and match the file name");
-  for (const k of Object.keys(m)) if (!MODEL.includes(k)) say(`"${k}" isn't a field we use`);
+  for (const k of Object.keys(m)) if (![...MODEL, "gates"].includes(k)) say(`"${k}" isn't a field we use`);
   for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(m[k], n)) say(`needs "${k}"`);
   if (!ID.test(m.building ?? "") || !outlines.has(m.building)) say("\"building\" must be a map id on this map");
   if (m.replaces !== undefined && !(Array.isArray(m.replaces) && m.replaces.every((id) => ID.test(id)))) say("\"replaces\" must be a list of map ids");
@@ -152,6 +152,7 @@ export function checkModel(m, file, { center, reach, outlines, low = 0 }) {
   say(link(m.source, "source"));
   if (!OPEN.includes(m.license)) say(`"license" must be one of ${OPEN.join(", ")}`);
   if (!text(m.notes, 600)) say("needs \"notes\" of at most 600 characters, saying how the shape was made");
+  if (m.gates !== undefined && !(Array.isArray(m.gates) && m.gates.length && m.gates.length <= 20 && m.gates.every((g) => g?.width >= 1 && g.width <= 30 && g.height >= 2 && g.height <= 30 && Array.isArray(g.ends) && g.ends.length === 2 && g.ends.every(spot)))) say('"gates" needs a width from 1 to 30 m, a height from 2 to 30 m and two ends for each');
   // A road stands over the lowest ground, by 200 m at most.
   const high = (h) => h > low && h <= low + 200;
   if (m.road !== undefined && !(high(m.road?.height) && m.road.width > 0 && m.road.width <= 100 && Array.isArray(m.road.ends) && m.road.ends.length === 2 && m.road.ends.every(spot))) say(`"road" needs a height from ${low} to ${low + 200} m, a width and two ends`);

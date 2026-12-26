@@ -44,6 +44,17 @@ test("choosing a spot leads to the sidewalk of the nearest street, or onto a bri
   assert.equal(bridge.y, 10);
   assert.ok(Math.abs(bridge.z + 100) < 5);
 });
+test("people walk through a gate under a wall, slide along its sides, and are stopped beside it", () => {
+  // A wall 4 m thick and 8 m tall across the way, with a gate 4 m wide.
+  const wall = { ...box(0, 8, 10), ring: [[-2, -10], [2, -10], [2, 10], [-2, 10]].map(([x, y]) => ({ x, y })), box: { min: { x: -2, y: 0, z: -10 }, max: { x: 2, y: 8, z: 10 } }, rough: true, gates: [{ ax: -3, az: 0, bx: 3, bz: 0, half: 2, top: 4.5 }] };
+  const world = worldOf([wall], () => 0, [], (s, x) => (Math.abs(x) <= 2 ? 8 : -Infinity)), walk = (x, z, dx, dz, y = 0) => { const p = { x, y, z }; for (let i = 0; i < 100; i++) { p.x += dx; p.z += dz; world.push(p, 0.35, 1.8); } return p; };
+  assert.ok(walk(-5, 0.5, 0.1, 0).x > 4.9);
+  assert.ok(walk(5, 0.5, -0.1, 0).x < -4.9);
+  const side = walk(0, 0, 0, 0.1);
+  assert.ok(Math.abs(side.x) < 1e-6 && Math.abs(side.z - 1.65) < 1e-6, `slid to ${side.x}, ${side.z}`);
+  assert.ok(walk(-5, 5, 0.1, 0).x < -2.3);
+  assert.ok(walk(-5, 0.5, 0.1, 0, 5).x < -2.3, "over the gate there is a wall");
+});
 test("people stand on the roof that is drawn: a flat one inside its edge, and a slope", () => {
   const flat = [-10, 29, -10, 10, 29, -10, 10, 29, 10, -10, 29, -10, 10, 29, 10, -10, 29, 10];
   const deck = worldOf([box(0, 30)], () => 0, [], roofsOf([flat])), at = { x: 0, y: 29, z: 0 };
