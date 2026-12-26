@@ -180,7 +180,8 @@ export function fitRoofs(buildings, { up, n, half, center, drawn = [], say = () 
     const church = solemn(t), at = seen.map(([c, r, m]) => [(c + 0.5 - half) * 2, (half - r - 0.5) * 2, m]), level = stepped && !church && levelsOf(use, up, n, at), roof = level || shapeOf(ring, at, { church, yards: yards.length > 0 }), top = roof.eaves + roof.rise;
     let said = parseFloat(t.height);
     if (said > 0 && Math.abs(said - top) > Math.max(8, top * 0.3)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t["name:en"] ?? t.name ?? ""} (map ${said} m, ${whose} ${top.toFixed(1)} m)`]);
-    if (newer && said * 0.6 > top && !church) continue;
+    // The map often knows a new building's floors and not its height.
+    if (newer && Math.max(said || 0, parseFloat(t["building:levels"]) * 3 || 0) * 0.6 > top && !church) continue;
     // Some mappers gave a hotel the height of its ground floor. A taller height on the map can be a newer building, so it stays.
     if (said < top * 0.6 && top - said > 8 && area(ring) > 150) { delete t.height; said = NaN; }
     if (!(said > 0)) added++;

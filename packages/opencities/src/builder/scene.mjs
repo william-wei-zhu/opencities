@@ -4,7 +4,7 @@ import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 // What only some cities ask for is looked up here, so a new option never touches the long lines below.
-import { arcadesIn, joinsHouses, raisesRails } from "./records.mjs";
+import { arcadesIn, joinsHouses, raisesRails, roofedIn } from "./records.mjs";
 import { RAILS, railsIn } from "./roads.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { sinkSea } from "./ground.mjs";
@@ -303,6 +303,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const arcades = arcadesIn(center);
   canopy ??= map.greenery;
   const covered = arcades.length ? arcadesOf([...found.filter((b) => !replaced.has(b.id) && !b.pieces.length && b.ring === b.outer), ...near], map.ground.filter((e) => arcades.includes(e.tags?.name) && ROADS[e.tags.highway]).map((e) => line(e.geometry))) : new Map();
+  const roofed = new Set(roofedIn(center));
+  for (const b of found) if (roofed.has(b.id)) b.t = { ...b.t, leisure: undefined, ...(b.t.building === "stadium" && { building: "arena" }) };
   let group = 0;
   let recorded = 0, floors = 0;
   for (const b of found) {

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { squareOf, toGrid } from "../src/builder/england.mjs";
-import { levelsOf } from "../src/builder/prague.mjs";
-import { withinAny } from "../src/builder/scene.mjs";
+import { fitRoofs, levelsOf } from "../src/builder/prague.mjs";
+import { buildScene, withinAny } from "../src/builder/scene.mjs";
 
 const deg = (d, m, s) => d + m / 60 + s / 3600;
 
@@ -40,4 +40,20 @@ test("a tree that only the scan saw is found on a roof, and not in the courtyard
   const ring = [[0, 0], [900, 0], [900, 900], [0, 900], [0, 0], [300, 300], [300, 600], [600, 600], [600, 300], [300, 300]], on = withinAny([ring, [[5000, 0], [5100, 0], [5100, 100], [5000, 100]]]);
   assert.ok(on([100, 450]) && on([800, 100]) && on([5050, 50]));
   assert.ok(!on([450, 450]) && !on([950, 450]) && !on([5050, 150]) && !on([-9000, 0]));
+});
+
+/** A square building of 60 by 60 m, or of another size, around a spot, as the map gives it. */
+const square = (tags, [lat, lon], side = 60) => { const dy = side / 2 / 111320, dx = dy / Math.cos((lat * Math.PI) / 180); return { type: "way", id: 1216848400, tags: { building: "yes", ...tags }, geometry: [[-dy, -dx], [-dy, dx], [dy, dx], [dy, -dx], [-dy, -dx]].map(([a, b]) => ({ lat: lat + a, lon: lon + b })) }; };
+
+test("a tower finished after the scan keeps the floors that the map gives it", () => {
+  const center = [53.478, -2.248], n = 200, up = new Int16Array(n * n).fill(60);
+  const fitted = (tags) => { const b = square(tags, center); fitRoofs([b], { up, n, half: n / 2, center, newer: true }); return parseFloat(b.tags.height); };
+  assert.ok(Number.isNaN(fitted({ "building:levels": "50" })));
+  assert.equal(fitted({ "building:levels": "2" }), 6);
+});
+
+test("an arena with a roof is a building, though the map calls it a stadium", () => {
+  const made = (center) => buildScene({ center, reach: 1000, kind: "city", map: { buildings: [square({ building: "stadium", leisure: "stadium", height: "30" }, center, 120)], parts: [], ground: [] } }).scene.stadiums.length;
+  assert.equal(made([53.478, -2.248]), 0);
+  assert.equal(made([0, 0]), 1);
 });
