@@ -82,7 +82,7 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
 }
 
 /** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], level = false, say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
@@ -93,7 +93,7 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (forceFlat || (relief < 25 && !keep)) return { hills: null, relief, flat: { up, half, across } };
-  return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
+  return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, ...(level && { level }), steps: stepsOf(up, low) } };
 }
 
 /** Sinks the coarse country around a map wherever the coastline says there is sea, because those heights blur the shore. `onLand` takes half meters, and gives null where it can't tell. */

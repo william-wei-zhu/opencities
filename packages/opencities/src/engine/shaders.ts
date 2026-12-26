@@ -290,6 +290,10 @@ export const flatFragment = /* glsl */ `
   ${fog}
   ${water}
   ${photo}
+  #ifdef LEVEL
+  ${sunlight}
+  uniform float uStorm;
+  #endif
   uniform vec3 uColor; uniform float uWater; uniform float uLamp; uniform float uTime;
   varying vec3 vPos; varying float vDist;
   void main() {
@@ -311,7 +315,12 @@ export const flatFragment = /* glsl */ `
     }
     #endif
     if (uWater < 0.5) {
-      c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8) * uGround;
+      c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
+      #ifdef LEVEL
+      // The same shade as on the slopes beside it.
+      c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))));
+      #endif
+      c *= uGround;
       c += uLamp * uNight * vec3(0.30, 0.17, 0.07);
     } else {
       // Broad, faint variation, so open ground doesn't look like one sheet of paper.
@@ -365,6 +374,10 @@ export const terrainFragment = /* glsl */ `
   }
   #endif
   void main() {
+    #ifdef LEVEL
+    // The flat layers show here, which are sharper than this picture.
+    if (vPos.y < 0.03) discard;
+    #endif
     #ifdef TUNNELS
     for (int i = 0; i < TUNNELS; i++) {
       vec4 a = uEntry[i], b = uExit[i];

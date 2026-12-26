@@ -3,12 +3,12 @@
 // from Denmark's national laser scan (CC BY 4.0) and two openly licensed photos. Every number is in meters along the front from its left corner, and up from the quay.
 // Run with: node site/scripts/art/copenhagen.mjs, after every `npm run new` for Copenhagen.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { fromTwin } from "../../../packages/opencities/src/builder/copenhagen.mjs";
+import { fromGrid } from "../../../packages/opencities/src/builder/copenhagen.mjs";
 
 const PLACE = "places/dk/copenhagen", BY = "martincollignon", DAY = "2026-12-26", { cos, sin, PI, hypot, round, max } = Math;
 const [LAT, LON] = JSON.parse(readFileSync(`${PLACE}/place.json`, "utf8")).center, KX = 111320 * cos((LAT * PI) / 180);
 const spot = ([x, y]) => [round((LAT + y / 111320) * 1e7) / 1e7, round((LON + x / KX) * 1e7) / 1e7], cm = (v) => round(v * 100) / 100;
-const meters = ([x, z]) => { const [lon, lat] = fromTwin(x, z); return [(lon - LON) * KX, (lat - LAT) * 111320]; };
+const meters = ([x, z]) => { const [lon, lat] = fromGrid(723900 + x, 6176500 - z); return [(lon - LON) * KX, (lat - LAT) * 111320]; };
 const section = ({ ring, base, top, wall, roofColor = wall, windows = "none", ...more }) => ({ outline: ring.map(spot), ...(base !== undefined && { base: cm(base) }), top: cm(top), ...more, wall, roofColor, windows });
 const save = (id, name, facts, shapeSources, notes, sections) => { writeFileSync(`${PLACE}/buildings/${id}.json`, JSON.stringify({ id, name, by: BY, facts, shapeSources, notes, sections: sections.map(section) }, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, "[$1, $2]") + "\n"); console.log(`${id} ${name}: ${sections.length} sections`); };
 mkdirSync(`${PLACE}/buildings`, { recursive: true });
