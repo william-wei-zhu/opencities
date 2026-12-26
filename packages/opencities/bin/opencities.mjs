@@ -128,7 +128,8 @@ async function create(query) {
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(looked.length && { photoSpots: spots }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }), ...(old?.landmarks && { landmarks: old.landmarks }), ...(old?.named && { named: old.named }), ...(old?.unfinished && { unfinished: old.unfinished }),
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
-      { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: survey || (surveyor && wholeGround(center)) ? "The mountains beyond the map" : surveyor ? "Ground heights along the water" : "Ground heights" },
+      // A city whose own ground covers the whole map uses none of these, unless mountains stand around it.
+      ...(surveyor && wholeGround(center) && !beyond ? [] : [{ name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: survey || (surveyor && wholeGround(center)) ? "The mountains beyond the map" : surveyor ? "Ground heights along the water" : "Ground heights" }]),
       ...(survey ? [{ name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program", used: "Ground heights" }] : []),
       ...(surveyor ? [surveyor] : []),
       ...(records ? [records.source] : []),
