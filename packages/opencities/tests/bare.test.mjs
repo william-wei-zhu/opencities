@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bareGround, levelWater, tallSpots, wideWater } from "../src/builder/bare.mjs";
-import { needsBare } from "../src/builder/records.mjs";
+import { hasPonds, needsBare } from "../src/builder/records.mjs";
 import { fewLawns, leaveOut } from "../src/builder/scene.mjs";
 import { roofColor, rowOf, underside } from "../src/builder/sections.mjs";
 
@@ -82,6 +82,23 @@ test("a river and the bay it runs into share one level", () => {
   const flat = levelWater(grid((x) => (x < 0 ? 9 : 1)), across, half, center, [box(-600, 0), box(0, 600)]);
   assert.equal(flat[at(-300, 0)], 1);
   assert.equal(flat[at(300, 0)], 1);
+});
+
+test("São Paulo's park ponds have level banks, even where no grid point falls inside a narrow inlet", () => {
+  assert.equal(hasPonds([-23.55, -46.63]), true);
+  assert.equal(hasPonds(center), false);
+  const points = [[-110, -108], [110, -108], [110, 5], [310, 5], [310, 10], [110, 10], [110, 108], [-110, 108], [-110, -108]];
+  const geometry = points.map(([x, y]) => ({ lon: center[1] + x / kx, lat: center[0] + y / 111320 }));
+  const pond = [{ tags: { natural: "water", water: "pond" }, geometry }], rings = wideWater(pond, center, 12_000);
+  assert.equal(rings.length, 1);
+  assert.equal(wideWater(pond, center).length, 0);
+  const up = grid((x, y) => Math.abs(x) < 110 && Math.abs(y) < 110 ? 7 : 19);
+  const flat = levelWater(up, across, half, center, rings, true);
+  for (let x = 128; x <= 320; x += 32) for (const y of [0, 32]) assert.equal(flat[at(x, y)], 7);
+  assert.ok(flat[at(224, -32)] > 7 && flat[at(224, -32)] < flat[at(224, -64)]);
+  assert.equal(flat[at(256, -128)], 19);
+  assert.equal(levelWater(up, across, half, center, rings)[at(192, 0)], 19);
+  assert.deepEqual(levelWater(up, across, half, center, [rings[0].toReversed()], true), flat);
 });
 
 test("small lawns far from the center go only when a city has too many", () => {

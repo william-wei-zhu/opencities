@@ -18,24 +18,62 @@ export function tallSpots(list, least = TALL) {
   });
 }
 
-/** Outlines of lakes, reservoirs and wide rivers of 10 hectares or more, as [longitude, latitude] corners. */
-export function wideWater(list, [lat0]) {
+/** Outlines of lakes, reservoirs and wide rivers, as [longitude, latitude] corners. The cutoff is in square meters. */
+export function wideWater(list, [lat0], least = 100_000) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180);
-  return list.filter((e) => e.tags?.natural === "water").flatMap((e) => (e.geometry ? [e.geometry.map((p) => [p.lon, p.lat])] : ringsOf(e.members ?? []))).filter((r) => r.length > 3 && Math.abs(area(r.map(([x, y]) => [x * kx * 2, y * METERS * 2]))) > 100_000);
+  return list.filter((e) => e.tags?.natural === "water").flatMap((e) => (e.geometry ? [e.geometry.map((p) => [p.lon, p.lat])] : ringsOf(e.members ?? []))).filter((r) => r.length > 3 && Math.abs(area(r.map(([x, y]) => [x * kx * 2, y * METERS * 2]))) > least);
+}
+
+// A narrow arm of a pond can run between grid points. Walk its outline
+// across the grid, splitting at the edges and diagonals of the triangles
+// used by groundOf. All three corners of each wet triangle must be level.
+function shore(xs, ys, across, wet) {
+  for (let p = 0, q = xs.length - 1; p < xs.length; q = p++) {
+    const x = xs[q], y = ys[q], dx = xs[p] - x, dy = ys[p] - y, cuts = [0, 1];
+    for (const [a, d] of [[x, dx], [y, dy], [x + y, dx + dy]]) {
+      for (let k = Math.floor(Math.min(a, a + d)) + 1; k < Math.max(a, a + d); k++) cuts.push((k - a) / d);
+    }
+    cuts.sort((a, b) => a - b);
+    for (let n = 1; n < cuts.length; n++) {
+      const t = (cuts[n - 1] + cuts[n]) / 2, c = x + t * dx, r = y + t * dy, i = Math.floor(c), j = Math.floor(r);
+      if (i < 0 || j < 0 || i >= across - 1 || j >= across - 1) continue;
+      const at = j * across + i;
+      wet.add(at + 1).add(at + across).add(c - i + r - j <= 1 ? at : at + across + 1);
+    }
+  }
 }
 
 /** Water lies level, but its measured heights are bumpy and pick up the towers on its shore. Each outline takes a height from its lower parts, and outlines that touch, such as a river and its bay, share the lowest. */
-export function levelWater(up, across, half, [lat0, lon0], outlines) {
+export function levelWater(up, across, half, [lat0, lon0], outlines, banks = false) {
   const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((lat0 * Math.PI) / 180), out = Array.from(up), pools = [];
   for (const ring of outlines) {
     const in_ = [], xs = ring.map((p) => ((p[0] - lon0) * kx + half) / cell), ys = ring.map((p) => (half - (p[1] - lat0) * METERS) / cell);
     for (let j = Math.max(0, Math.ceil(Math.min(...ys))); j <= Math.min(across - 1, Math.max(...ys)); j++) for (let i = Math.max(0, Math.ceil(Math.min(...xs))); i <= Math.min(across - 1, Math.max(...xs)); i++) if (inside([lon0 + (i * cell - half) / kx, lat0 + (half - j * cell) / METERS], ring)) in_.push(j * across + i);
     if (in_.length < 20) continue;
-    pools.push({ in_, corners: new Set(ring.map(String)), level: in_.map((k) => up[k]).sort((a, b) => a - b)[in_.length >> 2] });
+    const wet = new Set(in_);
+    if (banks) shore(xs, ys, across, wet);
+    pools.push({ wet, corners: banks ? wet : new Set(ring.map(String)), level: in_.map((k) => up[k]).sort((a, b) => a - b)[in_.length >> 2] });
   }
   const touching = pools.flatMap((a, i) => pools.slice(i + 1).filter((b) => [...a.corners].some((c) => b.corners.has(c))).map((b) => [a, b]));
   for (let again = true; again; ) { again = false; for (const [a, b] of touching) if (a.level !== b.level) { a.level = b.level = Math.min(a.level, b.level); again = true; } }
-  for (const { in_, level } of pools) for (const k of in_) out[k] = level;
+  for (const { wet, level } of pools) for (const k of wet) out[k] = level;
+  if (!banks) return out;
+  // Smooth just the three rows of dry ground along the water. Keep the
+  // shoreline and the far hillside fixed on every pass.
+  const around = (k, r) => {
+    const i = k % across, j = Math.floor(k / across);
+    const near = [];
+    for (let b = Math.max(0, j - r); b <= Math.min(across - 1, j + r); b++) for (let a = Math.max(0, i - r); a <= Math.min(across - 1, i + r); a++) near.push(b * across + a);
+    return near;
+  };
+  const bank = new Set();
+  for (const { wet } of pools) for (const k of wet) for (const q of around(k, 3)) bank.add(q);
+  for (const { wet } of pools) for (const k of wet) bank.delete(k);
+  const keys = [...bank], near = keys.map((k) => around(k, 1));
+  for (let n = 0; n < 10; n++) {
+    const soft = near.map((row) => row.reduce((sum, k) => sum + out[k], 0) / row.length);
+    keys.forEach((k, i) => { out[k] = soft[i]; });
+  }
   return out;
 }
 
