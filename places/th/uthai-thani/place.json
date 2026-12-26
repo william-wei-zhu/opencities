@@ -61,9 +61,9 @@
       100.069214
     ],
     "facing": 10,
-    "distance": 215,
-    "rise": 0.38,
-    "lookUp": 32
+    "distance": 250,
+    "rise": 0.42,
+    "lookUp": 26
   },
   "walk": {
     "at": [
@@ -74,11 +74,43 @@
     "rise": -0.18
   },
   "landmarks": [
-    {"id":"w1425745439","name":"Golden Castle, Wat Tha Sung","wikidata":"Q25541132","names":{"th":"วัดจันทาราม"}},
-    {"id":"w1425745442","name":"Crystal Temple"},
-    {"id":"w1485650898","name":"Wat Uposatharam","wikidata":"Q109363049","names":{"de":"Wat Uposatharam","th":"วัดอุโปสถาราม"}},
-    {"id":"n14483086504","name":"Wat Sangkat Rattana Khiri","wikidata":"Q13020860","names":{"th":"วัดสังกัสรัตนคีรี"}},
-    {"id":"w1486031997","name":"Wat Mani Sathit Kapittharam","wikidata":"Q109490004","names":{"th":"วัดมณีสถิตกปิฏฐาราม"}}
+    {
+      "id": "w1425745439",
+      "name": "Golden Castle, Wat Tha Sung",
+      "wikidata": "Q25541132",
+      "names": {
+        "th": "วัดจันทาราม"
+      }
+    },
+    {
+      "id": "w1425745442",
+      "name": "Crystal Temple"
+    },
+    {
+      "id": "w1485650898",
+      "name": "Wat Uposatharam",
+      "wikidata": "Q109363049",
+      "names": {
+        "de": "Wat Uposatharam",
+        "th": "วัดอุโปสถาราม"
+      }
+    },
+    {
+      "id": "n14483086504",
+      "name": "Wat Sangkat Rattana Khiri",
+      "wikidata": "Q13020860",
+      "names": {
+        "th": "วัดสังกัสรัตนคีรี"
+      }
+    },
+    {
+      "id": "w1486031997",
+      "name": "Wat Mani Sathit Kapittharam",
+      "wikidata": "Q109490004",
+      "names": {
+        "th": "วัดมณีสถิตกปิฏฐาราม"
+      }
+    }
   ],
   "sources": [
     {
