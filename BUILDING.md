@@ -450,7 +450,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 | `npm run measure` reads only US scans and Turku's | Add other public scans to `OWN` in `builder/scan.mjs`, as `builder/turku.mjs` does, or their official heights to `builder/records.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
-| Aerial photos cover only the lower 48 US states, Oʻahu, France, mainland Portugal, Rio de Janeiro, Turku, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
+| Aerial photos cover only the lower 48 US states, Oʻahu, France, mainland Portugal, Rio de Janeiro, Turku, North Rhine-Westphalia, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
 | Ground heights are 20 to 32 m apart, and outside US parks, Milford Sound and Nazaré cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
