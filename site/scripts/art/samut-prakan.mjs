@@ -70,35 +70,46 @@ function erawan() {
 
 /** The observation tower: a round base, an eight-sided shaft, a flared lookout and a mast. */
 function tower() {
-  const g = shape(), WHITE = "paint #e9e8e3", GLASS = "glass #39444c", METAL = "metal #a9adad", TOP = 179.55;
-  // A wide podium of two floors, then a stepped drum with bands of windows.
-  lathe(g, WHITE, [[-0.5, 34], [4.4, 34], [4.4, 35], [5.2, 35]], 64);
-  lathe(g, WHITE, [[5.2, 26], [11, 26], [11, 27], [12, 27]], 64);
-  for (const [r, a, b] of [[34.08, 1.2, 3.6], [26.08, 6.6, 9.8], [17.3, 13.6, 16.6], [16.1, 20.2, 23], [15.6, 25.6, 28.6], [15, 31.4, 34.2], [14.8, 37, 39.4]]) lathe(g, GLASS, [[a, r], [b, r]], 64);
-  lathe(g, WHITE, [[12, 17.2], [18.4, 17.2], [18.4, 16], [24.4, 16], [24.4, 15.5], [30, 15.5], [30, 14.9], [36, 14.9], [36, 14.7], [40.6, 14.7], [40.6, 15.8], [41.5, 15.8]], 64);
-  for (let i = 0; i < 32; i++) { const a = (i / 32) * 2 * PI, at = (r, y) => [r * cos(a), y, -r * sin(a)]; for (const [r, y0, y1] of [[17.4, 13.6, 16.6], [16.2, 20.2, 23], [15.7, 25.6, 28.6], [15.1, 31.4, 34.2], [14.9, 37, 39.4]]) g.bar(WHITE, at(r, y0), at(r, y1), 0.45); }
+  // Heights and widths are read from one openly licensed photo (see `notes`), with the published height as its scale.
+  const g = shape(), WHITE = "paint #e9e8e3", GRAY = "paint #b9bcbc", GLASS = "glass #4d5c60", METAL = "metal #a9adad", TOP = 179.55;
+  const ring = (n, f) => { for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI; f((r, y, by = 0) => [r * cos(a + by), y, -r * sin(a + by)]); } };
+  // The wide base, as the map draws it, with a smaller floor on it.
+  lathe(g, WHITE, [[-0.5, 34], [8.2, 34], [8.2, 34.6], [9, 34.6]], 64);
+  lathe(g, GLASS, [[2, 34.08], [6.4, 34.08]], 64);
+  lathe(g, WHITE, [[9, 19.4], [13, 19.4], [13, 16.5], [15.4, 16.5]], 64);
+  lathe(g, GLASS, [[10, 19.48], [12.2, 19.48]], 64);
+  // The round drum, with two bands of windows, a gallery and a wide rim.
+  lathe(g, WHITE, [[15.4, 14.8], [26.5, 14.8], [26.5, 14.3], [30.6, 14.3]], 64);
+  lathe(g, GRAY, [[30.6, 16], [31, 16.3], [31.7, 16.3]], 64);
+  for (const [r, y0, y1] of [[14.88, 16.3, 18.9], [14.88, 21.3, 24.3], [14.38, 27.1, 29.8]]) lathe(g, GLASS, [[y0, r], [y1, r]], 64);
+  ring(48, (at) => { for (const [y0, y1] of [[16.3, 18.9], [21.3, 24.3]]) g.bar(WHITE, at(14.92, y0), at(14.92, y1), 0.16); });
+  ring(24, (at) => g.bar(WHITE, at(14.5, 26.5), at(14.5, 30.6), 0.6));
   const eight = (r, y) => round(r / cos(PI / 8), y, 8).map(([x, h, z]) => [x * cos(PI / 8) - z * sin(PI / 8), h, x * sin(PI / 8) + z * cos(PI / 8)]);
-  g.skin(WHITE, [eight(6.4, 41.5), eight(6.4, 101)]);
-  for (let y = 46; y < 98; y += 5.2) for (const s of [-1, 1]) g.box(GLASS, 0, s * 6.42, 0.8, 0.2, y, y + 3.6);
-  // The lookout widens upward, with sloping bands of glass.
-  lathe(g, WHITE, [[99, 9.8], [101, 11.3], [103, 11.6], [121, 15.4], [123.4, 16.4], [124.6, 16.4], [124.6, 12.6], [130.6, 12.6], [130.6, 13], [131.4, 13], [131.4, 6.8]], 48);
-  const wall = (y) => mix(11.6, 15.4, (y - 103) / 18) + 0.1;
-  for (const [a, b] of [[110, 113.6], [115.8, 119.4]]) lathe(g, GLASS, [[a, wall(a)], [b, wall(b)]], 48);
-  lathe(g, GLASS, [[125.6, 12.7], [129.6, 12.7]], 48);
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * 2 * PI, at = (r, y) => [r * cos(a), y, -r * sin(a)];
-    g.bar(WHITE, at(wall(109.6) + 0.1, 109.6), at(wall(119.6) + 0.1, 119.6), 0.4);
-    g.bar(GLASS, at(wall(104.6), 104.6), at(wall(108), 108), 1.3, 0.2);
-    g.bar(WHITE, at(12.8, 125.4), at(12.8, 129.8), 0.35);
-    g.bar(METAL, at(16.2, 124.6), at(16.4, 126.2), 0.18);
-  }
-  // The open lantern and the mast.
-  lathe(g, WHITE, [[131.4, 6.6], [139, 6.6]], 24);
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI; g.bar(WHITE, [6.1 * cos(a), 139, -6.1 * sin(a)], [6.1 * cos(a), 143.4, -6.1 * sin(a)], 0.9); }
-  lathe(g, WHITE, [[139, 3], [143.4, 3]], 16);
-  lathe(g, WHITE, [[143.2, 7.1], [144.2, 7.1]], 24);
-  lathe(g, WHITE, [[144.2, 2.9], [148, 2.9], [148, 2.3], [156, 1.9], [158, 1.2]], 16);
-  lathe(g, METAL, [[158, 0.5], [168, 0.32], [TOP, 0.1]], 8);
+  g.skin(WHITE, [eight(6.7, 31.6), eight(6.7, 96)]);
+  // The lookout widens upward: a row of single windows, then two bands of glass.
+  const wall = (y) => mix(11.5, 16.3, (y - 93.8) / 19.1);
+  lathe(g, WHITE, [[95.4, 6.6], [95.4, wall(93.8) - 0.4], [93.8, wall(93.8)], [112.9, 16.3], [113.4, 16.3], [113.4, 13.2]], 48);
+  ring(8, (at) => g.bar(GRAY, at(6.6, 94.9), at(11.2, 94.4), 0.5));
+  for (const [y0, y1] of [[101.8, 106.4], [107.6, 112.3]]) lathe(g, GLASS, [[y0, wall(y0) + 0.08], [y1, wall(y1) + 0.08]], 48);
+  ring(48, (at) => { for (const [y0, y1] of [[101.8, 106.4], [107.6, 112.3]]) g.bar(WHITE, at(wall(y0) + 0.1, y0), at(wall(y1) + 0.1, y1), 0.16); });
+  ring(20, (at) => g.bar(GLASS, at(wall(96.2) + 0.02, 96.2), at(wall(100.6) + 0.02, 100.6), 1.7, 0.2));
+  // An open ring on slanted posts around the upper floors.
+  ring(24, (at) => { g.bar(GRAY, at(16, 113.2), at(17.3, 116.4), 0.4); g.bar(GRAY, at(13, 115.6), at(17.3, 116.5), 0.35); });
+  lathe(g, GRAY, [[116.2, 16.9], [116.2, 17.6], [117, 17.6], [117, 16.9], [116.2, 16.9]], 48);
+  lathe(g, WHITE, [[113.4, 13.1], [124, 13.1], [124, 13.4], [125, 13.4], [125, 6.6]], 48);
+  for (const [y0, y1] of [[114, 119.4], [120.4, 123.8]]) lathe(g, GLASS, [[y0, 13.18], [y1, 13.18]], 48);
+  ring(40, (at) => { for (const [y0, y1] of [[114, 119.4], [120.4, 123.8]]) g.bar(WHITE, at(13.22, y0), at(13.22, y1), 0.15); });
+  // The open lantern under a round roof, then the mast.
+  g.skin(WHITE, [eight(6.6, 125), eight(6.6, 134)]);
+  g.skin(WHITE, [eight(6.6, 134), eight(0.1, 134.05)]);
+  ring(8, (at) => g.bar(WHITE, at(7.1, 129.7), at(7.1, 138.3), 0.7));
+  lathe(g, WHITE, [[134, 2.6], [138.3, 2.6]], 16);
+  lathe(g, WHITE, [[138.2, 0.1], [138.2, 7.6], [139.5, 7.6], [140, 3]], 32);
+  lathe(g, GRAY, [[139.9, 3], [144.3, 3]], 24);
+  for (let y = 140.4; y < 144.4; y += 0.75) lathe(g, WHITE, [[y, 3], [y, 3.3], [y + 0.35, 3.3], [y + 0.35, 3]], 24);
+  lathe(g, WHITE, [[144.3, 2.2], [151.5, 2.2]], 20);
+  ring(8, (at) => g.bar(METAL, at(1.9, 151.5), at(1.1, 154.6), 0.18));
+  lathe(g, METAL, [[151.5, 0.6], [156, 0.5], [161, 0.45], [161, 0.35], [168, 0.3], [173, 0.2], [TOP, 0.08]], 8);
   return g;
 }
 
@@ -179,7 +190,7 @@ function palace() {
 const COMMONS = "https://commons.wikimedia.org/wiki/File:", MAP = { credit: "OpenStreetMap contributors", license: "ODbL-1.0" };
 const ALL = {
   erawan: [erawan, { id: "erawan-museum", name: "Erawan Museum", building: "w303953587", source: "https://www.openstreetmap.org/way/303953587", notes: `The museum says it is 43.6 m tall with the elephant (https://www.muangboranmuseum.com/en/?p=1562). The place is the map's. The elephant's pose, the height of the building under it, the colors and the direction it faces are estimated from ${COMMONS}Erawanmuseum2003.jpg, ${COMMONS}Erawan_Museum.jpg and ${COMMONS}Erawan_Elphant_Monument_-_panoramio.jpg.` }],
-  tower: [tower, { id: "samut-prakan-observation-tower", name: "Samut Prakan Observation Tower", building: "w544931901", source: "https://www.openstreetmap.org/way/544931901", notes: "It is 179.55 m tall, with a round base, an eight-sided core and a round glass lookout (https://www.thaipr.net/?p=3229617). The height of each part, the windows and the colors are estimated from the photo at https://www.nationthailand.com/in-focus/40019352." }],
+  tower: [tower, { id: "samut-prakan-observation-tower", name: "Samut Prakan Observation Tower", building: "w544931901", source: "https://www.openstreetmap.org/way/544931901", notes: "It is 179.55 m tall, with a round base, an eight-sided core and a round glass lookout (https://www.thaipr.net/?p=3229617). The base follows the map's outline. The height and width of each part above it, the windows and the colors are measured from Supanut Arunoprayote's photo (CC BY 4.0) at https://commons.wikimedia.org/wiki/File:Gulf_of_Thailand_Learning_Tower.jpg, with that height as its scale. Trees and houses hide the base in it, so the base's height and windows are estimated." }],
   chedi: [chedi, { id: "phra-samut-chedi", name: "Phra Samut Chedi", building: "w29976964", source: "https://www.openstreetmap.org/way/29976964", notes: `It is 38 m tall (https://travel.trueid.net/detail/2YvxyjnWJdGz). The map has the temple's grounds but not the chedi, so its spot and its width of about 29 m come from its outline in the Overture Maps Foundation's buildings. The terraces, rings and colors are estimated from ${COMMONS}(2023)_วัดพระสมุทรเจดีย์_อ.พระสมุทรเจดีย์_จ.สมุทรปราการ_(16).jpg and photo (1) of the same set.` }],
   palace: [palace, { id: "sanphet-prasat", name: "Ancient City", building: "w857734146", source: "https://www.openstreetmap.org/way/857734146", notes: `The Sanphet Prasat palace in the Ancient City. The outline is the map's. No height was found, so about 33 m to the tip of its spire is measured from the photo against the outline's length. The roofs, windows and colors are estimated from ${COMMONS}Sanphet_Prasat_Palace_replica_at_Ancient_Siam,_Muang_Boran_2.jpg.` }],
 };
