@@ -41,6 +41,9 @@ export function riversIn(center) {
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
 
+/** Whether nothing here lies below the sea, so its map counts heights from the sea itself, and its ground comes down to the water along the coast. */
+export const countsFromSea = (center) => Boolean(cityAt(center)?.fromSea);
+
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
 
