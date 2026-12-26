@@ -118,6 +118,34 @@ test("a canopy peak needs a shoulder and excludes missing pixels and low shrubs"
   assert.equal(height, 30);
 });
 
+test("a continuous canopy keeps its high point and samples the wood between peaks", () => {
+  const wood = new Uint8Array(16 * 16).fill(18);
+  const points = peaksIn(wood, 16, true);
+  assert.deepEqual(points, peaksIn(wood, 16, true));
+  assert.deepEqual(points.filter((p) => !p[3]), [[2, 2, 18]]);
+  assert.equal(points.length, 16);
+  for (const [x, y, h, extra] of points) {
+    assert.equal(h, 18);
+    if (extra) assert.ok(x % 4 > 0 && x % 4 < 4 && y % 4 > 0 && y % 4 < 4);
+  }
+  // A bright pixel in an otherwise bare field isn't a wood.
+  wood.fill(0);
+  for (let y = 0; y < 4; y++) wood.fill(8, y * 16, y * 16 + 8);
+  assert.deepEqual(peaksIn(wood, 16, true), [[2, 2, 8]]);
+});
+
+test("only mapped parks take the extra crowns and leave room for the pitch, path and water", () => {
+  const rect = (x, half) => [[x - half, -half], [x + half, -half], [x + half, half], [x - half, half]];
+  const points = [0, 14, 26, 50, 80, 120, 160, 200, 240, 280].map((x) => ({ x, y: 0, tall: x ? 13 : 30, extra: x !== 0 }));
+  const { spots, groves } = freeCrowns(points, {
+    h: 350, to: ({ x, y }) => [x, y], wetAt: ([x]) => x === 50, trees: [[160, 6, 12]],
+    buildings: [{ ring: rect(200, 10) }], roads: [[4, 80, -50, 80, 40]], decks: [],
+    green: [rect(100, 150), rect(100, 150)], pitches: [rect(120, 15)],
+  });
+  assert.deepEqual([...spots.values()], [[0, 0, 30]]);
+  assert.deepEqual([...groves.values()], [[240, 0, 13]]);
+});
+
 test("estimated trees keep clear of a building, a road, water and mapped trees", () => {
   const center = [-23.55, -46.64], { from } = project(center);
   const square = (x) => [[x - 30, -30], [x + 30, -30], [x + 30, 30], [x - 30, 30], [x - 30, -30]].map(from);
@@ -139,12 +167,24 @@ test("estimated trees keep clear of a building, a road, water and mapped trees",
 
 test("a diagonal wall leaves room on the sidewalk, a raised road does not", () => {
   const crowns = [[0, 0], [4, 0], [24, 0], [-26, 8], [-4, 24]].map(([x, y], i) => ({ x, y, tall: 12 - i }));
-  const spots = freeCrowns(crowns, {
+  const { spots } = freeCrowns(crowns, {
     h: 60, to: ({ x, y }) => [x, y], wetAt: () => false, trees: [],
     buildings: [{ ring: [[-24, 10], [10, -24], [-24, -24]] }],
     roads: [[6, -34, 24, 34, 24]], decks: [[10, 24, -40, 8, 24, 40, 10]],
   });
   assert.deepEqual([...spots.values()], [[0, 0, 12]]);
+});
+
+test("a tall trunk needs more room at the curb and a mapped tree cannot stand inside a house", () => {
+  const crowns = [[-45, 7, 30], [-20, 7, 8], [10, -10, 30]].map(([x, y, tall]) => ({ x, y, tall }));
+  const { standing, spots } = freeCrowns(crowns, {
+    h: 100, to: ({ x, y }) => [x, y], wetAt: ([x]) => x > 70,
+    trees: [[30, 0, 8], [45, 5, 8], [60, 24, 10], [75, 20, 12]],
+    roads: [[5, -80, 0, 80, 0]], decks: [],
+    buildings: [{ ring: [[50, 15], [65, 15], [65, 30], [50, 30]] }],
+  });
+  assert.deepEqual(standing, [[45, 5, 8]]);
+  assert.deepEqual([...spots.values()], [[10, -10, 30], [-20, 7, 8]]);
 });
 
 test("only a plateau city lowers a rooftop bump at 800 m above sea level", () => {

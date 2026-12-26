@@ -72,11 +72,13 @@ export function sites(points) {
       for (const q of cells.get(i * 7919 + j) ?? []) if (!blocked.has(q) && hits(q)) blocked.add(q);
     }
   };
-  const beside = (x, y, a, b, r) => {
+  // When sites have a width of their own, r bounds the widest one.
+  const beside = (x, y, a, b, r, radius = null) => {
     const dx = a - x, dy = b - y, d = dx * dx + dy * dy || 1;
-    mark(Math.min(x, a) - r, Math.min(y, b) - r, Math.max(x, a) + r, Math.max(y, b) + r, ([u, v]) => {
+    mark(Math.min(x, a) - r, Math.min(y, b) - r, Math.max(x, a) + r, Math.max(y, b) + r, (q) => {
+      const [u, v] = q, reach = radius ? radius(q) : r;
       const t = Math.max(0, Math.min(1, ((u - x) * dx + (v - y) * dy) / d));
-      return (u - x - t * dx) ** 2 + (v - y - t * dy) ** 2 <= r * r;
+      return (u - x - t * dx) ** 2 + (v - y - t * dy) ** 2 <= reach * reach;
     });
   };
   return { blocked, mark, beside };

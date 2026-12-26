@@ -352,7 +352,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const b of blocks) buildings.push([0, Math.round(b.height * 2), ...b.ring.flat()]);
 
   // Ground.
-  const roads = [], tracks = [], green = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
+  const roads = [], tracks = [], green = [], pitches = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
@@ -366,7 +366,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     else if (t.leisure === "swimming_pool") { if (t.location !== "indoor" && t.location !== "roof" && t.covered !== "yes") put(water, e, 150); }
     else if (t.natural === "wood" || t.landuse === "forest") put(woods, e, 200);
     else if (t.leisure === "stadium") continue;
-    else if (t.leisure || t.landuse) put(green, e, 80);
+    else if (t.leisure || t.landuse) {
+      const start = green.length;
+      put(green, e, 80);
+      if (crowns && t.leisure === "pitch") pitches.push(...green.slice(start));
+    }
     else if (leafy && t.natural === "scrub") put(woods, e, 1600);
     else if (HILLSIDE.test(t.natural ?? "")) put(slopes, e, 80);
     else if (t.man_made === "pier") put(piers, e, 20);
@@ -436,7 +440,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // The city's list and the map often hold the same tree.
   if (planted.length) { const seen = new Set(); for (let i = mappedTrees.length - 1; i >= 0; i--) { const k = spot(mappedTrees[i][0], mappedTrees[i][1]); if (i < fromMap && seen.has(k)) mappedTrees.splice(i, 1); else seen.add(k); } }
   if (planted.length) mappedTrees.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-  const trees = (craggy && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, 40000);
+  let trees = (craggy && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, 40000);
   for (const [x, y] of trees) taken.add(spot(x, y));
   const spread = (rings, apart, tall, room) => {
     const total = rings.reduce((s, r) => s + area(r), 0), step = Math.max(apart, Math.sqrt(total / Math.max(1, room))) * 2;
@@ -454,7 +458,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   if (!crowns) for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
   if (canopy || crowns) {
     // Under every treetop in the photo, so lawns, ballfields and paths stay open.
-    const APART = 15, spots = crowns ? freeCrowns(crowns, { to: p.to, h, wetAt, buildings: [...found, ...blocks], roads: roads.concat(cycleways, walks.filter(([kind]) => kind !== 4).map(([, ...way]) => way)), decks, trees }) : new Map();
+    const APART = 15, { spots, groves, standing } = crowns ? freeCrowns(crowns, {
+      to: p.to, h, wetAt, green: [...woods, ...green], pitches, buildings: [...found, ...blocks],
+      roads: roads.concat(rivers, cycleways, walks.filter(([kind]) => kind !== 4).map(([, ...way]) => way)), decks, trees,
+    }) : { spots: new Map() };
+    if (standing) trees = standing;
     if (!crowns) for (const r of [...woods, ...green]) {
       const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
@@ -473,7 +481,15 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const all = rank ? [] : [...spots].map(([n, q]) => [-Math.log(1 - roll(n, 7)) * (1 + (Math.hypot(q[0], q[1]) / 4000) ** 3), q]);
     if (all.length > CANOPY) all.sort((a, b) => a[0] - b[0]);
     for (const [, q] of all.slice(0, CANOPY)) trees.push(q);
-    counts.canopy ??= spots.size;
+    // A continuous canopy over a park should not cost a street its few trees.
+    // Use the same overall ceiling as for a forest on a mountain map.
+    if (groves?.size) {
+      const room = FOREST - Math.min(CANOPY, all.length);
+      const more = [...groves];
+      if (more.length > room) more.sort(([a], [b]) => roll(a, 5) - roll(b, 5));
+      for (const [, q] of more.slice(0, room)) trees.push(q);
+    }
+    counts.canopy ??= spots.size + (groves?.size ?? 0);
   } else if (eyes.length) {
     // Forest covers more of a wide map than can be drawn, so it is full where people look from and thins out from there.
     const APART = 24, spots = new Map();
