@@ -64,3 +64,9 @@ test("no tree grows on a football pitch, and some grow in the park around it", (
   const spots = Array.from({ length: trees.length / 6 }, (_, i) => Math.max(Math.abs(trees.readInt16LE(i * 6)), Math.abs(trees.readInt16LE(i * 6 + 2))) / 2);
   assert.ok(spots.length > 20 && spots.every((far) => far > 95));
 });
+
+test("the masts over a raised railway are not trees, though a tree beside it is", () => {
+  const line = [-0.004, 0, 0.004].map((lon) => ({ lat: 0, lon })), rail = { type: "way", id: 3, nodes: [1, 2, 3], tags: { bridge: "viaduct", layer: "1", highway: "rail", across: 3.5 }, geometry: line };
+  const { counts } = buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [rail] }, planted: [0, 0.00002, 0.0003].map((lat) => ({ lat, lon: 0.001, tall: 9, scanned: true })) });
+  assert.equal(counts.mappedTrees, 1);
+});
