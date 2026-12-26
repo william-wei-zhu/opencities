@@ -1,0 +1,51 @@
+{
+  "id": "kanchanaphisek-bridge",
+  "name": "Kanchanaphisek Bridge",
+  "by": "MrBigleg",
+  "type": "stayed",
+  "facts": {
+    "height": {
+      "value": 187.6,
+      "source": "https://en.wikipedia.org/wiki/Kanchanaphisek_Bridge",
+      "checked": "2026-12-26"
+    }
+  },
+  "deck": 56,
+  "width": 36.7,
+  "color": "#d9d6cc",
+  "towerColor": "#c9b88f",
+  "stays": 21,
+  "backStays": "sides",
+  "towers": [
+    {
+      "at": [
+        13.6323821,
+        100.5362376
+      ],
+      "top": 187.6
+    },
+    {
+      "at": [
+        13.6342698,
+        100.5404388
+      ],
+      "top": 187.6
+    }
+  ],
+  "ends": [
+    [
+      13.6315492,
+      100.5343838
+    ],
+    [
+      13.6351027,
+      100.5422926
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/956029040",
+    "https://en.wikipedia.org/wiki/Kanchanaphisek_Bridge",
+    "https://commons.wikimedia.org/wiki/File:Kanchanaphisek_bridge_01.JPG"
+  ],
+  "notes": "The page gives a 500 m main span, a width of 36.7 m and 52.2 m of clearance for ships. The road is drawn a little above that. The towers stand 250 m from the middle of the bridge on the map. The shape of the towers, the number of cables and the colors are estimated from the photo."
+}
