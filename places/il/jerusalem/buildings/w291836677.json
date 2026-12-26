@@ -1,0 +1,13 @@
+{
+  "id": "w291836677",
+  "by": "armandParser",
+  "name": "Cotton Merchant's Gate",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836677",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7780671,35.2342266],[31.7780561,35.2341479],[31.7779846,35.2341631],[31.7779152,35.2341779],[31.7779275,35.234257],[31.7779968,35.2342419]],"top":8.5,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"separate"}
+  ]
+}

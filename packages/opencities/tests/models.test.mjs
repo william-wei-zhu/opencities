@@ -7,7 +7,8 @@ import { layOut, levels } from "../src/builder/roads.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { clipLine } from "../src/builder/shapes.mjs";
 import { checkModel, lowestOf } from "../src/check.mjs";
-import { solidsOf } from "../src/engine/pick.ts";
+import * as THREE from "three";
+import { pick, solidsOf } from "../src/engine/pick.ts";
 
 // Points are written in meters east and north of the center.
 const center = [40, -75], p = project(center), at = (x, y) => { const q = p.from([x * 2, y * 2]); return [q.lat, q.lon]; };
@@ -91,6 +92,17 @@ test("people walk through a contributed bridge, and can still tap it", () => {
   const road = { height: 13, width: 16, ends: [at(-160, 0), at(160, 0)] }, solids = (m, all) => solidsOf({ buildings: [], models: [placeModel(m, center, () => 0)] }, () => 0, all).length;
   assert.deepEqual([solids({ ...model, road }, false), solids({ ...model, road }, true)], [1, 0]);
   assert.deepEqual([solids(model, false), solids(model, true)], [1, 1]);
+});
+
+test("a house inside a hollow model can be tapped, and so can the model itself", () => {
+  // A wall along the south and the west, 10 m high, whose rough outline takes in a house of 6 m.
+  const wall = (x0, y0, x1, y1) => [[x0, 0, y0], [x1, 0, y1], [x1, 100, y1], [x0, 100, y0]], corners = [...wall(-500, -500, 500, -500), ...wall(-500, -500, -500, 500)], last = [0, 0, 0];
+  const l = { ...model, building: "w9", hollow: true, corners: corners.flatMap((c) => c.map((v, j) => { const d = v - last[j]; last[j] = v; return d; })), faces: [["#cdc3b1", "plain", 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]] };
+  const tap = (m, x, up, z) => pick(new THREE.Ray(new THREE.Vector3(x, 100 + up, z + 100), new THREE.Vector3(0, -1, -1).normalize()), solidsOf({ buildings: [["w2", 12, -40, -40, -20, -40, -20, -20, -40, -20]], models: [placeModel(m, center, () => 0)] }, () => 0), () => 0)?.id;
+  assert.equal(tap(l, -15, 6, 15), "w2");
+  assert.equal(tap({ ...l, hollow: undefined }, -15, 6, 15), "w9", "without it, the whole outline counts");
+  assert.equal(tap(l, 0, 5, 40), "w9");
+  assert.equal(tap(l, 20, 0, 20), undefined);
 });
 
 test("sections drawn from Google's pictures are left out, with the rest of that building's sections", () => {

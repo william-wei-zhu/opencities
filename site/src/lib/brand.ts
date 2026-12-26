@@ -18,8 +18,8 @@ export const fullName = (p: Listed) => [p.name, where(p)].filter(Boolean).join("
 /** Letters only, without accents, so "sao paulo" finds São Paulo. */
 export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const words = new WeakMap<Listed, string>();
-/** The country behind a place, in every language. Hong Kong is found by both of its names. */
-const countryOf = (p: Listed) => { const code = p.id.split("/")[0]; return [p.country, ...countryNames(code), ...(code === "hk" ? countryNames("cn") : [])].join(" "); };
+/** The country behind a place, in every language. Hong Kong and Jerusalem are found by both of their names. */
+const countryOf = (p: Listed) => { const code = p.id.split("/")[0]; return [p.country, ...countryNames(code), ...(code === "hk" ? countryNames("cn") : []), ...(p.id === "il/jerusalem" ? [...countryNames("ps"), ...countryNames("ps", "short")] : [])].join(" "); };
 const textOf = (p: Listed) => { let t = words.get(p); if (!t) words.set(p, (t = plain(`${p.name} ${p.english ?? ""} ${p.region ?? ""} ${p.state ?? ""} ${countryOf(p)} ${p.kind === "park" ? "park" : ""} ${Object.values(p.names ?? {}).map((n) => `${n.name} ${n.region ?? ""}`).join(" ")}`))); return t; };
 /** Places that match what was typed, names that start with it first. */
 export const search = (places: Listed[], query: string) => {

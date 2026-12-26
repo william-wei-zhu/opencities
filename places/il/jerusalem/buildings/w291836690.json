@@ -1,0 +1,13 @@
+{
+  "id": "w291836690",
+  "by": "armandParser",
+  "name": "Iron Gate",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836690",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7784351,35.2341459],[31.7784215,35.2340685],[31.7784001,35.2340737],[31.7783762,35.2340796],[31.7783898,35.2341569]],"top":7,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"none"}
+  ]
+}

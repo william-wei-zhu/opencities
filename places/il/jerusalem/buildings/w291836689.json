@@ -1,0 +1,13 @@
+{
+  "id": "w291836689",
+  "by": "armandParser",
+  "name": "Gate of the Watchman",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836689",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7791634,35.2339878],[31.7791504,35.2339092],[31.7791244,35.2339167],[31.7790976,35.2339234],[31.7791084,35.2339998],[31.779136,35.2339938]],"top":7,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"none"}
+  ]
+}

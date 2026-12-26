@@ -29,13 +29,13 @@ test("no place shows its country, in any language", () => {
   assert.equal(where(placeIn(places.find((p) => p.id === "gb/london"), "fr")), "");
 });
 test("a country still finds its places, in any language", () => {
-  for (const [q, id] of [["Japan", "jp/tokyo"], ["日本", "jp/tokyo"], ["Japon", "jp/tokyo"], ["China", "hk/hong-kong"], ["中国", "hk/hong-kong"], ["Deutschland", "de/dusseldorf"], ["united kingdom", "gb/london"], ["England", "gb/london"]]) assert.ok(search(places, q).some((p) => p.id === id), q);
+  for (const [q, id] of [["Japan", "jp/tokyo"], ["日本", "jp/tokyo"], ["Japon", "jp/tokyo"], ["China", "hk/hong-kong"], ["中国", "hk/hong-kong"], ["Deutschland", "de/dusseldorf"], ["united kingdom", "gb/london"], ["England", "gb/london"], ["Israel", "il/jerusalem"], ["Palestine", "il/jerusalem"], ["فلسطين", "il/jerusalem"]]) assert.ok(search(places, q).some((p) => p.id === id), q);
   const taiwan = { id: "tw/fengyuan-taichung", name: "Fengyuan", region: "Taichung", country: "Taiwan", kind: "city" };
   for (const q of ["Taiwan", "台湾", "fengyuan"]) assert.deepEqual(search([taiwan], q), [taiwan], q);
   assert.deepEqual([fullName(taiwan), pathOf(taiwan.id)], ["Fengyuan, Taichung", "/fengyuan-taichung"]);
 });
 test("a title loses its country, and nothing else", () => {
-  for (const [said, shown] of [["Add Fengyuan, Taichung, Taiwan", "Add Fengyuan, Taichung"], ["Nazaré, Portugal", "Nazaré"], ["Boston, Massachusetts, United States", "Boston, Massachusetts"], ["Atlanta, Georgia", "Atlanta, Georgia"], ["Add Mexico City", "Add Mexico City"], ["Fix the walls, and add trees", "Fix the walls, and add trees"], ["東京、日本", "東京"]]) assert.equal(withoutCountry(said), shown);
+  for (const [said, shown] of [["Add Fengyuan, Taichung, Taiwan", "Add Fengyuan, Taichung"], ["Nazaré, Portugal", "Nazaré"], ["Boston, Massachusetts, United States", "Boston, Massachusetts"], ["Atlanta, Georgia", "Atlanta, Georgia"], ["Add Mexico City", "Add Mexico City"], ["Fix the walls, and add trees", "Fix the walls, and add trees"], ["東京、日本", "東京"], ["Add Jerusalem, Israel", "Add Jerusalem"], ["Add Jerusalem, Palestine", "Add Jerusalem"]]) assert.equal(withoutCountry(said), shown);
 });
 test("the words of the site never ask for a country", () => {
   for (const l of Object.keys(LANGUAGES)) {

@@ -6,6 +6,7 @@ import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
 import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealand.mjs";
 import { DBGT, lazioGround, lazioTrees, lazioVolumes, newer, roofOver, tiers, tooTall } from "./lazio.mjs";
+import { CANOPY, JERUSALEM, jerusalemTrees, newHouses, LEVELS, surveyedLevels } from "./jerusalem.mjs";
 import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
@@ -145,6 +146,12 @@ export const CITIES = [
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
+  // Jerusalem. No open survey has its building heights, and the map lacks about 8,600 houses, so Overture's outlines fill them in with the usual height for their size.
+  {
+    box: JERUSALEM, bare: 40, step: 16, settle: surveyedLevels, groundSource: LEVELS, outlines: overturePieces, houses: newHouses, stony: true,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+    trees: { source: CANOPY, read: jerusalemTrees, measured: true },
+  },
   // Nazaré, whose old town stands on a sea cliff 110 m high, so it needs bare rock although it has no mountains, and a height every 10 m, or the cliff becomes a slope. The laser scan covers all of mainland Portugal, and another town only needs a box of its own.
   // The map lacks about half of its houses.
   {
@@ -180,7 +187,7 @@ const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s &&
 /** The city's own list of trees inside a box, or null if it doesn't publish one we know of. */
 export async function cityTrees(center, box) {
   const trees = cityAt(center)?.trees;
-  return trees ? { list: await trees.read(box), source: trees.source } : null;
+  return trees ? { list: await trees.read(box), source: trees.source, measured: trees.measured } : null;
 }
 
 /** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
@@ -188,6 +195,11 @@ export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
 /** How far apart this city's ground heights are, in meters, where a cliff needs them closer than usual. */
 export const groundStep = (center) => cityAt(center)?.step ?? null;
+
+/** Whether cemeteries here are bare stone, without grass. */
+export const stonyGraves = (center) => Boolean(cityAt(center)?.stony);
+/** Puts surveyed levels into the world's ground heights, where a city has a few of them. */
+export const settles = (center) => cityAt(center)?.settle ?? null;
 
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
