@@ -1,0 +1,173 @@
+{
+  "id": "us/atlanta",
+  "name": "Atlanta",
+  "region": "Georgia",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "亚特兰大",
+      "region": "佐治亚州"
+    },
+    "es": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "fr": {
+      "name": "Atlanta",
+      "region": "Géorgie"
+    },
+    "ja": {
+      "name": "アトランタ",
+      "region": "ジョージア州"
+    },
+    "de": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "pt": {
+      "name": "Atlanta",
+      "region": "Geórgia"
+    },
+    "it": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "ko": {
+      "name": "애틀랜타",
+      "region": "조지아"
+    },
+    "hi": {
+      "name": "अटलांटा",
+      "region": "जार्जिया"
+    },
+    "pl": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "ru": {
+      "name": "Атланта",
+      "region": "Джорджия"
+    },
+    "he": {
+      "name": "אטלנטה",
+      "region": "ג'ורג'יה"
+    },
+    "fi": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "ar": {
+      "name": "أتلانتا",
+      "region": "جورجيا"
+    },
+    "id": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "tr": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "vi": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "ne": {
+      "name": "Atlanta",
+      "region": "Georgia"
+    },
+    "th": {
+      "name": "แอตแลนตา",
+      "region": "รัฐจอร์เจีย"
+    }
+  },
+  "kind": "city",
+  "center": [
+    33.771,
+    -84.387
+  ],
+  "reach": 6000,
+  "population": 506804,
+  "populationSource": "https://www.openstreetmap.org/relation/119557",
+  "qualifies": "Atlanta has about 506,804 people.",
+  "osm": "relation/119557",
+  "wikidata": "Q23556",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 81151,
+    "drawn": 26000,
+    "recorded": 277,
+    "floors": 1651,
+    "guessed": 24072,
+    "sections": 3066,
+    "bridges": 922,
+    "trees": 44808,
+    "mappedTrees": 2303,
+    "canopy": 169797,
+    "measured": 15266,
+    "notMeasured": 10659
+  },
+  "relief": 77,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2018 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2018 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "landmarks": [
+    {"id":"w536744534","name":"Mercedes-Benz Stadium","wikidata":"Q7007552","names":{"zh":"梅赛德斯-奔驰体育场","es":"Mercedes-Benz Stadium","fr":"Mercedes-Benz Stadium","ja":"メルセデス・ベンツ・スタジアム","de":"Mercedes-Benz Stadium","pt":"Mercedes-Benz Stadium","it":"Mercedes-Benz Stadium","ko":"메르세데스-벤츠 스타디움","pl":"Mercedes-Benz Stadium","ru":"Мерседес-Бенц Стэдиум","he":"אצטדיון מרצדס בנץ","fi":"Mercedes-Benz Stadium","ar":"ملعب مرسيدس-بنز","id":"Stadion Mercedes-Benz","tr":"Mercedes-Benz Stadyumu","vi":"Sân vận động Mercedes-Benz","th":"สนามกีฬาเมอร์เซเดส-เบนซ์"}},
+    {"id":"w28912103","name":"Georgia Aquarium","wikidata":"Q1155919","names":{"zh":"乔治亚水族馆","es":"Acuario de Georgia","fr":"Aquarium de Géorgie","ja":"ジョージア水族館","de":"Georgia Aquarium","pt":"Georgia Aquarium","it":"Acquario della Georgia","ko":"조지아 수족관","pl":"Georgia Aquarium","ru":"Океанариум Джорджии","he":"האקווריום של ג'ורג'יה","tr":"Georgia Akvaryumu","vi":"Thủy cung Georgia","th":"พิพิธภัณฑ์สัตว์น้ำจอร์เจีย"}},
+    {"id":"w208355446","name":"Fox Theatre","wikidata":"Q1440190","names":{"zh":"福克斯剧院","es":"Fox Theatre","fr":"Fox Theatre","ja":"フォックス・シアター","de":"Fox Theatre","he":"תיאטרון פוקס"}},
+    {"id":"w113041732","name":"Georgia State Capitol","wikidata":"Q1509326","names":{"zh":"乔治亚州议会大厦","es":"Capitolio del Estado de Georgia","fr":"Capitole de l'État de la Géorgie","ja":"ジョージア州会議事堂","de":"Georgia State Capitol","pt":"Capitólio do Estado da Geórgia","it":"Campidoglio della Georgia","ru":"Капитолий штата Джорджия","fi":"Georgia State Capitol"}},
+    {"id":"w173532779","name":"Ebenezer Baptist Church","wikidata":"Q77240068","names":{"zh":"埃比尼泽浸信会","es":"Iglesia Bautista Ebenezer","fr":"Église baptiste Ebenezer","ja":"エベニーザー・バプテスト教会","de":"Ebenezer Baptist Church","pt":"Igreja Batista Ebenézer","ru":"Баптистская церковь Эбенезер","he":"הכנסיה הבפטיסטית אבן העזר","ar":"كنيسة إيبينيزر المعمدانية","tr":"Ebenezer Baptist Kilisesi"}}
+  ],
+  "view": {
+    "at": [
+      33.7571,
+      -84.39795
+    ],
+    "facing": 50,
+    "distance": 1750,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      33.760346,
+      -84.3933975
+    ],
+    "facing": 103,
+    "rise": -0.16
+  }
+}

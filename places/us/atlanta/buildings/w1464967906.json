@@ -1,0 +1,98 @@
+{
+ "id": "w1464967906",
+ "name": "1072 West Peachtree",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 223.4,
+   "source": "https://www.skyscrapercenter.com/building/1072-west-peachtree-street/42494",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1464967906"
+ ],
+ "notes": "This tower is newer than the 2018 laser scan. The outline is from OpenStreetMap and the top is the published height. The other steps are from OpenStreetMap. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.7843714,
+     -84.3879618
+    ],
+    [
+     33.7843803,
+     -84.3885561
+    ],
+    [
+     33.7837021,
+     -84.3885669
+    ],
+    [
+     33.7836931,
+     -84.3879726
+    ]
+   ],
+   "top": 34.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     33.7840525,
+     -84.388005
+    ],
+    [
+     33.7843444,
+     -84.388005
+    ],
+    [
+     33.7843489,
+     -84.3882536
+    ],
+    [
+     33.784057,
+     -84.388259
+    ]
+   ],
+   "top": 223.4,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     33.7843489,
+     -84.3882536
+    ],
+    [
+     33.7843489,
+     -84.3883454
+    ],
+    [
+     33.783756,
+     -84.3883508
+    ],
+    [
+     33.7837515,
+     -84.3880104
+    ],
+    [
+     33.7840525,
+     -84.388005
+    ],
+    [
+     33.7843444,
+     -84.388005
+    ]
+   ],
+   "top": 68.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "glass"
+  }
+ ]
+}

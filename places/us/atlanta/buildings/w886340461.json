@@ -1,0 +1,55 @@
+{
+ "id": "w886340461",
+ "name": "Generation Atlanta",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/886340461"
+ ],
+ "notes": "The 2018 laser scan shows a crane over a building site, so the outline and the height are from OpenStreetMap. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     33.7656595,
+     -84.3917279
+    ],
+    [
+     33.765426,
+     -84.3917333
+    ],
+    [
+     33.7654215,
+     -84.391555
+    ],
+    [
+     33.76539,
+     -84.3915604
+    ],
+    [
+     33.7653002,
+     -84.3915604
+    ],
+    [
+     33.7652912,
+     -84.3909228
+    ],
+    [
+     33.765408,
+     -84.3909228
+    ],
+    [
+     33.765408,
+     -84.3906742
+    ],
+    [
+     33.7656506,
+     -84.3906688
+    ]
+   ],
+   "top": 51.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}
