@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { squareOf, toGrid } from "../src/builder/england.mjs";
 import { levelsOf } from "../src/builder/prague.mjs";
+import { withinAny } from "../src/builder/scene.mjs";
 
 const deg = (d, m, s) => d + m / 60 + s / 3600;
 
@@ -32,4 +33,11 @@ test("a tower on a wide base becomes a base and a tower, and not one tall block 
 test("a flat roof with a small plant room stays one block, and a pitched roof is left to its slopes", () => {
   assert.deepEqual(flat((c, r) => (c === 20 && r === 20 ? 150 : 120)), { eaves: 12, rise: 0, raised: null });
   assert.equal(flat((c, r) => 100 + 6 * Math.abs(r - 25)), null);
+});
+
+test("a tree that only the scan saw is found on a roof, and not in the courtyard or beside the building", () => {
+  // A ring around a courtyard, as the builder writes it, with a slit between the outside and the inside.
+  const ring = [[0, 0], [900, 0], [900, 900], [0, 900], [0, 0], [300, 300], [300, 600], [600, 600], [600, 300], [300, 300]], on = withinAny([ring, [[5000, 0], [5100, 0], [5100, 100], [5000, 100]]]);
+  assert.ok(on([100, 450]) && on([800, 100]) && on([5050, 50]));
+  assert.ok(!on([450, 450]) && !on([950, 450]) && !on([5050, 150]) && !on([-9000, 0]));
 });
