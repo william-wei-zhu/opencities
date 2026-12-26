@@ -401,7 +401,7 @@
 {"id":"w1229217212","name":"เหรียญทองการไฟฟ้า","kind":"electrical","at":[14.97668,102.09252]},
 {"id":"w1229217221","name":"Honda","kind":"motorcycle","at":[14.97542,102.09365]},
 {"id":"w1229223350","name":"UP2YOU BIGBIKE SHOP","kind":"motorcycle","at":[14.95995,102.05264],"hours":"Mo-Sa 10:00-20:00"},
-{"id":"w1229224868","name":"Enduro Shop Korat","kind":"motorcycle_repair","at":[14.95598,102.12213],"website":"https://www.facebook.com/TOR0848241321/","hours":"Mo-Sa 09:30-20:00"},
+{"id":"w1229224868","name":"Enduro Shop Korat","kind":"motorcycle_repair","at":[14.95598,102.12213],"hours":"Mo-Sa 09:30-20:00"},
 {"id":"w1229229639","name":"7-Eleven","kind":"convenience","at":[14.99215,102.10425]},
 {"id":"w1229260767","name":"Krung Thai Bank","kind":"bank","at":[14.97924,102.09172]},
 {"id":"w1229261485","name":"Miza Café","kind":"cafe","at":[14.977,102.09234]},
