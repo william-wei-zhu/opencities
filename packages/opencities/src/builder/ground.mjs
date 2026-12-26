@@ -185,6 +185,12 @@ export const PHOTOS = {
     at: satellite(["S2C_MSIL2A_20260109T142721_R053_T19GBQ_20260109T180225", "S2C_MSIL2A_20260109T142721_R053_T19GCQ_20260109T180225"], { range: "1000,5000", gamma: 1.6 }),
     source: { name: "Contains modified Copernicus Sentinel data 2026", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
+  // Only around Lagos, for the color of the ground. May 5, 2023 had almost no clouds here and none of the dust that the dry season brings.
+  ng: {
+    area: [6.35, 3.28, 6.6, 3.55],
+    at: satellite(["S2B_MSIL2A_20230505T100029_R122_T31NEH_20240809T164143"], { range: "1000,4000", gamma: 1.6 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2023", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around the central Lake District, where a satellite photo shows the fells well enough. July 12, 2025 had no clouds, and the bracken and grass were green. In May they were still brown.
   gb: {
     area: [54.25, -3.45, 54.56, -2.92],
