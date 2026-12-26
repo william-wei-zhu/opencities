@@ -1,0 +1,137 @@
+{
+  "id": "th/udon-thani",
+  "name": "Udon Thani",
+  "region": "Udon Thani Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Udon Thani",
+      "region": "Udon Thani"
+    },
+    "ja": {
+      "name": "ウドーンターニー",
+      "region": "ウドーンターニー県"
+    },
+    "ru": {
+      "name": "Удонтхани",
+      "region": "Удонтхани"
+    }
+  },
+  "kind": "city",
+  "center": [
+    17.4095,
+    102.7905
+  ],
+  "reach": 6000,
+  "elevation": 176.6,
+  "population": 130531,
+  "populationSource": "https://www.openstreetmap.org/relation/17770644",
+  "qualifies": "Udon Thani has about 130,531 people.",
+  "osm": "relation/17770644",
+  "wikidata": "Q816331",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 1681,
+    "drawn": 1681,
+    "recorded": 0,
+    "floors": 77,
+    "guessed": 1604,
+    "sections": 4,
+    "bridges": 17,
+    "trees": 26697,
+    "mappedTrees": 1,
+    "joined": 101737,
+    "blocks": 51873
+  },
+  "relief": 20,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      17.413716,
+      102.778565
+    ],
+    "facing": 65,
+    "distance": 330,
+    "rise": 0.2
+  },
+  "landmarks": [
+    {
+      "id": "w1344569865",
+      "name": "Wat Phothisomphon",
+      "wikidata": "Q13020925"
+    },
+    {
+      "id": "n4585547189",
+      "name": "Nong Prajak Yellow Duck"
+    },
+    {
+      "id": "w1344565721",
+      "name": "Udon Thani City Pillar Shrine",
+      "wikidata": "Q13021400"
+    },
+    {
+      "id": "n757650160",
+      "name": "Udon Thani City Museum"
+    },
+    {
+      "id": "w1151938444",
+      "name": "Central Udon"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1344569865",
+      "used": "Shape of Phra Borommathat Thammachedi"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1344565721",
+      "used": "Shape of Udon Thani City Pillar Shrine"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/4585547189",
+      "used": "Shape of Nong Prajak Yellow Duck"
+    }
+  ],
+  "walk": {
+    "at": [
+      17.41409,
+      102.784468
+    ],
+    "facing": 267
+  }
+}
