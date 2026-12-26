@@ -62,7 +62,8 @@ const others = rowsOf(mapped).filter((q) => !listed.near(q, 5)), all = [...counc
 // Some stand inside a building or a landmark, or on a street, which the map may draw wider than it is. Those up to 2.5 m in move to the curb, and the rest stay out.
 const pairs = (l) => Array.from({ length: l.length >> 1 }, (_, i) => [l[i * 2], l[i * 2 + 1]]), wrong = new Set(), moved = new Map(), where = spread(all);
 const drawn = readdirSync(`${folder}buildings`).flatMap((f) => json(`buildings/${f}`).sections ?? []).filter((s) => !(s.base > 4)).map((s) => s.outline.map(([lat, lon]) => p.to({ lat, lon })));
-const solid = [...[...scene.buildings.map((r) => r.slice(2)), ...scene.stadiums.map((r) => r.slice(1))].map((l) => pairs(l.filter(Number.isFinite))), ...drawn].filter((r) => r.length > 2).map((r) => [boxOf(r), insideOf(r)]);
+// Buildings drawn in sections are in a list of their own, in half meters.
+const solid = [...[...scene.buildings.map((r) => r.slice(2)), ...scene.parts.filter((r) => !(r[1] > 8)).map((r) => r.slice(10)), ...scene.stadiums.map((r) => r.slice(1))].map((l) => pairs(l.filter(Number.isFinite))), ...drawn].filter((r) => r.length > 2).map((r) => [boxOf(r), insideOf(r)]);
 for (const [square, holds] of solid) where.inside(square, (q) => { if (holds(q)) wrong.add(q); });
 const covers = scene.models.map((m) => [boxOf(cornersOf(m).map(([x, , y]) => [x / 5, y / 5])), coverOf(json(`models/${m.name}.json`), place.center)]), streets = [];
 const underModel = ([x, y]) => covers.some(([[x0, y0, x1, y1], c]) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && c([x, y]));
@@ -89,7 +90,9 @@ const real = good.map((q) => [(-Math.log(1 - roll(q[0], q[1])) * (1 + (Math.hypo
 // The typical trees that the map came with, in parks and woods. One stays where a scan saw a plant and no tree on a list stands.
 const file = `${folder}trees.bin`, bytes = readFileSync(file), old = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)), full = spread(good), typical = [];
 for (let i = (place.counts.listedTrees ?? Math.min(40000, place.counts.mappedTrees)) * 3; i < old.length; i += 3) typical.push([old[i], old[i + 1], old[i + 2]]);
-const kept = typical.filter((q) => plantAt(q) > SEEN && !full.near(q, 6) && !underModel(q));
+const bare = spread(typical);
+for (const [square, holds] of solid) bare.inside(square, (q) => { if (holds(q)) wrong.add(q); });
+const kept = typical.filter((q) => !wrong.has(q) && plantAt(q) > SEEN && !full.near(q, 6) && !underModel(q));
 writeFileSync(file, Buffer.from(Int16Array.from([...real.map(([x, y, tall, shape]) => [x, y, withShape(tall, shape)]), ...kept].flat()).buffer));
 
 const text = readFileSync(`${folder}place.json`, "utf8").replace(/"trees": \d+/, `"trees": ${real.length + kept.length}`).replace(/"mappedTrees": \d+(,\s*"listedTrees": \d+)?/, `"mappedTrees": ${mapped.length},\n    "listedTrees": ${real.length}`);
