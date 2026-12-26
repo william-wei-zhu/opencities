@@ -118,4 +118,7 @@ save("w25524592", "Rosenborg Castle", {}, ["https://www.openstreetmap.org/way/25
 await import("./copenhagen-palace.mjs");
 await import("./copenhagen-kastellet.mjs");
 await import("./copenhagen-tivoli.mjs");
+await import("./copenhagen-amalienborg.mjs");
+await import("./copenhagen-marmorkirken.mjs");
+await import("./copenhagen-borsen.mjs");
 await import("./copenhagen-squares.mjs");

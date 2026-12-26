@@ -7,6 +7,7 @@ import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs
 import { readGlb } from "../../../packages/opencities/src/builder/glb.mjs";
 import { lightShape, packNear } from "../../../packages/opencities/src/builder/detail.mjs";
 import { addToScene, saveModel } from "../../../packages/opencities/src/builder/landmark.mjs";
+import { diamond } from "./copenhagen-diamond.mjs";
 import { masonry, sides, lift } from "./masonry.mjs";
 import { glb, sub, cross } from "./tools.mjs";
 
@@ -54,7 +55,8 @@ function pave(s, ring, material, height = .075) {
   }
 }
 
-async function save(k, id, building, name, [x,y], reference, notes) {
+async function save(k, id, building, name, [x,y], reference, notes, replaces) {
+  if (process.argv.includes("--install-only")) return;
   const at = [lat+y/ky,lon+x/kx].map(v=>+v.toFixed(7));
   const foot = Math.round(smooth([2*x,2*y])*10)/10;
   for (const positions of k.s.sets.values()) for (let j=0;j<positions.length;j+=3) {
@@ -63,7 +65,8 @@ async function save(k, id, building, name, [x,y], reference, notes) {
   const {soup,...pictures} = await readGlb(glb(k.s));
   const {full,small} = await packNear(soup,pictures);
   const model = {id, building, name, by:"martincollignon", at, near:true, license:"ODbL-1.0",
-    source:"https://www.openstreetmap.org/way/"+building.slice(1),
+    ...(replaces && {replaces}),
+    source:"https://www.openstreetmap.org/"+(building.startsWith("r")?"relation/":"way/")+building.slice(1),
     notes:notes+" Proportions and colors estimated from https://en.wikipedia.org/wiki/"+reference,
     ...await lightShape(soup)};
   saveModel(folder,model);
@@ -245,6 +248,36 @@ function kiosk(k, ring) {
   await save(k,"gammeltorv","w25822563","Gammeltorv",[x,y],"Caritas_Well","Caritasbrønden basin, square and benches from OpenStreetMap. Simplified figures, jets and gilded bowl.");
 }
 
+function horse(s,p,corners) {
+  function volume(u,v,z,a,b,c) {
+    const rings=Array.from({length:9},(_,j)=>{
+      const t=PI*(j-4)/8;
+      return Array.from({length:12},(_,i)=>p(u+a*cos(t)*cos(i*PI/6),v+b*cos(t)*sin(i*PI/6),z+c*sin(t)));
+    });
+    s.skin(bronze,rings,{cap:false});
+  }
+  for(const d of [-1,1]) for(const e of [-1,1]){
+    if(corners) {
+      volume(d*2.56,e*1.72,1.68,.56,.52,.97);
+      volume(d*2.56,e*1.72,2.81,.32,.32,.38);
+    }
+    if(!corners && d===1 && e===1) {
+      s.bar(bronze,p(1,.36,6.52),p(1.62,.36,5.91),.25);
+      s.bar(bronze,p(1.62,.36,5.91),p(1.48,.36,5.35),.2);
+    } else s.bar(bronze,p(1.24*d,.36*e,4.8),p(d,.36*e,6.52),.26);
+  }
+  volume(0,0,6.62,1.72,.68,.78);
+  volume(1.23,0,7.23,.57,.53,.98);
+  volume(1.86,0,7.94,.76,.32,.4);
+  volume(-.22,0,7.91,.46,.54,.93);
+  volume(-.22,0,9,.33,.32,.42);
+  s.bar(bronze,p(-1.43,0,6.81),p(-2.12,0,5.02),.3);
+  for(const d of [-1,1]){
+    s.bar(bronze,p(-.27,.28*d,7.37),p(.18,.7*d,6.21),.24);
+    s.bar(bronze,p(-.12,.36*d,8.35),p(.98,.4*d,7.63),.21);
+  }
+}
+
 // Krinsen: twin rows of trees already stand around the garden in trees.bin.
 {
   const k=masonry(),{s}=k,[x,y]=D.n1003298560;
@@ -280,29 +313,7 @@ function kiosk(k, ring) {
   }
   s.skin(stone,[rectangle(7,6,.1),rectangle(7,6,.27),rectangle(6,5,.27),rectangle(6,5,.47)]);
   s.skin(granite,[rectangle(3.5,2.5,.47),rectangle(3.5,2.5,.96),rectangle(2.5,1.66,1.16),rectangle(2.3,1.49,4.39),rectangle(2.65,1.76,4.52),rectangle(2.65,1.76,4.81)]);
-  // Horse and rider above four seated corner figures, simplified for map scale.
-  function volume(u,v,z,a,b,c) {
-    const rings=Array.from({length:9},(_,j)=>{
-      const t=PI*(j-4)/8;
-      return Array.from({length:12},(_,i)=>p(u+a*cos(t)*cos(i*PI/6),v+b*cos(t)*sin(i*PI/6),z+c*sin(t)));
-    });
-    s.skin(bronze,rings,{cap:false});
-  }
-  for(const d of [-1,1]) for(const e of [-1,1]){
-    volume(d*2.56,e*1.72,1.68,.56,.52,.97);
-    volume(d*2.56,e*1.72,2.81,.32,.32,.38);
-    s.bar(bronze,p(1.24*d,.36*e,4.8),p(d,.36*e,6.52),.26);
-  }
-  volume(0,0,6.62,1.72,.68,.78);
-  volume(1.23,0,7.23,.57,.53,.98);
-  volume(1.86,0,7.94,.76,.32,.4);
-  volume(-.22,0,7.91,.46,.54,.93);
-  volume(-.22,0,9,.33,.32,.42);
-  s.bar(bronze,p(-1.43,0,6.81),p(-2.12,0,5.02),.3);
-  for(const d of [-1,1]){
-    s.bar(bronze,p(-.27,.28*d,7.37),p(.18,.7*d,6.21),.24);
-    s.bar(bronze,p(-.12,.36*d,8.35),p(.98,.4*d,7.63),.21);
-  }
+  horse(s,p,true);
   await save(k,"krinsen","w25607749","Krinsen",[x,y],"Kongens_Nytorv","OpenStreetMap garden perimeter, bench locations and Christian V monument position. Flower beds, equestrian group and paving rings are schematic.");
 }
 {
@@ -356,6 +367,48 @@ function kiosk(k, ring) {
   await save(k,"kastellet","w175208408","Kastellet",[945,1380],"Kastellet,_Copenhagen","Rampart paths, roads, hedges, Kirkepladsen and Paradeplads from OpenStreetMap, following the map terrain. Path widths are estimated.");
 }
 
+// The octagonal forecourt and Saly's Frederik V, facing the Marble Church.
+{
+  const k=masonry(), {s}=k, x=892.02, y=556.81;
+  const p=(u,v,z)=>[x-.903*u-.43*v,z,-y-.43*u+.903*v];
+  const rect=(a,b,z)=>[p(-a,-b,z),p(a,-b,z),p(a,b,z),p(-a,b,z)];
+  pave(s,D.w1307538577,"stone #b6aba0",.066);
+  // Light bands frame the central setts and run between the four pairs of wings.
+  for(const key of ["w179625022","w382642546","w382642551","w382642563","w382642568","w382642572","w382642575","w1106170662","w1106170663"]){
+    for(const f of sides(D[key]).slice(0,key==="w179625022"?undefined:-1)){
+      const w=f.long/2;
+      for(const d of [-1,1]){
+        const edge=[[-w,d*2.35],[w,d*2.35],[w,d*2.89],[-w,d*2.89]].map(([u,v])=>{
+          const [a,,b]=f.at(u,0,v); return [a,-b];
+        });
+        pave(s,edge,stone,.113);
+      }
+    }
+  }
+  for(const side of sides(D.w179797868)){
+    const n=Math.round(side.long/2.6);
+    for(let i=0;i<n;i++){
+      const [a,,b]=side.at(side.long*(i/n-.5),0);
+      k.turned(granite,a,-b,[[.28,0],[.25,.84],[.16,1.08],[.05,1.11]],8);
+    }
+  }
+  for(const f of sides(D.w179797870)){
+    const n=Math.ceil(f.long/.27);
+    for(let i=0;i<n;i++){
+      const u=f.long*(i/n-.5);
+      s.bar(dark,f.at(u,.08),f.at(u,1.55),i%8?.045:.13);
+    }
+    for(const z of [.29,1.33]) s.bar(dark,f.at(-f.long/2,z),f.at(f.long/2,z),.075);
+  }
+  s.skin(granite,[rect(5,3.8,.06),rect(5,3.8,.28),rect(4.6,3.4,.28),rect(4.6,3.4,.52)]);
+  s.skin(stone,[rect(3.54,2.1,.52),rect(3.54,2.1,.91),rect(3,1.64,1.19),rect(2.72,1.52,4.35),rect(3.06,1.84,4.56),rect(3.06,1.84,4.78)]);
+  s.skin(bronze,[rect(2.82,1.56,4.78),rect(2.82,1.56,4.96)]);
+  horse(s,p,false);
+  await save(k,"amalienborg-slotsplads","w1307538577","Amalienborg Slotsplads",[x,y],"Amalienborg",
+    "Paving, gates, bollard lines and statue position from OpenStreetMap. Schematic horse, rider and plinth based on https://commons.wikimedia.org/wiki/File:Frederik_V_statue_in_Amalienborg_Palace_Copenhagen_2014_01.jpg");
+}
+await diamond(save);
+
 // Reinstall the models after a fresh city build. Keep the original map IDs
 // for picking, including standalone landmarks with no building outline.
 const facts=read(folder+"facts.json");
@@ -363,7 +416,8 @@ for(const file of readdirSync(folder+"models").filter(f=>f.endsWith(".json")).so
   const m=read(folder+"models/"+file);
   scene=addToScene(scene,m,place.center);
   const entry=facts[m.building]??={};
-  entry.name??=m.name;
+  if (m.id==="borsen") entry.name=m.name; // local name in place of the generic English label
+  else entry.name??=m.name;
   if(m.id==="domhuset") delete entry.height; // old flat block's eave height
 }
 writeFileSync(folder+"scene.json",JSON.stringify(scene));

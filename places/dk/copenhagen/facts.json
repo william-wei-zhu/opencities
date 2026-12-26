@@ -27,7 +27,7 @@
 "w25465917":{"name":"Brønshøj Water Tower","height":34,"year":"1928","wikidata":"Q11962498"},
 "w25466072":{"name":"Svanemølleværket","use":"industrial","height":55},
 "w25466133":{"name":"Det Kongelige Teater","use":"theatre","website":"https://www.kgl-teater.dk/","wikidata":"Q607681"},
-"w25466204":{"name":"The Stock Exchange building","year":"1623","use":"commercial","wikidata":"Q326528"},
+"w25466204":{"name":"Børsen","year":"1623","use":"commercial","wikidata":"Q326528"},
 "w25478355":{"name":"Scandic Falkoner","use":"hotel","website":"https://www.scandichotels.dk/hoteller/danmark/kobenhavn/scandic-falkoner","wikidata":"Q12311007"},
 "w25478561":{"name":"Fisketorvet","year":"2000","use":"retail","website":"https://www.westfield.com/da/denmark/fisketorvet","wikidata":"Q3362772"},
 "w25478585":{"name":"Zeppelinerhallen","use":"office","wikidata":"Q3424837","height":10.8},
@@ -2414,5 +2414,6 @@
 "w25607749":{"name":"Krinsen"},
 "w24739672":{"name":"Nytorv"},
 "w175208408":{"name":"Kastellet"},
-"w549543686":{"name":"Rådhuspladsen"}
+"w549543686":{"name":"Rådhuspladsen"},
+"w1307538577":{"name":"Amalienborg Slotsplads"}
 }
