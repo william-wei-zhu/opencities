@@ -1,0 +1,30 @@
+{
+  "id": "w186928606",
+  "name": "Khon Kaen National Museum",
+  "by": "MrBigleg",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/186928606",
+    "https://commons.wikimedia.org/wiki/File:Khon_Kaen_National_Museum.jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height of its two floors, about 9 m, and the colors are estimated from the photo. The three gables over the front are left out.",
+  "sections": [
+    {
+      "outline": [
+        [16.445877, 102.83848],
+        [16.446097, 102.838504],
+        [16.446099, 102.838481],
+        [16.44611, 102.838482],
+        [16.446162, 102.838487],
+        [16.446204, 102.838492],
+        [16.446173, 102.838815],
+        [16.446062, 102.838803],
+        [16.446064, 102.838777],
+        [16.44585, 102.838754]
+      ],
+      "top": 9,
+      "wall": "#eceae4",
+      "roofColor": "#b9b6ae",
+      "windows": "bands"
+    }
+  ]
+}
