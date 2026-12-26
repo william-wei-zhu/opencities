@@ -16,20 +16,24 @@ export function slope([lat, lon], degrees) {
   return (u, n) => ground([x + a * u - b * n, y + b * u + a * n]) - zero;
 }
 
-/** Strip of paving across a slope. The curb follows the outer edge. */
-export function sidewalk(k, up, start, end, inner, outer, color = "concrete #ac9e8d") {
+/** Strip of paving across a slope. The curb follows the outer edge.
+ * On a cross street, the first coordinate follows north and the second follows west. */
+export function sidewalk(k, up, start, end, inner, outer, color = "concrete #ac9e8d", crossStreet = false) {
   const count = Math.ceil((end - start) / 3), sign = Math.sign(outer - inner);
+  const corner = (u, v, h) => {
+    const [x, n] = crossStreet ? [-v, u] : [u, v];
+    return [x, up(x, n) + h, -n];
+  };
   const tile = (m, a, b, u, v, h) => {
-    const q = (x, n) => [x, up(x, n) + h, -n];
-    const ring = [q(a, u), q(b, u), q(b, v), q(a, v)];
+    const ring = [corner(a, u, h), corner(b, u, h), corner(b, v, h), corner(a, v, h)];
     k.s.quad(m, ...(sign > 0 ? ring : ring.reverse()));
   };
   for (let i = 0; i < count; i++) {
     const a = start + (end - start) * i / count, b = start + (end - start) * (i + 1) / count;
-    const edge = outer - sign * 0.24, p = up(a, outer) + 0.21, q = up(b, outer) + 0.21;
+    const edge = outer - sign * 0.24;
     tile(color, a, b, inner, edge, 0.21);
     tile("stone #dbcdb8", a, b, edge, outer, 0.21);
-    const lip = [[b, q, -outer], [a, p, -outer], [a, p - 0.58, -outer], [b, q - 0.58, -outer]];
+    const lip = [corner(b, outer, 0.21), corner(a, outer, 0.21), corner(a, outer, -0.37), corner(b, outer, -0.37)];
     k.s.quad("stone #85786b", ...(sign > 0 ? lip.reverse() : lip));
   }
 }
