@@ -1,0 +1,110 @@
+{
+ "id": "w242171929",
+ "name": "Temple ruin",
+ "by": "MrBigleg",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/242171929"
+ ],
+ "notes": "Only the outline is from OpenStreetMap. The height, the columns or steps and the colors are typical of the ruins around it, so that it doesn't look like a house.",
+ "sections": [
+  {
+   "outline": [
+    [
+     17.023009,
+     99.704551
+    ],
+    [
+     17.023013,
+     99.704635
+    ],
+    [
+     17.022933,
+     99.704639
+    ],
+    [
+     17.022929,
+     99.704555
+    ]
+   ],
+   "top": 1.11,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0230022,
+     99.7045589
+    ],
+    [
+     17.0230054,
+     99.7046278
+    ],
+    [
+     17.0229398,
+     99.7046311
+    ],
+    [
+     17.0229366,
+     99.7045622
+    ]
+   ],
+   "base": 1.11,
+   "top": 2.32,
+   "windows": "none",
+   "wall": "#7d5a48",
+   "roofColor": "#7d5a48"
+  },
+  {
+   "outline": [
+    [
+     17.0229946,
+     99.7045677
+    ],
+    [
+     17.022997,
+     99.7046198
+    ],
+    [
+     17.0229474,
+     99.7046223
+    ],
+    [
+     17.022945,
+     99.7045702
+    ]
+   ],
+   "base": 2.32,
+   "top": 3.6,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.022987,
+     99.7045765
+    ],
+    [
+     17.0229886,
+     99.7046118
+    ],
+    [
+     17.022955,
+     99.7046135
+    ],
+    [
+     17.0229534,
+     99.7045782
+    ]
+   ],
+   "base": 3.6,
+   "top": 5.13,
+   "windows": "none",
+   "wall": "#b9a98c",
+   "roofColor": "#b9a98c"
+  }
+ ]
+}

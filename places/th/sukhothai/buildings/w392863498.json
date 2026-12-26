@@ -1,0 +1,110 @@
+{
+ "id": "w392863498",
+ "name": "Wihan Noi",
+ "by": "MrBigleg",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/392863498"
+ ],
+ "notes": "Only the outline is from OpenStreetMap. The height, the columns or steps and the colors are typical of the ruins around it, so that it doesn't look like a house.",
+ "sections": [
+  {
+   "outline": [
+    [
+     17.026983,
+     99.692994
+    ],
+    [
+     17.027008,
+     99.693104
+    ],
+    [
+     17.026956,
+     99.693117
+    ],
+    [
+     17.026931,
+     99.693006
+    ]
+   ],
+   "top": 0.75,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0269806,
+     99.693005
+    ],
+    [
+     17.0270011,
+     99.6930952
+    ],
+    [
+     17.0269584,
+     99.6931059
+    ],
+    [
+     17.0269379,
+     99.6930149
+    ]
+   ],
+   "base": 0.75,
+   "top": 1.55,
+   "windows": "none",
+   "wall": "#7d5a48",
+   "roofColor": "#7d5a48"
+  },
+  {
+   "outline": [
+    [
+     17.0269779,
+     99.6930173
+    ],
+    [
+     17.0269934,
+     99.6930855
+    ],
+    [
+     17.0269611,
+     99.6930935
+    ],
+    [
+     17.0269456,
+     99.6930247
+    ]
+   ],
+   "base": 1.55,
+   "top": 2.41,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0269752,
+     99.6930295
+    ],
+    [
+     17.0269857,
+     99.6930757
+    ],
+    [
+     17.0269638,
+     99.6930812
+    ],
+    [
+     17.0269533,
+     99.6930346
+    ]
+   ],
+   "base": 2.41,
+   "top": 3.43,
+   "windows": "none",
+   "wall": "#b9a98c",
+   "roofColor": "#b9a98c"
+  }
+ ]
+}

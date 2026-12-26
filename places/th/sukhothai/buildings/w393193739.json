@@ -1,0 +1,110 @@
+{
+ "id": "w393193739",
+ "name": "pra Ubosot",
+ "by": "MrBigleg",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/393193739"
+ ],
+ "notes": "Only the outline is from OpenStreetMap. The height, the columns or steps and the colors are typical of the ruins around it, so that it doesn't look like a house.",
+ "sections": [
+  {
+   "outline": [
+    [
+     17.01718,
+     99.703596
+    ],
+    [
+     17.017193,
+     99.703669
+    ],
+    [
+     17.017122,
+     99.703683
+    ],
+    [
+     17.017109,
+     99.70361
+    ]
+   ],
+   "top": 0.99,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0171748,
+     99.7036038
+    ],
+    [
+     17.0171854,
+     99.7036637
+    ],
+    [
+     17.0171272,
+     99.7036752
+    ],
+    [
+     17.0171166,
+     99.7036153
+    ]
+   ],
+   "base": 0.99,
+   "top": 2.06,
+   "windows": "none",
+   "wall": "#7d5a48",
+   "roofColor": "#7d5a48"
+  },
+  {
+   "outline": [
+    [
+     17.017169,
+     99.7036125
+    ],
+    [
+     17.017177,
+     99.7036578
+    ],
+    [
+     17.017133,
+     99.7036665
+    ],
+    [
+     17.017125,
+     99.7036212
+    ]
+   ],
+   "base": 2.06,
+   "top": 3.19,
+   "windows": "none",
+   "wall": "#96694f",
+   "roofColor": "#96694f"
+  },
+  {
+   "outline": [
+    [
+     17.0171632,
+     99.7036212
+    ],
+    [
+     17.0171686,
+     99.7036519
+    ],
+    [
+     17.0171388,
+     99.7036578
+    ],
+    [
+     17.0171334,
+     99.7036271
+    ]
+   ],
+   "base": 3.19,
+   "top": 4.54,
+   "windows": "none",
+   "wall": "#b9a98c",
+   "roofColor": "#b9a98c"
+  }
+ ]
+}

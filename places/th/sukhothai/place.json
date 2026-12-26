@@ -1,0 +1,114 @@
+{
+  "id": "th/sukhothai",
+  "name": "Sukhothai",
+  "region": "Sukhothai Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Sukhothai",
+      "region": "Sukhothai"
+    },
+    "ja": {
+      "name": "スコータイ",
+      "region": "スコータイ県"
+    },
+    "ru": {
+      "name": "Сукхотхай",
+      "region": "Сукхотхай"
+    }
+  },
+  "kind": "city",
+  "center": [
+    17.016,
+    99.76
+  ],
+  "reach": 8500,
+  "population": 17823,
+  "populationSource": "https://www.openstreetmap.org/node/249060591",
+  "qualifies": "Sukhothai has about 17,823 people.",
+  "osm": "node/249060591",
+  "wikidata": "Q5368613",
+  "style": "singapore",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 1472,
+    "drawn": 1472,
+    "recorded": 0,
+    "floors": 44,
+    "guessed": 1428,
+    "sections": 74,
+    "bridges": 45,
+    "trees": 48877,
+    "mappedTrees": 21,
+    "joined": 46326,
+    "blocks": 29078
+  },
+  "relief": 33,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      17.01688,
+      99.7037
+    ],
+    "facing": 275,
+    "distance": 210,
+    "rise": 0.22,
+    "lookUp": 12
+  },
+  "walk": {
+    "at": [
+      17.01676,
+      99.70442
+    ],
+    "facing": 279
+  },
+  "landmarks": [
+    {"id":"w1230262156","name":"Wat Mahathat","wikidata":"Q2552296","names":{"ja":"ワット・マハータート","de":"Wat Mahathat Sukhothai"}},
+    {"id":"w242172353","name":"Wat Si Chum","wikidata":"Q13020832","names":{"zh":"西春寺","ja":"ワット・シーチュム","de":"Wat Si Chum","it":"Wat Si Chum"}},
+    {"id":"w242171821","name":"Wat Si Sawai","wikidata":"Q1296406","names":{"zh":"西沙瓦寺","ja":"ワット・シーサワーイ","de":"Wat Sri Sawai"}},
+    {"id":"w242167791","name":"Wat Sa Si","wikidata":"Q2552377","names":{"zh":"沙西寺","ja":"ワット・サシー","de":"Wat Sa Si"}},
+    {"id":"w242167786","name":"King Ramkhamhaeng Monument","wikidata":"Q29682082","names":{"de":"Ramkhamhaeng-Denkmal","hi":"राम खमहैंग महान की मूर्ति"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
