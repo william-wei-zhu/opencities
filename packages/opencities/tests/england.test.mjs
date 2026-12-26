@@ -57,3 +57,10 @@ test("an arena with a roof is a building, though the map calls it a stadium", ()
   assert.equal(made([53.478, -2.248]), 0);
   assert.equal(made([0, 0]), 1);
 });
+
+test("no tree grows on a football pitch, and some grow in the park around it", () => {
+  const field = (leisure, side, id) => ({ ...square({}, [0, 0], side), id, tags: { leisure } });
+  const { trees } = buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [field("park", 600, 1), field("pitch", 200, 2)] } });
+  const spots = Array.from({ length: trees.length / 6 }, (_, i) => Math.max(Math.abs(trees.readInt16LE(i * 6)), Math.abs(trees.readInt16LE(i * 6 + 2))) / 2);
+  assert.ok(spots.length > 20 && spots.every((far) => far > 95));
+});
