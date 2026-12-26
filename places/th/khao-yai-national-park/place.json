@@ -1,7 +1,7 @@
 {
   "id": "th/khao-yai-national-park",
   "name": "Khao Yai National Park",
-  "region": "Nakhon Ratchasima",
+  "region": "Nakhon Ratchasima Province",
   "country": "Thailand",
   "names": {
     "fr": {
@@ -37,6 +37,16 @@
     5060,
     11550
   ],
+  "photoSpots": {
+    "near": [
+      14.4355,
+      101.4141
+    ],
+    "mid": [
+      14.3656,
+      101.407
+    ]
+  },
   "counts": {
     "mapped": 341,
     "drawn": 341,
@@ -45,12 +55,35 @@
     "guessed": 341,
     "sections": 1,
     "bridges": 1,
-    "trees": 44818,
+    "trees": 90031,
     "mappedTrees": 31
   },
   "relief": 1167,
   "built": "2026-12-26",
   "added": "2026-12-26",
+  "view": {
+    "at": [
+      14.290838,
+      101.386893
+    ],
+    "facing": 135,
+    "distance": 520,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      14.43885,
+      101.37275
+    ],
+    "facing": 315
+  },
+  "landmarks": [
+    {"id":"n2678596386","name":"Haew Narok Waterfall","wikidata":"Q34845984","shape":[{"ends":[[14.289679,101.388155],[14.292005,101.385618]],"width":40,"low":255,"high":390}],"names":{}},
+    {"id":"n1195421011","name":"Haew Suwat Waterfall","wikidata":"Q132650256","shape":[{"ends":[[14.435605,101.41418],[14.436229,101.412891]],"width":30,"low":624,"high":652}],"names":{}},
+    {"id":"n501833975","name":"Pha Diao Dai"},
+    {"id":"w1232853289","name":"Nong Phak Chi Observation Tower"},
+    {"id":"w567578676","name":"Khao Yai National Park Visitor Center"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -65,34 +98,16 @@
       "used": "Ground heights"
     },
     {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
       "name": "Contains modified Copernicus Sentinel data 2024",
       "license": "Copernicus Sentinel data terms (free, full and open)",
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
       "used": "Aerial photos"
-    }
-  ],
-  "landmarks": [
-    {
-      "id": "n2678596386",
-      "name": "Haew Narok Waterfall",
-      "wikidata": "Q34845984"
-    },
-    {
-      "id": "n1195421011",
-      "name": "Haew Suwat Waterfall",
-      "wikidata": "Q132650256"
-    },
-    {
-      "id": "n501833975",
-      "name": "Pha Diao Dai"
-    },
-    {
-      "id": "w1232853289",
-      "name": "Nong Phak Chi Observation Tower"
-    },
-    {
-      "id": "w567578676",
-      "name": "Khao Yai National Park Visitor Center"
     }
   ]
 }

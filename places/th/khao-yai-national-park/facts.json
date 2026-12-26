@@ -13,5 +13,8 @@
 "w658885451":{"name":"405/1 - 405/2","use":"guest_house","website":"https://www.khaoyainationalpark.com/en/plan-your-visit/staying"},
 "w813577606":{"name":"Ingtarn Resort","use":"hotel"},
 "w1232853289":{"name":"Nong Phak Chi Observation Tower"},
-"w1499537352":{"name":"ศาลเจ้าพ่อขุนด่าน ขุนหาญพิทักษ์ไพรวัลย์","use":"place_of_worship"}
+"w1499537352":{"name":"ศาลเจ้าพ่อขุนด่าน ขุนหาญพิทักษ์ไพรวัลย์","use":"place_of_worship"},
+"n501833975":{"name":"Pha Diao Dai","use":"viewpoint"},
+"n2678596386":{"name":"Haew Narok Waterfall","use":"attraction","wikidata":"Q34845984"},
+"n1195421011":{"name":"Haew Suwat Waterfall","use":"attraction","wikidata":"Q132650256"}
 }
