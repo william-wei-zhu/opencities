@@ -1,0 +1,10 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-26","timeZone":"Asia/Bangkok","raised":{},"buried":[],"shops":[
+{"id":"n11337332708","name":"ชมนก Café & Restaurant","kind":"restaurant","at":[14.31124,101.29507],"address":"362 Mu 2, Sarika Mueang Nakhon Nayok, Nakhon Nayok 26000, Thailand","website":"https://www.facebook.com/profile.php?id=100076161917860","hours":"Mo-Su 09:00-22:00"},
+{"id":"n4305348721","name":"Resort Bar closed","kind":"bar","at":[14.30497,101.29314]},
+{"id":"n4559848947","name":"ช่อชะมวง","kind":"restaurant","at":[14.31534,101.29868],"cuisine":"thai"},
+{"id":"n5513307463","name":"Beverages","kind":"kiosk","at":[14.28685,101.39385]},
+{"id":"n7096803352","name":"เตี๋ยวในสวน ครัวบ้านเลขที่1","kind":"restaurant","at":[14.28612,101.30896]},
+{"id":"n7096835260","name":"สวนแม่นวนจันทร์","kind":"agrarian","at":[14.28521,101.30772]},
+{"id":"w431476331","name":"7-Eleven","kind":"convenience","at":[14.30393,101.29323],"hours":"24/7"},
+{"id":"w567578678","name":"Khao Yai Cafetaria","kind":"cafe","at":[14.43832,101.37158]}
+]}

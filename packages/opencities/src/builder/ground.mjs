@@ -162,6 +162,12 @@ export const PHOTOS = {
   },
   // Only around Mount Fuji.
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
+  // Only around Khao Yai National Park, for the rainforest and its grasslands. December 1, 2024 had no clouds, and the grass was still green after the rains. Forest is dark, so the curve is brighter than Everest's.
+  th: {
+    area: [14.2, 101.2, 14.56, 101.6],
+    at: satellite(["S2B_MSIL2A_20241201T034029_R061_T47PQS_20241201T063331", "S2B_MSIL2A_20241201T034029_R061_T47PQR_20241201T063331"], { range: "1000,3600", gamma: 1.4 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2024", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
   // Only Turku's own.
