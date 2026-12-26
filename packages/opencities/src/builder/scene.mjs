@@ -4,7 +4,7 @@ import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 import { fallsFrom } from "./falls.mjs";
-import { sinkSea } from "./ground.mjs";
+import { meetSea, sinkSea } from "./ground.mjs";
 import { overpass } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { heightOf, isRuin, number, ROOFS, rowOf, solemn, STONE, underside } from "./sections.mjs";
@@ -153,7 +153,7 @@ export function includeCompleted(map, ids) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity, fromSea = false }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   // On a wide map people look from a few spots, given as [lat, lon], and not from the middle.
@@ -166,6 +166,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // A mountain city by the sea. Past what the download holds of the coast, the heights alone say where the sea is.
   const craggy = Boolean(beyond), shores = beyond && map.beyond && land?.map((r) => [boxOf(r), insideOf(r)]);
   if (shores?.length) beyond = sinkSea(beyond, hills.low, (q) => (Math.max(...q.map(Math.abs)) > h * BEYOND ? null : shores.some(([b, on]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && on(q))));
+  if (fromSea && hills && shores?.length) hills = meetSea(hills, coasts, (q) => shores.some(([b, on]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && on(q)));
 
   // Buildings.
   let found = [];

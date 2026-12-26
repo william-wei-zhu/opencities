@@ -57,7 +57,7 @@ async function create(query) {
   const { insideOf } = await import("../src/builder/geo.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
   const { LOCAL, TREELINE } = await import("../src/builder/sections.mjs");
-  const { addRecords, cityGround, cityTrees, groundCredit, groundStep, hasMountains, isFlat, keepsHills, needsBare, wholeGround } = await import("../src/builder/records.mjs");
+  const { addRecords, cityGround, cityTrees, countsFromSea, groundCredit, groundStep, hasMountains, isFlat, keepsHills, needsBare, wholeGround } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   if (values.name) place.name = values.name;
@@ -100,7 +100,7 @@ async function create(query) {
   const known = await cityGround(center, box, say, map.ground.filter((e) => e.tags?.highway)).catch((e) => (say(`The country's own ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)), surveyor = known && groundCredit(center);
   // Summits whose height the map knows, for ground heights that blur them.
   const peaks = park ? map.ground.filter((e) => e.type === "node" && e.tags?.natural === "peak" && Number(e.tags.ele) > 0).map((e) => ({ lat: e.lat, lon: e.lon, height: Number(e.tags.ele) })) : [];
-  const { hills, relief, survey, flat } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), groundStep(center) ?? (mountains ? 20 : 32)), { keep: keepsHills(center), forceFlat: isFlat(center), survey: park && place.code === "us", say, known, peaks, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts], needsBare(center) === true ? undefined : needsBare(center)) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
+  const { hills, relief, survey, flat } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), groundStep(center) ?? (mountains ? 20 : 32)), { keep: keepsHills(center), forceFlat: isFlat(center), fromSea: countsFromSea(center), survey: park && place.code === "us", say, known, peaks, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts], needsBare(center) === true ? undefined : needsBare(center)) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
   // Mountains don't stop at the map's edge, so the country around a park, or a city like Rio de Janeiro, is drawn too.
   const beyond = hills && (hasMountains(center) || (park && relief > 250)) ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   // No photo reaches past the city that took it.
@@ -110,7 +110,7 @@ async function create(query) {
   // Without the counts, every peak and fall that Wikidata has is taken as equally known.
   const sights = park ? map.ground.filter((e) => e.type === "node" && (e.tags?.natural === "peak" || e.tags?.waterway === "waterfall") && e.tags.wikidata).map((e) => e.tags.wikidata) : [];
   const fame = await fameOf(sights).catch((e) => (say(`How well known each peak is couldn't be read, so they all count the same: ${e.message}`), Object.fromEntries(sights.map((q) => [q, 2]))));
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, looked, treeline: TREELINE[id], leafy: LOCAL[place.code]?.leafy, home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, looked, treeline: TREELINE[id], fromSea: countsFromSea(center), leafy: LOCAL[place.code]?.leafy, home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }

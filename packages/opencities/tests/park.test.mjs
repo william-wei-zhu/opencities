@@ -4,7 +4,7 @@ import { checkNamed, checkSights, checkWild } from "../src/check.mjs";
 import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
-import { believable, endsAtBorder, photoKey, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { believable, endsAtBorder, meetSea, photoKey, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
 import { springColor } from "../src/builder/dallas.mjs";
 import { fromTiles, sharpen } from "../src/builder/japan.mjs";
 import sharp from "sharp";
@@ -50,6 +50,17 @@ test("a stream cut in pieces on the map is joined in the order it flows", () => 
 test("ground heights with a hole or an impossible number aren't used", () => {
   assert.ok(believable([1200, 1201, 2694, 5], 4));
   for (const bad of [[1, 2, 3], [1, 2, NaN, 4], [1, 2, -3.4e38, 4], [1, 2, 3, 9999]]) assert.equal(believable(bad, 4), false);
+});
+
+test("ground by the sea comes down to the water, and the sea is flat", () => {
+  // A coast that runs north and south through the middle, with land to the east.
+  const half = 200, across = 21, up = new Array(across * across).fill(80);
+  const { steps } = meetSea({ half, across, low: 0, steps: stepsOf(up, 0) }, [[[0, -400], [0, 400]]], ([x]) => x > 0);
+  let sum = 0;
+  const row = steps.map((s) => (sum += s) / 10).slice(10 * across, 11 * across);
+  assert.ok(row.slice(0, 11).every((v) => v === 0));
+  assert.deepEqual(row.slice(11, 15), [0.3, 20, 40, 60]);
+  assert.equal(row.at(-1), 80);
 });
 
 test("heights survive being written as changes", () => {
