@@ -134,7 +134,7 @@ function openness({ corners, triangles, low, high, step }) {
 }
 
 /** Writes a shape as changes from one corner to the next, one byte plane at a time, which compresses well. near.ts reads it. */
-function write(m, picture, spots) {
+export function write(m, picture, spots) {
   const index = new Uint32Array(m.triangles), [to, n] = MeshoptEncoder.reorderMesh(index, true, true), open = openness(m), order = new Array(n), out = [];
   to.forEach((v, from) => { if (v !== 0xffffffff) order[v] = from; });
   const corners = order.map((i) => m.corners[i]), planes = (list, count = 3) => { for (let k = 0; k < count; k++) out.push(Buffer.from(Uint8Array.from(list, (v) => (v >> (8 * k)) & 255))); };
