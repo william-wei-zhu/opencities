@@ -70,7 +70,7 @@
   "landmarks": [
     {"id":"w303953587","name":"Erawan Museum","wikidata":"Q660598","names":{"zh":"三头神象博物馆","es":"Museo de Erawan","fr":"Musée d'Erawan","ja":"エラワン・ミュージアム","de":"Erawan-Museum","ru":"Музей Эраван","id":"Museum Erawan","vi":"Bảo tàng Erawan"}},
     {"id":"w857734146","name":"Ancient City","wikidata":"Q257554","names":{"zh":"古城七十二府","fr":"Ancien Siam","de":"Mueang Boran","ru":"Древний Сиам","id":"Siam Kuno"}},
-    {"id":"w29976964","name":"Phra Samut Chedi"},
+    {"id":"w29976964","name":"Phra Samut Chedi","wikidata":"Q16004349","names":{"de":"Wat Phra Samut Chedi"}},
     {"id":"w544931901","name":"Samut Prakan Observation Tower","wikidata":"Q61367651","names":{"ja":"タイランド湾ラーニングパーク"}},
     {"id":"w956029040","name":"Kanchanaphisek Bridge","wikidata":"Q1723648","shape":[{"ends":[[13.6315492,100.5343838],[13.6351027,100.5422926]],"width":38,"low":52,"high":58},{"ends":[[13.63229,100.536277],[13.632474,100.536198]],"width":10,"low":58,"high":187},{"ends":[[13.634178,100.540478],[13.634362,100.5404]],"width":10,"low":58,"high":187}],"names":{"zh":"堪恰纳披色大桥","de":"Kanchanaphisek-Brücke","it":"Kanchanaphisek Bridge","ko":"깐짜나피섹교","id":"Jembatan Kanchanaphisek","vi":"Cầu Kanchanaphisek"}}
   ],
