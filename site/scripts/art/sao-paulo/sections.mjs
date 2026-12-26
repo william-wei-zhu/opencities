@@ -372,7 +372,51 @@ function masp(height) {
   return k.sections;
 }
 
-const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp };
+/** The MASP annex. In the same frame as the old building, the long face
+ * looks across Otávio Mendes at the red portals. Only the low wing fills
+ * the back of the lot. Use a few folds to suggest the dark screen. */
+function bardi() {
+  const k = plan([-23.5615, -46.6559624], -43.9);
+  const x = 63.25, n = 9.64, w = 15.3, d = 30.46, front = n - d / 2;
+  // The site's 24 m terrain grid gives a mean footing of 812.77 m here.
+  const street = 815 - 812.77, ledge = street + 5.95;
+  const frame = "#b6b1a8", lobby = "#65808b", graphite = "#242934", lip = "#555a62";
+  const core = (lo, hi, color, extra = 0) => k.box(x, n, w + extra, d + extra, street + lo, street + hi, color);
+
+  // Recessed glazing, concrete piers and the lower entrance on the slope.
+  k.box(x + 0.19, n + 0.28, 14.22, 28.88, 0, ledge, lobby, "glass");
+  for (const u of [-7.1, -1.5, 3.3, 7.1]) k.box(x + u, front + 0.71, 0.6, 1.15, 0, ledge, frame);
+  for (let i = 1; i < 6; i++) k.box(x - 7.13, front + i * 5.8, 0.96, 0.62, 0, ledge, frame);
+  k.box(x - 7.25, n + 0.7, 0.84, 28.8, street - 0.28, street, frame);
+  k.part([[55.8, 24.15], [71, 24.15], [71, -0.2], [73.2, -0.2], [73.2, 10.9], [76.2, 10.9], [79.3, 38.55], [55.9, 38.55]], 0, ledge + 0.15, "#777983", "none", "#838286");
+  k.box(56.01, 31.4, 0.72, 12.6, 0, ledge - 0.27, "#576c70", "glass");
+  k.box(65, 32, 18.9, 13.6, ledge + 0.14, ledge + 0.61, graphite);
+
+  core(5.95, 69.65, graphite);
+  // A few glimpses of glass show through the metal. The rest stays dark at night.
+  for (const level of [6.6, 11.9, 23.9, 35.9, 47.9, 53.9, 59.9]) {
+    k.box(x + 5.12, front + 0.05, 2.6, 0.27, street + level, street + level + 2.35, "#4d6268", "glass");
+  }
+  for (const level of [6.48, 12.1, 18, 23.9, 29.8, 35.7, 48, 54]) {
+    k.box(x - 7.58, n - 1.5, 0.28, level < 10 ? 21.6 : 10, street + level, street + level + 3.65, "#38434e", "glass");
+  }
+  for (const side of [-1, 1]) {
+    const face = (length, count, at) => {
+      const strip = [];
+      for (let i = 0; i <= count * 2; i++) strip.push(at(length * (i / (2 * count) - 0.5), i % 2 ? 0.19 : -0.26));
+      strip.push(at(length / 2, -0.38), at(-length / 2, -0.38));
+      k.part(strip, ledge, street + 69.6, "#414755");
+    };
+    face(w - 0.12, 23, (u, j) => [x + u, n + side * (d / 2 + j)]);
+    face(d - 0.12, 46, (u, j) => [x + side * (w / 2 + j), n + u]);
+  }
+  for (const v of [5.95, 10.94, 16.9, 22.85, 28.8, 34.75, 40.7, 46.65, 52.6, 58.55, 64.5, 69.62]) core(v - 0.13, v, lip, 0.49);
+  core(69.65, 69.75, "#646770", 0.16);
+  k.box(x + 2.46, n - 4.77, 5.5, 10.35, street + 69.75, street + 70.5, "#777978");
+  return k.sections;
+}
+
+const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp, r18874084: bardi };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
