@@ -7,6 +7,7 @@ import { readExtract } from "./extract.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { sinkSea } from "./ground.mjs";
 import { overpass } from "./net.mjs";
+import { lowBridges } from "./low-bridges.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { heightOf, isRuin, number, ROOFS, rowOf, solemn, STONE, underside } from "./sections.mjs";
 import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
@@ -527,6 +528,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   shown.forEach(([x, y, t], i) => list.set([x, y, Math.round(t * 10)], i * 3));
 
   const flat = (rings) => rings.map((r) => r.flat());
+  if (hills?.channels?.length) hills.crossings = lowBridges(hills, roads, cycleways, walks, flat(piers));
   return {
     scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), ...(walks.length && { walks }), ...(surfaces.length && { surfaces }), ...(courts.length && { courts }), ...(garden && { gardens: { ids: garden.ids, paths: covered } }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(footbridges.length && { footbridges }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,

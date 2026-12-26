@@ -367,7 +367,14 @@ export const flatFragment = /* glsl */ `
 /** Hills: the photo, or the map's own colors before it arrives, lit by slope and shaded by the buildings on them. */
 export const terrainVertex = /* glsl */ `
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef CHANNELS
+    attribute vec3 aChannel;
+    varying vec3 vChannel;
+  #endif
   void main() {
+    #ifdef CHANNELS
+      vChannel = aChannel;
+    #endif
     vPos = position; vNormal2 = normal;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
@@ -388,6 +395,56 @@ export const terrainFragment = /* glsl */ `
   #endif
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef CHANNELS
+  // 1 is a water surface. 2 and 3 are retaining walls and softer banks,
+  // with centimeters above the water and below the top. For a low
+  // bridge 4 is the street, 5 the side, 6 the soffit and 7 the water beneath.
+  varying vec3 vChannel;
+  // Distance in cm to each bank. The first has a negative sign on
+  // concrete channels. Darker at the toe, with shorter waves there.
+  float shore() {
+    return 0.01 * min(abs(vChannel.y), vChannel.z);
+  }
+  float speck(vec2 p) {
+    vec3 h = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yzx + 33.33);
+    return fract((h.x + h.y) * h.z);
+  }
+  float grit(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f *= f * (3.0 - 2.0 * f);
+    return mix(mix(speck(i), speck(i + vec2(1., 0.)), f.x),
+               mix(speck(i + vec2(0., 1.)), speck(i + 1.), f.x), f.y);
+  }
+  vec3 bank(vec3 n, vec3 real, float grain) {
+    float h = 0.01 * vChannel.y, top = 0.01 * vChannel.z;
+    vec2 st = vec2(dot(vPos.xz, normalize(n.zx) * vec2(-1.0, 1.0)), h);
+    float wear = grit(st * vec2(0.9, 0.54)), fine = grit(st * 7.0);
+    float w = clamp(fwidth(st.x), 0.002, 1.0);
+    float near = 1.0 - smoothstep(0.1, 0.75, w);
+    vec3 c;
+    if (vChannel.x < 2.5) {
+      // Weathered concrete with joints, formwork, and runoff from the lip.
+      float joint = abs(fract(st.x / 6.0 + 0.5) - 0.5) * 6.0;
+      float form = abs(fract((h + 0.12) / 1.25) - 0.5) * 1.25;
+      float stains = grit(st * vec2(4.0, 0.36) + wear * 0.54) * 0.67 + 0.33 * wear;
+      float drip = smoothstep(0.59, 0.89, stains) * (1.0 - smoothstep(0.0, 5.0, top + 0.5 * fine));
+      c = mix(vec3(0.41, 0.40, 0.355), vec3(0.615, 0.596, 0.52), 0.4 * wear + 0.38 * fine + 0.22 * grain);
+      c *= 1.0 - 0.50 * drip - 0.12 * smoothstep(0.1, 0.5, n.y);
+      c *= 1.0 - 0.40 * (1.0 - smoothstep(0.014, 0.042 + w, joint)) * near;
+      c *= 1.0 - 0.12 * (1.0 - smoothstep(0.008, 0.028 + w, form)) * near;
+      c *= 0.73 + 0.27 * smoothstep(0.45, 0.64, top);
+      c = mix(c, vec3(0.68, 0.655, 0.61), 1.0 - smoothstep(0.10, 0.18, top));
+    } else {
+      vec3 grass = mix(vec3(0.24, 0.323, 0.17), vec3(0.52, 0.57, 0.25), wear + 0.2 * grain);
+      c = mix(vec3(0.45, 0.393, 0.31), grass, smoothstep(0.23, 0.83, h + 0.35 * fine));
+      c = mix(c * (0.81 + 0.39 * fine), real, 0.12);
+    }
+    c *= 0.49 + 0.51 * smoothstep(0.12, 1.25, h - 0.34 * wear + 0.2 * fine);
+    float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+    return c * (0.68 * uShade + 0.46 * uBeam * light * (1.0 - 0.82 * uStorm));
+  }
+  #endif
   #ifdef LOCAL_GROUND
   uniform sampler2D uLocalMap;
   uniform vec3 uLocalArea; uniform vec3 uLocalFocus;
@@ -472,6 +529,29 @@ export const terrainFragment = /* glsl */ `
     vec3 n = normalize(vNormal2), c = plain.rgb;
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    #ifdef CHANNELS
+    if (vChannel.x > 4.5 && vChannel.x < 6.5) {
+      float lip = 1.0 - smoothstep(7.0, 14.0, vChannel.z);
+      vec3 stone = vec3(0.56, 0.55, 0.51) + grain * 0.07 + 0.14 * lip;
+      float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+      float shade = vChannel.x > 5.5 ? 0.36 : 0.62;
+      gl_FragColor = vec4(haze(stone * (shade * uShade + 0.54 * uBeam * light), vDist), 1.0);
+      return;
+    }
+    if (vChannel.x > 1.5 && vChannel.x < 3.5) {
+      gl_FragColor = vec4(haze(bank(n, real, grain), vDist), 1.0);
+      return;
+    }
+    if (vChannel.x > 3.5 && vChannel.x < 4.5) {
+      // The paint over the sidewalk can still show water. Close the
+      // gap at the joins in the same stone as the edges.
+      c = mix(vec3(0.69, 0.66, 0.61), c, smoothstep(0.05, 0.24, distance(c, uWaterColor)));
+      plain.rgb = c;
+    } else if (vChannel.x > 0.5) {
+      c = uWaterColor;
+      plain.rgb = c;
+    }
+    #endif
     #ifndef CLIFFS
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
     #else
@@ -529,6 +609,24 @@ export const terrainFragment = /* glsl */ `
     c = mix(mirrored(c, vPos, vDist), c, dry);
     #ifdef LOCAL_GROUND
     if (sharp > 0.0 && dry < 1.0) c = mix(c, ripple(c, pixel), sharp * (1.0 - dry));
+    #endif
+    #ifdef CHANNELS
+    if (abs(vChannel.x - 1.0) < 0.5 || vChannel.x > 6.5) {
+      // Adapted from the river optics in sampa.world. Keep the color
+      // of the map from above. At eye level the sky reflects in the
+      // middle, the bank in the quieter water along the edge.
+      bool built = vChannel.y < 0.0;
+      float edge = max(0.0, shore() - (built ? 1.55 : 1.80));
+      float depth = built ? mix(0.68, 2.4, smoothstep(0.26, 3.4, edge))
+                          : mix(0.28, 2.4, smoothstep(0.35, 8.5, edge));
+      vec3 absorb = exp(-vec3(0.76, 0.63, 0.95) * depth);
+      vec3 tint = vec3(0.28, 0.32, 0.216) * uGround;
+      float view = 1.0 - smoothstep(45.0, 510.0, vDist);
+      float along = 1.0 - smoothstep(0.12, built ? 1.15 : 2.65, edge);
+      c = mix(c, mix(tint, c, absorb), 0.42 * view);
+      c *= 1.0 - 0.33 * along * view;
+      if (vChannel.x > 6.5) c *= 0.60;
+    }
     #endif
     #ifndef COUNTRY
     c += (1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor))) * uNight * vec3(0.30, 0.17, 0.07);

@@ -6,6 +6,7 @@ import { readExtract } from "./extract.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
 import { heightsAlong, heldBy, isOpen, roadsOver } from "./models.mjs";
 import { overpass, RECENT } from "./net.mjs";
+import { lowBridges } from "./low-bridges.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { clipLine } from "./shapes.mjs";
 
@@ -34,6 +35,7 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
     scene.deckColors?.push(colors?.[i] ?? "");
     return scene.decks.push(old[i]) - 1;
   });
+  if (scene.hills?.channels?.length) scene.hills.crossings = lowBridges(scene.hills, roads, scene.cycleways, scene.walks, scene.piers);
   writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
   say(`Roads of ${folder}: ${counts.cleared} of ${counts.crossings} overpasses clear the road beneath, with ${decks.length} raised roads and ${posts.length} supports.`);
 }

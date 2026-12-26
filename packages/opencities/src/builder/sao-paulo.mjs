@@ -7,7 +7,7 @@ import { boxOf, fromMercator, insideOf, METERS, middle, project, sites } from ".
 import { getBytes } from "./net.mjs";
 import { unmapped } from "./rio.mjs";
 import { ROADS } from "./roads.mjs";
-import { join } from "./shapes.mjs";
+import { clip, join } from "./shapes.mjs";
 import { openPaving } from "./surfaces.mjs";
 
 const SCENE = "CBERS4A_WPM_PCA_RGB321_20250227_203_143";
@@ -121,6 +121,47 @@ export function ibirapuera(ground) {
     );
     return z + (level - z) * fade((72 - away) / 55);
   };
+}
+
+// Long sections of the same canal can be one water polygon or several
+// touching ones. Pinheiros has a lift between the two reaches. The
+// Tamanduateí rises upstream from its junction with the Tietê.
+// Approximate gradients (meters per km) from GEDTM30 and the SP Águas
+// gauge profiles. Read the relative drop, not a common absolute datum:
+// EMAE uses a different vertical reference from SP Águas.
+// https://hub.spaguas.sp.gov.br/boletins/arquivo/683#page=3
+// https://hub.spaguas.sp.gov.br/boletins/arquivo/694#page=1
+// https://hub.spaguas.sp.gov.br/boletins/arquivo/694#page=3
+// The city shows 716.80 m on the lower canal, about 2.7 m below
+// the bike path. Use the three readings taken on the same dry day
+// in Table 4.1 for the Tamanduateí. The lower reach meets the Tietê
+// and passes the market (716.82). The upper runs from Pacheco e Chaves
+// (722.55) past the mouth of the Ipiranga (720.08).
+// https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/obras/arquivos/CBH_2023_Belini-Corujas.pdf#page=170
+// https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/obras/arquivos/CBH_2023_Ipiranga.pdf#page=138
+// A typical section with a sloping lower tier, photographed near the center.
+// https://commons.wikimedia.org/wiki/File:Rio_Tamanduate%C3%AD_-_Centro_e_ZL_paulistana.JPG
+const tiete = [715.25, 0.12, 0], lower = [716.75, 0, 0.04];
+const channels = {
+  6057358: tiete, 4743886: tiete, 4743907: tiete,
+  4743609: lower, 123657796: lower, 4735146: [721.8, 0, 0.04],
+  423422691: [718.03, 0, 0.535, true],
+  693853078: [715.48, 0.71, 1.14, true],
+};
+
+export function saoPauloChannels(center, half, ways) {
+  const at = [-23.5615, -46.66], { to } = project(center);
+  const [x, y] = project(at).to({ lat: center[0], lon: center[1] });
+  const out = new Map();
+  for (const e of ways) {
+    if (e.type !== "way" || e.tags?.water !== "river" || !channels[e.id] || !e.geometry?.every(Boolean)) continue;
+    const ring = clip(e.geometry.map(to), 2 * half);
+    if (!ring) continue;
+    const [h, east, south, wall] = channels[e.id];
+    const level = Math.round((h + (x * east - y * south) / 2000) * 1000) / 1000;
+    out.set(e.id, { level, east, south, ...(wall && { wall }), edge: ring.flat() });
+  }
+  return out;
 }
 
 /** The market stands on the floodplain. In the coarse grid the slope runs

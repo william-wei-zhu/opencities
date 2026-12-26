@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Channel } from "./channels.ts";
 import { aside } from "./aside.ts";
 import { type Pit, pitWalls, sunk } from "./pit.ts";
 import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
@@ -8,7 +9,7 @@ import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
-export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Roads that run through a hill. */ tunnels?: Tunnel[]; /** Squares and stairs below the street. */ pits?: Pit[] };
+export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Roads that run through a hill. */ tunnels?: Tunnel[]; /** Squares and stairs below the street. */ pits?: Pit[]; /** Water running below the streets on its banks. */ channels?: Channel[]; /** Outlines of street-level bridges and piers above those rivers. */ crossings?: number[][] };
 /** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
 export type Beyond = Hills & { ring: number; /** It has no photo of its own. */ bare?: boolean };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
@@ -88,13 +89,13 @@ export function paintFlat(renderer: THREE.WebGLRenderer, paint: Paint, [west, no
 }
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string) {
+export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string, rows?: (() => void)[]) {
   const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
   const map = { value: null as THREE.Texture | null };
-  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uLocalMap && { LOCAL_GROUND: 1 }), ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
+  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(hills.channels?.length && { CHANNELS: 1 }), ...(uniforms.uLocalMap && { LOCAL_GROUND: 1 }), ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
   if (hills.tunnels) portals(material, hills.tunnels);
   const below = hills.pits?.length ? pitsOf(hills, hills.pits, material) : null;
-  const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
+  const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material, rows) : null;
   const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
   if (!patches) {
     mesh.renderOrder = 5;
@@ -105,6 +106,7 @@ export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, 
   let closed = false;
   return {
     mesh,
+    rivers: grid.rivers,
     follow: patches?.follow,
     status: () => patches?.status() ?? null,
     /** Paints the land, parks and streets into one picture, once. Where nothing is painted, the sea shows. */

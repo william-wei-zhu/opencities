@@ -151,5 +151,5 @@ export function levelCourts(up, across, half, courts) {
     });
     cells.forEach((k, i) => { result[k] = next[i]; });
   }
-  return { up: result, flat: pads.keys() };
+  return { up: result, flat: [...pads.keys()] };
 }

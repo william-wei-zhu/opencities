@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { SceneData } from "../build.ts";
+import { type Rivers, trimStreets } from "../channels.ts";
 import { markedCourts } from "./courts.ts";
 import { pairs } from "../facades.ts";
 import { near } from "../neighborhood.ts";
@@ -31,7 +32,7 @@ function localStreets(roads: Road[], green: number[][], reach: number) {
 }
 
 /** Asphalt, sidewalks, lines and crossings. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[], walks?: Walk[], courts?: SceneData["courts"]) {
+export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[], walks?: Walk[], courts?: SceneData["courts"], rivers?: Rivers) {
   const fields = courts?.length ? markedCourts(scene, courts, ground, skin) : null;
   const reach = skin.uniforms.uPaving && walks?.length ? 380 : REACH;
   const bikes = cycleways?.length ? near(cycleways, 1, reach) : null;
@@ -101,6 +102,9 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
     for (const line of roads) add(line, false);
     if (bikes) for (const line of bikes(cx, cz)) add(line, true);
     for (const [finish, ...line] of trails) add(line, false, finish);
+    if (rivers?.reaches(cx - reach - 35, cz - reach - 35, cx + reach + 35, cz + reach + 35)) {
+      for (const road of sets) trimStreets(road, rivers);
+    }
     surfaces.forEach((m, i) => {
       m.geometry.dispose();
       m.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(sets[i].position, 3)).setAttribute("aRoad", new THREE.Float32BufferAttribute(sets[i].road, 4)).setIndex(sets[i].index);
@@ -116,12 +120,12 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
 
 /** The hillside picture can be several meters per pixel. Reuse the street
  * surfaces for the last few hundred meters of zoom, centered on the target. */
-export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, cycleways?: Road[], walks?: Walk[], range = 420, courts?: SceneData["courts"]) {
+export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, cycleways?: Road[], walks?: Walk[], range = 420, courts?: SceneData["courts"], rivers?: Rivers) {
   const focus = new THREE.Vector3();
   const patch = streetsOf(scene, roads, green, ground, {
     defines: { ...skin.defines, PAVING: 1 },
     uniforms: { ...skin.uniforms, uPaving: { value: focus } },
-  }, false, cycleways, walks, courts);
+  }, false, cycleways, walks, courts, rivers);
   return {
     follow(x: number, z: number, distance: number) {
       patch.visible(distance < range);

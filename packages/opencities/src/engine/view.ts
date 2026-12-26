@@ -730,7 +730,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         pavingState = "loading";
         import("./explore/streets.ts").then(({ streetView }) => {
           if (gone()) return;
-          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange, data.courts);
+          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange, data.courts, city.rivers);
           pavingState = "ready";
           wake();
         }, () => { pavingState = "failed"; });
@@ -1130,6 +1130,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     life.signal.throwIfAborted();
     view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); next?.restore(); wake(); });
     await city.load(renderer, () => { reportError(); wake(); }, breath);
+    // On a cold start the first frame would wait for both the river
+    // and building shaders. Have the driver compile them together.
+    if (city.rivers && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(city.scene, camera);
     await breath();
     life.signal.throwIfAborted();
   } catch (error) {

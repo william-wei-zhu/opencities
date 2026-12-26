@@ -1,6 +1,6 @@
 // Takes tall buildings out of world ground heights, for cities whose government doesn't publish the bare ground.
 import { ringsOf } from "./areas.mjs";
-import { area, inside, METERS } from "./geo.mjs";
+import { area, inside, insideOf, METERS } from "./geo.mjs";
 import { LEVEL, number } from "./sections.mjs";
 
 /** Satellites see roofs, and blur them over the streets beside them. The taller the building, the further its false hill reaches. */
@@ -75,6 +75,54 @@ export function levelWater(up, across, half, [lat0, lon0], outlines, banks = fal
   for (let n = 0; n < 10; n++) {
     const soft = near.map((row) => row.reduce((sum, k) => sum + out[k], 0) / row.length);
     keys.forEach((k, i) => { out[k] = soft[i]; });
+  }
+  return out;
+}
+
+/** Interpolate the street above a channel between its two banks, like
+ * a short bridge. Cut the channel out separately. A water level in the
+ * grid itself would pull whole streets on the banks down into the bed. */
+export function spanChannels(up, across, half, rivers, fixed = []) {
+  const cell = (2 * half) / (across - 1), bank = new Map(), out = up.slice();
+  for (const { edge, level, east, south, wall } of rivers) {
+    const xs = [], ys = [], ring = [], wet = new Set();
+    for (let i = 0; i < edge.length; i += 2) {
+      const x = (half + edge[i] / 2) / cell, y = (half - edge[i + 1] / 2) / cell;
+      xs.push(x); ys.push(y); ring.push([x, y]);
+    }
+    const inside = insideOf(ring, 1);
+    for (let j = Math.ceil(Math.min(...ys)); j <= Math.max(...ys); j++) {
+      for (let i = Math.ceil(Math.min(...xs)); i <= Math.max(...xs); i++) if (inside([i, j])) wet.add(j * across + i);
+    }
+    shore(xs, ys, across, wet);
+    for (const k of wet) {
+      const x = k % across * cell - half, z = Math.floor(k / across) * cell - half;
+      const min = level + (east * x + south * z) / 1000 + (wall ? 3 : 1.5);
+      bank.set(k, Math.max(min, bank.get(k) ?? -Infinity));
+    }
+  }
+  const near = new Map();
+  for (const k of bank.keys()) {
+    const cx = k % across, cy = Math.floor(k / across);
+    for (let j = Math.max(0, cy - 2); j <= Math.min(across - 1, cy + 2); j++) for (let i = Math.max(0, cx - 2); i <= Math.min(across - 1, cx + 2); i++) {
+      const key = j * across + i, d = Math.max(Math.abs(i - cx), Math.abs(j - cy));
+      near.set(key, Math.min(near.get(key) ?? Infinity, d));
+    }
+  }
+  for (const k of fixed) near.delete(k);
+  const rows = [...near].map(([k, d]) => {
+    const cx = k % across, cy = Math.floor(k / across), around = [];
+    for (let j = Math.max(0, cy - 1); j <= Math.min(across - 1, cy + 1); j++) for (let i = Math.max(0, cx - 1); i <= Math.min(across - 1, cx + 1); i++) around.push(j * across + i);
+    return { k, around, weight: 1 + d * d, minimum: bank.get(k) ?? -Infinity };
+  });
+  const next = new Float64Array(rows.length);
+  for (let pass = 0; pass < 16; pass++) {
+    rows.forEach(({ k, around, weight, minimum }, i) => {
+      let sum = weight * up[k];
+      for (const q of around) sum += out[q];
+      next[i] = Math.max(minimum, sum / (weight + around.length));
+    });
+    rows.forEach(({ k }, i) => { out[k] = next[i]; });
   }
   return out;
 }

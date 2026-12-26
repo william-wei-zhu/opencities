@@ -47,8 +47,8 @@ export type Passing = { x: number; y: number; z: number; held: string[]; way: Wa
 export async function explorer({ tunnels = [], pits, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts);
+  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges, city.rivers), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts, city.rivers);
   /** Buildings, and also trees, posts, courts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
     const a = things.push(p, radius, tall), field = streets.push?.(p, radius, tall, lastX, lastZ), b = walls.push(p, radius, tall, lastX, lastZ);
@@ -87,8 +87,8 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   const placeAt = (px: number, pz: number, side: ReturnType<typeof streetNear>) => {
     refresh(side?.x ?? px, side?.z ?? pz);
     const facing = yaw;
-    if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
-    else at.set(px, world.ground(px, pz), pz);
+    if (side) { at.set(side.x, side.y ?? world.landing(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
+    else at.set(px, world.landing(px, pz), pz);
     if (streets.push) streets.follow(at.x, at.z);
     if (!driving) world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
@@ -192,7 +192,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     if (on) {
       const side = air || !safe ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI }, city.footbridges);
       // From the sidewalk, it starts on the road beside it.
-      const lane = side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3
+      const lane = side && side.far < 14 && Math.abs((side.y ?? world.landing(side.x, side.z)) - at.y) < 3
         ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }, city.footbridges) : null;
       if (lane && (!street || street.ready(lane.x, lane.z))) placeAt(at.x, at.z, lane);
       else { drive.set(air ? WALK : 0, turn); if (safe) drive.settle(at, turn); }
@@ -503,7 +503,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       if (car) car.group.visible = driving && away > 3;
       eye.copy(aim).addScaledVector(back, away);
       const level = tunnels.length ? tunnelLevel(tunnels, eye.x, at.y, eye.z) : null;
-      eye.y = level === null ? Math.max(eye.y, city.ground(eye.x, eye.z) + 0.3) : Math.max(level + 0.3, Math.min(eye.y, level + CLEARANCE - 0.3));
+      eye.y = level === null ? Math.max(eye.y, world.ground(eye.x, eye.z) + 0.3) : Math.max(level + 0.3, Math.min(eye.y, level + CLEARANCE - 0.3));
       camera.position.copy(eye);
       // High up nothing is close, and distant buildings would flicker.
       camera.near = Math.max(0.3, (away - 5) * 0.5);

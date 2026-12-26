@@ -312,7 +312,15 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     ];
     // Triangulating the parks and raising the hills are each a full task.
     await rest();
-    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    const rows: (() => void)[] = [];
+    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock, data.hills.channels?.length ? rows : undefined);
+    // Cutting the banks into a large grid can take several frames
+    // on a phone. Let the browser answer between rows of terrain.
+    let since = performance.now();
+    for (const row of rows) {
+      row();
+      if (performance.now() - since >= 12) { await rest(); since = performance.now(); }
+    }
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
@@ -583,6 +591,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   return {
     scene,
     ground,
+    rivers: hills?.rivers,
     scale,
     ballpark,
     far: uFar,

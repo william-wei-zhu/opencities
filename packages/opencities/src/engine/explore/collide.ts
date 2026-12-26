@@ -1,3 +1,4 @@
+import { type channelsOf, SLAB_DEPTH } from "../channels.ts";
 import { nearPit, type Pit, pushIn } from "../pit.ts";
 import { tunnelAt, WALL_HALF, type Tunnel } from "../tunnel.ts";
 import type { Deck, Ground } from "../hills.ts";
@@ -20,7 +21,9 @@ const inside = (s: Solid, x: number, z: number) => {
 };
 
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
-export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = [], footbridges?: number[]) {
+export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = [], footbridges?: number[], rivers?: ReturnType<typeof channelsOf>) {
+  const ground: Ground = rivers ? (x, z) => rivers.height(x, z) ?? street(x, z) : street;
+  const landing: Ground = rivers ? (x, z) => rivers.covered(x, z) ? street(x, z) : ground(x, z) : street;
   const sunken = nearPit(pits);
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
@@ -44,7 +47,13 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
 
   /** The height of the raised road under someone's feet, if they are on one. */
   const bridge = (x: number, y: number, z: number) => {
+    // A low bridge is part of the street, at the uncut height.
+    // Someone already below that deck stays on the water.
     let up = -Infinity;
+    if (rivers?.covered(x, z) && rivers.at(x, z)) {
+      const top = street(x, z);
+      if (top <= y + STEP) up = top;
+    }
     for (const r of at(roads, x, z)) {
       const dx = r.bx - r.ax, dz = r.bz - r.az, along = ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1);
       // A path meets the bank at the end of the slab. Extending it
@@ -62,11 +71,24 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
   };
 
   return {
-    ground, setSolids,
+    ground, landing, setSolids,
     /** Room behind the eyes for the camera. On a terrace the outline can end
      * at the foot of the steps, far past the wall. Check the same surface
      * the walker stands on, even when the whole ray is inside that outline. */
     modelRoom({ origin: o, direction: d }: Ray, nearby: Solid[], room: number) {
+      // Looking along the channel, keep the camera in front of a
+      // retaining wall or the underside of a low bridge.
+      if (rivers?.nearby(o.x, o.z)) {
+        for (let t = 0.2; t < room + 0.4; t += 0.25) {
+          const x = o.x + t * d.x, y = o.y + t * d.y, z = o.z + t * d.z;
+          const top = street(x, z);
+          if (y > top) continue;
+          if (ground(x, z) > y || (rivers.covered(x, z) && y > top - SLAB_DEPTH)) {
+            room = Math.max(0.05, t - 0.4);
+            break;
+          }
+        }
+      }
       for (const s of nearby) {
         if (!s.rough) continue;
         const { min, max } = s.box;
@@ -137,6 +159,12 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
           moved = touched = true;
         }
         if (!moved) break;
+      }
+      if (rivers?.nearby(p.x, p.z) && street(p.x, p.z) > p.y + STEP) {
+        if (!rivers.at(p.x, p.z) && rivers.at(lastX, lastZ)) {
+          p.x = lastX; p.z = lastZ; touched = true;
+        }
+        if (rivers.at(p.x, p.z) && pushIn(ground, p, radius, STEP)) touched = true;
       }
       if (pits.length && sunken(p.x, p.z) && pushIn(ground, p, radius, STEP)) touched = true;
       const padding = radius + WALL_HALF;

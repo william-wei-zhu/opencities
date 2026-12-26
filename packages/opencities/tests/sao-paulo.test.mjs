@@ -5,7 +5,7 @@ import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
 import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
-import { cityPaths, gardensOf, hasCycleways } from "../src/builder/records.mjs";
+import { channelsOf, cityPaths, gardensOf, hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { ibirapuera, ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
@@ -295,4 +295,19 @@ test("the MASP span stays level with Paulista while the park and the streets des
   assert.ok(at(50, 24) < at(50, -24));
   for (const [x, n] of [[250, 0], [-250, 0], [0, 190], [0, -430]]) assert.equal(at(x, n), 821);
   assert.equal(paulista(() => null)(lat, lon), null);
+});
+
+test("river heights follow the same datum when the São Paulo map moves", () => {
+  const center = [-23.5615, -46.66], { from } = project(center);
+  const geometry = [[-12, 130], [12, 130], [12, -140], [-12, -140], [-12, 130]].map(from);
+  const way = { type: "way", tags: { natural: "water", water: "river" }, geometry, id: 423422691 };
+  const main = channelsOf(center, 60, [way, { ...way, id: 1 }, { ...way, id: 6057358, type: "relation" }]);
+  assert.equal(main.size, 1);
+  const a = main.get(way.id);
+  assert.equal(a.wall, true);
+  assert.ok(Math.max(...a.edge.map(Math.abs)) <= 120);
+  const south = from([0, -1000]);
+  const b = channelsOf([south.lat, south.lon], 600, [way]).get(way.id);
+  assert.ok(Math.abs(b.level - a.level - a.south / 2) < 0.001);
+  assert.equal(channelsOf([-22.94, -43.2], 600, [way]), undefined);
 });
