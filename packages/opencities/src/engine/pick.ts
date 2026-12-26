@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
 import { pairs } from "./facades.ts";
-import type { Landmark } from "./data.ts";
+import { CONTRIBUTED, type Landmark } from "./data.ts";
 import { footing, type Ground } from "./hills.ts";
+import { partFeet } from "./parts.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean };
+export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** A plain slab with its exact top at high, even under another roof. */ slab?: boolean; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean };
 
 const hull = (points: THREE.Vector2[]) => {
   const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y), turn = (o: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -16,15 +17,20 @@ const hull = (points: THREE.Vector2[]) => {
 /** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
 export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] {
   const out: Solid[] = [];
-  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean) => {
+  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean, slab?: boolean) => {
     if ((!id && !all) || ring.length < 3) return;
     const box = new THREE.Box3();
     for (const p of ring) box.expandByPoint(new THREE.Vector3(p.x, low, -p.y));
     box.max.y = high;
-    out.push({ id: id || "", ring, low, high, box, rough });
+    out.push({ id: id || "", ring, low, high, box, rough, slab });
   };
   for (const [id, height, ...flat] of data.buildings) { const ring = pairs(flat), { foot, rise } = footing(ground, ring); add(id, ring, foot, foot + rise + height / 2); }
-  for (const p of data.parts ?? []) { const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring); add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2); }
+  const parts = data.parts ?? [], feet = partFeet(parts.filter((p) => p[8] >= CONTRIBUTED), ground);
+  for (const p of parts) {
+    const ring = pairs(p.slice(10) as number[]), { foot, rise } = feet.get(p[8]) ?? footing(ground, ring);
+    const slab = p[8] >= CONTRIBUTED && !p[2] && p[5] === 3;
+    add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2, false, slab);
+  }
   for (const m of data.models ?? []) {
     // People walk along the road of a bridge, through its towers.
     if (all ? m.open : !m.id) continue;

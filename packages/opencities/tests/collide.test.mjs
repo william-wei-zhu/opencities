@@ -3,9 +3,38 @@ import test from "node:test";
 import { roofsNear, roofsOf } from "../src/engine/explore/roofs.ts";
 import { streetNear } from "../src/engine/explore/street-near.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
+import { solidsOf } from "../src/engine/pick.ts";
+import { partGeometry } from "../src/engine/parts.ts";
+import { CONTRIBUTED } from "../src/engine/data.ts";
 
 /** A 20 meter square building with its middle at 0, 0. Outlines are east and north. */
 const box = (low, high, r = 10) => ({ id: "w1", low, high, ring: [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => ({ x, y })), box: { min: { x: -r, y: low, z: -r }, max: { x: r, y: high, z: r } } });
+
+test("the Marquise pavement stays walkable under the low roof, with solid pillars", () => {
+  // One roof and its pavement span a gentle slope. Both are drawn
+  // level, including the column at the high end.
+  const flat = (from, to, left, right, r) =>
+    [2 * to, 2 * from, 0, 0, 0, 3, "", "", CONTRIBUTED + 1, "r1", left, -r, right, -r, right, r, left, r];
+  const parts = [flat(4, 5, -30, 30, 14), flat(0, 0.15, -30, 30, 14), flat(0, 4, 17.5, 18.5, 0.5)];
+  const ground = (x) => x / 250;
+  const g = partGeometry(parts, () => 3, ground).toNonIndexed(), shape = g.attributes.position.array;
+  const walls = solidsOf({ buildings: [], parts }, ground, true);
+  const roof = roofsNear([{ x0: -15, z0: -7, x1: 15, z1: 7, corners: () => shape }]);
+  const world = worldOf(walls, ground, [], roof);
+  const walk = { x: -16, y: ground(-16), z: 0 };
+  for (let i = 0; i < 240; i++) {
+    walk.x += 0.1;
+    assert.equal(world.push(walk, 0.35, 1.8), false);
+    walk.y = world.floor(walk.x, walk.y, walk.z);
+  }
+  const top = Array.from(g.attributes.normal.array).findIndex((v, i) => i % 3 === 1 && v > 0.99 && shape[i] < 1);
+  const y = shape[top];
+  assert.ok(walk.y >= 0.14 && Math.abs(walk.y - y) < 1e-5);
+  assert.ok(Math.abs(world.floor(0, 5, 0) - 5 - (y - 0.15)) < 1e-5);
+  walk.x = 8.7;
+  assert.ok(world.push(walk, 0.35, 1.8));
+  assert.ok(walk.x < 8.5);
+});
 
 test("a wall stops someone, who slides along it", () => {
   const world = worldOf([box(0, 30)], () => 0, []), at = { x: -14, y: 0, z: 0 };

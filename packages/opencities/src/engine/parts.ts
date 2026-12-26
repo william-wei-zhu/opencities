@@ -43,6 +43,21 @@ export function pitched(buildings: [id: string | 0, height: number, ...ring: num
 
 type Spot = readonly [x: number, y: number, up: number];
 
+/** Drawing, picking and walking all need the same ground level. Only
+ * ground-floor sections set it for a contributor's building, so adding
+ * an upper floor never moves the doors or the pavement. */
+export function partFeet(whole: Part[], ground: Ground) {
+  const outlines = new Map<number, THREE.Vector2[]>(), feet = new Map<number, ReturnType<typeof footing>>();
+  for (const p of whole) if (p[8] < CONTRIBUTED || !p[1]) {
+    const ring = pairs(p.slice(10) as number[]), previous = outlines.get(p[8]);
+    if (previous) previous.push(...ring);
+    else outlines.set(p[8], ring);
+  }
+  for (const p of whole) if (!outlines.has(p[8])) outlines.set(p[8], pairs(p.slice(10) as number[]));
+  for (const [group, ring] of outlines) feet.set(group, footing(ground, ring));
+  return feet;
+}
+
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
 export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number, beside: Part[] = []) {
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
@@ -51,12 +66,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
   const whole = beside.length ? [...beside, ...parts] : parts;
   for (const p of whole) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
 
-  // Sections of one building share its footing, or they would step apart on a slope.
-  const outlines = new Map<number, THREE.Vector2[]>(), feet = new Map<number, ReturnType<typeof footing>>();
-  // Contributed towers don't count, so adding one never moves the building.
-  for (const p of whole) if (p[8] < CONTRIBUTED || !p[1]) outlines.set(p[8], [...(outlines.get(p[8]) ?? []), ...pairs(p.slice(10) as number[])]);
-  for (const p of whole) if (!outlines.has(p[8])) outlines.set(p[8], pairs(p.slice(10) as number[]));
-  for (const [group, ring] of outlines) feet.set(group, footing(ground, ring));
+  const feet = partFeet(whole, ground);
 
   for (const [top2, base2, roof, rise2, turn, look, wallColor, roofColor, group, id, ...flat] of parts) {
     const { foot, rise: lift } = feet.get(group)!;
