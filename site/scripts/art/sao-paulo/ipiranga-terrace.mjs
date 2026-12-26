@@ -213,10 +213,10 @@ function plaza(k, f, close, paving) {
   }
   mainStairs(k, f, close);
   if (!close) return;
-  tile(k, paving, edge, 2.92, square + 0.015);
+  if (!k.phone) tile(k, paving, edge, 2.92, square + 0.015);
   // Transverse drain beyond the bottom step.
   f.box(grate, 0, square, -36.17, 108.23, 0.029, 0.45);
-  for (const x of repeat(271, 0.396)) f.box(iron, x, square + 0.028, -36.17, 0.039, 0.017, 0.43);
+  if (!k.phone) for (const x of repeat(271, 0.396)) f.box(iron, x, square + 0.028, -36.17, 0.039, 0.017, 0.43);
   // A glimpse of the lower level past the ends of the wings.
   for (const s of both) {
     const x = 68.41 * s;
@@ -243,11 +243,12 @@ function promenade(k) {
 }
 
 export async function terrace() {
-  const k = studio(), far = studio();
+  const k = studio(), far = studio(), phone = studio();
+  phone.phone = true;
   const paving = await mosaic(k, [153, 138, 122]);
-  for (const layer of [far, k]) {
-    plaza(layer, siteFrame(layer), layer === k, paving);
-    if (layer === k) promenade(layer);
+  for (const layer of [far, phone, k]) {
+    plaza(layer, siteFrame(layer), layer !== far, paving);
+    if (layer !== far) promenade(layer);
     layer.turn(angle);
     fromStreet(layer, museum, at);
   }
@@ -256,5 +257,5 @@ export async function terrace() {
     by: "Iucarassi",
     notes: "Heights and stair counts estimated from the restoration plans and sections. The upper path climbs to the front doors. Stairs lead down from both ends of the square to the formal garden. Simplified retaining wall and lower entrance. See site/scripts/art/sao-paulo/ipiranga-terrace.mjs for sources.",
   };
-  return { k, far, at, estimate, adapted: "Ipiranga approach, steps and mosaic pavement" };
+  return { k, far, phone, at, estimate, adapted: "Ipiranga approach, steps and mosaic pavement" };
 }

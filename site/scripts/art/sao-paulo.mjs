@@ -12,6 +12,7 @@ import { esplanada } from "./sao-paulo/esplanada.mjs";
 import { mercado } from "./sao-paulo/mercado.mjs";
 import { ipiranga } from "./sao-paulo/ipiranga.mjs";
 import { terrace } from "./sao-paulo/ipiranga-terrace.mjs";
+import { jardim } from "./sao-paulo/jardim.mjs";
 
 const landmarks = {
   "catedral-da-se": ["w8093737", cathedral],
@@ -22,6 +23,7 @@ const landmarks = {
   "mercado-municipal-de-sao-paulo": ["r4602996", mercado],
   "museu-paulista": ["w166784137", ipiranga],
   "esplanada-do-museu-paulista": ["w680090112", terrace],
+  "jardim-frances-do-ipiranga": ["r2640643", jardim],
 };
 
 const [folder, ...only] = process.argv.slice(2);
@@ -29,7 +31,7 @@ if (!folder) throw new Error("Choose a folder for the GLB files.");
 mkdirSync(folder, { recursive: true });
 for (const id of only.length ? only : Object.keys(landmarks)) {
   const [building, draw] = landmarks[id];
-  const { k, at, adapted, replaces = [], estimate, far, partly } = await draw();
+  const { k, at, adapted, replaces = [], estimate, far, phone, partly } = await draw();
   const { name, by, facts } = estimate ?? JSON.parse(readFileSync(`places/br/sao-paulo/buildings/${building}.json`, "utf8"));
   let triangles = 0, top = -Infinity;
   for (const [material, p] of k.s.sets) {
@@ -44,6 +46,11 @@ for (const id of only.length ? only : Object.keys(landmarks)) {
   const credit = adapted ? `Adapted by ${by} from their own sampa.world ${adapted}.` : "Drawn for OpenCities.";
   let extra = replaces.length ? " --replaces " + replaces.join(",") : "";
   if (partly) extra += " --partly";
+  if (phone) {
+    const small = join(folder, id + "-phone.glb");
+    writeFileSync(small, phone.save());
+    extra += ` --phone "${small}"`;
+  }
   if (far) {
     // Only permanent obstacles and surfaces underfoot belong in this file.
     const light = join(folder, id + "-far.glb");

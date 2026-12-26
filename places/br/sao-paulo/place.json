@@ -116,11 +116,11 @@
     "guessed": 1337,
     "sections": 2320,
     "bridges": 1849,
-    "trees": 64112,
+    "trees": 63931,
     "mappedTrees": 4125,
-    "joined": 345352,
-    "blocks": 84050,
-    "canopy": 78757
+    "joined": 345351,
+    "blocks": 84048,
+    "canopy": 78756
   },
   "relief": 89,
   "built": "2026-12-26",

@@ -51,7 +51,8 @@ export function landscape(k, origin, degrees) {
           if (square.length < 3) continue;
           for (const sign of [-1, 1]) {
             const side = clip(square, p => sign * (p[2] - i + p[3] - j - 1));
-            for (let v = 2; v < side.length; v++) k.s.tri(m, vertex(side[0]), vertex(side[v - 1]), vertex(side[v]));
+            if (typeof m === "object" && side.length > 2) surface(k, m, side, up, height);
+            else for (let v = 2; v < side.length; v++) k.s.tri(m, vertex(side[0]), vertex(side[v - 1]), vertex(side[v]));
           }
         }
       }
@@ -60,12 +61,23 @@ export function landscape(k, origin, degrees) {
   return { pave, up };
 }
 
+// Repeated pictures in plan, even as a path crosses a hillside.
+function surface(k, { id, span }, patch, up, height) {
+  const plane = { at: (x, n, h) => [x, up(x, n) + h, -n] };
+  k.picture(id, plane, [0, 0], height, patch, [span, span]);
+}
+
+export function reflection(k, picture, shape, level) {
+  for (const t of triangles(shape)) surface(k, picture, t, () => 0, level);
+}
+
 /** Globes on the curved arms of a cast iron lamppost. */
 export function lamp(k, x, n, y, h = 5.2, arms = 4) {
   const iron = "metal #353831", bulb = "lamp #ffe7b7", a = h / 5.2;
   const post = (u, v, m, list, count) => k.turned(m, x + u * a, n + v * a, list.map(([r, z]) => [r * a, y + z * a]), count);
   const pos = (x0, n0, v) => [x + x0 * a, y + v * a, -n - n0 * a];
-  post(0, 0, iron, [[0.29, -0.07], [0.29, 0.13], [0.19, 0.31], [0.17, 1.07], [0.22, 1.13], [0.12, 1.31],
+  if (k.phone) post(0, 0, iron, [[0.17, -0.07], [0.086, 4.85]], 5);
+  else post(0, 0, iron, [[0.29, -0.07], [0.29, 0.13], [0.19, 0.31], [0.17, 1.07], [0.22, 1.13], [0.12, 1.31],
     [0.076, 3.8], [0.17, 3.93], [0.1, 4.19], [0.067, 4.85]], 10);
   for (let i = 0; i <= arms; i++) {
     const t = 2 * i * Math.PI / (arms || 1);
@@ -74,8 +86,11 @@ export function lamp(k, x, n, y, h = 5.2, arms = 4) {
       k.rail(iron, pos(0, 0, 3.55), pos(u, v, 3.99), 0.09 * a);
       k.rail(iron, pos(0, 0, 4.18), pos(u, v, 3.99), 0.08 * a);
     }
-    post(u, v, iron, [[0.083, low - 0.18], [0.18, low], [0.13, low + 0.08]], 8);
-    post(u, v, bulb, [[0.12, low + 0.05], [0.21, low + 0.18], [0.2, low + 0.33], [0.13, low + 0.43], [0.021, low + 0.46]], 9);
+    if (k.phone) post(u, v, bulb, [[0.13, low - 0.03], [0.19, low + 0.21], [0.078, low + 0.44]], 5);
+    else {
+      post(u, v, iron, [[0.083, low - 0.18], [0.18, low], [0.13, low + 0.08]], 8);
+      post(u, v, bulb, [[0.12, low + 0.05], [0.21, low + 0.18], [0.2, low + 0.33], [0.13, low + 0.43], [0.021, low + 0.46]], 9);
+    }
   }
 }
 

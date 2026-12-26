@@ -96,3 +96,19 @@ export async function mosaic(k, color, seed = 106, cells = 32) {
   const png = await sharp(data, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
   return k.addPicture(png, "stone", false);
 }
+
+/** A small repeating tile for water in the stone basins. Two bands of
+ * crossing wavelets, with narrow highlights over a darker floor. */
+export async function ripples(k) {
+  const size = 256, image = Buffer.alloc(size * size * 3), { sin, cos, PI } = Math;
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const x = 2 * PI * i / size, n = 2 * PI * j / size;
+    const a = 3.21 * sin(5 * x + 3 * n) + 2.65 * sin(7 * n - 8 * x) + 1.57 * cos(9 * n + x);
+    const b = 0.45 * sin(21 * n - 3 * x + a) + 0.37 * cos(15 * x + 6 * n - a) + 0.18 * sin(36 * n + 19 * x);
+    const shine = 64 * Math.max(0, b) ** 4;
+    const light = 14 * b + shine + 4 * cos(3 * n - x) + 6 * (hash(i, j) - 0.5);
+    for (const [c, value] of [88, 139, 126].entries()) image[(j * size + i) * 3 + c] = value + light;
+  }
+  const png = await sharp(image, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
+  return { id: k.addPicture(png, "metal", false), span: 8.31 };
+}
