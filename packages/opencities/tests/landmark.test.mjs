@@ -64,6 +64,26 @@ test("a garden keeps its paths up close and only its off-center fountain for col
   writeFileSync(glb, await boxGlb({ nodes: [{ mesh: 0, scale: [35, 1, 1] }] }));
   await assert.rejects(addLandmark(folder, glb, { ...options, far }), /500 m/);
 });
+test("a phone drawing shares the center, scale and turn but uses its own pictures", async () => {
+  const folder = town(), glb = join(folder, "garden.glb"), phone = join(folder, "simple.glb");
+  writeFileSync(glb, await boxGlb());
+  const plain = { materials: [{ name: "Red Brick" }, { name: "stone" }] };
+  writeFileSync(phone, await boxGlb({ ...plain, nodes: [{ mesh: 0, translation: [6, 0, 0], scale: [0.2, 0.2, 0.2] }] }));
+  const options = { ...about, turn: 90, scale: 2 };
+  await addLandmark(folder, glb, options);
+  const large = () => readFileSync(join(folder, "near/example-tower.bin"));
+  const light = () => readFileSync(join(folder, "models/example-tower.json"));
+  const a = large(), b = light();
+  await addLandmark(folder, glb, { ...options, phone });
+  assert.deepEqual(large(), a);
+  assert.deepEqual(light(), b);
+  const raw = gunzipSync(readFileSync(join(folder, "near/example-tower-small.bin")));
+  const { head, image } = readNear(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  assert.equal(image, null);
+  assert.equal(head.low[2], 8, "the small shape remains eight meters south of the center");
+  writeFileSync(phone, await boxGlb({ nodes: [{ mesh: 0, translation: [350, 0, 0] }] }));
+  await assert.rejects(addLandmark(folder, glb, { ...options, phone }), /same coordinates/);
+});
 test("a model never hides behind a building someone already shaped", async () => {
   const folder = town(), glb = join(folder, "tower.glb");
   writeFileSync(glb, await boxGlb());

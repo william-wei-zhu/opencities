@@ -195,24 +195,24 @@ function fewer(s, most, error, { colors, crumbs = 0 }) {
 const unpictured = (s, which) => ({ ...s, color: s.color.map((c, i) => { const t = Math.floor(i / 3); return s.kind[t] >= PICTURE && which(t) ? s.flat[t] : c; }), kind: s.kind.map((k, t) => (k >= PICTURE && which(t) ? s.under[t] : k)) });
 
 /** Both close-up files. `sheet` and `spots` come from sheetOf. */
-export async function packNear(s, { sheet, spots }) {
+export async function packNear(s, pictures, phone) {
   await Promise.all([M.ready, MeshoptEncoder.ready]);
   M.useExperimentalFeatures = true;
-  const drawn = async (most, wide) => {
+  const drawn = async ({ sheet }, most, wide) => {
     if (!sheet) return Buffer.alloc(0);
     const { width } = await sharp(sheet).metadata();
     for (let w = Math.min(width, wide); ; w = Math.round(w * 0.85)) { const made = await sharp(sheet).resize(w).webp({ quality: 80 }).toBuffer(); if (made.length <= most || w < 200) return made; }
   };
   const whole = weld(s, 0.008);
   let full, error = 0.012;
-  for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(320 * 1024, 2048), spots); if (full.length <= 1160 * 1024 || error > 0.3) break; } }
+  for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(pictures, 320 * 1024, 2048), pictures.spots); if (full.length <= 1160 * 1024 || error > 0.3) break; } }
   // Clock faces and signs stay on phones. A texture over a whole building would keep every triangle, so there it becomes a color.
-  const often = new Map();
-  s.kind.forEach((k, t) => k >= PICTURE && often.set(s.picture[t], (often.get(s.picture[t]) ?? 0) + 1));
-  const plain = unpictured(s, (t) => often.get(s.picture[t]) > 2500), picture = await drawn(90 * 1024, 1024);
+  const source = phone?.soup ?? s, atlas = phone ?? pictures, often = new Map();
+  source.kind.forEach((k, t) => k >= PICTURE && often.set(source.picture[t], (often.get(source.picture[t]) ?? 0) + 1));
+  const plain = unpictured(source, (t) => often.get(source.picture[t]) > 2500), picture = await drawn(atlas, 90 * 1024, 1024);
   // A very ornate one gives up more detail until a phone can take it.
   let small;
-  for (let most = PHONE, error = 0.3; ; most *= 0.75, error *= 1.4) { small = write(split(weld(fewer(plain, most, error, { colors: 60 }), 0.03), 7), picture, spots); if (small.length <= 580 * 1024 || error > 3) break; }
+  for (let most = PHONE, error = 0.3; ; most *= 0.75, error *= 1.4) { small = write(split(weld(fewer(plain, most, error, { colors: 60 }), 0.03), 7), picture, atlas.spots); if (small.length <= 580 * 1024 || error > 3) break; }
   return { full, small, faces: facesOf(full), smallFaces: facesOf(small) };
 }
 const facesOf = (file) => { const b = gunzipSync(file); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).faces; };

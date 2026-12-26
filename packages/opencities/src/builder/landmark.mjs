@@ -54,7 +54,17 @@ export async function addLandmark(folder, file, o, say = () => {}) {
   const { corners, faces } = await lightShape(far), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], ...(o.road && { road: o.road }), notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
   const bad = checkModel(model, `${id}.json`, { center: place.center, reach: scene.reach, outlines, low: lowestOf(scene.hills) });
   if (bad.length) throw new Error(bad.join("\n"));
-  const { full, small, faces: count } = await packNear(s, pictures);
+  // A set of adjoining landmarks can share a phone's triangle budget.
+  // Keep the large drawing's origin and use the small one's own pictures.
+  const phone = o.phone ? await readGlb(readFileSync(o.phone)) : null;
+  if (phone) {
+    phone.soup = moved(phone.soup, { scale: o.scale, turn: o.turn, by });
+    const bounds = boxOf(phone.soup.position);
+    if (size.some((_, i) => bounds.low[i] < box.low[i] - 1 || bounds.high[i] > box.high[i] + 1)) {
+      throw new Error("The phone model extends outside the full model. Export both in the same coordinates.");
+    }
+  }
+  const { full, small, faces: count } = await packNear(s, pictures, phone);
   for (const f of ["models", "near"]) mkdirSync(join(folder, f), { recursive: true });
   writeFileSync(join(folder, "near", `${id}.bin`), full);
   writeFileSync(join(folder, "near", `${id}-small.bin`), small);
