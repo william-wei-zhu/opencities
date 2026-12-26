@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
 import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
+import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
@@ -79,4 +80,14 @@ test("a diagonal wall leaves room on the sidewalk, a raised road does not", () =
     roads: [[6, -34, 24, 34, 24]], decks: [[10, 24, -40, 8, 24, 40, 10]],
   });
   assert.deepEqual([...spots.values()], [[0, 0, 12]]);
+});
+
+test("only a plateau city lowers a rooftop bump at 800 m above sea level", () => {
+  const at = (x) => ({ lat: -23.557, lon: -46.648 + x / 102000 });
+  const road = [{ tags: { highway: "primary" }, geometry: [at(-300), at(300)] }];
+  const tower = (lat, lon) => 800 + 30 * Math.exp(-(((lon + 46.648) / 0.0005) ** 2));
+  const peak = (options) => settle(tower, road, options)(-23.557, -46.648);
+  assert.equal(peak(), 830);
+  const lower = peak({ near: 75, ceiling: 900 });
+  assert.ok(lower >= 800 && lower < 810);
 });

@@ -88,7 +88,7 @@
   "qualifies": "São Paulo has about 11,451,999 people.",
   "osm": "relation/298285",
   "wikidata": "Q174",
-  "style": "rio",
+  "style": "sao-paulo",
   "maintainers": [
     "Iucarassi"
   ],
@@ -104,12 +104,12 @@
     "floors": 150,
     "guessed": 1047,
     "sections": 2273,
-    "bridges": 1733,
-    "trees": 59281,
+    "bridges": 1657,
+    "trees": 59330,
     "mappedTrees": 3450,
     "joined": 245243,
-    "blocks": 51905,
-    "canopy": 55831
+    "blocks": 52666,
+    "canopy": 55880
   },
   "relief": 91,
   "built": "2026-12-26",
@@ -149,6 +149,12 @@
       "name": "Terrain Tiles (Mapzen, hosted by AWS)",
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
       "used": "Ground heights"
     },
     {
