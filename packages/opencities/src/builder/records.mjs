@@ -26,6 +26,9 @@ export const raisesRails = (center) => Boolean(cityAt(center)?.rails);
 /** The streets whose shops stand back under the floors above them. */
 export const arcadesIn = (center) => cityAt(center)?.arcades ?? [];
 
+/** Whether small houses are joined into blocks as soon as there are more buildings than can be drawn, for a city where mappers drew every house of each terrace. Leaving the smallest out would empty those streets. */
+export const joinsHouses = (center) => Boolean(cityAt(center)?.joins);
+
 /** The satellite picture that shows how green a city without open aerial photos is, or undefined. */
 export const greeneryIn = (center) => cityAt(center)?.greenery;
 
