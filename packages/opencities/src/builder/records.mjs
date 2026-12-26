@@ -96,8 +96,6 @@ export const CITIES = [
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
-  // Phuket's south, where wooded hills up to about 500 m stand between the beaches and go on past the map's edge. `fromSea`: a few false pits of 5 m would lift every beach above the water. `step`: at 25 m, the ground of a map this wide froze a phone for longer than Rio does.
-  { box: [7.7, 98.2, 8.22, 98.5], mountains: true, fromSea: true, step: 30 },
   // Bangkok stands on a river plain 1 to 2 m above the sea. The world's heights hold the tops of its towers, which look like hills.
   { box: [13.48, 100.32, 13.98, 100.95], bare: true, flat: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
