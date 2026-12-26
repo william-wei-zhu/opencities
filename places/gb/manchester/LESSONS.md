@@ -6,3 +6,4 @@
 - **Three arenas with roofs were drawn as open bowls:** Co-op Live, the velodrome and the BMX arena. `roofed` in `builder/cities/gb-manchester.mjs` lists them.
 - **A football ground can be measured from the scan.** Turned to line up with the pitch, a 1 m grid shows every truss on Old Trafford's roof and the ramp towers of the Etihad Stadium. The first echo is the right one for this. `site/scripts/art/stadium.mjs` has what both grounds share.
 - **The Etihad's north stand is newer than the scan.** It opened in 2026, so its height is estimated from the south stand opposite. Measure it again when a newer scan is out.
+- **The Etihad's pitch lies about 5 m below the street,** and the map's coarse ground is only 3 m lower there, so it hid the pitch and the first rows. The model draws the pitch at 1.5 m below the street instead. Cutting the ground open with `pits` would show the true depth, but the shared map can't take such a place yet.

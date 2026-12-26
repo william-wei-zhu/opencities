@@ -12,8 +12,8 @@ import { DOWN, ground, steps, UP } from "./stadium.mjs";
 import { along, glb, mix } from "./tools.mjs";
 
 const { PI, cos, sin, hypot, abs, min, max } = Math, rad = (d) => (d * PI) / 180;
-/** Everything is measured around `MID`, in meters east and north. Heights are above the street, which is 60.5 m above the sea. The pitch lies 5 m below it. */
-const MID = [53.4831 - 6 / 111320, -2.2004], SPOT = [0, 100], FIELD = [-0.5, 14.7], TILT = 100.9, PITCH = -5;
+/** Everything is measured around `MID`, in meters east and north. Heights are above the street, which is 60.5 m above the sea. The pitch lies 5 m below it in truth. It is drawn at 1.5 m below, because the ground of the map is coarse and would cover it. */
+const MID = [53.4831 - 6 / 111320, -2.2004], SPOT = [0, 100], FIELD = [-0.5, 14.7], TILT = 100.9, PITCH = -1.5;
 
 // The far-away version keeps 18 colors, so the whole ground uses no more than that.
 const BLUE = "paint #5ea3d0", BAND = "paint #7cb8df", ROOF = "paint #c9ccce", UNDER = "paint #8d9295", CLEAR = "paint #a7b2b3", RIB = "paint #e9ebeb", MAST = "metal #70777e", PANEL = "metal #a3aab0", GLASS = "glass #56636c", DARK = "metal #3b4147", STEP = "concrete #a09f9b", CABLE = "metal #6b7176";
@@ -39,7 +39,7 @@ export function etihad() {
   // Seats stand on their own finer ring, with narrow slices between the blocks for the stairs.
   const fine = []; for (let i = 0; i < 60; i++) fine.push(i * 6, i * 6 + 0.75); fine.push(360);
   const wall = (d) => rOut(d) - 4, tier = (a, z0, b, z1, rows) => { const put = (k, z) => fine.map((d) => { const r = mix(front(d), wall(d), k); return at(r, d, min(z, roof(d, r) - 2.6)); }), A = put(a, z0), B = put(b, z1); seats(BLUE, A, B, rows); for (let i = 0; i + 1 < fine.length; i += 2) face(STEP, [A[i], A[i + 1], B[i + 1], B[i]].map(([x, y, z]) => [x, y, z + (z1 - z0) / rows + 0.06]), UP); return [A, B]; };
-  const [low, lowBack] = tier(0, -3.8, 0.43, 5.6, 13), look = (i) => at(-1, fine[i], 0);
+  const [low, lowBack] = tier(0, -1.2, 0.43, 5.6, 13), look = (i) => at(-1, fine[i], 0);
   strip(PANEL, low.map(([x, y]) => [x, y, PITCH]), low, look);
   let behind = lowBack;
   for (const [a, z0, b, z1, rows] of [[0.4, 8.4, 0.7, 17, 10], [0.67, 19.4, 0.94, 28.4, 9]]) {
@@ -106,7 +106,7 @@ else if (process.argv[1]?.endsWith("etihad.mjs")) {
   await addLandmark(process.argv[2], file, {
     building: "w26329734", id: "etihad-stadium", name: "Etihad Stadium", by: "jasoncartwright", at: spot(), replaces: ["r1833787", "w193811663", "w193811664", "w193811665", "w193811666", "w187164870", "w187164873"],
     source: "https://environment.data.gov.uk/survey", license: "ODbL-1.0", credit: "Environment Agency, LIDAR Composite",
-    notes: "Drawn in site/scripts/art/etihad.mjs. Roof and ramp towers measured from the Environment Agency's 1 m laser scan, and masts placed with an open aerial photo of July 2023. The north stand was enlarged in 2026, after both: its outline is OpenStreetMap's, and its height is estimated from the south stand. Seats, tiers and parts under about 1 m are estimated. Names, crests and ads are left out.",
+    notes: "Drawn in site/scripts/art/etihad.mjs. Roof and ramp towers measured from the Environment Agency's 1 m laser scan, and masts placed with an open aerial photo of July 2023. The north stand was enlarged in 2026, after both: its outline is OpenStreetMap's, and its height is estimated from the south stand. The pitch is drawn about 3.5 m higher than it lies, above the coarse ground of the map. Seats, tiers and parts under about 1 m are estimated. Names, crests and ads are left out.",
   }, console.log);
   rmSync(dir, { recursive: true });
 }
