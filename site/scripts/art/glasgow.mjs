@@ -266,9 +266,16 @@ function tower() {
   return { id: "w222709055", name: "Glasgow Tower", b, says: "The laser scan missed the tower, so its height is OpenStreetMap's, and its shape and colors are estimated." };
 }
 
+/** The tall column with Sir Walter Scott on top, in the middle of George Square. */
+function scottMonument() {
+  const b = board({ at: [55.86116, -4.25016], turn: -11.8, wall: "#a89a80" });
+  b.square(0, 0, 2.6, 0, 3, "#9b8e76"); b.square(0, 0, 1.7, 3, 6.4); b.round8(0, 0, 1.15, 6.4, 22.6); b.square(0, 0, 1.6, 22.6, 23.5); b.round8(0, 0, 0.55, 23.5, 27, "#8d8069", { roof: "dome", roofHeight: 0.5 });
+  return { id: "w102149573", name: "Scott Monument", b, says: "Only its height is measured, and the column's shape is estimated." };
+}
+
 const folder = join(process.argv[2], "buildings"), PAGE = { w26605473: ["https://commons.wikimedia.org/wiki/File:Kelvingrove_Art_Gallery_and_Museum_-_aerial_-_2025-04-17.jpg"], r11951: ["https://commons.wikimedia.org/wiki/File:Kelvingrove_Art_Gallery_and_Museum_%26_Glasgow_University_-_aerial_-_2025-04-17.jpg"], r900378: ["https://commons.wikimedia.org/wiki/File:Glasgow_-_aerial_-_2025-04-17_03.jpg"], w102152591: ["https://commons.wikimedia.org/wiki/File:Glasgow_-_aerial_-_panorama_-_2025-04-17_01.jpg"], w10759864: ["https://www.openstreetmap.org/way/10759864"] };
 mkdirSync(folder, { recursive: true });
-for (const { id, name, b, says, facts = {} } of [kelvingrove(), university(), cityChambers(), cathedral(), await armadillo(), tower(), ...(await plainOnes(process.argv[2]))]) {
+for (const { id, name, b, says, facts = {} } of [kelvingrove(), university(), cityChambers(), cathedral(), await armadillo(), tower(), scottMonument(), ...(await plainOnes(process.argv[2]))]) {
   writeFileSync(join(folder, `${id}.json`), `${JSON.stringify({ id, name, by: "jasoncartwright", facts, shapeSources: [SCAN, ...(PAGE[id] ?? [`https://www.openstreetmap.org/${{ w: "way", r: "relation" }[id[0]]}/${id.slice(1)}`])], notes: `Made by site/scripts/art/glasgow.mjs. ${id === "w222709055" ? "" : "Walls, roofs and towers are measured from Scotland's laser scan of 2020 and 2021. "}${says}`, sections: b.sections }, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, "[$1, $2]")}\n`);
   console.log(`${name}: ${b.sections.length} sections`);
 }
