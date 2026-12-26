@@ -138,3 +138,12 @@ test("a bridge's measured heights carry the map's road, and its own piers replac
   assert.ok(lay({}).some((x) => x < 150));
   assert.ok(lay({ held }).length > 0 && lay({ held }).every((x) => x >= 149));
 });
+
+test("trees that fill a park evenly stay off a model's low terrace", () => {
+  const ring = [[-150, -150], [150, -150], [150, 150], [-150, 150], [-150, -150]].map(([e, n]) => { const [lat, lon] = at(e, n); return { lat, lon }; });
+  const wood = { type: "way", id: 9, tags: { natural: "wood" }, geometry: ring }, spot = at(0, 0);
+  const terrace = { ...model, id: "terrace", building: "n9", at: spot, corners: [-400, 0, -400, 0, 9, 0, 800, 0, 0, 0, 0, 800, -800, 0, 0], faces: [["#b9bab8", "stone", 1, 2, 3, 1, 3, 4]] };
+  const near = (models) => { const { trees } = buildScene({ center, reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [wood] }, models }), t = new Int16Array(trees.buffer.slice(trees.byteOffset, trees.byteOffset + trees.length)); let n = 0; for (let i = 0; i < t.length; i += 3) if (Math.abs(t[i]) < 70 && Math.abs(t[i + 1]) < 70) n++; return n; };
+  assert.ok(near([]) > 5);
+  assert.equal(near([terrace]), 0);
+});

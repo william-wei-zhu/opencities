@@ -45,7 +45,7 @@
     "guessed": 1880,
     "sections": 7,
     "bridges": 111,
-    "trees": 49176,
+    "trees": 49173,
     "mappedTrees": 1,
     "joined": 114920,
     "blocks": 55978
@@ -103,7 +103,8 @@
     {
       "id": "w549397530",
       "name": "City Pillar Shrine",
-      "wikidata": "Q112918925"
+      "wikidata": "Q112918925",
+      "names": {}
     }
   ],
   "sources": [
