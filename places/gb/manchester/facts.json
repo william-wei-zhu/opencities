@@ -371,7 +371,7 @@
 "w137757790":{"name":"Blocks A, B, C","use":"hospital"},
 "w137759867":{"name":"St Matthew with St Mary","use":"church","wikidata":"Q26633559"},
 "w137862304":{"name":"Manchester Piccadilly","height":15,"use":"mall"},
-"w137862323":{"name":"Manchester Piccadilly","height":14.7,"use":"train_station","website":"https://www.nationalrail.co.uk/stations/manchester-piccadilly/","wikidata":"Q600367"},
+"w137862323":{"name":"Manchester Piccadilly","use":"train_station","website":"https://www.nationalrail.co.uk/stations/manchester-piccadilly/","wikidata":"Q600367"},
 "w137862330":{"name":"Platform 13 & 14 Waiting Area","height":14},
 "w137904733":{"name":"Premier Inn","height":80,"use":"hotel","website":"https://www.premierinn.com/gb/en/hotels/england/greater-manchester/salford/manchester-city-centre-arenaprintworks.html"},
 "w137908520":{"name":"ibis Manchester Centre Princess Street","height":24.9,"use":"hotel"},
