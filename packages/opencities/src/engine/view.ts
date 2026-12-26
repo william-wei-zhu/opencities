@@ -652,7 +652,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
   // Landmarks with a detailed version show it when the view comes close.
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
-  const paved = STYLES[place.style]?.paving;
+  const paved = STYLES[place.style]?.paving, pavingRange = data.walks?.length ? 720 : 420;
   let paving: ReturnType<typeof import("./explore/streets.ts").streetView> | undefined;
   let pavingState: "idle" | "loading" | "failed" | "ready" = "idle";
   const sights: import("./near.ts").Spot[] = [];
@@ -725,12 +725,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const distance = person || vehicle?.frame ? Infinity : cam.distance;
       // A car on a marked lane needs the proportions it has at street level.
       if (Number.isFinite(distance)) city.close(distance < 340);
-      if (distance >= 420 && pavingState === "failed") pavingState = "idle";
-      if (distance < 420 && pavingState === "idle") {
+      if (distance >= pavingRange && pavingState === "failed") pavingState = "idle";
+      if (distance < pavingRange && pavingState === "idle") {
         pavingState = "loading";
         import("./explore/streets.ts").then(({ streetView }) => {
           if (gone()) return;
-          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways);
+          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange);
           pavingState = "ready";
           wake();
         }, () => { pavingState = "failed"; });

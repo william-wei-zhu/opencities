@@ -26,6 +26,10 @@ export type SceneData = {
   roads: [width: number, ...line: number[]][];
   /** Separate cycle tracks, in the same units as roads. Never used for car routes. */
   cycleways?: [width: number, ...line: number[]][];
+  /** Paved paths (0), asphalt (1), earth (2), steps (3) and crossings (4). */
+  walks?: [finish: number, width: number, ...line: number[]][];
+  /** Gardens that have their own paving in 3D. Keep those paths on the small map. */
+  gardens?: { ids: string[]; paths: [width: number, ...line: number[]][] };
   green: number[][];
   water: number[][];
   /** Set only where the sea is in view: everything outside it is water. */
@@ -277,9 +281,12 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   if (coastal) flat(flatGeometry(data.land.map(pairs)), look.ground, 1);
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
+  // At a distance a narrow stroke is enough. Stripes wait for a close view.
+  const paths = data.walks?.filter(([finish]) => finish !== 4).map(([, ...line]) => line);
+  const paving = paths?.length ? { geometry: roadGeometry(paths), color: "#b6aa97", over: true } : null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
@@ -288,6 +295,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
     if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
+    if (paving) flat(paving.geometry, paving.color, 3.8);
     flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
   await rest();
@@ -599,6 +607,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     spots,
     country: Boolean(look.country),
     cycleways: data.cycleways,
+    walks: data.walks,
     /** How far the air is clear, where the style says so. */
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */

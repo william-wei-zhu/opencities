@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Scene } from "three";
+import { smallMap } from "../src/engine/explore/map.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { streetsOf, streetView } from "../src/engine/explore/streets.ts";
@@ -9,6 +10,36 @@ import { STYLES } from "../src/engine/styles.ts";
 
 const skin = { uniforms: {}, defines: {} }, ground = (x, z) => x * 0.01 + z * 0.03;
 const roads = [[9, -960, 0, 960, 0], [6, -130, 240, 0, 240], [6, 0, 320, 0, 240, 0, 50], [9, 2400, 0, 3200, 0]];
+
+test("the walking map shows a garden's paths and pools instead of a large building", (t) => {
+  const blank = () => {}, drawn = [];
+  let next, x, dashed;
+  const pen = {
+    setTransform: blank, fillRect: blank, beginPath: blank, lineTo: blank, closePath: blank,
+    setLineDash(line) { dashed = line.length > 0; }, moveTo(at) { x = at; },
+    stroke() { drawn.push([dashed ? "dashes" : "path", x]); }, fill() { drawn.push(["area", x]); },
+  };
+  const out = new Proxy({ createRadialGradient: () => ({ addColorStop: blank }) }, { get: (object, key) => object[key] ?? blank });
+  const env = { document: { createElement: () => ({ getContext: () => pen }) }, devicePixelRatio: 1,
+    requestAnimationFrame: (fn) => { next = fn; return 1; }, cancelAnimationFrame: blank };
+  for (const [key, value] of Object.entries(env)) {
+    const before = globalThis[key];
+    globalThis[key] = value;
+    t.after(() => { if (before === undefined) delete globalThis[key]; else globalThis[key] = before; });
+  }
+  const canvas = { style: {}, clientWidth: 130, clientHeight: 110, addEventListener: blank, removeEventListener: blank, getContext: () => out };
+  const data = { land: [], water: [[2, 0, 6, 0, 6, 6]], roads: [], gardens: { ids: ["r1"], paths: [[3, 4, 0, 4, 30]] },
+    walks: [[0, 2, 6, 0, 6, 90], [4, 3, 8, 0, 8, 12]], cycleways: [[2.5, 10, 0, 10, 25]] };
+  const wall = (id, x) => ({ id, ring: [{ x, y: 0 }, { x: x + 2, y: 0 }, { x, y: 2 }], low: 0, high: 4 });
+  const map = smallMap(canvas, data, [wall("r1", 7), wall("w2", 6)], () => ({}), 1000, { at: { x: 0, z: 0 }, facing: () => 0 });
+  next(0);
+  assert.deepEqual(drawn, [["area", 1], ["path", 2], ["path", 3], ["dashes", 4], ["path", 5], ["area", 6]]);
+  drawn.length = 0;
+  map.zoom(5);
+  next(performance.now() + 1000);
+  assert.deepEqual(drawn, [["area", 1]]);
+  map.remove();
+});
 
 test("lamps and traffic lights leave the cycle track clear without losing the opposite sidewalk", () => {
   const streets = roadsOf([[12, -400, 0, 400, 0], [12, 0, -400, 0, 400]]);
@@ -92,4 +123,40 @@ test("street detail is opt-in, fades at a distance and releases the old geometry
   assert.equal(dropped, 1);
   assert.ok(road.visible && road.geometry.attributes.position.getX(0) > 1100);
   patch.dispose();
+});
+
+test("the same path and crosswalk follow the ground in orbit and on foot, clear of lane markings", () => {
+  const walks = [[0, 2.6, -900, 42, 920, 42], [2, 1.5, -60, 70, 40, 44], [4, 3, 0, -10, 0, 10]];
+  const data = pack({ walks, cycleways: [[3, -120, 50, 100, 50]] });
+  assert.deepEqual(data.packed, ["cycleways", "walks"]);
+  assert.deepEqual(unpack(JSON.parse(JSON.stringify(data))).walks, walks);
+  const map = new Scene(), walking = new Scene(), road = [[11, -120, 0, 120, 0]];
+  const patch = streetView(map, road, [], ground, skin, undefined, walks, 720);
+  const local = streetsOf(walking, road, [], ground, skin, false, undefined, walks);
+  patch.follow(0, 0, 430);
+  local.follow(0, 0);
+  assert.equal(skin.defines.WALKS, undefined);
+  const [, asphalt, path, zebra] = map.children;
+  assert.ok(path.material.defines.WALKS);
+  assert.ok(path.renderOrder < asphalt.renderOrder && asphalt.renderOrder < zebra.renderOrder);
+  assert.equal(asphalt.material.uniforms.uWalk.value, 0);
+  assert.equal(path.material.uniforms.uWalk.value, 3);
+  assert.equal(zebra.material.uniforms.uWalk.value, 4);
+  const gap = asphalt.geometry.attributes.aRoad;
+  assert.ok(Array.from({ length: gap.count }, (_, i) => gap.getY(i)).some((n) => n < 0));
+  assert.ok(gap.getY(0) > 7);
+  const finish = path.geometry.attributes.aRoad;
+  assert.equal(finish.getY(0), 0);
+  assert.equal(finish.getY(finish.count - 1), 2);
+  const marks = zebra.geometry.attributes.aRoad, pos = zebra.geometry.attributes.position;
+  assert.equal(marks.getY(0), 10);
+  assert.equal(marks.getZ(0), 1.5);
+  for (let i = 0; i < pos.count; i++) assert.ok(Math.abs(pos.getY(i) - ground(pos.getX(i), pos.getZ(i)) - 0.03) < 1e-6);
+  assert.deepEqual(pos.array, walking.children[3].geometry.attributes.position.array);
+  patch.follow(0, 0, 740);
+  assert.ok(map.children.every((m) => !m.visible));
+  patch.follow(1500, 0, 250);
+  assert.equal(path.geometry.index.count + zebra.geometry.index.count, 0);
+  for (const view of [patch, local]) view.dispose();
+  assert.equal(map.children.length + walking.children.length, 0);
 });

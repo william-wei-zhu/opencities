@@ -677,6 +677,33 @@ export const streetFragment = /* glsl */ `
     float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
     float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
     vec3 c;
+    #ifdef WALKS
+    float cover = 1.0;
+    if (uWalk > 3.5) {
+      // Center the stripes as a set and fade to their average at a distance.
+      float run = (along - free * 0.5) / 0.94, pixel = max(0.003, fwidth(run) * 0.65);
+      float stripe = 1.0 - smoothstep(0.245 - pixel, 0.245 + pixel, abs(fract(run + 0.5) - 0.5));
+      cover = mix(stripe, 0.49, smoothstep(0.2, 0.55, pixel)) * (0.74 + 0.18 * soft(vPos.xz * 3.0));
+      c = vec3(0.84, 0.83, 0.79) * (1.0 + grain * 0.11);
+    } else if (uWalk > 2.5) {
+      // Concrete, asphalt and earth colors from sampa.world. Steps keep
+      // to the slope, with a pale edge and a shadow between treads.
+      c = vec3(0.643, 0.627, 0.604);
+      if (free > 2.5) {
+        float tread = fract(along / 0.34);
+        c *= 1.0 + close * (0.18 * within(tread, 0.05, 0.24) - 0.32 * within(tread, 0.74, 0.98));
+      } else if (free > 1.5) {
+        c = vec3(0.624, 0.545, 0.455) * (1.0 + 0.16 * grain);
+      } else if (free > 0.5) {
+        c = vec3(0.349, 0.357, 0.361);
+      } else {
+        vec2 slab = vec2(across + half_, along) / 1.3;
+        c *= 1.0 + 0.07 * (hash(floor(slab)) - 0.5) * close;
+        c *= 1.0 - 0.15 * close * max(within(fract(slab.x), 0.0, 0.02), within(fract(slab.y), 0.0, 0.02));
+      }
+      c *= 1.0 + grain * 0.17;
+    } else
+    #endif
     if (uWalk > 1.5) {
       // Cycleway palette from sampa.world. The painted center line and
       // narrow border are typical of the two-way track along Paulista.
@@ -698,10 +725,12 @@ export const streetFragment = /* glsl */ `
       // Dashes between lanes, which stop before a crossing.
       if (half_ >= 4.0) line = max(line, within(off, -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
       if (half_ >= 6.4) line = max(line, within(abs(off - half_ * 0.5), -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
+      #ifndef WALKS
       if (half_ >= 3.0) {
         line = max(line, within(free, 1.0, 4.0) * within(fract(across / 1.3), 0.25, 0.75) * step(off, half_ - 0.5));
         line = max(line, within(free, 5.2, 5.6) * step(off, half_ - 0.4));
       }
+      #endif
       c = mix(c, vec3(0.80, 0.80, 0.77), line * worn * 0.85);
       #ifdef PAVING
       // A lighter surface on narrow, shared streets and pedestrian lanes.
@@ -717,10 +746,17 @@ export const streetFragment = /* glsl */ `
     // Lamplight pools on the street after dark.
     c = c * uGround + c * uNight * vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417));
     #ifdef PAVING
+    #ifdef WALKS
+    float fade = (1.0 - smoothstep(170.0, 300.0, distance(vPos.xz, uPaving.xy))) * uPaving.z;
+    #else
     float fade = (1.0 - smoothstep(120.0, 205.0, distance(vPos.xz, uPaving.xy))) * uPaving.z;
+    #endif
     gl_FragColor = vec4(haze(c, vDist), fade);
     #else
     gl_FragColor = vec4(haze(c, vDist), 1.0 - smoothstep(210.0, 270.0, vDist));
+    #endif
+    #ifdef WALKS
+    gl_FragColor.a *= cover;
     #endif
   }
 `;

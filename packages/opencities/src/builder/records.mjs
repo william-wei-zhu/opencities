@@ -127,7 +127,7 @@ export const CITIES = [
   },
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
-    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, gardens: saoPauloGardens,
+    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, walks: true, gardens: saoPauloGardens,
     outlines: overturePieces, houses: saoPauloHouses, source: { ...OVERTURE_HOUSES, short: "Overture, Microsoft, Google Open Buildings" },
     ground: async (box, say, ways) => ipiranga(paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 })))),
     groundSource: { ...GEDTM, short: "OpenGeoHub GEDTM30 (adapted)" }, step: 24,
@@ -151,8 +151,8 @@ const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s &&
 /** A garden gets its own planting only while its drawing is on this map. */
 export function gardensOf(center, models) {
   const gardens = cityAt(center)?.gardens;
-  const drawn = gardens && models.filter((m) => Object.hasOwn(gardens, m.id)).map((m) => gardens[m.id]);
-  return drawn?.length ? (spot) => drawn.some((inside) => inside(spot)) : null;
+  const drawn = gardens && models.filter((m) => Object.hasOwn(gardens, m.id));
+  return drawn?.length ? { ids: drawn.map((m) => m.building), inside: (spot) => drawn.some((m) => gardens[m.id](spot)) } : null;
 }
 
 /** An inventory takes precedence over the map. Estimated crowns only fill gaps in it. */
@@ -170,6 +170,7 @@ export const groundStep = (center) => cityAt(center)?.step ?? null;
 
 /** Cities with a separate surface for cycle tracks in their close street views. */
 export const hasCycleways = (center) => Boolean(cityAt(center)?.cycleways);
+export const hasWalks = (center) => Boolean(cityAt(center)?.walks);
 
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
