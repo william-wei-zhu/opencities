@@ -1,0 +1,79 @@
+{
+  "id": "w784650551",
+  "name": "Diega",
+  "by": "austinm911",
+  "facts": {
+    "height": {
+      "value": 134.1,
+      "source": "https://sdcranewatch.com/2019/03/04/200m-full-block-project-in-downtown-san-diego-bosa-broadway-block",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/784650551",
+    "https://jwdainc.com/projects/diega",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "notes": "Two towers of 41 and 21 floors on a 6-floor base. Where they stand and how high each part is follows the 2024 USGS laser scan, whose highest point agrees with the published 440 feet. The colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [32.7158667, -117.15757],
+        [32.7158628, -117.1582356],
+        [32.7166689, -117.1582421],
+        [32.7166727, -117.1575765]
+      ],
+      "top": 23.5,
+      "wall": "#c9c6be",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [32.7158624, -117.1582488],
+        [32.7158624, -117.1577897],
+        [32.7162127, -117.1577897],
+        [32.7162127, -117.1582488]
+      ],
+      "base": 23.5,
+      "top": 128,
+      "wall": "#93a9b3",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [32.7159612, -117.1581527],
+        [32.7159612, -117.1579179],
+        [32.7161319, -117.1579179],
+        [32.7161319, -117.1581527]
+      ],
+      "base": 128,
+      "top": 134.1,
+      "wall": "#93a9b3",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [32.7163609, -117.1581261],
+        [32.7163609, -117.1576082],
+        [32.716581, -117.1576082],
+        [32.716581, -117.1581261]
+      ],
+      "base": 23.5,
+      "top": 63.5,
+      "wall": "#93a9b3",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [32.716581, -117.1580887],
+        [32.716581, -117.1576082],
+        [32.7166798, -117.1576082],
+        [32.7166798, -117.1580887]
+      ],
+      "base": 23.5,
+      "top": 51,
+      "wall": "#93a9b3",
+      "windows": "glass"
+    }
+  ]
+}

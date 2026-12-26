@@ -1,0 +1,23 @@
+{
+  "id": "w1573519236",
+  "name": "4th & Palm",
+  "by": "austinm911",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1573519236",
+    "https://4thandpalm.com"
+  ],
+  "notes": "Built after the 2024 USGS laser scan, which shows an empty lot. The height is estimated from its 8 floors, and the colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [32.7354725, -117.1611476],
+        [32.735194, -117.1611476],
+        [32.7351895, -117.1608006],
+        [32.735468, -117.1608059]
+      ],
+      "top": 26,
+      "wall": "#cfc8bb",
+      "windows": "separate"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "w1538967145",
+  "name": "San Diego–Coronado Bridge",
+  "by": "austinm911",
+  "facts": {
+    "height": {
+      "value": 61,
+      "source": "https://documents.coastal.ca.gov/reports/2026/6/w17b/w17b-6-2026-report.pdf",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The 200 feet of clearance over the main shipping channel, from the California Coastal Commission. The road's own heights come from the 2024 USGS laser scan."
+}

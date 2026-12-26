@@ -3,6 +3,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import { createLazPerf } from "laz-perf";
 import { EARTH, METERS } from "./geo.mjs";
 import { TURKU_SCAN } from "./turku.mjs";
+import { placer } from "./usgs.mjs";
 
 const { root, center: [lat0, lon0], half, n, grids, wasm, own: ownName } = workerData, own = [TURKU_SCAN].find((o) => o.name === ownName);
 const kx = METERS * Math.cos((lat0 * Math.PI) / 180), L = await createLazPerf(wasm ? { wasmBinary: wasm } : {});
@@ -12,22 +13,34 @@ const higher = (v, was) => v > was, lower = (v, was) => was === EMPTY || v < was
 const EMPTY = -32768;
 const KIND = { 1: "other", 2: "ground", 3: "plant", 4: "plant", 5: "plant", 6: "roof", 17: "bridge", ...(grids.high && { 18: "high" }), ...own?.kinds };
 
-async function bytesOf(key) {
+async function get(url, { slow, headers } = {}) {
   for (let tries = 0; ; tries++) {
     try {
-      const r = await fetch(own ? own.url(key) : `${root}ept-data/${key}.laz`, { signal: AbortSignal.timeout(own ? 300_000 : 60_000) });
+      const r = await fetch(url, { headers, signal: AbortSignal.timeout(slow ? 300_000 : 60_000) });
       // A city's scan has no file where there is only sea, or past its border.
       if (own && r.status === 404) return null;
       if (!r.ok) throw new Error(`The laser scan server answered ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
-    } catch (e) { if (tries > 3) throw e; await new Promise((r) => setTimeout(r, 1000 * (tries + 1))); }
+    } catch (e) { if (tries > (slow ? 7 : 3)) throw e; await new Promise((r) => setTimeout(r, 1000 * (tries + 1))); }
   }
+}
+
+/** The server for plain files is slow for each request, so one is read in several pieces at once. */
+const PIECE = 8_000_000;
+async function whole({ url, size }) {
+  const file = new Uint8Array(size);
+  await Promise.all(Array.from({ length: Math.ceil(size / PIECE) }, async (_, i) => {
+    const from = i * PIECE, to = Math.min(size, from + PIECE), bytes = await get(url, { slow: true, headers: { range: `bytes=${from}-${to - 1}` } });
+    if (bytes.length !== to - from) throw new Error("The laser scan server sent the wrong part of a file");
+    file.set(bytes, from);
+  }));
+  return file;
 }
 
 /** Where a point is, in meters east and north of the center. */
 const webMercator = (x, y) => [((x / EARTH) * (180 / Math.PI) - lon0) * kx, (Math.atan(Math.sinh(y / EARTH)) * (180 / Math.PI) - lat0) * METERS];
 
-function read(file, placed) {
+function read(file, placed, up = 1) {
   const at = L._malloc(file.length), zip = new L.LASZip();
   L.HEAPU8.set(file, at);
   zip.open(at, file.length);
@@ -40,7 +53,7 @@ function read(file, placed) {
     if (!newer && flags & 128) continue;
     const kind = KIND[newer ? flags : flags & 31];
     if (!kind) continue;
-    const x = v[0] * scale[0] + offset[0], y = v[1] * scale[1] + offset[1], z = v[2] * scale[2] + offset[2];
+    const x = v[0] * scale[0] + offset[0], y = v[1] * scale[1] + offset[1], z = (v[2] * scale[2] + offset[2]) * up;
     const [e, u] = placed(x, y);
     const c = Math.floor(e + half), r = Math.floor(half - u);
     if (c < 0 || r < 0 || c >= n || r >= n || z < -400 || z > 3000) continue;
@@ -50,5 +63,10 @@ function read(file, placed) {
 }
 
 parentPort.on("message", async (key) => {
-  try { const file = await bytesOf(key); if (file) read(file, own ? own.placer(key, [lat0, lon0]) : webMercator); parentPort.postMessage({ done: key }); } catch (e) { parentPort.postMessage({ failed: `${key}: ${e.message}` }); }
+  const plain = typeof key === "object";
+  try {
+    const file = plain ? await whole(key) : await get(own ? own.url(key) : `${root}ept-data/${key}.laz`, { slow: Boolean(own) });
+    if (file) read(file, plain ? placer(key) : own ? own.placer(key, [lat0, lon0]) : webMercator, plain ? key.up : 1);
+    parentPort.postMessage({ done: key });
+  } catch (e) { parentPort.postMessage({ failed: `${plain ? key.url : key}: ${e.message}` }); }
 });

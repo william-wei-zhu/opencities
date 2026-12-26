@@ -1,0 +1,13 @@
+{
+  "id": "w24616919",
+  "name": "Petco Park",
+  "by": "austinm911",
+  "facts": {
+    "height": {
+      "value": 61,
+      "source": "https://ballparks.com/baseball/national/sdobpk.htm",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The height of its two light towers, given as 200 feet. The 2014 USGS laser scan reads about 64 m. The map draws the stands as a simple bowl."
+}

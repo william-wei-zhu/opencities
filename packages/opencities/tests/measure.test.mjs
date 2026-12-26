@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { area } from "../src/builder/geo.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
-import { cells, fromScan, liftDecks, towersOf } from "../src/builder/measure.mjs";
+import { cells, fromScan, isRoof, liftDecks, towersOf } from "../src/builder/measure.mjs";
 import { EMPTY, withHigh } from "../src/builder/scan.mjs";
 import { color } from "../src/builder/sections.mjs";
 
@@ -23,6 +23,11 @@ test("a tower on a wide base is found in the scan", () => {
   const towers = towersOf(ring, points.filter((p) => p[2] >= read.line));
   assert.equal(towers.length, 1);
   assert.ok(Math.abs(Math.abs(area(towers[0])) - 400) < 60);
+});
+
+test("a tree over a roof isn't a tower", () => {
+  assert.ok(isRoof(points.map((p) => [...p, true])));
+  assert.ok(!isRoof(points.map((p, i) => [...p, i % 5 === 0])));
 });
 
 test("a building the scan barely saw keeps its old height", () => {

@@ -1,0 +1,23 @@
+{
+  "id": "w1324402372",
+  "name": "Treehouse",
+  "by": "austinm911",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1324402372",
+    "https://buildsd.org/projects/treehouse"
+  ],
+  "notes": "Half built when the 2024 USGS laser scan was made. The height is estimated from its 8 floors, and the colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [32.7323149, -117.1638328],
+        [32.7323149, -117.1634911],
+        [32.7317805, -117.1634858],
+        [32.731776, -117.1638328]
+      ],
+      "top": 26,
+      "wall": "#cfc8bb",
+      "windows": "separate"
+    }
+  ]
+}

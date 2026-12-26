@@ -1,0 +1,47 @@
+{
+  "id": "w1177432908",
+  "name": "The Torrey",
+  "by": "austinm911",
+  "facts": {
+    "height": {
+      "value": 136,
+      "source": "https://megatalls.com/buildings/san-diego/the-torrey",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1177432908",
+    "https://www.usgs.gov/3d-elevation-program"
+  ],
+  "notes": "Finished in 2026. The 2024 USGS laser scan shows it half built, with a crane above it: the base at 28 m and the tower's outline at 77 m. The tower keeps that outline up to its published 136 m. The colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [32.71871, -117.165509],
+        [32.7187145, -117.1648684],
+        [32.7178926, -117.1648578],
+        [32.7178881, -117.1651781],
+        [32.7181261, -117.1651887],
+        [32.7181261, -117.1653489],
+        [32.7183687, -117.1655037]
+      ],
+      "top": 28,
+      "wall": "#c4c0b8",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [32.7178746, -117.1652955],
+        [32.7178746, -117.1648471],
+        [32.7184854, -117.1648471],
+        [32.7184854, -117.1652101],
+        [32.71818, -117.1652101],
+        [32.71818, -117.1652955]
+      ],
+      "base": 28,
+      "top": 136,
+      "wall": "#a9b6bc",
+      "windows": "glass"
+    }
+  ]
+}

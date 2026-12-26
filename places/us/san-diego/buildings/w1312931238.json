@@ -1,0 +1,23 @@
+{
+  "id": "w1312931238",
+  "name": "Flora + Fauna",
+  "by": "austinm911",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1312931238",
+    "https://buildsd.org/projects/flora-fauna"
+  ],
+  "notes": "Finished in 2026, after the 2024 USGS laser scan, which shows an empty lot. The height is estimated from its 6 floors, and the colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [32.7287711, -117.1610622],
+        [32.7287756, -117.1607525],
+        [32.7283534, -117.1607419],
+        [32.7283534, -117.1610622]
+      ],
+      "top": 20,
+      "wall": "#cfc8bb",
+      "windows": "separate"
+    }
+  ]
+}

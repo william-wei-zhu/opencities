@@ -1,0 +1,185 @@
+{
+  "id": "us/san-diego",
+  "name": "San Diego",
+  "region": "California",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "圣迭戈",
+      "region": "加利福尼亚州"
+    },
+    "es": {
+      "name": "San Diego",
+      "region": "California"
+    },
+    "fr": {
+      "name": "San Diego",
+      "region": "Californie"
+    },
+    "ja": {
+      "name": "サンディエゴ",
+      "region": "カリフォルニア州"
+    },
+    "de": {
+      "name": "San Diego",
+      "region": "Kalifornien"
+    },
+    "pt": {
+      "name": "São Diego",
+      "region": "Califórnia"
+    },
+    "it": {
+      "name": "San Diego",
+      "region": "California"
+    },
+    "ko": {
+      "name": "샌디에이고",
+      "region": "캘리포니아"
+    },
+    "hi": {
+      "name": "सैन डिएगो",
+      "region": "कैलिफ़ोर्निया"
+    },
+    "pl": {
+      "name": "San Diego",
+      "region": "Kalifornia"
+    },
+    "ru": {
+      "name": "Сан-Диего",
+      "region": "Калифорния"
+    },
+    "he": {
+      "name": "סן דייגו",
+      "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "San Diego",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "سان دييغو",
+      "region": "كاليفورنيا"
+    },
+    "id": {
+      "name": "San Diego",
+      "region": "California"
+    },
+    "tr": {
+      "name": "San Diego",
+      "region": "Kaliforniya"
+    },
+    "vi": {
+      "name": "San Diego",
+      "region": "Ca Li"
+    },
+    "ne": {
+      "name": "San Diego",
+      "region": "क्यालिफोर्निया"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.715,
+    -117.163
+  ],
+  "reach": 6000,
+  "population": 1386932,
+  "populationSource": "https://www.openstreetmap.org/relation/253832",
+  "qualifies": "San Diego has about 1,386,932 people.",
+  "osm": "relation/253832",
+  "wikidata": "Q16552",
+  "style": "san-diego",
+  "maintainers": [
+    "austinm911"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "photoSpots": {
+    "near": [
+      32.7225,
+      -117.16
+    ],
+    "mid": [
+      32.702,
+      -117.168
+    ]
+  },
+  "most": 44200,
+  "counts": {
+    "mapped": 58917,
+    "drawn": 44200,
+    "recorded": 136,
+    "floors": 1167,
+    "guessed": 42897,
+    "sections": 2479,
+    "bridges": 1421,
+    "trees": 67177,
+    "mappedTrees": 7177,
+    "canopy": 77736,
+    "measured": 42649,
+    "notMeasured": 1555
+  },
+  "relief": 117,
+  "built": "2026-12-26",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      32.714,
+      -117.1725
+    ],
+    "facing": 78,
+    "distance": 1250,
+    "rise": 0.2
+  },
+  "walk": {
+    "at": [
+      32.71245,
+      -117.17395
+    ],
+    "facing": 320
+  },
+  "landmarks": [
+    {"id":"w25965018","name":"USS Midway Museum","names":{"zh":"中途岛号航空母舰","es":"USS Midway","fr":"USS Midway","ja":"ミッドウェイ","de":"USS Midway","pt":"USS Midway","it":"USS Midway","ko":"USS 미드웨이","pl":"USS Midway","ru":"USS Midway","he":"מידוויי","fi":"USS Midway","ar":"يو إس إس ميدواي","id":"USS Midway","vi":"USS Midway"}},
+    {"id":"r1785615","name":"Hotel del Coronado","wikidata":"Q1631096","names":{"zh":"科罗纳多酒店","es":"Hotel del Coronado","fr":"Hotel del Coronado","de":"Hotel del Coronado","pt":"Hotel del Coronado","it":"Hotel del Coronado","pl":"Hotel del Coronado","ru":"Дель Коронадо","he":"מלון קורונדו","tr":"Hotel Del Coronado"}},
+    {"id":"w31240096","name":"California Tower"},
+    {"id":"w24616919","name":"Petco Park","wikidata":"Q1194586","shape":[{"ends":[[32.70835,-117.15695],[32.70615,-117.15695]],"width":190,"low":4,"high":42}],"names":{"zh":"沛可公园球场","es":"Petco Park","fr":"PETCO Park","ja":"ペトコ・パーク","de":"PETCO Park","pt":"PETCO Park","it":"Petco Park","ko":"펫코 파크","hi":"पेटको पार्क","pl":"Petco Park","ru":"Петко-парк","he":"פטקו פארק","ar":"ملعب بيتكو بارك","tr":"Petco Park"}},
+    {"id":"w1538967145","name":"San Diego–Coronado Bridge","wikidata":"Q2062395","names":{"zh":"圣迭戈－科罗纳多大桥","es":"Puente del Coronado","fr":"San Diego-Coronado Bridge","de":"San Diego Coronado Bay Bridge","it":"San Diego-Coronado Bridge","he":"גשר סן דייגו-קורונדו","fi":"San Diego–Coronado Bridge","ar":"جسر كورونادو"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenCities, original shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/san-diego.mjs",
+      "used": "Shape of the San Diego–Coronado Bridge's piers"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2024 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2024 laser scan where possible, otherwise from OpenStreetMap or estimated"
+}

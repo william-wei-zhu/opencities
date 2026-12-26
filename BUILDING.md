@@ -90,6 +90,12 @@ What we have learned so far about building cities, towns and national parks, and
 - **Sections need members of type `way`.** `buildScene` reads only those, so sections from a city's own data vanish without an error when the type is missing. Test them through `buildScene`, not only by themselves.
 - **Give a sectioned landmark real materials.** Sections have only colors. `site/scripts/art/rome.mjs` turns the same sections into a `.glb`, names the surface of each color, and `npm run landmark` then draws stone joints, brick, lead and weathering. Round arches and panels, which sections can't make, are added as loose pieces. Look for a photo of the back too: the museum behind Rome's Altare della Patria is brown brick, not white marble.
 - **Ruins aren't houses.** Remains without a recorded height were as tall as the houses around them, with apartment windows. `isRuin` keeps them low and bare.
+- **The newest scan may not be in the usual store.** The store of US scans that `measure` reads can be years behind, and then new towers come out as the low buildings that stood there before. So `builder/usgs.mjs` asks the [3DEP index](https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer/24) for a newer scan of any US place, and reads its plain files. Each file says which grid and unit it uses. That can be several gigabytes and take half an hour. A newer scan that misses half the map, or is over 25 GB there, is passed over, and `measure` says so.
+- **Count what is drawn on the far shore.** Past the limit, the builder first leaves out buildings across the water from the center, so a whole district there can come out nearly empty. With `--near` or `--mid`, the builder fills the map around those spots, the opening view and every building with its own file instead. Compare each district with the map, not only the total.
+- **A tree can pass for a tower.** Where a scan doesn't mark plants, a tall tree over a low roof can become a tower on it. `isRoof` in `measure` asks that a tower's points lie level with those beside them, as a roof's do and leaves don't. A whole small roof under a tree can still read too high.
+- **Look for towers drawn twice.** The map can draw a building's base and its towers as separate outlines. `measure` leaves out any part of an outline where the map already has a building in sections, so the towers' roofs don't count for the base too.
+- **A new scan still catches buildings half built.** Compare the floors on the map with the measured height. A tower under construction comes out too low, sometimes with a crane above it, and a newer building is an empty lot. An empty lot can also mean the building was torn down, so check each one by hand. A scan can leave out a military base too, which then keeps estimated heights.
+- **Check what a published height is measured from.** If a city's older towers are all listed taller than the scan's roofs by about the height of their streets above the sea, the list counts from the sea. Keep the scan's heights.
 
 ## Shapes
 
@@ -144,6 +150,9 @@ What we have learned so far about building cities, towns and national parks, and
 - **A `shape` can't be used high above the sea yet.** Its heights count from the map's zero, which is the sea in Denver, and `npm run check` allows at most 900 m. Denver's streets are about 1,600 m up, so Coors Field, an open stadium with no building to click, couldn't be on its tour.
 - **A landmark someone is sent to must be in view.** Cities with tall skylines look well above the ground, so the Statue of Liberty and the Copacabana Palace ended up below the screen. `show` in `engine/view.ts` now looks at the landmark itself, and turns to the nearest side where the buildings around it leave it in view.
 - **A button that appears under a finger gets that finger's tap.** On a phone held sideways, one tap visited a landmark and also pressed "Next". That button now waits 0.4 seconds before it listens.
+- **Some landmarks ask for approval of commercial use of their building.** Keep such a landmark to a few plain blocks, and don't make it the subject of the share pictures.
+- **Bridges have no posts in the water.** The builder draws them only on land. A script in `site/scripts/art/` can add the piers where the laser scan hit them: look for returns beside the road and well below it.
+- **The middle of a curved bridge can be open water.** The tour counts a stop within 150 m of its shape, and flies to the shape's middle. On a strong bend that middle can be farther than that from the road, and the tour never finishes. Give the landmark's id only to a part whose middle is on the bridge.
 
 ## Ground, photos and trees
 
@@ -187,6 +196,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **A small landmark can do without a close-up version.** Each one takes 5 MB of a phone's 45 MB for its shadow alone. Eight around one square pushed each other out, and the park's paths vanished. Leave `near` out for simple shapes, such as a cross or a tent.
 - **Check the mapped trees in a park.** A big city can have more mapped trees than the 40,000 the builder keeps, and a park in the middle can lose most of its own.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
+- **Move the sharper photos to the landmarks.** With `--near` and `--mid`, the two sharper photos can cover landmarks away from the center. After such a change, empty the browser's cache before you look, or old photos show up in the new spots, such as water on a park.
 
 ## Overpasses and interchanges
 
