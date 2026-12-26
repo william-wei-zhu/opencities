@@ -79,7 +79,7 @@ async function create(query) {
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
   const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy });
+  const map = await readMap(center, reach, place.kind, { copenhagen: id === "dk/copenhagen", trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy });
   // Buildings checked again after the map's construction tags were last updated.
   if (old?.completed?.length) includeCompleted(map, old.completed.map((c) => c.id));
   // Towers the map draws before they are finished, listed by hand in place.json.

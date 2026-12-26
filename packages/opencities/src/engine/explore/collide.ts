@@ -1,6 +1,6 @@
 import { nearPit, type Pit, pushIn } from "../pit.ts";
 import { tunnelAt, WALL_HALF, type Tunnel } from "../tunnel.ts";
-import type { Deck, Ground } from "../hills.ts";
+import type { Deck, DeckPaths, Ground } from "../hills.ts";
 import type { Solid } from "../pick.ts";
 
 const CELL = 32;
@@ -19,7 +19,7 @@ const inside = (s: Solid, x: number, z: number) => {
 };
 
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
-export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = []) {
+export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = [], paths?: DeckPaths) {
   const sunken = nearPit(pits);
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
@@ -32,8 +32,8 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
   };
   setSolids(solids, roof);
   // Anything thinner than 2 meters is a cable.
-  for (const [width, ...l] of decks) if (width >= 2) for (let i = 0; i + 5 < l.length; i += 3) {
-    const p = { ax: l[i] / 2, az: -l[i + 1] / 2, ay: l[i + 2] / 2, bx: l[i + 3] / 2, bz: -l[i + 4] / 2, by: l[i + 5] / 2, half: width / 2 + 0.8,
+  for (const [index, [width, ...l]] of decks.entries()) if (width >= 2) for (let i = 0; i + 5 < l.length; i += 3) {
+    const p = { ax: l[i] / 2, az: -l[i + 1] / 2, ay: l[i + 2] / 2, bx: l[i + 3] / 2, bz: -l[i + 4] / 2, by: l[i + 5] / 2, half: width / 2 + (paths?.[index] ? 0 : 0.8),
       prevX: i ? l[i - 3] - l[i] : 0, prevZ: i ? l[i + 1] - l[i - 2] : 0,
       nextX: i + 8 < l.length ? l[i + 6] - l[i + 3] : 0, nextZ: i + 8 < l.length ? l[i + 4] - l[i + 7] : 0 };
     put(roads, p, Math.min(p.ax, p.bx) - p.half, Math.min(p.az, p.bz) - p.half, Math.max(p.ax, p.bx) + p.half, Math.max(p.az, p.bz) + p.half);

@@ -65,7 +65,14 @@ export async function addStreet(folder, say, { extract } = {}) {
       // A mall can touch the edge of the map while its middle lies outside.
       .filter((s) => Math.abs(s.at[0] - lat) <= dLat && Math.abs(s.at[1] - lon) <= dLon), drawn = new Set([...scene.buildings.map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9])]);
     const { raised, buried } = liftedFrom(await ask(['["building"]["layer"]', '["building"]["min_height"]', '["building"]["building:min_level"]', '["building"="bridge"]', '["building"]["bridge"]', '["building"]["location"="underground"]'], "tags"));
-    const about = { source: "OpenStreetMap contributors", license: "ODbL", read: today, timeZone: timeZoneAt(lat, lon), raised: Object.fromEntries(Object.entries(raised).filter(([id]) => drawn.has(id))), buried: buried.filter((id) => drawn.has(id)) };
+    let paths;
+    if (place.id === "dk/copenhagen") {
+      const { project } = await import("./geo.mjs"), { streetPaths } = await import("./copenhagen-streets.mjs");
+      const filters = ['way["highway"~"^(cycleway|pedestrian)$"]', 'way["highway"="path"]["bicycle"="designated"]', ...["cycleway", "cycleway:left", "cycleway:right", "cycleway:both"].map((k) => `way["highway"]["${k}"]`)];
+      const ways = extract ? readExtract(extract, [filters], edges.map(Number))[0] : await overpass(`[out:json][timeout:180];(${filters.map((f) => f + box + ";").join("")});out body geom;`, { maxAge: RECENT });
+      paths = streetPaths(ways, project(place.center), scene.reach * 2);
+    }
+    const about = { paths, source: "OpenStreetMap contributors", license: "ODbL", read: today, timeZone: timeZoneAt(lat, lon), raised: Object.fromEntries(Object.entries(raised).filter(([id]) => drawn.has(id))), buried: buried.filter((id) => drawn.has(id)) };
     writeFileSync(join(folder, "street.json"), `${JSON.stringify(about).slice(0, -1)},"shops":[\n${shops.map((s) => JSON.stringify(s)).join(",\n")}\n]}\n`);
     const up = Object.keys(about.raised).length;
     say(`Street level: ${shops.length} shops and restaurants, ${shops.filter((s) => s.hours).length} with opening hours, and ${up === 1 ? "1 building that stands" : `${up} buildings that stand`} above the street.`);
