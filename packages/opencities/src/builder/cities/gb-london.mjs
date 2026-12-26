@@ -1,3 +1,4 @@
+import { shapeOf } from "../../engine/tree-shapes.mjs";
 import { getBytes } from "../net.mjs";
 
 const LIST = "https://data.london.gov.uk/download/2r45m/e62a6a1f-390d-4193-ae32-3aabd9846f36/Borough_tree_list_2025Nov.csv";
@@ -15,7 +16,7 @@ export function metersIn(note) {
 export default {
   box: [51.28, -0.52, 51.7, 0.34], mostTrees: 150000,
   trees: {
-    source: { name: "Greater London Authority and GiGL, London Public Realm Trees, November 2025", license: "Open Government Licence v3.0", url: "https://data.london.gov.uk/dataset/london-public-realm-trees-2r45m", used: "Positions and heights of trees on streets and in parks" },
+    source: { name: "Greater London Authority and GiGL, London Public Realm Trees, November 2025", license: "Open Government Licence v3.0", url: "https://data.london.gov.uk/dataset/london-public-realm-trees-2r45m", used: "Positions, heights and species of trees on streets and in parks" },
     /** `guess` marks a tree without a height of its own, which gets the middle one of its genus here. */
     async read([s, w, n, e]) {
       const [head, ...lines] = (await getBytes(LIST, { timeout: 900_000 })).toString("utf8").replace(/^\uFEFF/, "").split(/\r?\n/), at = Object.fromEntries(head.split(",").map((k, i) => [k, i])), out = [], known = new Map();
@@ -24,7 +25,7 @@ export default {
         if (!(lat > s && lat < n && lon > w && lon < e)) continue;
         const m = metersIn(c[at.height_m]), genus = c[at.taxon_genus];
         if (m) (known.get(genus) ?? known.set(genus, []).get(genus)).push(m);
-        out.push({ lat, lon, tall: m, genus, species: c[at.taxon_species] });
+        out.push({ lat, lon, tall: m, genus, shape: shapeOf([c[at.taxon_species], genus].find((name) => name && name !== "NA")) });
       }
       const usual = new Map([...known].filter(([, l]) => l.length >= 20).map(([g, l]) => [g, l.sort((a, b) => a - b)[l.length >> 1]]));
       return out.map((t) => ({ ...t, tall: Math.min(35, Math.max(3, t.tall ?? usual.get(t.genus) ?? 8)), ...(!t.tall && { guess: true }) }));

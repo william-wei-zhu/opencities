@@ -9,6 +9,7 @@ import { cornersOf, coverOf } from "../../../packages/opencities/src/builder/mod
 import { getBytes, overpass, RECENT } from "../../../packages/opencities/src/builder/net.mjs";
 import { filesIn } from "../../../packages/opencities/src/builder/poland.mjs";
 import { halfOf } from "../../../packages/opencities/src/builder/scene.mjs";
+import { shapeFrom, SHAPES, withShape } from "../../../packages/opencities/src/engine/tree-shapes.mjs";
 
 const folder = new URL("../../../places/gb/london/", import.meta.url).pathname, json = (f) => JSON.parse(readFileSync(folder + f, "utf8"));
 const place = json("place.json"), scene = json("scene.json"), p = project(place.center), h = halfOf(place.reach) * 2;
@@ -47,14 +48,14 @@ const spread = (trees = []) => {
   trees.forEach(put);
   return { put, inside([x0, y0, x1, y1], test) { for (let i = x0 >> 4; i <= x1 >> 4; i++) for (let j = y0 >> 4; j <= y1 >> 4; j++) for (const q of squares.get(key(i, j)) ?? []) if (test(q)) return true; return false; }, near([x, y], m) { return this.inside([x - m * 2, y - m * 2, x + m * 2, y + m * 2], (q) => Math.hypot(q[0] - x, q[1] - y) < m * 2); } };
 };
-/** Rows of east, north and height, tallest first, so that of two trees at one spot the taller stays. */
+/** Rows of east, north, height and shape, tallest first, so that of two trees at one spot the taller stays. */
 const rowsOf = (trees) => {
   const kept = spread();
-  return trees.filter((t) => onMap(t.at)).map(({ at, tall, guess }) => { const seen = guess ? plantAt(at) : 0; return [...at, Math.round(Math.min(35, Math.max(3, seen > SEEN ? seen * LEAFLESS : tall)) * 10)]; })
+  return trees.filter((t) => onMap(t.at)).map(({ at, tall, guess, shape }) => { const seen = guess ? plantAt(at) : 0; return [...at, Math.round(Math.min(35, Math.max(3, seen > SEEN ? seen * LEAFLESS : tall)) * 10), shape]; })
     .sort((q, r) => r[2] - q[2] || q[0] - r[0] || q[1] - r[1]).filter((q) => !kept.near(q, 2) && (kept.put(q), true));
 };
 const councils = rowsOf((await london.trees.read(box)).map((t) => ({ ...t, at: p.to(t) }))), listed = spread(councils);
-const mapped = (await overpass(`[out:json][timeout:180][maxsize:1000000000];node["natural"="tree"](${box.map((n) => n.toFixed(5)).join(",")});out body;`, { maxAge: RECENT })).map((e) => ({ at: p.to(e), tall: parseFloat(e.tags.height) || 6 + 5 * roll(...p.to(e)), guess: !(parseFloat(e.tags.height) > 0) }));
+const mapped = (await overpass(`[out:json][timeout:180][maxsize:1000000000];node["natural"="tree"](${box.map((n) => n.toFixed(5)).join(",")});out body;`, { maxAge: RECENT })).map((e) => ({ at: p.to(e), tall: parseFloat(e.tags.height) || 6 + 5 * roll(...p.to(e)), guess: !(parseFloat(e.tags.height) > 0), shape: shapeFrom(e.tags) }));
 // The two often hold the same tree a few meters apart.
 const others = rowsOf(mapped).filter((q) => !listed.near(q, 5)), all = [...councils, ...others];
 
@@ -74,7 +75,7 @@ const off = ({ ax, ay, dx, dy }, [x, y]) => { const t = Math.max(0, Math.min(1, 
 for (const s of streets) where.inside(s.square, (q) => {
   const [d, ox, oy] = off(s, q);
   if (d >= s.w) return;
-  if (s.w - d > 5 || moved.has(q)) wrong.add(q); else moved.set(q, [Math.round(q[0] + ox * (s.w - d + 1)), Math.round(q[1] + oy * (s.w - d + 1)), q[2]]);
+  if (s.w - d > 5 || moved.has(q)) wrong.add(q); else moved.set(q, [Math.round(q[0] + ox * (s.w - d + 1)), Math.round(q[1] + oy * (s.w - d + 1)), q[2], q[3]]);
 });
 // A moved tree may have landed in a building or on the next street.
 const landed = new Map([...moved].filter(([q]) => !wrong.has(q)).map(([q, m]) => [m, q])), again = spread([...landed.keys()]);
@@ -89,8 +90,9 @@ const real = good.map((q) => [(-Math.log(1 - roll(q[0], q[1])) * (1 + (Math.hypo
 const file = `${folder}trees.bin`, bytes = readFileSync(file), old = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)), full = spread(good), typical = [];
 for (let i = (place.counts.listedTrees ?? Math.min(40000, place.counts.mappedTrees)) * 3; i < old.length; i += 3) typical.push([old[i], old[i + 1], old[i + 2]]);
 const kept = typical.filter((q) => plantAt(q) > SEEN && !full.near(q, 6) && !underModel(q));
-writeFileSync(file, Buffer.from(Int16Array.from([...real, ...kept].flat()).buffer));
+writeFileSync(file, Buffer.from(Int16Array.from([...real.map(([x, y, tall, shape]) => [x, y, withShape(tall, shape)]), ...kept].flat()).buffer));
 
 const text = readFileSync(`${folder}place.json`, "utf8").replace(/"trees": \d+/, `"trees": ${real.length + kept.length}`).replace(/"mappedTrees": \d+(,\s*"listedTrees": \d+)?/, `"mappedTrees": ${mapped.length},\n    "listedTrees": ${real.length}`);
 writeFileSync(`${folder}place.json`, text);
 console.log(`Trees: ${councils.length} on the councils' lists and ${others.length} more on OpenStreetMap. ${all.length - good.length} left out in buildings and on streets, ${[...moved.keys()].filter((q) => !wrong.has(q)).length} moved to the curb. ${real.length} drawn, with ${kept.length} of ${typical.length} typical ones, ${real.length + kept.length} in all`);
+console.log(`Shapes: ${SHAPES.map((name, i) => `${real.filter((q) => q[3] === i).length} ${name}`).join(", ")}`);
