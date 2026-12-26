@@ -1,6 +1,6 @@
 {
-  "id": "th/khao-yai-national-park",
-  "name": "Khao Yai National Park",
+  "id": "th/khao-yai",
+  "name": "Khao Yai",
   "region": "Nakhon Ratchasima Province",
   "country": "Thailand",
   "names": {
@@ -25,7 +25,7 @@
   "reach": 11000,
   "population": null,
   "populationSource": null,
-  "qualifies": "Khao Yai National Park is a protected national or major park.",
+  "qualifies": "Khao Yai is a protected national or major park.",
   "osm": "relation/2971358",
   "wikidata": "Q386420",
   "style": "fiordland",
@@ -66,9 +66,9 @@
       14.2905,
       101.3873
     ],
-    "facing": 150,
+    "facing": 190,
     "distance": 420,
-    "rise": 0.16,
+    "rise": 0.36,
     "lookUp": 20
   },
   "walk": {
@@ -97,6 +97,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
     },
     {
       "name": "OpenStreetMap contributors",

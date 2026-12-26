@@ -3,7 +3,7 @@
 // Run with: node site/scripts/art/khao-yai.mjs GITHUB_USERNAME
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const by = process.argv[2], out = new URL("../../../places/th/khao-yai-national-park/buildings/", import.meta.url), TODAY = "2026-12-26";
+const by = process.argv[2], out = new URL("../../../places/th/khao-yai/buildings/", import.meta.url), TODAY = "2026-12-26";
 if (!by) throw new Error("Give your GitHub username.");
 const { cos, sin, PI } = Math, KY = 111320, osm = (id) => `https://www.openstreetmap.org/way/${id}`, photo = (name) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(name.replaceAll(" ", "_"))}`;
 
