@@ -33,9 +33,21 @@ export function repeated(uv) {
 export async function sheetOf(pictures) {
   if (!pictures.length) return { sheet: null, spots: [] };
   let x = 0, y = 0, row = 0;
-  const wide = Math.max(pictures.length > 1 ? 2048 : 1, ...pictures.map((p) => p.w));
-  for (const p of [...pictures].sort((a, b) => b.h - a.h)) { if (x + p.w > wide) { x = 0; y += row; row = 0; } Object.assign(p, { x, y }); x += p.w; row = Math.max(row, p.h); }
-  const high = y + row, sheet = await sharp({ create: { width: wide, height: high, channels: 4, background: "#0000" } }).composite(pictures.map((p) => ({ input: p.data, left: p.x, top: p.y }))).png().toBuffer();
+  // A distant pixel can straddle a repeat. Carry the pattern past its
+  // edges so filtering never mixes water with stone or empty space.
+  const tiles = await Promise.all(pictures.map(async p => {
+    const pad = pictures.length > 1 && p.repeat ? Math.ceil(Math.max(p.w, p.h) / 8) : 0;
+    const input = pad ? await sharp(p.data).extend({ top: pad, right: pad, bottom: pad, left: pad, extendWith: "repeat" }).png().toBuffer() : p.data;
+    return { p, pad, input, w: p.w + 2 * pad, h: p.h + 2 * pad };
+  }));
+  const wide = Math.max(pictures.length > 1 ? 2048 : 1, ...tiles.map((t) => t.w));
+  for (const { p, pad, w, h } of tiles.sort((a, b) => b.h - a.h)) {
+    if (x + w > wide) { x = 0; y += row; row = 0; }
+    Object.assign(p, { x: x + pad, y: y + pad });
+    x += w;
+    row = Math.max(row, h);
+  }
+  const high = y + row, sheet = await sharp({ create: { width: wide, height: high, channels: 4, background: "#0000" } }).composite(tiles.map(({ p, input, pad }) => ({ input, left: p.x - pad, top: p.y - pad }))).png().toBuffer();
   return { sheet, spots: pictures.map((p) => [(p.x + 0.5) / wide, (p.y + 0.5) / high, (p.w - 1) / wide, (p.h - 1) / high]) };
 }
 
