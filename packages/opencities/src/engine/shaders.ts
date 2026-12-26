@@ -290,6 +290,10 @@ export const flatFragment = /* glsl */ `
   ${fog}
   ${water}
   ${photo}
+  #ifdef LEVEL
+  ${sunlight}
+  uniform float uStorm;
+  #endif
   uniform vec3 uColor; uniform float uWater; uniform float uLamp; uniform float uTime;
   varying vec3 vPos; varying float vDist;
   void main() {
@@ -311,7 +315,12 @@ export const flatFragment = /* glsl */ `
     }
     #endif
     if (uWater < 0.5) {
-      c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8) * uGround;
+      c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
+      #ifdef LEVEL
+      // The same shade as on the slopes beside it.
+      c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))));
+      #endif
+      c *= uGround;
       c += uLamp * uNight * vec3(0.30, 0.17, 0.07);
     } else {
       // Broad, faint variation, so open ground doesn't look like one sheet of paper.
@@ -365,6 +374,10 @@ export const terrainFragment = /* glsl */ `
   }
   #endif
   void main() {
+    #ifdef LEVEL
+    // The flat layers show here, which are sharper than this picture.
+    if (vPos.y < 0.03) discard;
+    #endif
     #ifdef TUNNELS
     for (int i = 0; i < TUNNELS; i++) {
       vec4 a = uEntry[i], b = uExit[i];
@@ -659,11 +672,39 @@ export const streetFragment = /* glsl */ `
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
   // 1 between a and b, with edges one pixel soft.
   float within(float x, float a, float b) { float w = max(fwidth(x), 0.001); return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
+  float stroke(vec2 p, vec2 a, vec2 b) {
+    vec2 d = b - a;
+    return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
+  }
+  // White bicycle stencil with the wheels along the path.
+  float bicycle(vec2 p) {
+    vec2 a = vec2(-0.49, 0.17), b = vec2(0.49, 0.17), c = vec2(-0.13, 0.17);
+    vec2 d = vec2(-0.33, -0.21), e = vec2(0.26, -0.21);
+    float r = abs(length(vec2(abs(p.x), p.y) - b) - 0.27);
+    r = min(r, min(stroke(p,a,c), stroke(p,a,d)));
+    r = min(r, min(stroke(p,c,e), stroke(p,d,e)));
+    r = min(r, min(stroke(p,c,vec2(-0.4,-0.35)), stroke(p,b,vec2(0.21,-0.36))));
+    r = min(r, min(stroke(p,vec2(-0.5,-0.35),vec2(-0.3,-0.35)), stroke(p,vec2(0.21,-0.36),vec2(0.42,-0.36))));
+    float aa = max(fwidth(p.x), fwidth(p.y));
+    return 1.0 - smoothstep(0.032 - aa, 0.032 + aa, r);
+  }
   void main() {
     float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
     float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
     vec3 c;
-    if (uWalk > 0.5) {
+    if (uWalk > 2.5) {
+      bool crossing = uWalk > 3.5;
+      c = (crossing ? vec3(0.18, 0.45, 0.63) : vec3(0.31, 0.326, 0.335)) * (1.0 + 0.14 * grain);
+      float rim = within(half_ - off, 0.06, 0.16);
+      if (crossing) rim *= within(fract(along / 1.6), 0.0, 0.6);
+      float mark = bicycle(vec2(mod(along + 24.0, 29.0) - 0.5, across)) * close;
+      c = mix(c, vec3(0.90, 0.89, 0.84), max(rim, mark));
+    } else if (uWalk > 1.5) {
+      vec2 block = vPos.xz / vec2(0.65, 0.36);
+      block.x += 0.5 * mod(floor(block.y), 2.0);
+      float grout = max(within(fract(block.x), 0.0, 0.025), within(fract(block.y), 0.0, 0.045));
+      c = vec3(0.64, 0.612, 0.567) * (1.0 + 0.10 * grain + close * (0.13 * (hash(floor(block)) - 0.5) - 0.24 * grout));
+    } else if (uWalk > 0.5) {
       c = vec3(0.60, 0.59, 0.57) * (1.0 + 0.10 * grain);
       // Slabs, and a lighter curb along the road.
       vec2 slab = vec2(off - half_, along) / 1.8;

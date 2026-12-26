@@ -123,12 +123,18 @@ const linesOf = (b, role) => (b.geometry ? (role === "outer" ? [b.geometry] : []
 /** Gives every building the roof that the city measured, as `official`, or just its height when the roof is flat. Also draws towers and spires that the map has no sections for. */
 export async function pragueRoofs(buildings, box, { center, drawn = [], say = () => {} } = {}) {
   say("Reading roofs from Prague's height model...");
-  const { half } = around(box), { to, from } = project(center), { up, n } = await heights("relativni_vysky_budov", center, half, 1);
+  const { half } = around(box), { up, n } = await heights("relativni_vysky_budov", center, half, 1);
   const photo = new Uint8Array(n * n * 3);
   await inPieces(center, half, 1, PRAGUE_PHOTO.at, async (b, top, left, size) => {
     const data = await sharp(b).removeAlpha().raw().toBuffer();
     for (let r = 0; r < Math.min(size, n - top); r++) { const row = r * size * 3; photo.set(data.subarray(row, row + Math.min(size, n - left) * 3), ((top + r) * n + left) * 3); }
   });
+  return fitRoofs(buildings, { up, n, half, photo }, { center, drawn, say });
+}
+
+/** The same from any city's grids of 1 m squares, row by row from the northwest: how high each roof stands in decimeters, and the color of the photo. */
+export function fitRoofs(buildings, { up, n, half, photo }, { center, drawn = [], say = () => {} }) {
+  const { to, from } = project(center);
   // The sunny half of a roof has its real color. Skylights and sheds don't make a clay roof gray.
   const paint = (spots) => { const seen = spots.map(([c, r]) => { const k = (r * n + c) * 3; return [photo[k], photo[k + 1], photo[k + 2]]; }).sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]), clay = seen.filter(([r, g, b]) => r > g * 1.12 && r > b * 1.18), sunny = clay.length > seen.length * 0.4 ? clay.slice(clay.length >> 1) : seen.slice(seen.length >> 1); return paintOf([0, 1, 2].map((k) => sunny.reduce((s, q) => s + q[k], 0) / sunny.length)); };
   // Buildings that the map already draws in sections keep those.

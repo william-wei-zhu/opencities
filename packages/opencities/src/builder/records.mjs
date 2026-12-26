@@ -1,6 +1,7 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addRoofs, bavariaHouses } from "./bavaria.mjs";
+import { COPENHAGEN, copenhagenGround, copenhagenRoofs, DHM, DHM_GROUND } from "./copenhagen.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -115,6 +116,8 @@ export const CITIES = [
     source: { ...IPR, used: "Bare ground, heights, shapes and colors of roofs, and towers that the map has no sections for" },
     trees: { source: { ...IPR, used: "Positions of trees. Their heights are typical, not recorded" }, read: pragueTrees },
   },
+  // Copenhagen. The national height model has nearly every roof and the bare ground. Rebuilding needs a free key, and builder/copenhagen.mjs says how to get one.
+  { box: COPENHAGEN, hilly: true, level: true, whole: true, ground: copenhagenGround, groundSource: { ...DHM_GROUND, used: "Bare ground" }, roofs: copenhagenRoofs, source: { ...DHM, used: "Heights, shapes and colors of roofs" } },
   // Rome inside its ring road. The heights stop at the gutter, so `roof` puts a typical one on top, and the panel never shows the total.
   {
     box: [41.81, 12.36, 41.99, 12.65], outlines: (box, say) => lazioVolumes([374], box, say), sections: tiers, doubt: newer, wrong: tooTall, roof: roofOver, ground: (box, say) => lazioGround([374], box, say),
@@ -159,6 +162,8 @@ export async function cityGround(center, box, say, ways) { return (await cityAt(
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
 /** Whether that ground covers the whole map, so the world's heights are used only beyond it. */
 export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
+/** Whether a city's low ground is one even level, which is then drawn as sharply as a flat map. */
+export const isLevel = (center) => Boolean(cityAt(center)?.level);
 /** Whether a coastal plain should stay flat so streets stay sharp instead of blurring across a wide terrain grid. */
 export const isFlat = (center) => Boolean(cityAt(center)?.flat);
 /** Whether tall buildings must be taken out of the world's ground heights here. A number is how tall they must be, in meters, for a city with ordinary houses on a real slope. */

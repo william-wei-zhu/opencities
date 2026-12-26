@@ -2,11 +2,12 @@ import * as THREE from "three";
 import type { Solid } from "../pick.ts";
 import type { World } from "./collide.ts";
 import { nowIn, openNow, readHours, type State, type Week } from "./hours.ts";
+import type { Paths } from "./streets.ts";
 import type { Roads } from "./roads.ts";
 
 export type Shop = { id: string; name: string; kind: string; at: [lat: number, lon: number]; address?: string; website?: string; hours?: string; level?: string; checked?: string };
 /** `street.json`, which the builder writes for every place. */
-export type ShopFile = { timeZone: string; shops: Shop[] };
+export type ShopFile = { paths?: Paths; timeZone: string; shops: Shop[] };
 /** What someone reads after choosing a sign. */
 export type ShopCard = Shop & { week: Week | null; now: State | null; /** The day there now, Monday first. */ day: number };
 type Sign = { shop: Shop; wall: Solid; x: number; y: number; z: number; /** Points away from the wall. */ nx: number; nz: number; wide: number };

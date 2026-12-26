@@ -19,7 +19,7 @@ export function weightOf(data, center, look, stream = false) {
   const ground = groundOf(data.hills), known = () => 0, { base, spots, rows } = cut(data, center, look.tiles, known, stream);
   let bytes = 0;
   const add = (g) => { compact(g); for (const a of [g.index, ...Object.values(g.attributes)]) bytes += a.array.byteLength; };
-  const roads = decksOf(base.decks ?? [], look.road, base.deckColors, { ground, banks: base.banks ?? (base.posts && []), posts: base.posts });
+  const roads = decksOf(base.decks ?? [], look.road, base.deckColors, { ground, banks: base.banks ?? (base.posts && []), posts: base.posts, paths: base.deckPaths });
   for (const { key, d = [], o = [] } of spots) {
     const { b, p, t, m = [] } = rows.get(key);
     if (b.length) add(buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...row]) => row) }, ground, known, look.glass, b.map(([n]) => n), stream));
