@@ -23,7 +23,8 @@ const inside = (s: Solid, x: number, z: number) => {
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
 export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = [], footbridges?: number[], rivers?: ReturnType<typeof channelsOf>) {
   const ground: Ground = rivers ? (x, z) => rivers.height(x, z) ?? street(x, z) : street;
-  const landing: Ground = rivers ? (x, z) => rivers.covered(x, z) ? street(x, z) : ground(x, z) : street;
+  const topOf: Ground = rivers?.piers.length ? (x, z) => rivers.top(x, z, street(x, z)) : street;
+  const landing: Ground = rivers ? (x, z) => rivers.covered(x, z) ? topOf(x, z) : ground(x, z) : street;
   const sunken = nearPit(pits);
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
@@ -51,7 +52,7 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
     // Someone already below that deck stays on the water.
     let up = -Infinity;
     if (rivers?.covered(x, z) && rivers.at(x, z)) {
-      const top = street(x, z);
+      const top = topOf(x, z);
       if (top <= y + STEP) up = top;
     }
     for (const r of at(roads, x, z)) {
@@ -81,7 +82,7 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
       if (rivers?.nearby(o.x, o.z)) {
         for (let t = 0.2; t < room + 0.4; t += 0.25) {
           const x = o.x + t * d.x, y = o.y + t * d.y, z = o.z + t * d.z;
-          const top = street(x, z);
+          const top = topOf(x, z);
           if (y > top) continue;
           if (ground(x, z) > y || (rivers.covered(x, z) && y > top - SLAB_DEPTH)) {
             room = Math.max(0.05, t - 0.4);
@@ -160,7 +161,7 @@ export function worldOf(solids: Solid[], street: Ground, decks: Deck[], roof: (s
         }
         if (!moved) break;
       }
-      if (rivers?.nearby(p.x, p.z) && street(p.x, p.z) > p.y + STEP) {
+      if (rivers?.nearby(p.x, p.z) && topOf(p.x, p.z) > p.y + STEP) {
         if (!rivers.at(p.x, p.z) && rivers.at(lastX, lastZ)) {
           p.x = lastX; p.z = lastZ; touched = true;
         }

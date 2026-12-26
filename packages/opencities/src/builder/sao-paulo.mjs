@@ -153,13 +153,36 @@ export function saoPauloChannels(center, half, ways) {
   const at = [-23.5615, -46.66], { to } = project(center);
   const [x, y] = project(at).to({ lat: center[0], lon: center[1] });
   const out = new Map();
+  let approach, platform;
   for (const e of ways) {
-    if (e.type !== "way" || e.tags?.water !== "river" || !channels[e.id] || !e.geometry?.every(Boolean)) continue;
+    if (e.type !== "way") continue;
+    if (e.tags?.man_made === "pier" && e.geometry?.every(Boolean)) {
+      if (e.id === 1232030299) approach = e.geometry.map(to);
+      if (e.id === 1232030300) platform = e.geometry.map(to);
+    }
+    if (e.tags?.water !== "river" || !channels[e.id] || !e.geometry?.every(Boolean)) continue;
     const ring = clip(e.geometry.map(to), 2 * half);
     if (!ring) continue;
     const [h, east, south, wall] = channels[e.id];
     const level = Math.round((h + (x * east - y * south) / 2000) * 1000) / 1000;
     out.set(e.id, { level, east, south, ...(wall && { wall }), edge: ring.flat() });
+  }
+  // Mirante Estaiada. The shore hinge and pontoon share a node
+  // with their respective paths. Estimate 58 cm above the water
+  // from the rail and planter heights in figure 12.
+  // https://repositorio.ufscar.br/server/api/core/bitstreams/0f37142b-c454-4b12-9264-02a09503226d/content#page=73
+  const upper = out.get(4735146);
+  if (upper && approach?.length === 2 && platform?.length >= 4 && platform.every(([u, v]) => Math.max(Math.abs(u), Math.abs(v)) <= 2 * half)) {
+    const touches = ([x, y]) => platform.some(([i, j]) => x === i && y === j);
+    if (!touches(approach[1])) approach.reverse();
+    if (!touches(approach[1]) || touches(approach[0])) return out;
+    const [[x, y], [a, b]] = approach, dx = a - x, dy = b - y, size = 2 * Math.hypot(dx, dy);
+    const [left, low, right, high] = boxOf(platform.map(([u, v]) => [
+      (dx * (u - a) + dy * (v - b)) / size, (dx * (v - b) - dy * (u - a)) / size,
+    ]));
+    if (right - left > 6 && high - low > 6 && Math.abs(left) < 0.5) {
+      upper.landing = [x, y, a, b, Math.round(10 * right) / 10, Math.round(10 * (high - low)) / 10, 0.58];
+    }
   }
   return out;
 }

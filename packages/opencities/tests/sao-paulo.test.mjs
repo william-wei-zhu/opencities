@@ -311,3 +311,19 @@ test("river heights follow the same datum when the São Paulo map moves", () => 
   assert.ok(Math.abs(b.level - a.level - a.south / 2) < 0.001);
   assert.equal(channelsOf([-22.94, -43.2], 600, [way]), undefined);
 });
+
+test("the floating lookout requires the platform, its ramp and the upper canal", () => {
+  const center = [-23.5615, -46.66], { from } = project(center);
+  const pier = (id, path) => ({ id, geometry: path.map(from), tags: { man_made: "pier" }, type: "way" });
+  const upper = { ...pier(4735146, [[0, -80], [0, 80], [90, 80], [90, -80], [0, -80]]), tags: { water: "river" } };
+  const ramp = pier(1232030299, [[0, 0], [20, 0]]);
+  const pad = pier(1232030300, [[20, 0], [20, 9], [36, 9], [36, -9], [20, -9], [20, 0]]);
+  const at = (...ways) => channelsOf(center, 60, ways).get(upper.id)?.landing;
+  assert.deepEqual(at(ramp, upper, pad), [0, 0, 20, 0, 8, 9, 0.58]);
+  const backward = pier(1232030299, [[20, 0], [0, 0]]);
+  assert.deepEqual(at(pad, backward, upper), at(ramp, upper, pad));
+  assert.equal(at(pier(1232030299, [[1, 1], [1, 1]]), upper, pad), undefined);
+  assert.equal(at(upper, pad), undefined);
+  assert.equal(at(ramp, upper), undefined);
+  assert.equal(at(ramp, pad), undefined);
+});

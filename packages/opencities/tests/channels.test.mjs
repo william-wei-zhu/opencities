@@ -164,3 +164,54 @@ test("rails guard a channel and bridge, leaving the roadway and a viaduct approa
   rails.dispose();
   assert.equal(scene.children.length, 0);
 });
+
+test("a floating deck sits above the water with an unbroken ramp, guard and clear walkway", () => {
+  const ground = () => 10, half = 160, across = 33;
+  const channel = { ...river(-17, -70, 40, 67), wall: false, south: 0, landing: [-34, 0, -14, 0, 8, 9, 0.58] };
+  const crossings = [box(-20, -1, -6, 1), box(-7, -4.5, 1, 4.5)];
+  const grid = terrainGrid({ half, across, channels: [channel], crossings }, new Float32Array(across ** 2).fill(10));
+  const bounds = { x0: 0, z0: 0, x1: 32, z1: 32 };
+  const rivers = grid.rivers, city = worldOf([], ground, [], undefined, [], [], [], rivers);
+  const scene = new Scene(), rails = railings(scene, ground, { defines: {}, uniforms: {} }, rivers);
+  for (const patch of [grid.exact(bounds), grid.coarse(bounds, ground)]) {
+    const { aChannel: k, position: p } = patch.attributes;
+    let area = 0;
+    for (let j = 0; j < patch.index.count; j += 3) {
+      if (k.getX(patch.index.getX(j)) !== 8) continue;
+      const [a, b, c] = [0, 1, 2].map((i) => new Vector3().fromBufferAttribute(p, patch.index.getX(j + i)));
+      for (const corner of [a, b, c]) close(corner.y, 4.58 + 5.42 * Math.max(0, -7 - corner.x) / 10);
+      area += Math.abs(b.sub(a).cross(c.sub(a)).y) / 2;
+    }
+    close(area, 2 * 10 + 8 * 9);
+    rails.follow(0, 0);
+    const [frame, shade] = scene.children;
+    assert.ok(shade.visible);
+    assert.equal(shade.geometry, frame.geometry);
+    const lamp = frame.geometry.attributes.aPaint;
+    assert.ok(lamp.array.some((v, i) => i % 4 === 3 && v === 255), "light strips under the charging panels");
+    const clip = shade.material.uniforms.uPlatform.value;
+    assert.ok(Math.abs(new Vector3(-3, 0, 1).applyMatrix3(clip).x) < 1e-4);
+    assert.ok(new Vector3(1.1, 0, 1).applyMatrix3(clip).x > 1, "no shadow over the edge");
+    const bump = (x, z) => rails.push({ x, y: city.landing(x, z), z }, 0.35, 1.8);
+    assert.ok(bump(-13, 0.85), "the ramp rail");
+    assert.ok(bump(0.8, -1.2), "the far rail");
+    assert.ok(bump(-3, 0.8), "the seat");
+    assert.ok(bump(0.15, 3.6), "the pots");
+    for (let x = -18, y = 10; x < -5; x += 0.05) {
+      const next = city.floor(x, y, 0);
+      assert.ok(Math.abs(next - y) < 0.03, "no sudden change at the hinge");
+      assert.ok(!bump(x, 0), "no crossbar blocking the ramp");
+      close(next, city.landing(x, 0));
+      y = next;
+    }
+    for (const z of [-2, 2]) for (let x = -6; x < 0; x += 0.1) {
+      assert.ok(!bump(x, z), "a way around the seat");
+      close(city.landing(x, z), 4.58);
+    }
+    close(city.landing(2, 0), 4);
+    rails.follow(1000, 0);
+    assert.ok(!shade.visible);
+    patch.dispose();
+  }
+  rails.dispose();
+});

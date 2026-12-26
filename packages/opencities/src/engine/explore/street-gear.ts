@@ -6,9 +6,10 @@ export type Point = [number, number, number];
 export type Stop = { x: number; z: number; dx: number; dz: number; r: number; top: number; low: number; dip: number; lean?: [number, number] };
 
 const vertexShader = /* glsl */ `
-  attribute vec3 aPaint;
+  attribute vec4 aPaint;
   attribute float aFloor;
   uniform vec3 uSun;
+  uniform float uNight;
   varying vec3 vPos; varying vec3 vColor; varying vec2 vCell; varying float vDist;
   void main() {
     vPos = position;
@@ -16,7 +17,7 @@ const vertexShader = /* glsl */ `
       vPos.xz -= (vPos.y - aFloor) * uSun.xz / max(uSun.y, 0.3);
       vPos.y = aFloor + 0.05;
     #endif
-    vColor = aPaint;
+    vColor = aPaint.rgb * (1.0 + 3.3 * aPaint.a * uNight);
     vCell = uv;
     vec4 mv = modelViewMatrix * vec4(vPos, 1.0);
     vDist = -mv.z;
@@ -28,6 +29,9 @@ const fragmentShader = /* glsl */ `
   ${fog}
   ${sunlight}
   uniform float uStorm;
+  #ifdef PLATFORM
+    uniform mat3 uPlatform;
+  #endif
   varying vec3 vPos; varying vec3 vColor; varying vec2 vCell; varying float vDist;
   #ifdef PAVING
     uniform vec3 uPaving;
@@ -51,6 +55,9 @@ const fragmentShader = /* glsl */ `
     #endif
     if (fade <= 0.003) discard;
     #ifdef SHADOW
+      #ifdef PLATFORM
+        if (any(greaterThan(abs((uPlatform * vec3(vPos.xz, 1.0)).xy), vec2(1.0)))) discard;
+      #endif
       float lit = uDark * (1.0 - 0.82 * uStorm);
       #if defined(HILLS) && defined(PHOTO)
         lit *= reached(vPos, vec3(0.0, 1.0, 0.0));
@@ -70,19 +77,19 @@ const fragmentShader = /* glsl */ `
 export function batch() {
   let base = 0;
   const floor: number[] = [], position: number[] = [], color: number[] = [], uv: number[] = [], index: number[] = [];
-  function quad(a: Point, b: Point, c: Point, d: Point, paint: number, cols = 0, rows = 0) {
+  function quad(a: Point, b: Point, c: Point, d: Point, paint: number, cols = 0, rows = 0, lamp = 0) {
     const i = position.length / 3;
     position.push(...a, ...b, ...c, ...d);
     floor.push(base, base, base, base);
     uv.push(0, 0, cols, 0, cols, rows, 0, rows);
-    for (let n = 0; n < 4; n++) color.push(paint >> 16, (paint >> 8) & 255, paint & 255);
+    for (let n = 0; n < 4; n++) color.push(paint >> 16, (paint >> 8) & 255, paint & 255, 255 * lamp);
     index.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   return {
     quad, level(y: number) { base = y; },
     geometry: () => new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3))
       .setAttribute("aFloor", new THREE.Float32BufferAttribute(floor, 1))
-      .setAttribute("aPaint", new THREE.Uint8BufferAttribute(color, 3, true)).setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)).setIndex(index),
+      .setAttribute("aPaint", new THREE.Uint8BufferAttribute(color, 4, true)).setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)).setIndex(index),
   };
 }
 

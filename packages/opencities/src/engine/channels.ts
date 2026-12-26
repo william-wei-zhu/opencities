@@ -2,10 +2,11 @@ import * as THREE from "three";
 
 /** Water level at the city's center, and change in meters per km east
  * and south. The banks are in half meters east and north like the map. */
-export type Channel = { level: number; east: number; south: number; wall?: boolean; edge: number[] };
+export type Channel = { level: number; east: number; south: number; wall?: boolean; edge: number[]; landing?: Landing };
+type Landing = [shoreX: number, shoreN: number, dockX: number, dockN: number, depth: number, width: number, freeboard: number];
 export const SLAB_DEPTH = 1.1;
 /** A top edge, with the direction facing into open water. */
-export type Rim = { x: number; z: number; u: number; v: number; nx: number; nz: number; bridge: boolean };
+export type Rim = { x: number; z: number; u: number; v: number; nx: number; nz: number; bridge: boolean; pier?: Pier };
 type Line = { x: number; z: number; u: number; v: number; x0: number; z0: number; x1: number; z1: number; channel?: Channel; bank?: Edge };
 const level = (q: Channel, x: number, z: number) => q.level + (x * q.east + z * q.south) / 1000;
 const SIZE = 128, row = (v: number) => Math.floor(v / SIZE);
@@ -20,6 +21,30 @@ const portion = (l: Line, x: number, z: number) => {
   const dx = l.u - l.x, dz = l.v - l.z;
   return Math.max(0, Math.min(1, ((x - l.x) * dx + (z - l.z) * dz) / (dx * dx + dz * dz)));
 };
+
+// The ramp meets street level on the bank. Its other end and the
+// timber platform float a fixed distance above the river. Positions
+// are in half meters east/north, dimensions in meters.
+function pierOf(q: Channel, [a, b, u, v, depth, width, freeboard]: Landing) {
+  const x = u / 2, z = -v / 2, length = Math.hypot(u - a, b - v) / 2;
+  const c = (u - a) / (2 * length), s = (b - v) / (2 * length);
+  const y = level(q, x, z) + freeboard;
+  const along = (i: number, j: number) => (i - x) * c + (j - z) * s;
+  const across = (i: number, j: number) => (j - z) * c - (i - x) * s;
+  return {
+    x, y, z, c, s, depth, width, along, across,
+    // Only classify already clipped surfaces. Leave room for the
+    // rounded end of the access path where it overlaps the bank.
+    includes(i: number, j: number) {
+      const t = along(i, j);
+      return t > -length - 2 && t < depth + 1 && Math.abs(across(i, j)) < width / 2 + 1;
+    },
+    top(i: number, j: number, street: number) {
+      return y + (street - y) * Math.max(0, Math.min(1, -along(i, j) / length));
+    },
+  };
+}
+export type Pier = ReturnType<typeof pierOf>;
 
 // Direction of the long axis of a river, weighted by length along
 // its banks. Adapted from riverBankAxis in sampa.world. Distances to
@@ -158,6 +183,9 @@ export function channelsOf(channels: Channel[], reach: number, crossings: number
     return wet;
   };
   banksOf(rings, at);
+  const piers = channels.flatMap((q) => q.landing ? [pierOf(q, q.landing)] : []);
+  const pier = (x: number, z: number) => piers.find((p) => p.includes(x, z));
+  const top = (x: number, z: number, street: number) => pier(x, z)?.top(x, z, street) ?? street;
   const covered = (x: number, z: number) => {
     for (const ring of spans.get(row(z)) ?? []) {
       let inside = false;
@@ -200,7 +228,7 @@ export function channelsOf(channels: Channel[], reach: number, crossings: number
     const river = at(x, z);
     return river ? above(x, z, level(river, x, z)) : null;
   };
-  return { at, nearby, covered, reaches, height, distances, contact, edges, street };
+  return { at, nearby, covered, reaches, height, distances, contact, edges, street, piers, pier, top };
 }
 
 type Corner = [x: number, y: number, z: number, ...attributes: number[]];
@@ -256,7 +284,7 @@ export function trimStreets({ position: pos, road, index }: { position: number[]
     const j = i / 3 * 4;
     return [pos[i], pos[i + 1], pos[i + 2], road[j], road[j + 1], road[j + 2], road[j + 3]];
   };
-  const open = (x: number, z: number) => rivers.at(x, z) && !rivers.covered(x, z);
+  const open = (x: number, z: number) => rivers.at(x, z) && (!rivers.covered(x, z) || rivers.pier(x, z));
   let count = 0;
   const end = index.length;
   for (let i = 0; i < end; i += 3) {
@@ -352,13 +380,16 @@ export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
   // Keep the drivable part at its original pitch, including at the
   // joins. The floodable space below is separate from the deck.
   const slab = (ring: Corner[]) => {
-    const depth = SLAB_DEPTH;
+    const pier = channels.pier(ring[0][0], ring[0][2]);
+    const depth = pier ? 0.74 : SLAB_DEPTH;
+    if (pier) ring = ring.map(([x, y, z]): Corner => [x, pier.top(x, z, y), z, 0, 1, 0]);
     for (const underside of [false, true]) {
       const firstHere = first + p.length / 3;
       for (const [x, y, z, nx, ny, nz] of ring) {
         p.push(x, underside ? y - depth : y, z);
         if (underside) n.push(0, -1, 0); else n.push(nx, ny, nz);
-        kind.push(underside ? 6 : 4, 0, 0);
+        if (pier && !underside) kind.push(8, Math.round(pier.along(x, z) * 100), Math.round(pier.across(x, z) * 100));
+        else kind.push(underside ? 6 : 4, 0, 0);
       }
       for (let i = 2; i < ring.length; i++) order.push(firstHere, firstHere + i - 1, firstHere + i);
     }
@@ -370,12 +401,13 @@ export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
       const u = (a[0] + b[0]) / 2 + nx * 0.001, v = (a[2] + b[2]) / 2 + nz * 0.001;
       const river = channels.at(u, v);
       if (!river || channels.covered(u, v)) continue;
-      if (river.wall) rims.push({ x: a[0], z: a[2], u: b[0], v: b[2], nx, nz, bridge: true });
+      if (river.wall || pier) rims.push({ x: a[0], z: a[2], u: b[0], v: b[2], nx, nz, bridge: true, pier });
       const start = first + p.length / 3;
       for (const [x, y, z] of [a, b]) {
         p.push(x, y - depth, z, x, y, z);
         n.push(nx, 0, nz, nx, 0, nz);
-        kind.push(5, 0, depth * 100, 5, depth * 100, 0);
+        const mark = pier ? 9 : 5;
+        kind.push(mark, 0, depth * 100, mark, depth * 100, 0);
       }
       order.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
     }

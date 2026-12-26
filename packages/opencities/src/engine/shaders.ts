@@ -530,6 +530,24 @@ export const terrainFragment = /* glsl */ `
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     #ifdef CHANNELS
+    if (vChannel.x > 7.5) {
+      // Timber slats turn through 90 degrees at the end of the
+      // gangway. Their joints fade before they become subpixel.
+      vec2 cm = vChannel.y < 0.0 ? vChannel.yz : vChannel.zy;
+      float gap = abs(fract(cm.x / 13.0 + 0.5) - 0.5) * 13.0;
+      float px = max(0.03, fwidth(cm.x));
+      float edge = (1.0 - smoothstep(0.05, 0.5 + 0.48 * px, gap)) / max(1.0, px);
+      float offset = fract(floor(cm.x / 13.0) * 0.618);
+      float stripe = sin(cm.x * 2.14 + sin(cm.y * 0.048 + offset * 6.28));
+      vec3 wood = vec3(0.59, 0.432, 0.326) + (offset - 0.5) * 0.13 + 0.022 * stripe / max(px, 1.0);
+      float trim = 1.0 - smoothstep(3.0, 3.0 + px, abs(vChannel.y));
+      c = mix(wood * (1.0 - 0.62 * edge), vec3(0.74, 0.75, 0.72), trim);
+      if (vChannel.x > 8.5) c = mix(vec3(0.20, 0.22, 0.24), vec3(0.46, 0.32, 0.24), 1.0 - smoothstep(11.0, 13.0, vChannel.z));
+      float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+      float glow = vChannel.x > 8.5 ? 0.0 : 0.27 * uNight * (1.0 - smoothstep(150.0, 780.0, length(vChannel.yz - vec2(390.0, 0.0))));
+      gl_FragColor = vec4(haze(c * (0.82 * uShade + 0.45 * uBeam * light + glow), vDist), 1.0);
+      return;
+    }
     if (vChannel.x > 4.5 && vChannel.x < 6.5) {
       float lip = 1.0 - smoothstep(7.0, 14.0, vChannel.z);
       vec3 stone = vec3(0.56, 0.55, 0.51) + grain * 0.07 + 0.14 * lip;

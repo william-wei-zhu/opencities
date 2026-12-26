@@ -1,6 +1,7 @@
-import type * as THREE from "three";
+import { Matrix3, type Scene } from "three";
 import type { Ground } from "../hills.ts";
 import type { Rim, Rivers } from "../channels.ts";
+import { furnish, pierRail } from "./pier.ts";
 import type { Skin } from "./streets.ts";
 import { batch, type Batch, gearMesh, type Point, pushFrom, rod, type Stop } from "./street-gear.ts";
 
@@ -35,8 +36,19 @@ function railing(rail: Rim, frame: Batch, ground: Ground, stops: Stop[], posts: 
 
 /** At street level keep people on the bridge, or on the bank beside
  * it. The channel remains open below the curb. */
-export function railings(scene: THREE.Scene, ground: Ground, skin: Skin, rivers: Rivers) {
+export function railings(scene: Scene, ground: Ground, skin: Skin, rivers: Rivers) {
   const mesh = gearMesh(scene, skin);
+  // Reuse the same frame for the shadows. Clip them to the flat
+  // part of the pontoon so a low sun can't cast one into midair.
+  const shadows = rivers.piers.map((pier) => {
+    const { c, s, x, z, width, depth } = pier;
+    const a = 1 / (depth / 2 - 0.28), b = 1 / (width / 2 - 0.28);
+    const clip = new Matrix3().set(c * a, s * a, -(c * x + s * z + depth / 2) * a,
+      -s * b, c * b, (s * x - c * z) * b, 0, 0, 1);
+    const shade = gearMesh(scene, { defines: { ...skin.defines, PLATFORM: 1 },
+      uniforms: { ...skin.uniforms, uPlatform: { value: clip } } }, "shadow");
+    return { pier, shade, near: false };
+  });
   const stops: Stop[] = [];
   let show = true;
   return {
@@ -44,8 +56,13 @@ export function railings(scene: THREE.Scene, ground: Ground, skin: Skin, rivers:
     follow(x: number, z: number) {
       const frame = batch(), posts = new Set<number>();
       stops.length = 0;
+      for (const item of shadows) {
+        item.near = Math.abs(item.pier.x - x) < 260 && Math.abs(item.pier.z - z) < 260;
+        if (item.near) furnish(item.pier, frame, stops);
+      }
       for (const list of rivers.edges) for (const r of list) {
         if (Math.min(r.x, r.u) > x + 270 || Math.max(r.x, r.u) < x - 270 || Math.min(r.z, r.v) > z + 270 || Math.max(r.z, r.v) < z - 270) continue;
+        if (r.pier) { pierRail(r.pier, r, frame, ground, stops); continue; }
         // A raised road starts at the same level. Stop short of its
         // approach, leaving enough clearance for the rail and soffit.
         const dx = r.u - r.x, dz = r.v - r.z, steps = Math.ceil(Math.hypot(dx, dz) / 0.75);
@@ -65,8 +82,19 @@ export function railings(scene: THREE.Scene, ground: Ground, skin: Skin, rivers:
       mesh.geometry.dispose();
       mesh.geometry = frame.geometry();
       mesh.visible = show && stops.length > 0;
+      for (const { shade, near } of shadows) {
+        shade.geometry = mesh.geometry;
+        shade.visible = show && near;
+      }
     },
-    visible(value: boolean) { show = value; mesh.visible = show && stops.length > 0; },
-    dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); },
+    visible(value: boolean) {
+      show = value;
+      mesh.visible = show && stops.length > 0;
+      for (const { shade, near } of shadows) shade.visible = show && near;
+    },
+    dispose() {
+      mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose();
+      for (const { shade } of shadows) { shade.removeFromParent(); shade.material.dispose(); }
+    },
   };
 }
