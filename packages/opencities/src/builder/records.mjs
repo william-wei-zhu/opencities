@@ -118,6 +118,13 @@ export const CITIES = [
     houses: (pieces, taken) => unmapped(pieces.filter(({ ring: [[x, y]] }) => ![[18.7743, 100.7713, 18.7749, 100.772], [18.7578, 100.7914, 18.7586, 100.7921], [18.7759, 100.7718, 18.7766, 100.7725], [18.7692, 100.7502, 18.7701, 100.7512], [18.7747, 100.7688, 18.7751, 100.7694]].some(([s, w, n, e]) => y > s && y < n && x > w && x < e)), taken),
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
+  // Lampang, on both banks of the Wang River. The map lacks most of its houses.
+  {
+    box: [18.24, 99.44, 18.36, 99.57], outlines: overturePieces,
+    // The great chedi, the twenty chedis and the old teak house are drawn by hand, so the outlines that computers found there are left out.
+    houses: (pieces, taken) => unmapped(pieces.filter(({ ring: [[x, y]] }) => ![[18.3009, 99.5087, 18.3018, 99.5098], [18.32165, 99.5146, 18.3221, 99.51495], [18.29401, 99.50791, 18.29415, 99.50821]].some(([s, w, n, e]) => y > s && y < n && x > w && x < e)), taken),
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
   { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
