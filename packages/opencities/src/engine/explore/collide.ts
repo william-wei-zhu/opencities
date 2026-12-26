@@ -82,7 +82,7 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
       for (let y = Infinity; ;) { const h = bridge(x, y, z); if (h === -Infinity) return all.reverse(); all.push(h); y = h - 3; }
     },
     /** Moves a round body out of any wall it is in, so it slides along instead of stopping. */
-    push(p: { x: number; y: number; z: number }, radius: number, tall: number) {
+    push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX = p.x, lastZ = p.z) {
       let touched = false;
       for (let round = 0; round < 3; round++) {
         let moved = false;
@@ -99,7 +99,16 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
           if (!isIn && near >= radius) continue;
           // Above this part of the roof there is no wall. From outside, look just past the edge.
           const past = isIn || near < 1e-6 ? 0 : -(near + 0.4) / near, high = roof(s, p.x + nx * past, p.z + nz * past);
-          if (high <= p.y + (p.y > ground(p.x, p.z) + 2 ? CLIMB : STEP)) continue;
+          const limit = p.y + (p.y > ground(p.x, p.z) + 2 ? CLIMB : STEP);
+          if (high <= limit) continue;
+          // The hull of a model can reach far beyond the wall just met,
+          // as on the lower stair of MASP. Keep the last clear step there.
+          // A person placed inside a building still needs to get out.
+          if (s.rough && isIn && near > radius && (p.x !== lastX || p.z !== lastZ) && roof(s, lastX, lastZ) <= limit) {
+            p.x = lastX; p.z = lastZ;
+            moved = touched = true;
+            continue;
+          }
           const k = near > 1e-6 ? (isIn ? -(near + radius) : radius - near) / near : 0;
           p.x += nx * k; p.z += nz * k;
           moved = touched = true;

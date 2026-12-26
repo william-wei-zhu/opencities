@@ -49,8 +49,16 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   if (cancelled()) { avatar.dispose(); return null; }
   const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
-  const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
+  const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
+    const a = things.push(p, radius, tall), b = walls.push(p, radius, tall, lastX, lastZ);
+    return a || b;
+  } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
+  const stride = (x: number, z: number) => {
+    const lastX = at.x, lastZ = at.z;
+    at.x += x; at.z += z;
+    world.push(at, RADIUS, TALL, lastX, lastZ);
+  };
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** `pack` is on from the first jump, or from when someone asks to hover, until they land or turn it off. `carry` is on while they have flying gear with them, on the ground too. */
   /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
@@ -214,7 +222,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     yaw = asks.facing; turn = yaw + Math.PI;
     const [dx, dz] = strideOf(asks, pack, dt), n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25));
     asks.step[0] = asks.step[1] = 0;
-    for (let i = 0; i < n; i++) { at.x += dx / n; at.z += dz / n; world.push(at, RADIUS, TALL); }
+    for (let i = 0; i < n; i++) stride(dx / n, dz / n);
     at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
     const floor = world.floor(at.x, at.y, at.z), was = pack, wasHigh = high;
     if (asks.lift > 0 && !pack) { pack = air = soaring = true; from = at.y; }
@@ -389,7 +397,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
           turn += off * Math.min(1, dt * 12);
           // Small steps, so nobody runs through a wall when the computer is slow.
           const n = Math.ceil((run * dt) / 0.25);
-          for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * run * dt) / n; at.z += (Math.cos(way) * run * dt) / n; world.push(at, RADIUS, TALL); }
+          for (let i = 0; i < n; i++) stride((Math.sin(way) * run * dt) / n, (Math.cos(way) * run * dt) / n);
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
         }
         const boost = driving && !hovering && !diving && held.has("fast") && ahead > 0;
@@ -404,7 +412,11 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
           const off = yaw + Math.PI - turn, n = Math.max(1, Math.ceil((Math.abs(pace) * dt) / 0.25));
           turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
           if (!diving) rising += (-sink - rising) * Math.min(1, dt * 5);
-          for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL); }
+          const dx = -(Math.sin(yaw) * pace * dt) / n, dz = -(Math.cos(yaw) * pace * dt) / n;
+          for (let i = 0; i < n; i++) {
+            if (driving) { at.x += dx; at.z += dz; drive.settle(at, turn); }
+            else stride(dx, dz);
+          }
           // The car keeps this speed when it stops hovering.
           if (driving) drive.set(pace, turn);
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));

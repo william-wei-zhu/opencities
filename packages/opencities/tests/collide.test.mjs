@@ -18,6 +18,24 @@ test("someone who starts inside a building is moved out", () => {
   world.push(at, 0.35, 1.8);
   assert.ok(at.x >= 10.3);
 });
+test("the wall at the top of an outside stair stops a walker without pushing them back to the street", () => {
+  const terrace = { ...box(0, 9, 15), rough: true };
+  const world = worldOf([terrace], () => 0, [], (_, x) => x > 0 ? 9 : Math.max(0, 4 + x * 0.4));
+  const at = { x: -12, y: 0, z: 1 };
+  for (let i = 0; i < 80; i++) {
+    const last = at.x;
+    at.x += 0.2;
+    world.push(at, 0.35, 1.8, last, at.z);
+    at.y = world.floor(at.x, at.y, at.z);
+    assert.ok(at.x >= last);
+  }
+  assert.ok(at.x <= 0 && at.x >= -0.201 && at.y >= 3.91);
+  assert.equal(at.z, 1);
+  // Starting deep in the building has no clear previous point.
+  const inside = { x: 6, y: 0, z: 0 };
+  world.push(inside, 0.35, 1.8);
+  assert.ok(inside.x > 15);
+});
 test("people walk under something high, and stand on a roof", () => {
   const under = worldOf([box(6, 30)], () => 0, []), at = { x: 0, y: 0, z: 0 };
   assert.equal(under.push(at, 0.35, 1.8), false);
