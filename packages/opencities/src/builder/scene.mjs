@@ -1,5 +1,6 @@
 // Turns open map data into one scene file: buildings with their permanent map IDs, streets, water, parks and trees.
 import { mergeHouses } from "./blocks.mjs";
+import { freeCrowns } from "./crowns.mjs";
 import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "./geo.mjs";
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
@@ -153,7 +154,7 @@ export function includeCompleted(map, ids) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], crowns = null, canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   // On a wide map people look from a few spots, given as [lat, lon], and not from the middle.
@@ -385,8 +386,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const counts = single ? { drawn: found.length + houses.length, recorded: recorded + told, guessed: found.length - recorded - floors + houses.length - told } : houses.length ? { joined: houses.length, blocks: blocks.length } : {};
   const taken = new Set(), spot = (x, y) => `${Math.round(x / 12)},${Math.round(y / 12)}`;
   const mark = (x, y, r) => { for (let i = -r; i <= r; i += 10) for (let j = -r; j <= r; j += 10) taken.add(spot(x + i, y + j)); };
-  for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }
-  for (const [w, ...l] of decks) if (w > 3) for (let i = 0; i + 5 < l.length; i += 3) { const d = Math.hypot(l[i + 3] - l[i], l[i + 4] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 3] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 4] - l[i + 1]) * s) / (d || 1), w + 4); }
+  if (!crowns) for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }
+  if (!crowns) for (const [w, ...l] of decks) if (w > 3) for (let i = 0; i + 5 < l.length; i += 3) { const d = Math.hypot(l[i + 3] - l[i], l[i + 4] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 3] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 4] - l[i + 1]) * s) / (d || 1), w + 4); }
   // Real trees near the center first, and never more than a phone can draw.
   const fromMap = mappedTrees.length;
   for (const t of planted) { const at = p.to(t); if (Math.max(...at.map(Math.abs)) <= h) mappedTrees.push([...at, t.tall]); }
@@ -408,11 +409,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     }
   };
   // Trees never grow through a building.
-  for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
-  if (canopy) {
+  if (!crowns) for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
+  if (canopy || crowns) {
     // Under every treetop in the photo, so lawns, ballfields and paths stay open.
-    const APART = 15, spots = new Map();
-    for (const r of [...woods, ...green]) {
+    const APART = 15, spots = crowns ? freeCrowns(crowns, { to: p.to, h, wetAt, buildings: [...found, ...blocks], roads, decks, trees }) : new Map();
+    if (!crowns) for (const r of [...woods, ...green]) {
       const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
         const n = i * 7919 + j, q = [Math.round((i + 0.15 + 0.7 * roll(n, 3)) * APART), Math.round((j + 0.15 + 0.7 * roll(n, 4)) * APART)];

@@ -1,6 +1,7 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addRoofs, bavariaHouses } from "./bavaria.mjs";
+import { SAO_PAULO_CROWNS } from "./crowns.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -122,7 +123,7 @@ export const CITIES = [
     trees: { source: { ...DBGT, used: "Positions of trees. Their heights are typical, not recorded" }, read: (box) => lazioTrees([374], box) },
   },
   // São Paulo. Remove the towers from the terrain while keeping the ridge along Avenida Paulista.
-  { box: [-23.61, -46.71, -23.50, -46.59], bare: 40 },
+  { box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
   // Nazaré, whose old town stands on a sea cliff 110 m high, so it needs bare rock although it has no mountains, and a height every 10 m, or the cliff becomes a slope. The laser scan covers all of mainland Portugal, and another town only needs a box of its own.
@@ -139,9 +140,10 @@ export const CITIES = [
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
-/** The city's own list of trees inside a box, or null if it doesn't publish one we know of. */
+/** An inventory takes precedence over the map. Estimated crowns only fill gaps in it. */
 export async function cityTrees(center, box) {
-  const trees = cityAt(center)?.trees;
+  const { trees, crowns } = cityAt(center) ?? {};
+  if (crowns) return { crowns: await crowns.read(box), source: crowns.source };
   return trees ? { list: await trees.read(box), source: trees.source } : null;
 }
 

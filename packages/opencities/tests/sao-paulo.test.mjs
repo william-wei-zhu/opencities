@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
+import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
+import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
+import { buildScene } from "../src/builder/scene.mjs";
 import { SAO_PAULO_PHOTO, sampleCity, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
 test("São Paulo reads the CBERS pass without changing Rio or the rest of Brazil", () => {
@@ -33,4 +36,47 @@ test("crossing a CBERS tile edge reads the four neighbors and keeps north up", a
   const b = await sharp(photo).raw().toBuffer(), g = (x, y) => b[(y * 16 + x) * 3 + 1];
   assert.ok(g(0, 0) < g(15, 0) && g(15, 0) < g(0, 15) && g(0, 15) < g(15, 15));
   assert.ok(g(0, 0) < g(7, 0) && g(7, 0) < g(8, 0) && g(8, 0) < g(15, 0));
+});
+
+test("a canopy peak needs a shoulder and excludes missing pixels and low shrubs", () => {
+  const grid = new Uint8Array(16 * 16).fill(3);
+  grid[3] = 255;
+  grid[7] = 18;
+  assert.deepEqual(peaksIn(grid, 16), []);
+  // The plateau straddles two cells. Keep one crown at its weighted pixel center.
+  for (let j = 8; j < 12; j++) grid.fill(16, 16 * j + 4, 16 * j + 12);
+  assert.deepEqual(peaksIn(grid, 16), [[6, 10, 16]]);
+  grid[9 * 16 + 8] = 41;
+  const [[x, y, height]] = peaksIn(grid, 16);
+  assert.ok(x > 8 && x < 10 && y > 9 && y < 10);
+  assert.equal(height, 30);
+});
+
+test("estimated trees keep clear of a building, a road, water and mapped trees", () => {
+  const center = [-23.55, -46.64], { from } = project(center);
+  const square = (x) => [[x - 30, -30], [x + 30, -30], [x + 30, 30], [x - 30, 30], [x - 30, -30]].map(from);
+  const map = {
+    buildings: [{ type: "way", id: 1, tags: { building: "yes" }, geometry: square(0) }],
+    parts: [],
+    ground: [
+      { type: "way", id: 2, tags: { highway: "primary" }, geometry: [[120, -100], [120, 100]].map(from) },
+      { type: "way", id: 3, tags: { natural: "water" }, geometry: square(240) },
+      { type: "node", id: 4, tags: { natural: "tree", height: "9" }, ...from([360, 0]) },
+    ],
+  };
+  const crowns = [0, 120, 240, 360, 480, 481, 5000].map((x, i) => ({ ...from([x, 0]), tall: 10 + i }));
+  const { trees, counts } = buildScene({ center, reach: 1000, kind: "city", map, crowns });
+  assert.equal(counts.canopy, 1);
+  assert.equal(counts.mappedTrees, 1);
+  assert.deepEqual(Array.from(new Int16Array(trees.buffer, trees.byteOffset, trees.length / 2)), [360, 0, 90, 481, 0, 150]);
+});
+
+test("a diagonal wall leaves room on the sidewalk, a raised road does not", () => {
+  const crowns = [[0, 0], [4, 0], [24, 0], [-26, 8], [-4, 24]].map(([x, y], i) => ({ x, y, tall: 12 - i }));
+  const spots = freeCrowns(crowns, {
+    h: 60, to: ({ x, y }) => [x, y], wetAt: () => false, trees: [],
+    buildings: [{ ring: [[-24, 10], [10, -24], [-24, -24]] }],
+    roads: [[6, -34, 24, 34, 24]], decks: [[10, 24, -40, 8, 24, 40, 10]],
+  });
+  assert.deepEqual([...spots.values()], [[0, 0, 12]]);
 });
