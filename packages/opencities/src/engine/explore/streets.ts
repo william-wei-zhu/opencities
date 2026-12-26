@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { pairs } from "../facades.ts";
+import { near } from "../neighborhood.ts";
 import type { Ground } from "../hills.ts";
 import { streetFragment, streetVertex } from "../shaders.ts";
 
@@ -20,27 +21,6 @@ function crossings(roads: Road[], green: number[][]) {
   const parks = green.map((g) => { const ring = pairs(g); return { ring, box: new THREE.Box2().setFromPoints(ring) }; });
   const inPark = (p: THREE.Vector2) => parks.some(({ ring, box }) => { if (!box.containsPoint(p)) return false; let is = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) is = !is; } return is; });
   return { roads, arms, key, inPark };
-}
-
-/** A close view needs just a few streets. Test the bounds of each line before
- * unpacking its corners. Long lines can cross the view with both ends outside. */
-function near<T extends number[]>(lines: T[], start: number, reach: number) {
-  const box = new Float32Array(lines.length * 4);
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    let w = Infinity, e = -Infinity, n = Infinity, s = -Infinity;
-    for (let j = start; j < line.length; j += 2) {
-      w = Math.min(w, line[j]); e = Math.max(e, line[j]);
-      n = Math.min(n, -line[j + 1]); s = Math.max(s, -line[j + 1]);
-    }
-    box[4 * i] = w; box[4 * i + 1] = n; box[4 * i + 2] = e; box[4 * i + 3] = s;
-  }
-  return (x: number, z: number) => {
-    const r = reach + 20, w = (x - r) * 2, e = (x + r) * 2, n = (z - r) * 2, s = (z + r) * 2;
-    const here: T[] = [];
-    for (let j = 0; j < box.length; j += 4) if (box[j] <= e && box[j + 1] <= s && box[j + 2] >= w && box[j + 3] >= n) here.push(lines[j / 4]);
-    return here;
-  };
 }
 
 function localStreets(roads: Road[], green: number[][], reach: number) {

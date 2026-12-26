@@ -6,6 +6,7 @@ import { compact, cornersOf, letGo } from "./corners.ts";
 import { CONTRIBUTED } from "./data.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
+import { closeGround } from "./neighborhood.ts";
 import type { Piece } from "./explore/roofs.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
 import { type Model, modelGeometry } from "./models.ts";
@@ -285,10 +286,11 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let hills: ReturnType<typeof buildHills> | null = null;
   // At a distance a narrow stroke is enough. Stripes wait for a close view.
   const paths = data.walks?.filter(([finish]) => finish !== 4).map(([, ...line]) => line);
+  const nearGround = data.hills && data.inland && paths?.length ? closeGround(data, paths, look, detail.small) : null;
   const paving = paths?.length ? { geometry: roadGeometry(paths), color: "#b6aa97", over: true } : null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
@@ -580,6 +582,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       sky.position.copy(eye);
       detail.follow(eye, target, distance, worn);
       hills?.follow?.(eye, target, distance);
+      nearGround?.follow(target.x, target.z, distance);
       const size = Math.max(1, distance / 430);
       for (const w of [rain.o, flakes.o]) {
         w.position.set(target.x, ground(target.x, target.z), target.z);
@@ -747,6 +750,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       hidden.clear();
       for (const paint of skins.values()) paint.dispose();
       detail.dispose();
+      nearGround?.dispose();
       hills?.dispose();
       past?.dispose();
       for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }

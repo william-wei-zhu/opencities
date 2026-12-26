@@ -356,6 +356,36 @@ export const terrainFragment = /* glsl */ `
   #endif
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef LOCAL_GROUND
+  uniform sampler2D uLocalMap;
+  uniform vec3 uLocalArea; uniform vec3 uLocalFocus;
+  uniform vec3 uSky; uniform vec3 uMid; uniform float uTime;
+
+  // From sampa.world's waterCell and waterSurfaceSlope. A single field
+  // bends the crests of three waves that travel in different directions.
+  vec2 waterCell(vec2 p) {
+    vec3 seed = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    seed += dot(seed, seed.yzx + 33.33);
+    return fract((seed.xx + seed.yz) * seed.zy) - 0.5;
+  }
+  vec2 wind(vec2 p) {
+    vec2 cell = floor(p), f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+    return mix(mix(waterCell(cell), waterCell(cell + vec2(1, 0)), f.x),
+               mix(waterCell(cell + vec2(0, 1)), waterCell(cell + vec2(1, 1)), f.x), f.y);
+  }
+  vec3 ripple(vec3 body, float pixel) {
+    vec2 p = vPos.xz + 5.4 * wind(vPos.xz / 9.5 + 0.19 * vec2(cos(uTime * 0.1), sin(uTime * 0.1)));
+    vec3 band = 1.0 - smoothstep(vec3(0.13), vec3(0.45), pixel / vec3(3.4, 1.37, 0.56));
+    vec3 waves = cos(vec3(dot(p, vec2(1.52, 1.06)), dot(p, vec2(-1.49, 4.33)), dot(p, vec2(9.76, -5.52))) - uTime * vec3(1.35, 2.41, 3.72)) * band;
+    vec2 slope = (vec2(0.019, 0.013) * waves.x + vec2(-0.008, 0.023) * waves.y + vec2(0.016, -0.009) * waves.z) * (1.0 + 0.5 * uStorm);
+    vec3 normal = normalize(vec3(slope.x, 1.0, slope.y)), eye = normalize(cameraPosition - vPos);
+    vec3 ray = reflect(-eye, normal);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 5.0);
+    vec3 sky = mix(mix(uHorizon, uMid, smoothstep(-0.08, 0.36, ray.y)), uSky, smoothstep(0.2, 1.0, ray.y));
+    vec3 glint = uGlare * pow(max(dot(ray, uDisc), 0.0), 135.0) * (1.0 - uStorm);
+    return mix(body * (1.0 + 0.51 * slope.y), mix(sky, uHorizon, 0.65 * uStorm), 0.39 * fresnel) + 0.24 * glint;
+  }
+  #endif
   #ifdef ROCK
   uniform vec3 uRock;
   #endif
@@ -399,6 +429,14 @@ export const terrainFragment = /* glsl */ `
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
     #endif
     if (plain.a < 0.5) discard;
+    #ifdef LOCAL_GROUND
+    float sharp = uLocalFocus.z * (1.0 - smoothstep(165.0, 245.0, distance(vPos.xz, uLocalFocus.xy)));
+    float pixel = length(fwidth(vPos.xz));
+    if (uLocalFocus.z > 0.0) {
+      vec2 uv = (vPos.xz - uLocalArea.xy) * uLocalArea.z + 0.5;
+      plain.rgb = mix(plain.rgb, texture2D(uLocalMap, uv).rgb, sharp);
+    }
+    #endif
     vec3 n = normalize(vNormal2), c = plain.rgb;
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -442,6 +480,9 @@ export const terrainFragment = /* glsl */ `
     #endif
     // Rivers and lakes are painted in one color, which tells them apart. A photo of one is often murky, so it keeps only some of it.
     float dry = smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor));
+    #ifdef LOCAL_GROUND
+    dry = mix(dry, smoothstep(0.01, 0.21, distance(plain.rgb, uWaterColor)), sharp);
+    #endif
     #ifdef CLIFFS
     // Water on a wall is a waterfall, which is drawn on its own.
     dry = max(dry, wall);
@@ -454,6 +495,9 @@ export const terrainFragment = /* glsl */ `
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));
     c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, n))) * uGround;
     c = mix(mirrored(c, vPos, vDist), c, dry);
+    #ifdef LOCAL_GROUND
+    if (sharp > 0.0 && dry < 1.0) c = mix(c, ripple(c, pixel), sharp * (1.0 - dry));
+    #endif
     #ifndef COUNTRY
     c += (1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor))) * uNight * vec3(0.30, 0.17, 0.07);
     #endif

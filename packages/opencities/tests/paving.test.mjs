@@ -5,11 +5,62 @@ import { smallMap } from "../src/engine/explore/map.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { streetsOf, streetView } from "../src/engine/explore/streets.ts";
+import { closeGround } from "../src/engine/neighborhood.ts";
+import { LIGHT } from "../src/engine/shaders.ts";
 import { pack, unpack } from "../src/engine/pack.ts";
 import { STYLES } from "../src/engine/styles.ts";
 
 const skin = { uniforms: {}, defines: {} }, ground = (x, z) => x * 0.01 + z * 0.03;
 const roads = [[9, -960, 0, 960, 0], [6, -130, 240, 0, 240], [6, 0, 320, 0, 240, 0, 50], [9, 2400, 0, 3200, 0]];
+
+test("the close ground draws only once a block, snaps to pixels, keeps islands dry and never changes the whole map", (t) => {
+  const before = globalThis.document, drawn = [], transforms = [];
+  const pen = {
+    resetTransform() {}, beginPath() {}, moveTo() {}, lineTo() {},
+    setTransform(...values) { transforms.push(values); },
+    fillRect() { drawn.push(this.fillStyle); }, fill() { drawn.push(this.fillStyle); }, stroke() { drawn.push(this.lineWidth); },
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  t.after(() => { if (before === undefined) delete globalThis.document; else globalThis.document = before; });
+  const look = STYLES["sao-paulo"], water = [[-260, 100, -260, -80, 340, -80], [3000, 80, 3020, 105, 3040, 90]];
+  const patch = closeGround({ water, green: [], islands: [[10, 20, 22, 20, 16, 26]], piers: [], roads, stadiums: [] }, [], look, true);
+  const { uLocalMap, uLocalFocus, uLocalArea } = patch.uniforms;
+  patch.follow(0, 0, 1600);
+  assert.equal(uLocalMap.value, null);
+  patch.follow(0, 0, 60);
+  const tex = uLocalMap.value;
+  assert.equal(tex.image.width, 768);
+  assert.equal(tex.flipY, false);
+  assert.deepEqual(drawn, [look.ground, LIGHT.water, look.green, 18, 12, 12]);
+  patch.follow(30, 0, 490);
+  assert.ok(uLocalFocus.value.z > 0 && uLocalFocus.value.z < 1);
+  assert.equal(transforms.length, 1);
+  patch.follow(124.64, -137.19, 90);
+  assert.equal(tex, uLocalMap.value);
+  assert.equal(transforms.length, 2);
+  const [sx, , , sy, dx, dy] = transforms[1];
+  assert.ok(sx > 0 && sy === -sx);
+  for (const n of [dx, dy]) assert.ok(Math.abs(Math.round(n) - n) < 1e-7);
+  assert.ok(Math.abs(uLocalArea.value.x - 124.64) < 0.5);
+  patch.follow(500, 900, 1400);
+  assert.equal(transforms.length, 2);
+  let drops = 0;
+  tex.addEventListener("dispose", () => drops++);
+  patch.dispose();
+  assert.equal(drops, 1);
+  assert.equal(uLocalMap.value, null);
+
+  // Without an extra canvas the regular ground must still show through.
+  let tries = 0;
+  globalThis.document = { createElement: () => ({ getContext() { tries++; return null; } }) };
+  const plain = closeGround({}, [], look, false);
+  plain.follow(50, 75, 65);
+  plain.follow(250, 25, 340);
+  assert.equal(tries, 1);
+  assert.equal(plain.uniforms.uLocalFocus.value.z, 0);
+  assert.equal(plain.uniforms.uLocalMap.value, null);
+  plain.dispose();
+});
 
 test("the walking map shows a garden's paths and pools instead of a large building", (t) => {
   const blank = () => {}, drawn = [];
