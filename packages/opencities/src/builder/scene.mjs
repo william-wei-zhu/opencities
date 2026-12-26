@@ -38,7 +38,7 @@ export const halfOf = (reach) => Math.round(reach * 1.05);
 const BEYOND = 2;
 
 /** Everything a place is made from, asked of the free service, or read from a downloaded `extract` when there is one. */
-export async function readMap(center, reach, kind, { trees = true, extract, lush = false, leafy = false } = {}) {
+export async function readMap(center, reach, kind, { trees = true, extract, lush = false, leafy = false, cycleways = false } = {}) {
   const p = project(center), k = reach * 2.2, a = p.from([-k, -k]), b = p.from([k, k]), box = [a.lat, a.lon, b.lat, b.lon].map((n) => Number(n.toFixed(5)));
   const roads = Object.keys(ROADS).concat(kind === "park" ? Object.keys(PATHS) : []).join("|");
   // The ground is asked for in three parts, because a big city is too much for one.
@@ -50,6 +50,8 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
     // Skipped where the city's own list of trees is used.
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
+  // Keep separate cycle tracks out of the traffic and bridge network.
+  if (cycleways && kind !== "park") questions[3].push('way["highway"="cycleway"]');
   // A downloaded map also shows the coast beyond the edge, so the city doesn't end in open sea.
   const c = p.from([-k * BEYOND, -k * BEYOND]), d = p.from([k * BEYOND, k * BEYOND]), answers = extract ? readExtract(extract, questions, box, [c.lat, c.lon, d.lat, d.lon]) : [];
   // One question at a time, as the free service asks.
@@ -82,6 +84,29 @@ export function bridgesIn(ways, kind, p) {
   return [...roads, ...decks];
 }
 export const collegesIn = (ground) => new Set(ground.filter((e) => /^(university|college)$/.test(e.tags?.amenity ?? "") && e.tags.name).map((e) => e.tags.name)).size;
+
+/** A separate track can turn into a shared street, as at Praça Brás Gonçalves.
+ * Leave those stretches unpainted. Test shared nodes before simplifying either line. */
+function tracksIn(tracks, streets, p, h) {
+  if (!tracks.length) return [];
+  const key = (q) => q.lat + "," + q.lon, ways = new Map(), out = [];
+  for (const t of tracks) for (const q of t.geometry ?? []) if (q) ways.set(key(q), []);
+  for (const street of streets) for (const q of street.geometry ?? []) if (q) ways.get(key(q))?.push(street);
+  for (const { tags, geometry } of tracks) {
+    const width = number(tags.width), w = width >= 1 && width <= 6 ? width : tags.oneway === "yes" ? 1.5 : 2.5;
+    const points = (geometry ?? []).filter(Boolean);
+    let start = 0;
+    for (let i = 1; i <= points.length; i++) {
+      if (i < points.length && !ways.get(key(points[i])).some((s) => ways.get(key(points[i - 1])).includes(s))) continue;
+      for (const l of clipLine(points.slice(start, i).map(p.to), h)) {
+        const path = simplify(l, 1);
+        if (path.some((q) => q[0] !== path[0][0] || q[1] !== path[0][1])) out.push([w, ...path.flat()]);
+      }
+      start = i;
+    }
+  }
+  return out;
+}
 
 /** A river's center line as a strip of water. */
 const ribbon = ([w, ...l]) => {
@@ -323,7 +348,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const b of blocks) buildings.push([0, Math.round(b.height * 2), ...b.ring.flat()]);
 
   // Ground.
-  const roads = [], green = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
+  const roads = [], tracks = [], green = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
@@ -341,6 +366,10 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     else if (leafy && t.natural === "scrub") put(woods, e, 1600);
     else if (HILLSIDE.test(t.natural ?? "")) put(slopes, e, 80);
     else if (t.man_made === "pier") put(piers, e, 20);
+    else if (kind !== "park" && t.highway === "cycleway") {
+      if ((t.bridge && t.bridge !== "no") || (t.tunnel && t.tunnel !== "no") || t.area === "yes" || /^(no|private)$/.test(t.access)) continue;
+      tracks.push(e);
+    }
     else if (t.waterway) { if (t.tunnel) continue; if (kind === "park") flows.push(line(e.geometry)); const w = number(t.width) ?? (t.waterway === "river" ? 12 : 2.5); if (w > 5 || kind === "park") for (const l of clipLine(line(e.geometry), h)) streams.push([w, ...simplify(l, 2).flat()]); }
     else if (t.highway && isOpen(e, known, p) && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (ROADS[t.highway]) { drivable.push(e); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
   }
@@ -363,6 +392,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const twice = (f) => ([x, y]) => f([x * 2, y * 2]), solved = levels(drivable, { to: (q) => p.to(q).map((v) => v / 2), ground: twice(up), wet: twice(wetAt), known, seen: heightsAlong(models, p) });
   const { roads: paved, decks, banks, posts } = layOut(solved, { wet: twice(wetAt), h, clip: clipLine, simplify, held: heldBy(models, p) });
   roads.push(...paved);
+  const cycleways = tracksIn(tracks, drivable, p, h);
   /** The raised road nearest a point in half meters. */
   const heightAt = (q, within = 60) => { let best = within, v = null; for (const [, ...f] of decks) for (let i = 0; i < f.length; i += 3) { const d = Math.hypot(q[0] - f[i], q[1] - f[i + 1]); if (d < best) [best, v] = [d, f[i + 2] / 2]; } return v; };
   const deckColors = decks.map(() => ""), beams = [];
@@ -412,7 +442,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   if (!crowns) for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
   if (canopy || crowns) {
     // Under every treetop in the photo, so lawns, ballfields and paths stay open.
-    const APART = 15, spots = crowns ? freeCrowns(crowns, { to: p.to, h, wetAt, buildings: [...found, ...blocks], roads, decks, trees }) : new Map();
+    const APART = 15, spots = crowns ? freeCrowns(crowns, { to: p.to, h, wetAt, buildings: [...found, ...blocks], roads: roads.concat(cycleways), decks, trees }) : new Map();
     if (!crowns) for (const r of [...woods, ...green]) {
       const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
@@ -454,7 +484,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

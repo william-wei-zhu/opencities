@@ -48,8 +48,9 @@ function localStreets(roads: Road[], green: number[][]) {
 }
 
 /** Asphalt, sidewalks, lines and crossings. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false) {
-  const nearby = skin.uniforms.uPaving ? localStreets(lines, green) : null;
+export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[]) {
+  const bikes = cycleways?.length ? near(cycleways, 1) : null;
+  const nearby = skin.uniforms.uPaving || bikes ? localStreets(lines, green) : null;
   const fixed = nearby ? null : crossings(lines, green);
   const mesh = (order: number, walk: number) => {
     const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: skin.defines, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
@@ -57,20 +58,23 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
     scene.add(m);
     return m;
   };
-  const sides = mesh(5.1, 1), asphalt = mesh(5.2, 0);
+  const surfaces = [mesh(5.1, 1), mesh(5.2, 0)];
+  if (bikes) surfaces.push(mesh(5.3, 2));
   let cx = Infinity, cz = Infinity;
 
   const build = () => {
     const { roads, arms, key, inPark } = fixed ?? nearby!(cx, cz);
-    const sets = [sides, asphalt].map(() => ({ position: [] as number[], road: [] as number[], index: [] as number[] }));
-    for (const [w, ...flat] of roads) {
+    const sets = surfaces.map(() => ({ position: [] as number[], road: [] as number[], index: [] as number[] }));
+    const here = bikes ? roads.concat(bikes(cx, cz)) : roads;
+    for (let j = 0; j < here.length; j++) {
+      const [w, ...flat] = here[j], bike = j >= roads.length;
       const line = pairs(flat);
       if (!line.some((p, i) => Math.hypot(p.x - cx, -p.y - cz) < REACH || (i > 0 && new THREE.Line3(new THREE.Vector3(line[i - 1].x, 0, -line[i - 1].y), new THREE.Vector3(p.x, 0, -p.y)).closestPointToPoint(new THREE.Vector3(cx, 0, cz), true, new THREE.Vector3()).distanceTo(new THREE.Vector3(cx, 0, cz)) < REACH))) continue;
       const meets: [number, number][] = [], points: { p: THREE.Vector2; side: THREE.Vector2; s: number }[] = [];
       let s = 0;
       line.forEach((p, i) => {
-        const a = arms.get(key(flat[i * 2], flat[i * 2 + 1]))!;
-        if (a.n > 2 && a.half >= 3 && !country) meets.push([s, a.half]);
+        const a = arms.get(key(flat[i * 2], flat[i * 2 + 1]));
+        if (a && a.n > 2 && a.half >= 3 && !country) meets.push([s, a.half]);
         const next = line[i + 1], prev = line[i - 1], d = (next ?? p).clone().sub(prev ?? p), one = next ? next.clone().sub(p) : p.clone().sub(prev);
         // Corners are widened, so a bend keeps its width.
         const turn = Math.max(0.5, Math.abs(d.clone().normalize().dot(one.clone().normalize()))), side = new THREE.Vector2(-d.y, d.x).normalize().divideScalar(turn);
@@ -91,29 +95,30 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
           before = start;
         }
       };
+      if (bike) { strip(sets[2], w / 2); continue; }
       strip(sets[1], w / 2);
       if (!country && !inPark(line[line.length >> 1])) strip(sets[0], w / 2 + (w >= 9 ? 7 : 4));
     }
-    [sides, asphalt].forEach((m, i) => {
+    surfaces.forEach((m, i) => {
       m.geometry.dispose();
       m.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(sets[i].position, 3)).setAttribute("aRoad", new THREE.Float32BufferAttribute(sets[i].road, 4)).setIndex(sets[i].index);
     });
   };
   return {
-    visible(show: boolean) { sides.visible = asphalt.visible = show; },
+    visible(show: boolean) { for (const m of surfaces) m.visible = show; },
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
-    dispose() { for (const m of [sides, asphalt]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
+    dispose() { for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
 }
 
 /** The hillside picture can be several meters per pixel. Reuse the street
  * surfaces for the last few hundred meters of zoom, centered on the target. */
-export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin) {
+export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, cycleways?: Road[]) {
   const focus = new THREE.Vector3();
   const patch = streetsOf(scene, roads, green, ground, {
     defines: { ...skin.defines, PAVING: 1 },
     uniforms: { ...skin.uniforms, uPaving: { value: focus } },
-  });
+  }, false, cycleways);
   return {
     follow(x: number, z: number, distance: number) {
       patch.visible(distance < 420);

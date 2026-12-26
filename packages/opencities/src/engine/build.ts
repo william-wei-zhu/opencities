@@ -24,6 +24,8 @@ export type SceneData = {
   /** Real sections of some buildings, which take the place of their plain blocks. */
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
+  /** Separate cycle tracks, in the same units as roads. Never used for car routes. */
+  cycleways?: [width: number, ...line: number[]][];
   green: number[][];
   water: number[][];
   /** Set only where the sea is in view: everything outside it is water. */
@@ -596,6 +598,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     spots,
     country: Boolean(look.country),
+    cycleways: data.cycleways,
     /** How far the air is clear, where the style says so. */
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */

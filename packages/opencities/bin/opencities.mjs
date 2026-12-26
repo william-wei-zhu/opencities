@@ -57,7 +57,7 @@ async function create(query) {
   const { insideOf } = await import("../src/builder/geo.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
   const { LOCAL, TREELINE } = await import("../src/builder/sections.mjs");
-  const { addRecords, cityGround, cityTrees, groundCredit, groundStep, hasMountains, isFlat, keepsHills, needsBare, wholeGround } = await import("../src/builder/records.mjs");
+  const { addRecords, cityGround, cityTrees, groundCredit, groundStep, hasCycleways, hasMountains, isFlat, keepsHills, needsBare, wholeGround } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   if (values.name) place.name = values.name;
@@ -79,7 +79,7 @@ async function create(query) {
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
   const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own?.list || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy });
+  const map = await readMap(center, reach, place.kind, { trees: !own?.list || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy, cycleways: hasCycleways(center) });
   // Buildings checked again after the map's construction tags were last updated.
   if (old?.completed?.length) includeCompleted(map, old.completed.map((c) => c.id));
   // Towers the map draws before they are finished, listed by hand in place.json.

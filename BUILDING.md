@@ -460,6 +460,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 
 People can walk around every place, so the same data is also seen from eye level. Nothing extra is needed to make a place walkable.
 
+- **Check a divided avenue both from above and on foot.** São Paulo uses `paving` to show the nearby walking surfaces at the closest map zooms. `cycleways` in the city records reads separate tracks from OpenStreetMap. On Paulista the two directions of traffic have a [4 m cycle track](https://prefeitura.sp.gov.br/web/esportes/w/noticias/198466) between them. Keep tracks separate from the car network, leave shared sections unpainted and check the lane for stray trees and lamp posts. The line markings and untagged widths are estimates.
 - **What comes from the map:** where streets run, how wide they are, building outlines, bridges, hills and trees.
 - **What is typical, not recorded:** sidewalks, lane lines, crosswalks, lamp posts, traffic lights and shopfronts.
 - **Shop signs** (`explore/shops.ts`) are real names from `street.json`, hung on the nearest wall that faces a street. A shop with no free wall, or on another floor, gets no sign. The wall is our choice, so a sign can be a few meters from the real door. Opening hours show only when they are fully understood.

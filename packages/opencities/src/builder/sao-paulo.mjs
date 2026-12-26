@@ -57,7 +57,7 @@ export function saoPauloHouses(pieces, taken, { center, ground }) {
   });
   const { blocked, mark, beside } = sites(samples.flatMap((q) => q.points));
   for (const e of ground) {
-    const t = e.tags ?? {}, width = ROADS[t.highway];
+    const t = e.tags ?? {}, width = t.highway === "cycleway" ? 3 : ROADS[t.highway];
     if (width && t.tunnel !== "yes") {
       const q = line(e.geometry);
       for (let i = 1; i < q.length; i++) beside(...q[i - 1], ...q[i], width);

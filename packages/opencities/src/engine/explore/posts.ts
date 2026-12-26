@@ -64,7 +64,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
 }
 
 /** Street lamps with an arm over the road, and traffic lights that change. The shapes are by zhou-boxuan. Lights that would hang over a crossing go out through `dim`. */
-export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean, stand: (list: Post[]) => void, country = false) {
+export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean, stand: (list: Post[]) => void, country = false, cycleways?: Roads) {
   const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
   const lens = (y: number, c: string, n: number): [THREE.BufferGeometry, string, number] => [new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12).rotateX(Math.PI / 2).translate(0, y, 0.19), c, n];
   const lamp = join([[pole(8.1, 0.09), "#3d4346"], [new THREE.CylinderGeometry(0.17, 0.2, 1.2, 8).translate(0, 0.1, 0), "#33383b"], [box(0.08, 0.08, 1.5, 0, 8.08, 0.7), "#3d4346"], [box(0.28, 0.12, 0.7, 0, 8.06, 1.5), "#4b5256"], [box(0.2, 0.03, 0.55, 0, 7.98, 1.5), "#d9d4c4", 3]]);
@@ -76,7 +76,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
     scene.add(m);
     return { m, first };
   });
-  const seat = new THREE.Object3D(), indoors = (x: number, z: number) => world.floor(x, world.ground(x, z) + 0.5, z) > world.ground(x, z) + 0.45 || world.push({ x, y: world.ground(x, z), z }, 0.1, 2);
+  const seat = new THREE.Object3D(), occupied = (x: number, z: number) => (cycleways && cycleways.edge(x, z) < 0.35) || world.floor(x, world.ground(x, z) + 0.5, z) > world.ground(x, z) + 0.45 || world.push({ x, y: world.ground(x, z), z }, 0.1, 2);
   let cx = Infinity, cz = Infinity;
   const put = ({ m, first }: (typeof kinds)[number], x: number, z: number, turn: number, one: boolean) => {
     if (m.count >= MOST) return;
@@ -96,10 +96,10 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
         const p = streetOf(roads, s);
         // From the lamp toward the middle of its street.
         const t = p ? (s[0] - p.ax) * p.dx + (s[2] - p.az) * p.dz : 0, ix = p ? p.ax + p.dx * t - s[0] : 0, iz = p ? p.az + p.dz * t - s[2] : 0, d = Math.hypot(ix, iz) || 1, px = s[0] - (ix / d) * 1.5, pz = s[2] - (iz / d) * 1.5;
-        if (!p || roads.edge(px, pz, p.road) < 0.3 || indoors(px, pz)) out.add(i);
+        if (!p || roads.edge(px, pz, p.road) < 0.3 || occupied(px, pz)) out.add(i);
         else { put(kinds[0], px, pz, Math.atan2(ix, iz), false); solid.push({ x: px, z: pz, r: 0.18, tall: 8 }); }
       });
-      for (const s of country ? [] : signalsNear(roads, x, z, REACH, left)) if (!indoors(s.x, s.z)) { put(kinds[1], s.x, s.z, s.turn, s.first); solid.push({ x: s.x, z: s.z, r: 0.1, tall: 4.4 }); }
+      for (const s of country ? [] : signalsNear(roads, x, z, REACH, left)) if (!occupied(s.x, s.z)) { put(kinds[1], s.x, s.z, s.turn, s.first); solid.push({ x: s.x, z: s.z, r: 0.1, tall: 4.4 }); }
       for (const { m, first } of kinds) { m.instanceMatrix.needsUpdate = true; first.needsUpdate = true; }
       dim(out);
       stand(solid);

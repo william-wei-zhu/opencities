@@ -666,7 +666,14 @@ export const streetFragment = /* glsl */ `
     float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
     float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
     vec3 c;
-    if (uWalk > 0.5) {
+    if (uWalk > 1.5) {
+      // Cycleway palette from sampa.world. The painted center line and
+      // narrow border are typical of the two-way track along Paulista.
+      c = vec3(0.651, 0.333, 0.294) * (1.0 + 0.18 * grain);
+      float line = within(off, -1.0, 0.065) * within(fract(along / 5.0), 0.0, 0.52) * step(1.1, half_);
+      c = mix(c, vec3(0.882, 0.835, 0.678), line * 0.92);
+      c = mix(c, vec3(0.79, 0.77, 0.72), within(off - half_, -0.10, 0.0));
+    } else if (uWalk > 0.5) {
       c = vec3(0.60, 0.59, 0.57) * (1.0 + 0.10 * grain);
       // Slabs, and a lighter curb along the road.
       vec2 slab = vec2(off - half_, along) / 1.8;

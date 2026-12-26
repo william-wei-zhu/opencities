@@ -127,7 +127,7 @@ export const CITIES = [
   },
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
-    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS,
+    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true,
     outlines: overturePieces, houses: saoPauloHouses, source: OVERTURE_HOUSES,
     ground: async (box, say, ways) => paulista(await townGround(box, say, ways, { near: 75, ceiling: 900 })), groundSource: GEDTM, step: 24,
   },
@@ -159,6 +159,9 @@ export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
 /** How far apart this city's ground heights are, in meters, where a cliff needs them closer than usual. */
 export const groundStep = (center) => cityAt(center)?.step ?? null;
+
+/** Cities with a separate surface for cycle tracks in their close street views. */
+export const hasCycleways = (center) => Boolean(cityAt(center)?.cycleways);
 
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);

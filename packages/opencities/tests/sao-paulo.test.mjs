@@ -5,6 +5,7 @@ import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
 import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
+import { hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
@@ -17,14 +18,41 @@ test("São Paulo keeps confident roofs off the streets, courts, pools and mapped
   const road = (x, tags = {}) => ({ type: "way", tags: { highway: "residential", ...tags }, geometry: [[x, -20], [x, 20]].map(from) });
   const lake = square(250);
   const ground = [
-    road(60), road(300, { tunnel: "yes" }),
+    road(60), road(300, { tunnel: "yes" }), road(450, { highway: "cycleway" }),
     { type: "way", tags: { leisure: "pitch" }, geometry: square(150) },
     { type: "way", tags: { leisure: "swimming_pool" }, geometry: square(200) },
     { type: "relation", tags: { natural: "water" }, members: [{ geometry: lake.slice(0, 3) }, { geometry: lake.slice(2) }] },
   ];
   const houses = [home(0), home(50), home(100, 0.8), home(150), home(200), home(250), home(300), home(350, 0.9, "Microsoft"), home(400, 0.84, "Microsoft")];
-  const extra = saoPauloHouses(houses, [houses[0].ring], { center, ground });
+  const extra = saoPauloHouses([...houses, home(450)], [houses[0].ring], { center, ground });
   assert.deepEqual(extra, [houses[6], houses[7]]);
+});
+
+test("cycle tracks are clipped and kept separate from traffic, raised decks and park paths", () => {
+  const center = [-23.5615, -46.65596], { from } = project(center);
+  assert.ok(hasCycleways(center));
+  assert.ok(!hasCycleways([-22.94, -43.2]));
+  const track = (id, tags = {}, start = -50, end = 50) => ({
+    type: "way", id, tags: { highway: "cycleway", ...tags }, geometry: [[start, id], [end, id]].map(from),
+  });
+  const ground = [
+    track(1, { width: "4" }, -3000), track(2, { oneway: "yes" }), track(3, { width: "60", bridge: "no" }),
+    track(4, { bridge: "yes" }), track(5, { tunnel: "building_passage" }), track(6, { access: "private" }),
+    track(7, { area: "yes" }), track(8, {}, 10, 10), track(9, {}, 3000, 4000),
+  ];
+  const make = (kind, ground) => buildScene({ kind, center, reach: 1000, map: { buildings: [], parts: [], ground } }).scene;
+  const city = make("city", ground);
+  assert.deepEqual(city.cycleways, [[4, -2100, 1, 50, 1], [1.5, -50, 2, 50, 2], [2.5, -50, 3, 50, 3]]);
+  assert.deepEqual(city.roads, []);
+  assert.equal(city.decks, undefined);
+  assert.equal(make("city", []).cycleways, undefined);
+  const street = { ...track(11, { highway: "residential" }), geometry: [[50, 1], [25, 1], [-50, 1]].map(from) };
+  const shared = { ...track(1), geometry: [[-60, 0], [-50, 1], [50, 1], [60, 0]].map(from) };
+  assert.deepEqual(make("city", [shared, street]).cycleways, [[2.5, -60, 0, -50, 1], [2.5, 50, 1, 60, 0]]);
+  assert.equal(make("city", [street, track(1)]).cycleways, undefined);
+  const park = make("park", [track(1)]);
+  assert.deepEqual(park.roads, [[2, -50, 1, 50, 1]]);
+  assert.equal(park.cycleways, undefined);
 });
 
 test("São Paulo reads the CBERS pass without changing Rio or the rest of Brazil", () => {
