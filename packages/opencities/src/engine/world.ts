@@ -138,15 +138,15 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
     const group = new THREE.Group(), materials: THREE.Material[] = [land], tile3: Here = { node, group, ground, shown: { value: 1 }, whole: false, cells: new Map(), solid: [], trees: null, dispose() {} };
     const floor = (cells: number[], into: THREE.Object3D) => { const m = new THREE.Mesh(groundGeometry(up, span, cells, full ? 6 : 25), land); m.renderOrder = 5; into.add(m); };
     const skins = new Map<string, THREE.ShaderMaterial>();
-    const skin = (style: string, painted: boolean) => {
-      const name = `${style} ${painted}`, l = lookOf(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
+    const skin = (style: string, painted: boolean, downlights: boolean) => {
+      const name = `${style} ${painted} ${downlights}`, l = lookOf(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }), ...(downlights && { DOWNLIGHTS: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
       if (!skins.has(name)) { skins.set(name, m); materials.push(m); }
       return m;
     };
     const stand = (g: THREE.BufferGeometry, style: string, painted: boolean, into: THREE.Object3D) => {
       if (!g.index!.count) return void g.dispose();
       letGo(compact(g));
-      const m = new THREE.Mesh(g, skin(style, painted));
+      const m = new THREE.Mesh(g, skin(style, painted, Boolean(g.userData.downlights)));
       m.renderOrder = 10;
       into.add(m);
       if (full) tile3.solid.push(g);

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { cornersOf } from "./corners.ts";
-import { CONTRIBUTED, ROOF } from "./data.ts";
+import { CONTRIBUTED, DOWNLIGHTS, ROOF } from "./data.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { footing, type Ground } from "./hills.ts";
 import { FACADE } from "./shaders.ts";
@@ -63,7 +63,11 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
   const tops = new Map<number, number>();
   // `beside` holds the rest of the same buildings, when that is already drawn. They share its footing.
   const whole = beside.length ? [...beside, ...parts] : parts;
-  for (const p of whole) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
+  const covered = new Map<number, number>();
+  for (const p of whole) {
+    tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
+    if (p[5] === DOWNLIGHTS && p[1]) covered.set(p[8], Math.max(covered.get(p[8]) ?? 0, p[0]));
+  }
 
   const feet = partFeet(whole, ground);
 
@@ -72,7 +76,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const ring = pairs(flat), top = top2 / 2 + lift, base = base2 ? base2 / 2 + lift : 0, rise = roof === ROOF.slab ? 0 : rise2 / 2, eaves = top - rise;
     // Nobody recorded glass, so anything short of a tower, or with a wall color, gets windows in a wall. Pyramid towers have tall piers.
     const guess = facadeOf(tops.get(group)!, rollOf(group, 5), glass), likely = rise > 60 ? FACADE.piers : guess !== FACADE.glass ? guess : tops.get(group)! < 80 ? FACADE.punched : wallColor ? FACADE.piers : guess;
-    const facade = LOOKS[look] ?? likely;
+    const facade = look === DOWNLIGHTS ? FACADE.plain : LOOKS[look] ?? likely;
     const kind = known(id);
     // A single window pane is glass up to its top edge, and has its own lights after dark instead of sharing them with its whole floor.
     const [x0, x1, y0, y1] = ring.reduce(([a, b, d, e], p) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(d, p.y), Math.max(e, p.y)], [1e9, -1e9, 1e9, -1e9]);
@@ -80,24 +84,42 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const about = [(group * 7.31) % 97, kind, facade, single ? top + (top > 5.8 ? 1.2 : 0.3) : top];
     const rgb = (c: string) => (c ? new THREE.Color(c).toArray() : [-1, -1, -1]);
     const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : [-1, -1, -1];
-    const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[], back?: number) => {
+    const under = facade === FACADE.plain && top2 <= (covered.get(group) ?? 0);
+    const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[], back?: number, finish = about[2]) => {
       all.start();
       all.add(x, up + foot, -y);
       all.add(n[0], n[1], n[2]);
+      // On pillars, fade the wash near the floor and where they meet
+      // the ceiling. Leave the two horizontal surfaces on their own grid.
+      if (under && v >= 0 && finish === FACADE.plain) {
+        finish = FACADE.downlights;
+        v = (up - base) / (top - base);
+        u = 0;
+      }
       all.add(u, v);
-      all.add(about[0], about[1], about[2], about[3]);
+      all.add(about[0], about[1], finish, about[3]);
       all.add(color[0], color[1], color[2]);
       all.end(back);
     };
     if (roof === ROOF.slab) {
       // A canopy has a visible ceiling. A support can lean without
       // a staircase of little blocks where the two arms of a V meet.
-      const dx = rise2 / 2, dy = turn / 2;
+      const lights = look === DOWNLIGHTS;
+      const dx = lights ? 0 : rise2 / 2, dy = lights ? 0 : turn / 2;
+      // Reuse the wall texture coordinates. Both surfaces get the same
+      // grid, including across seams between adjoining slabs.
+      const angle = turn * Math.PI / 180;
+      const c = lights ? 2 * Math.cos(angle) / rise2 : 0, s = lights ? 2 * Math.sin(angle) / rise2 : 0;
+      const surface = (p: Spot, side: number, paint: number[]) => {
+        const n = [0, side, 0];
+        if (lights && (side < 0 || !base2)) put(p, n, p[0] * c - p[1] * s, p[0] * s + p[1] * c, paint, ring.length, FACADE.downlights);
+        else put(p, n, 0, -1, paint, ring.length);
+      };
       const low = (p: THREE.Vector2): Spot => [p.x, p.y, base];
       const high = (p: THREE.Vector2): Spot => [p.x + dx, p.y + dy, top];
       const triangles = THREE.ShapeUtils.triangulateShape(ring, []);
-      for (const t of triangles) for (const i of t) put(high(ring[i]), [0, 1, 0], 0, -1, roofPaint, ring.length);
-      if (base2) for (const t of triangles) for (let j = 2; j >= 0; j--) put(low(ring[t[j]]), [0, -1, 0], 0, -1, wallPaint, ring.length);
+      for (const t of triangles) for (const i of t) surface(high(ring[i]), 1, roofPaint);
+      if (base2) for (const t of triangles) for (let j = 2; j >= 0; j--) surface(low(ring[t[j]]), -1, wallPaint);
       ring.forEach((a, i) => {
         const b = ring[(i + 1) % ring.length], x = b.y - a.y, z = b.x - a.x;
         const normal = new THREE.Vector3(x, (z * dy - x * dx) / (top - base), z).normalize().toArray();
@@ -187,5 +209,8 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
       bays = to;
     });
   }
-  return all.done();
+  const geometry = all.done();
+  // Only this batch needs to compile the ceiling-light shader.
+  if (covered.size || parts.some((p) => p[5] === DOWNLIGHTS)) geometry.userData.downlights = true;
+  return geometry;
 }

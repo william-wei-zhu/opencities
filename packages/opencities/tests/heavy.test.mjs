@@ -6,6 +6,7 @@ import { checkBuilding } from "../src/check.mjs";
 import { HEAVY, lighten, simpler, trianglesOf } from "../src/engine/heavy.ts";
 import { makeRoom, ROOM } from "../src/engine/near.ts";
 import { partGeometry } from "../src/engine/parts.ts";
+import { FACADE } from "../src/engine/shaders.ts";
 import { cut } from "../src/engine/squares.ts";
 
 const places = new URL("../../../places/", import.meta.url), json = (f) => JSON.parse(readFileSync(new URL(f, places), "utf8"));
@@ -35,6 +36,31 @@ test("a slab has a ceiling and both ends of a leaning post fit in the square", (
     } else assert.ok(Math.abs(-2 * normal.getX(i) + 3 * y - 3 * normal.getZ(i)) < 1e-6);
   }
   assert.deepEqual(ends, [4, 4]);
+});
+
+test("a ceiling and the pavement below share a lighting grid without moving the building", () => {
+  const d = 3 / 111320, outline = [[0, 0], [0, d], [d, d], [d, 0]], lights = [6, 270];
+  const sections = [{ outline, top: 0.2, roof: "slab", lights }, { outline, base: 4, top: 5, roof: "slab", lights }];
+  const data = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const batched = drawn(data.parts);
+  assert.ok(batched.userData.downlights);
+  assert.ok(!drawn(data.parts.map((p) => [...p.slice(0, 3), 0, 0, 3, ...p.slice(6)])).userData.downlights);
+  const { position, normal, aBuild, aWall } = batched.attributes;
+  const lit = [], sides = [];
+  for (let i = 0; i < position.count; i++) if (aBuild.getZ(i) === FACADE.downlights) {
+    const side = normal.getY(i);
+    if (side === 0) {
+      sides.push(aWall.getY(i));
+      continue;
+    }
+    assert.equal(position.getY(i), side === 1 ? Math.fround(0.2) : 4);
+    assert.ok(Math.abs(aWall.getX(i) + position.getZ(i) / 6) < 1e-6);
+    assert.ok(Math.abs(aWall.getY(i) + position.getX(i) / 6) < 1e-6);
+    lit.push(side);
+  }
+  assert.deepEqual(lit, [1, 1, 1, 1, -1, -1, -1, -1]);
+  assert.deepEqual(new Set(sides), new Set([0, 1]));
+  assert.deepEqual(cut(data, [0, 0]).spots[0].box, [0, 0, 6, 6]);
 });
 
 test("a simple version keeps the height and the outline, and is much lighter", () => {

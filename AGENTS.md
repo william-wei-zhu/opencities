@@ -141,6 +141,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - `base` and `top` are meters above the average ground level around the building. `top` includes the roof.
 - `roof` is `flat`, `pointed`, `dome`, `gable`, `slope` or `slab`. `roofHeight` is how much of the section is roof. For `slope`, `slopeToward` is the compass direction in degrees that the roof faces. For `gable`, the ridge runs along the longer side unless you add `"ridge": "short"`.
 - `slab` is a flat, solid piece with a visible underside and no windows. For a leaning support, `shift` moves its top by `[east, north]` meters. Both ends must fit the building.
+- For rows of lights in a ceiling, give its slab and the pavement below it matching `"lights": [spacing, bearing]`, in meters and degrees clockwise from north. Use a spacing from 1 to 50 m and leave out `shift`.
 - `windows` is `separate` (ordinary windows in a wall), `glass` (a glass front), `bands` (long strips), `none`, or `auto`, which picks a likely one. Choose one yourself if you know.
 - Colors are typical daylight colors. See `STYLE.md`.
 - A building can have up to 2,000 sections and about 45,000 triangles. `npm run check` names one that goes over, and a 3D model can hold more: see "Add a 3D model of a landmark".

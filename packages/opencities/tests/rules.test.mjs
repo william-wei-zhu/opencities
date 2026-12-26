@@ -69,6 +69,10 @@ test("a slab can lean, as long as its top also fits the building", () => {
   assert.match(check({ shift: [20, 0] }).join(), /outside the real building/);
   assert.match(check({ windows: "bands" }).join(), /no windows/);
   assert.match(check({ roofHeight: 3 }).join(), /flat top/);
+  assert.deepEqual(check({ lights: [6.66, 321.4] }), []);
+  for (const lights of [null, [0, 0], [5, 361], [5], ["6", 0]]) assert.match(check({ lights }).join(), /lights/);
+  assert.match(check({ roof: "slope", lights: [4, 0] }).join(), /lights/);
+  assert.match(check({ shift: [-1, 0], lights: [4, 0] }).join(), /lights/);
 });
 
 

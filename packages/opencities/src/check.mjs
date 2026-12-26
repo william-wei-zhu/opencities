@@ -67,6 +67,9 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
     if (s.roof && !["flat", "pointed", "dome", "gable", "slope", "slab"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable, slope or slab`);
     if (s.roof === "slab" && (s.roofHeight !== undefined || s.slopeToward !== undefined || s.ridge !== undefined || (s.windows && s.windows !== "none"))) say(`${at}'s slab has a flat top and no windows`);
+    if (s.lights !== undefined && (s.roof !== "slab" || s.shift !== undefined || !Array.isArray(s.lights) || s.lights.length !== 2 || !s.lights.every(Number.isFinite) || s.lights[0] < 1 || s.lights[0] > 50 || s.lights[1] < 0 || s.lights[1] > 360)) {
+      say(`${at}'s "lights" must be [spacing in meters (1 to 50), bearing in degrees (0 to 360)] on a slab without a shift`);
+    }
     if (s.shift !== undefined) {
       if (s.roof !== "slab" || !Array.isArray(s.shift) || s.shift.length !== 2 || !s.shift.every(Number.isFinite)) say(`${at}'s "shift" must be [east, north] in meters on a slab`);
       else if (home && !ring.every(([x, y]) => home.some((h) => away([x + 2 * s.shift[0], y + 2 * s.shift[1]], h) <= 30))) say(`${at}'s top sits more than 15 m outside the real building`);

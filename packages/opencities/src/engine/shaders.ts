@@ -129,7 +129,7 @@ export const buildingVertex = /* glsl */ `
 `;
 
 /** Facades. The map doesn't say which one a real building has, so each is picked by height. */
-export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6 } as const;
+export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6, downlights: 7 } as const;
 
 export const buildingFragment = /* glsl */ `
   #ifdef MODEL
@@ -153,6 +153,9 @@ export const buildingFragment = /* glsl */ `
     float seed = vBuild.x, kind = vBuild.y, facade = vBuild.z, tall = vBuild.w;
     vec3 n = normalize(vNormal2), eye = normalize(cameraPosition - vPos);
     bool roof = vWall.y < 0.0;
+    #ifdef DOWNLIGHTS
+    roof = roof || facade > 6.5;
+    #endif
     // The back of a parapet, seen across the roof.
     bool inner = !roof && dot(n, eye) < 0.0;
     if (inner) n = -n;
@@ -185,6 +188,9 @@ export const buildingFragment = /* glsl */ `
       // Weathering, which fades before it could shimmer.
       float close = 1.0 - smoothstep(500.0, 1800.0, vDist);
       paint *= 1.0 + close * (facade > 2.5 && facade < 3.5 ? 0.0 : 0.045) * sin(vPos.x * 0.31 + 2.0 * sin(vPos.z * 0.17 + seed)) * sin(vPos.z * 0.27 + seed);
+      #ifdef DOWNLIGHTS
+      if (facade < 6.5)
+      #endif
       paint = mix(paint, vec3(1.14, 1.13, 1.12), uSnow * 0.92);
     } else if (inner) paint *= 0.9;
     else if (facade > 3.5) {
@@ -270,6 +276,32 @@ export const buildingFragment = /* glsl */ `
     if (!roof) lit += paint * vec3(0.55, 0.36, 0.19) * uNight * exp(-max(over, 0.0) / 7.0) * (1.0 - pane);
     // Floodlights on the crowns of some tall towers.
     if (!roof && tall > 90.0 && pick > 0.5) lit += mix(vec3(1.0, 0.84, 0.62), vec3(0.80, 0.88, 1.0), step(0.8, pick)) * (0.25 + paint) * uNight * 0.55 * smoothstep(tall - 16.0, tall, vWall.y);
+    #ifdef DOWNLIGHTS
+    // Ceiling lights and their softly lit patches on the walk.
+    // The surface mask and quadratic falloff follow the sampa.world Marquise.
+    if (facade > 6.5) {
+      vec2 at = fract(vWall + 0.5) - 0.5, w = fwidth(vWall);
+      float clear = 1.0 - smoothstep(0.12, 0.48, max(w.x, w.y));
+      float bounce = max(0.0, 1.0 - dot(at, at) * 3.0);
+      bounce = mix(0.34, bounce * bounce, clear);
+      vec3 neutral = vec3(1.0, 0.96, 0.87), warmWhite = vec3(1.0, 0.86, 0.69);
+      if (abs(n.y) < 0.9999) {
+        float contact = smoothstep(0.04, 0.23, vWall.y) * (1.0 - smoothstep(0.76, 1.0, vWall.y));
+        float facing = 0.5 + 0.5 * dot(n.xz, vec2(0.6, -0.8));
+        lit += paint * neutral * (0.025 + facing * 0.055 + (0.13 + facing * 0.085) * uNight);
+        lit *= 0.62 + 0.38 * contact;
+      } else if (n.y < 0.0) {
+        float panel = band(vWall.x + 0.5, 0.454, 0.546, w.x) * band(vWall.y + 0.5, 0.481, 0.519, w.y);
+        lit += paint * neutral * (0.052 + bounce * 0.013 + (0.067 + bounce * 0.11) * uNight);
+        lit = mix(lit, neutral * (0.40 + 1.5 * uNight), panel);
+      } else {
+        // Fine joints divide the paving. They disappear gently in the distance.
+        float joint = band(vWall.x * 2.0, 0.498, 0.502, w.x * 2.0) + band(vWall.y * 2.0, 0.498, 0.502, w.y * 2.0);
+        lit += paint * mix(warmWhite, neutral, 0.62) * (0.092 + bounce * 0.155) * uNight;
+        lit *= 1.0 - joint * 0.21 * clear;
+      }
+    } else
+    #endif
     // A landmark whose whole frame is lit after dark, in the same light as its detailed version.
     if (facade > 5.5) lit = mix(lit, mix(paint, vec3(1.0, 0.76, 0.46), 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), uNight);
     gl_FragColor = vec4(haze(lit, vDist) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), uShow);

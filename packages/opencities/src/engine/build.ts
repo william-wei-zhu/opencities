@@ -324,7 +324,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const lit = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
-  type Defines = { PAINT?: number; MODEL?: number };
+  type Defines = { PAINT?: number; MODEL?: number; DOWNLIGHTS?: number };
   const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
   /** Squares that just arrived, on their way to fully visible. */
@@ -332,6 +332,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const compactOf = (g: THREE.BufferGeometry) => { g.computeBoundingBox(); return compact(g); };
   const makeStanding = (make: Standing["make"], defines: Defines, fresh: boolean, measure: boolean, model?: number): Standing => {
     const geometry = make();
+    if (geometry.userData.downlights) defines = { ...defines, DOWNLIGHTS: 1 };
     let fade: THREE.ShaderMaterial | undefined;
     try {
       compactOf(geometry);

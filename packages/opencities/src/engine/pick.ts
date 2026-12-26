@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
 import { pairs } from "./facades.ts";
-import { CONTRIBUTED, ROOF, type Landmark } from "./data.ts";
+import { CONTRIBUTED, leaning, ROOF, type Landmark } from "./data.ts";
 import { footing, type Ground } from "./hills.ts";
 import { partFeet } from "./parts.ts";
 
@@ -29,7 +29,7 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
   for (const p of parts) {
     const ring = pairs(p.slice(10) as number[]), { foot, rise } = feet.get(p[8]) ?? footing(ground, ring);
     const low = foot + (p[1] ? p[1] / 2 + rise : 0), high = foot + rise + p[0] / 2;
-    if (p[2] === ROOF.slab && (p[3] || p[4])) {
+    if (leaning(p)) {
       // Keep the space under a leaning arm open down to a walker's radius.
       const dx = p[3] / 2, dy = p[4] / 2, steps = Math.min(32, Math.ceil(Math.hypot(dx, dy) / 0.35));
       for (let i = 0; i < steps; i++) {

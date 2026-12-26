@@ -77,12 +77,15 @@ function slab(x, n, turn = angle) {
 
 function marquise(plan) {
   const k = plan(center, angle);
+  // 500 fixtures in the city's electrical schedule. A square grid on
+  // the park axis fits that many centers under the inset ceiling.
+  const lit = { roof: "slab", lights: [6.66, 360 - angle] };
   const white = "#f1eee6", cement = "#c5bfb5", edge = "#eee9db";
   for (const patch of perimeter) {
     k.part(patch, 4.4, 4.65, edge, "none", "#e2ded4", { roof: "slab" });
-    k.part(patch, 0, 0.15, "#aca79f", "none", cement);
+    k.part(patch, 0, 0.15, "#aca79f", "none", cement, lit);
   }
-  for (const patch of soffit) k.part(patch, 3.99, 5.09, white, "none", "#d8d6cf", { roof: "slab" });
+  for (const patch of soffit) k.part(patch, 3.99, 5.09, white, "none", "#d8d6cf", lit);
   for (const [n, ...across] of rows) for (const x of across) k.round(x, n, 0.26, 8, 0, 4.03, white);
 
   // Four pairs of forked supports near the ends. Broader feet face
