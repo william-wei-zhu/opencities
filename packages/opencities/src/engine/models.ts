@@ -4,7 +4,7 @@ import { BAY } from "./facades.ts";
 import { FACADE } from "./shaders.ts";
 
 /** A building's true shape: walls and roof as triangles. Corners are east, up and north in decimeters, each written as the change from the one before it. */
-export type Model = { /** People can walk through it, as on a bridge. */ open?: boolean; /** A detailed version waits in the `near` folder: how far east and north of the center its own spot is, in decimeters. */ near?: [east: number, north: number]; name?: string; id?: string; /** The street, in decimeters. */ foot: number; corners: number[]; faces: [color: string, kind: keyof typeof KINDS, ...corner: number[]][] };
+export type Model = { /** People can walk through it, as on a bridge. */ open?: boolean; /** Other buildings stand inside its outline, as within a city wall, so only the shape itself can be tapped. */ hollow?: boolean; /** A detailed version waits in the `near` folder: how far east and north of the center its own spot is, in decimeters. */ near?: [east: number, north: number]; name?: string; id?: string; /** The street, in decimeters. */ foot: number; corners: number[]; faces: [color: string, kind: keyof typeof KINDS, ...corner: number[]][] };
 /** Plain walls have no windows, and lit ones glow after dark. */
 const KINDS = { plain: FACADE.plain, windows: FACADE.punched, glass: FACADE.glass, stone: FACADE.piers, bands: FACADE.ribbon, lit: FACADE.lit } as const;
 /** Faces that meet more gently than this share their light, so domes look round. */

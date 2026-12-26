@@ -1,0 +1,13 @@
+{
+  "id": "w817206833",
+  "name": "Western Wall",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 19,
+      "source": "https://en.wikipedia.org/wiki/Western_Wall",
+      "checked": "2026-12-26"
+    }
+  },
+  "notes": "The height of the part above the plaza. The foundations go deeper."
+}

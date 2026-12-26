@@ -1,0 +1,13 @@
+{
+  "id": "w291836686",
+  "by": "armandParser",
+  "name": "Ablution Gate",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836686",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7778514,35.2342735],[31.777845,35.2342338],[31.7778386,35.234194],[31.7778217,35.2341979],[31.7778077,35.2342009],[31.7778204,35.2342803],[31.7778333,35.2342775]],"top":7,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"none"}
+  ]
+}

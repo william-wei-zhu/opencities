@@ -1,0 +1,13 @@
+{
+  "id": "w291836736",
+  "by": "armandParser",
+  "name": "Madrassa al-Ashrafiyya",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836736",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.777365,35.2343671],[31.777426,35.2343541],[31.7774403,35.2344303],[31.7776625,35.2343842],[31.7776534,35.2343167],[31.7776375,35.2342933],[31.7776324,35.2342585],[31.7776289,35.2342331],[31.7774498,35.2342658],[31.7773513,35.2342826]],"top":11,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"separate"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "w499210296",
+  "by": "armandParser",
+  "name": "Wilson's Arch prayer hall",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/499210296"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height and the colors are estimated from openly licensed photos of the Western Wall Plaza.",
+  "sections": [
+    {"outline":[[31.7769035,35.2341092],[31.7769069,35.2341297],[31.7769419,35.2343393],[31.776946,35.2343641],[31.7771923,35.2343073],[31.7771898,35.2342925],[31.7771672,35.2341574],[31.7770507,35.2341843],[31.7770332,35.2340792]],"top":13,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"separate"}
+  ]
+}

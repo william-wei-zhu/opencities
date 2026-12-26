@@ -1,0 +1,13 @@
+{
+  "id": "w291836691",
+  "by": "armandParser",
+  "name": "Museum of Islamic Art",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836691",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7763332,35.2345581],[31.7763345,35.2345662],[31.7762354,35.2345837],[31.7762412,35.2346233],[31.7759358,35.2346832],[31.775929,35.2346369],[31.7759201,35.2345776],[31.7756687,35.2346258],[31.7757223,35.2349954],[31.7759001,35.2349642],[31.7758794,35.2348265],[31.7763651,35.2347274],[31.7763402,35.2345567]],"top":8,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"separate"}
+  ]
+}

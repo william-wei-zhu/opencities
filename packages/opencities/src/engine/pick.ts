@@ -5,7 +5,15 @@ import type { Landmark } from "./data.ts";
 import { footing, type Ground } from "./hills.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean };
+export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
+
+/** How far along a ray a shape's first triangle is, or infinity when the ray passes through a gap. */
+function reach(ray: THREE.Ray, shape: Float32Array) {
+  const [a, b, c, hit] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  let near = Infinity;
+  for (let i = 0; i < shape.length; i += 9) if (ray.intersectTriangle(a.fromArray(shape, i), b.fromArray(shape, i + 3), c.fromArray(shape, i + 6), false, hit)) near = Math.min(near, hit.distanceTo(ray.origin));
+  return near;
+}
 
 const hull = (points: THREE.Vector2[]) => {
   const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y), turn = (o: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -16,22 +24,22 @@ const hull = (points: THREE.Vector2[]) => {
 /** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
 export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] {
   const out: Solid[] = [];
-  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean) => {
+  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean, shape?: Float32Array) => {
     if ((!id && !all) || ring.length < 3) return;
     const box = new THREE.Box3();
     for (const p of ring) box.expandByPoint(new THREE.Vector3(p.x, low, -p.y));
     box.max.y = high;
-    out.push({ id: id || "", ring, low, high, box, rough });
+    out.push({ id: id || "", ring, low, high, box, rough, ...(shape && { shape }) });
   };
   for (const [id, height, ...flat] of data.buildings) { const ring = pairs(flat), { foot, rise } = footing(ground, ring); add(id, ring, foot, foot + rise + height / 2); }
   for (const p of data.parts ?? []) { const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring); add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2); }
   for (const m of data.models ?? []) {
     // People walk along the road of a bridge, through its towers.
     if (all ? m.open : !m.id) continue;
-    const sum = [0, 0, 0], points: THREE.Vector2[] = [];
+    const sum = [0, 0, 0], points: THREE.Vector2[] = [], ups: number[] = [];
     let high = 0, low = m.foot / 10;
-    for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); high = Math.max(high, sum[1] / 10); low = Math.min(low, sum[1] / 10); }
-    add(m.id ?? 0, hull(points), low, high, true);
+    for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); ups.push(sum[1] / 10); high = Math.max(high, sum[1] / 10); low = Math.min(low, sum[1] / 10); }
+    add(m.id ?? 0, hull(points), low, high, true, m.hollow && !all ? new Float32Array(m.faces.flatMap(([, , ...c]) => c.flatMap((v) => [points[v].x, ups[v], -points[v].y]))) : undefined);
   }
   return out;
 }
@@ -67,6 +75,7 @@ export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | 
       const k = (s.high - o.y) / d.y, x = o.x + d.x * k, y = -(o.z + d.z * k);
       if (k > 0 && holds(s.ring, x, y)) t = Math.min(t, k);
     }
+    if (t < near && s.shape) t = reach(ray, s.shape);
     if (t < near) [near, best] = [t, s];
   }
   // Steps grow with the distance. The last part is the building's own foot, which may be in a slope.

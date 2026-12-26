@@ -1,0 +1,13 @@
+{
+  "id": "w620130982",
+  "by": "armandParser",
+  "name": "Council Gate",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/620130982",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7798018,35.2338429],[31.7797955,35.2337664],[31.7797487,35.2337757],[31.7797555,35.2338516],[31.7797774,35.2338475]],"top":7,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"none"}
+  ]
+}

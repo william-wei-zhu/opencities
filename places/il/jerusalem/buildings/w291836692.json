@@ -1,0 +1,13 @@
+{
+  "id": "w291836692",
+  "by": "armandParser",
+  "name": "Mughrabi Gate",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/291836692",
+    "https://commons.wikimedia.org/wiki/File:Israel-2013(2)-Aerial-Jerusalem-Temple_Mount-Temple_Mount_(south_exposure).jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, the dome and the colors are estimated from openly licensed photos, and nothing was measured.",
+  "sections": [
+    {"outline":[[31.7763402,35.2345567],[31.7763924,35.2345452],[31.77643,35.234537],[31.7764203,35.2344719],[31.7764024,35.2344758],[31.7763864,35.2344789],[31.7763297,35.2344908]],"top":6,"wall":"#d6c7a5","roofColor":"#cfc5ae","windows":"none"}
+  ]
+}
