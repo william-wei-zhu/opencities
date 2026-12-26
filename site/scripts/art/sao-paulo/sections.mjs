@@ -95,6 +95,7 @@ function altino(height) {
 /** Move each wall of a clockwise plan out by d. The corner goes where the two
  * offset lines meet. Use on buildings with fairly square corners. */
 function walls(ring) {
+  if (ring.reduce((s, [x, n], i) => s + x * ring.at(i - 1)[1] - n * ring.at(i - 1)[0], 0) <= 0) throw new Error("Expected a clockwise plan");
   const normals = ring.map(([x, n], i) => {
     const [u, v] = ring[(i + 1) % ring.length], l = Math.hypot(u - x, v - n);
     return [(n - v) / l, (u - x) / l];
@@ -258,7 +259,70 @@ function copan(height) {
   return k.sections;
 }
 
-const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan };
+/** A narrow upright at regular intervals around an office block.
+ * Follow the actual perimeter, including the rounded ends. */
+function mullions(k, ring, low, high, spacing, depth, width, color) {
+  const { normals } = walls(ring);
+  for (const [i, [x, n]] of ring.entries()) {
+    const [u, v] = ring[(i + 1) % ring.length], [a, b] = normals[i], length = Math.hypot(x - u, n - v);
+    const count = Math.max(1, Math.round(length / spacing));
+    for (let j = 0; j < count; j++) {
+      const at = j * length / count;
+      const p = (d, w) => [x + d * a + (at + w) * b, n + d * b - (at + w) * a];
+      const r = width / 2;
+      k.part([p(-0.13, -r), p(depth, -r), p(depth, r), p(-0.13, r)], low, high, color);
+    }
+  }
+}
+
+/** Edifício Itália. The named tower, the Circolo's low block and the
+ * restaurant on the roof are all parts of one unnamed map outline. */
+function italia(height) {
+  const k = plan([-23.5455266, -46.6435747], 1.6);
+  const stone = "#c3b8a5", cream = "#d8ccba", bronze = "#514d48", glass = "#625e55", gray = "#878376";
+  const podium = [[-27.8, 4.2], [-18.6, -6.2], [-13.2, -6.1], [-13.2, -21.5], [-12.1, -24.2],
+    [-9.9, -26.1], [-7, -26.8], [-4.2, -26], [-0.2, -21], [4.9, -23.9], [21.8, -20.7], [14, 24.5],
+    [12.3, 27.6], [9.5, 29.9], [5.2, 30.9], [0.4, 29.6]].reverse();
+  const tower = [[-0.2, -21], [-3, -25.1], [-4.2, -26], [-5.6, -26.5], [-7.8, -26.7], [-9.2, -26.4],
+    [-10.5, -25.8], [-12.1, -24.2], [-13.1, -22.2], [-13.2, -20.8], [-13, -0.3], [-12.3, 3.3],
+    [-10.6, 7.4], [0, 24], [1, 25.2], [2.8, 26.4], [4.3, 26.7], [5.8, 26.7], [7.9, 26], [9, 25.1],
+    [9.9, 23.9], [10.5, 22.5], [10.9, 6.6], [10.6, 0.9], [8.3, -7.3]];
+  const foot = walls(podium).offset, edge = walls(tower).offset;
+  k.part(foot(-0.81), 0, 14.2, "#69635b", "glass", gray);
+  k.part(foot(0), 5.38, 6.14, stone);
+  k.part(foot(-0.12), 9.18, 13.74, "#a79e91");
+  k.part(foot(0.19), 13.59, 14.24, cream, "none", gray);
+  mullions(k, foot(-0.57), 0, 6.11, 4.92, 0.43, 0.63, stone);
+
+  // Between the club and the offices, the tower stands on pillars.
+  const start = 21.23, deck = 151;
+  k.part(edge(-2.71), 14, start, "#56524c", "glass");
+  for (const [x, n] of edge(-1.29).filter((_, j) => j % 3 === 0)) k.round(x, n, 0.62, 8, 14.12, start, stone);
+  k.part(edge(0.22), start - 0.68, start + 1.39, stone);
+  k.part(tower, start + 1.38, deck - 0.03, glass, "glass");
+  const band = edge(0.24);
+  for (let i = 1; i < 38; i++) {
+    const y = start + 1.4 + (deck - 1.4 - start) * i / 38;
+    k.part(band, y - 0.19, y + 0.12, stone);
+  }
+  mullions(k, tower, start + 1.28, deck, 1.84, 0.31, 0.25, cream);
+  k.box(11.56, -3.25, 3.25, 7.52, 14, deck + 2.34, "#c2baad", "none", gray);
+  k.part(edge(0.29), deck - 1.23, deck, cream, "none", gray);
+
+  // Keep the outdoor viewing deck clear around the glass restaurant.
+  const room = [[-10.7, -21.4], [-4.7, -23.2], [5.5, -5.2], [7.3, 1], [8.5, 21.1], [2.5, 22.9], [-7.7, 5.5], [-9.6, -0.8]].reverse();
+  const ledge = walls(room).offset;
+  k.part(room, deck, 158.78, "#4d5351", "glass");
+  k.part(ledge(0.38), 154.57, 154.92, stone);
+  k.part(ledge(0.45), 158.76, 159.23, bronze, "none", "#66645e");
+  k.part([[-13.2, -9.9], [-13.1, -1.1], [-11.8, 4.7], [-2.6, 20], [0.1, 18.9], [-7.7, 5.5], [-9.6, -0.8], [-10.1, -10.2]], deck, 156.14, stone);
+  k.box(-0.94, 0.06, 8.17, 4.29, 159.11, 160.21, gray);
+  k.round(-0.82, 0, 1.56, 10, 160.19, 162.54, bronze);
+  for (const x of [-1.89, -0.82, 0.25]) k.box(x, 0.07, 0.32, 0.32, 162.49, x === -0.82 ? height : height - 0.5, bronze);
+  return k.sections;
+}
+
+const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
