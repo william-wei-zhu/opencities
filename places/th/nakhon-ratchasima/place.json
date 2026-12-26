@@ -74,7 +74,7 @@
     {"id":"w549315244","name":"Thao Suranari Monument"},
     {"id":"w363719867","name":"Terminal 21 Korat","also":["n7196558957"],"names":{"zh":"Terminal 21 Korat","fr":"Terminal 21 Korat","ja":"ターミナル21コラート","ru":"Terminal 21 Korat"}},
     {"id":"w460464456","name":"Wat Sala Loi","wikidata":"Q13020849","names":{"de":"Wat Sala Loi"}},
-    {"id":"w460482130","name":"Maha Wirawong National Museum"},
+    {"id":"w460482130","name":"Maha Wirawong National Museum","wikidata":"Q111512380","names":{}},
     {"id":"w549397530","name":"City Pillar Shrine","wikidata":"Q112918925","names":{}}
   ],
   "sources": [
