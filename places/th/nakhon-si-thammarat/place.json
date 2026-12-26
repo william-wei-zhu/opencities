@@ -1,0 +1,159 @@
+{
+  "id": "th/nakhon-si-thammarat",
+  "name": "Nakhon Si Thammarat",
+  "region": "Nakhon Si Thammarat Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "洛坤市",
+      "region": "洛坤府"
+    },
+    "fr": {
+      "name": "Nakhon Si Thammarat",
+      "region": "Nakhon Si Thammarat"
+    },
+    "ja": {
+      "name": "ナコーンシータンマラート",
+      "region": "ナコーンシータンマラート県"
+    },
+    "ru": {
+      "name": "Накхонситхаммарат",
+      "region": "Накхонситхаммарат"
+    },
+    "th": {
+      "name": "นครศรีธรรมราช",
+      "region": "จังหวัดนครศรีธรรมราช"
+    }
+  },
+  "kind": "city",
+  "center": [
+    8.4265,
+    99.96
+  ],
+  "reach": 6000,
+  "elevation": 0,
+  "population": 102152,
+  "populationSource": "https://www.openstreetmap.org/relation/18156190",
+  "qualifies": "Nakhon Si Thammarat has about 102,152 people.",
+  "osm": "relation/18156190",
+  "wikidata": "Q1012424",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 2455,
+    "drawn": 2455,
+    "recorded": 2,
+    "floors": 1,
+    "guessed": 2452,
+    "sections": 5,
+    "bridges": 20,
+    "trees": 2431,
+    "mappedTrees": 0,
+    "joined": 59373,
+    "blocks": 36903
+  },
+  "relief": 14,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/774945305",
+      "used": "Shape of Wat Phra Mahathat"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/781194536",
+      "used": "Shape of Old City Wall"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/766420736",
+      "used": "Shape of City Pillar Shrine"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1575712748",
+      "used": "Shape of Chedi Yak"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/766207690",
+      "used": "Shape of Wat Phra Mahathat, front porch"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/781194538",
+      "used": "Shape of Old City Wall, piece 2"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/781194537",
+      "used": "Shape of Old City Wall, piece 3"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/781194539",
+      "used": "Shape of Old City Wall, piece 4"
+    }
+  ],
+  "view": {
+    "at": [
+      8.41099,
+      99.96619
+    ],
+    "facing": 290,
+    "distance": 270,
+    "rise": 0.22
+  },
+  "landmarks": [
+    {"id":"w774945305","name":"Wat Phra Mahathat","wikidata":"Q2552354","names":{"zh":"瑪哈泰寺","es":"Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat","fr":"Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat","ja":"ワット・プラマハータート","de":"Wat Phra Mahathat","it":"Wat Phra Mahathat Woramahawihan","ru":"Ват Пхра Махатхат","he":"ואט פרה מהטהט וורמהוויהן","ar":"وات فرا ماهاتات ووراماهاويهان، محافظة ناخون سي تامارات","vi":"Wat Phra Mahathat","th":"วัดพระมหาธาตุ"}},
+    {"id":"w781194536","name":"Old City Wall","wikidata":"Q109653543","names":{"th":"กำแพงเมืองเก่า"}},
+    {"id":"w766420736","name":"City Pillar Shrine","wikidata":"Q18707017","names":{"th":"ศาลหลักเมือง"}},
+    {"id":"w765949349","name":"National Museum","wikidata":"Q1968675","names":{"de":"Nationalmuseum Nakhon Si Thammarat","th":"พิพิธภัณฑสถานแห่งชาติ นครศรีธรรมราช"}},
+    {"id":"w1575712748","name":"Chedi Yak","names":{"th":"พระเจดีย์ยักษ์"}}
+  ],
+  "walk": {
+    "at": [
+      8.41125,
+      99.96705
+    ],
+    "facing": 262,
+    "rise": -0.15
+  }
+}
