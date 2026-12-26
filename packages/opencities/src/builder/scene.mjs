@@ -446,6 +446,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       }
     }
   };
+  // Nobody plays football around a tree.
+  for (const r of map.ground.filter((e) => e.tags?.leisure === "pitch").flatMap(outers)) { const [x0, y0, x1, y1] = boxOf(r), holds = insideOf(r); for (let x = Math.max(-h, x0); x <= Math.min(h, x1); x += 10) for (let y = Math.max(-h, y0); y <= Math.min(h, y1); y += 10) if (holds([x, y])) taken.add(spot(x, y)); }
   // Trees never grow through a building.
   for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
   if (canopy) {
