@@ -10,10 +10,10 @@ export const replacedBy = (models) => new Set(models.flatMap((m) => [...(m.partl
 /** Where a model's own spot is from the map's center, in decimeters east and north. */
 const spotOf = (m, center) => [(m.at[1] - center[1]) * 1113200 * Math.cos((center[0] * Math.PI) / 180), (m.at[0] - center[0]) * 1113200];
 
-/** Whether a model covers a point, given in half meters from the map's center. Paving and railings don't count. */
-export function coverOf(m, center) {
+/** Whether a model covers a point, given in half meters from the map's center. Paving and railings don't count, unless `low` says from how many decimeters up. */
+export function coverOf(m, center, low = 40) {
   const [east, north] = spotOf(m, center), c = cornersOf(m), flat = ([x, , y]) => [(x + east) / 5, (y + north) / 5], tops = [];
-  for (const [, , ...f] of m.faces) for (let i = 0; i < f.length; i += 3) { const t = [c[f[i]], c[f[i + 1]], c[f[i + 2]]]; if (Math.max(...t.map((q) => q[1])) > 40) tops.push(t.map(flat)); }
+  for (const [, , ...f] of m.faces) for (let i = 0; i < f.length; i += 3) { const t = [c[f[i]], c[f[i + 1]], c[f[i + 2]]]; if (Math.max(...t.map((q) => q[1])) > low) tops.push(t.map(flat)); }
   return (q) => tops.some((t) => inside(q, t));
 }
 
