@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import { solidsOf } from "../src/engine/pick.ts";
-import { checkLights } from "../src/check.mjs";
+import { checkLights, checkShow } from "../src/check.mjs";
 import { FACES } from "../src/engine/faces.ts";
 import { neon } from "../src/engine/neon.ts";
 import { SHOWS } from "../src/engine/shows.ts";
@@ -92,4 +92,13 @@ test("a covered street has its screen, floor and people, and the check knows eve
 test("people walk under a model that is open, and not through one that isn't", () => {
   const model = (open) => ({ name: "roof", id: "w1", ...(open && { open: true }), foot: 0, corners: [0, 200, 0, 100, 0, 0, 0, 0, 100], faces: [["#ffffff", "plain", 0, 1, 2]] }), walls = (open) => solidsOf({ buildings: [], models: [model(open)] }, () => 0, true);
   assert.equal(walls(false).length, 1); assert.equal(walls(true).length, 0);
+});
+
+test("the band has a place for everyone in each picture", () => {
+  const show = JSON.parse(readFileSync(new URL("../../../places/us/henderson/show.json", import.meta.url), "utf8")), henderson = { center: [36.045, -115.047], reach: 5900 };
+  assert.deepEqual(checkShow(show, henderson), []);
+  assert.deepEqual(show.formations.map((f) => f.name), ["a trumpet", "a film camera", "a tank", "T.B."]);
+  assert.match(checkShow({ ...show, formations: [show.formations[0], { ...show.formations[1], at: show.formations[1].at.slice(1) }] }, henderson).join(" "), /239 people/);
+  // Nobody stands on anybody else.
+  for (const { name, at } of show.formations) for (const [i, a] of at.entries()) for (const b of at.slice(i + 1)) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.9, name);
 });

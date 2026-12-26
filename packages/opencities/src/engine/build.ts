@@ -3,7 +3,7 @@ import { type Car, clearAhead, copyTraffic, joined, lanesOf, moveCars, type Road
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { compact, cornersOf, letGo } from "./corners.ts";
-import { CONTRIBUTED } from "./data.ts";
+import { CONTRIBUTED, flatten } from "./data.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
 import type { Piece } from "./explore/roofs.ts";
@@ -466,6 +466,20 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     scene.add(famous.group);
   };
 
+  // A band on a football field. Only those who come near it download it.
+  const NEARBY = 1500, stage = extras.show && (() => { const [e, n] = flatten(extras.show.center)(extras.show.at); return new THREE.Vector3(e / 2, 0, -n / 2); })();
+  let band: ReturnType<typeof import("./show.ts").fieldShow> | null = null, called = false;
+  const strikeUp = async () => {
+    const [{ fieldShow }, r] = await Promise.all([import("./show.ts"), fetch(`${extras.base}/show.json`)]);
+    if (!r.ok) throw new Error(`Show: ${r.status}`);
+    const show = await r.json();
+    if (closed) return;
+    const { uSun, uBeam, uShade, uNight, uHorizon } = light.uniforms;
+    band = fieldShow(show, extras.show!.center, ground, { uSun, uBeam, uShade, uNight, uHorizon, uFar, uTime: time });
+    band.close(real);
+    scene.add(band.group);
+  };
+
   // Traffic on the main roads.
   const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, streets = joined(data.roads.filter(busy)), routes = streets.map(([, ...r]) => pairs(r));
   const raised = new Map<THREE.Vector2[], number[]>();
@@ -579,6 +593,11 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
       detail.follow(eye, target, distance, worn);
+      if (stage) {
+        const near = Math.hypot(eye.x - stage.x, eye.z - stage.z) < NEARBY;
+        if (band) band.group.visible = near;
+        else if (near && !called) { called = true; strikeUp().catch(() => setTimeout(() => { called = false; }, 10_000)); }
+      }
       hills?.follow?.(eye, target, distance);
       const size = Math.max(1, distance / 430);
       for (const w of [rain.o, flakes.o]) {
@@ -589,7 +608,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     terrainStatus: () => hills?.status() ?? null,
     /** Draws things at their real size, for someone standing in the street. */
-    close(on: boolean) { real = on; famous?.close(on); traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
+    close(on: boolean) { real = on; famous?.close(on); band?.close(on); traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
     /** What a new surface needs to share the city's light, shadows and weather. */
     skin: { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } },
     /** What a landmark's detailed version needs from the city. */
@@ -752,6 +771,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       hills?.dispose();
       past?.dispose();
       famous?.dispose();
+      band?.dispose();
       for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {

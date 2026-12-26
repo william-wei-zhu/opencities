@@ -75,6 +75,7 @@ Two rules come first:
 | `places/<country>/<place>/sights.json` | The pages of a park's named peaks and waterfalls, by OpenStreetMap node such as `n6256710614`. Made by a command. To correct one, fix it on OpenStreetMap or Wikidata and run the command again |
 | `places/<country>/<place>/lights.json` | The lights of a street that is famous after dark, such as the Las Vegas Strip: lit walls, signs, marquees, screens, bulbs, traffic, water and fountains. Loads only at night. Made by a script of its own, such as `site/scripts/art/las-vegas-lights.mjs`. The fields are explained in `engine/neon.ts` |
 | `places/<country>/<place>/lights-<name>.webp` | Pictures that `lights.json` shows, such as names in lights |
+| `places/<country>/<place>/show.json` | A marching band on a football field, an easter egg. Loads only near the field. Made by a script such as `site/scripts/art/green-valley-band.mjs`, and explained in `engine/show.ts` |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/engine/explore` | Walking, driving and hovering around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
 | `packages/opencities/src/engine/explore/rides`, `explore/gear` | What people can ride and fly with while roaming, besides the car and the jetpack. `explore/kit.ts` lists the choices |

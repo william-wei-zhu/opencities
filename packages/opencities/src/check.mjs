@@ -14,7 +14,7 @@ import { adviseOn, baseOf, before, changedSince, checkContribution, citesWiki, O
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[nwr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
 const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
-const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|about\.json|border\.json|sights\.json|lights\.json|lights-[a-z]+\.webp|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
+const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|about\.json|border\.json|sights\.json|lights\.json|lights-[a-z]+\.webp|show\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 const link = (v, what) => {
   let u;
@@ -316,6 +316,23 @@ export function checkLights(lights, { center, reach }) {
   return bad;
 }
 
+/** `show.json` holds a marching band on a football field, and the pictures it makes. It loads only near the field. */
+export function checkShow(show, { center, reach }) {
+  const bad = [], { to } = project(center), close = (p, far = 60) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) <= far), many = show.formations?.[0]?.at?.length;
+  if (!text(show.by, 40)) bad.push("needs \"by\", the GitHub username of whoever made it");
+  if (!text(show.notes, 2000)) bad.push("needs \"notes\" that say what is made up");
+  if (!spot(show.at) || !to({ lat: show.at[0], lon: show.at[1] }).every((v) => Math.abs(v) / 2 < reach)) bad.push("needs \"at\", the middle of a field on this map");
+  if (!(show.hold >= 2 && show.march >= 4 && show.right >= 0 && show.right < 360)) bad.push("needs \"right\" in degrees, and \"hold\" and \"march\" in seconds");
+  if (!(show.formations?.length >= 2 && show.formations.length <= 4) || !(many > 0 && many <= 400)) return [...bad, "needs two to four formations of up to 400 people"];
+  for (const f of show.formations) {
+    if (f.at.length !== many) bad.push(`${f.name} has ${f.at.length} people, and the first one has ${many}`);
+    if (!f.at.every((p) => close(p))) bad.push(`${f.name} has someone off the field`);
+    if (!(f.spins ?? []).every((s) => close(s.around) && s.who.every((i) => f.at[i]))) bad.push(`${f.name} has a circle that nobody can walk`);
+    if (f.roll && !(f.roll.line.length <= 9 && f.roll.line.every((p) => close(p)) && f.roll.who.every(([i, from]) => f.at[i] && from >= 0) && Number.isFinite(f.roll.by))) bad.push(`${f.name} has a line that nobody can follow`);
+  }
+  return bad;
+}
+
 /** `border.json` holds the city's real border, where roaming changes to the next city. */
 export function checkBorder({ source, checked, rings }, { center, reach }) {
   const bad = [];
@@ -366,7 +383,7 @@ export function checkPlace(folder) {
     if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === ".DS_Store") continue;
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     // These load later: the shops when someone walks the streets, and the rest in small pieces, one building at a time.
-    else if (f === "street.json" || f === "about.json" || f === "sights.json" || f === "border.json" || f === "lights.json" || f.startsWith("lights-")) { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
+    else if (f === "street.json" || f === "about.json" || f === "sights.json" || f === "border.json" || f === "lights.json" || f === "show.json" || f.startsWith("lights-")) { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
     else size += downloadOf(f, readFileSync(join(folder, f)));
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
@@ -391,7 +408,7 @@ export function checkPlace(folder) {
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene), low: lowestOf(scene.hills) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.
   for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }
-  for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder], ["lights.json", checkLights]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
+  for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder], ["lights.json", checkLights], ["show.json", checkShow]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   const shaped = existsSync(join(folder, "buildings")) ? readdirSync(join(folder, "buildings")).filter((f) => f.endsWith(".json")).flatMap((f) => { try { const b = read(`buildings/${f}`); return b.sections?.length ? [b.id] : []; } catch { return []; } }) : [];
   let sights = [];
   try { sights = Object.keys(read("sights.json").sights); } catch { /* a city has none */ }
