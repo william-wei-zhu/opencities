@@ -67,29 +67,11 @@
     "rise": -0.2
   },
   "landmarks": [
-    {
-      "id": "n12976128304",
-      "name": "Phra Phutthamongkol Maharat",
-      "wikidata": "Q66779062"
-    },
-    {
-      "id": "w1454473202",
-      "name": "Phra Maha Chedi Tripob Trimongkol",
-      "wikidata": "Q66792888"
-    },
-    {
-      "id": "w980656121",
-      "name": "Songkhla Central Mosque",
-      "wikidata": "Q56223477"
-    },
-    {
-      "id": "w1156247873",
-      "name": "Guan Yin of Hat Yai"
-    },
-    {
-      "id": "w384529910",
-      "name": "Lee Gardens Plaza"
-    }
+    {"id":"n12976128304","name":"Phra Phutthamongkol Maharat","wikidata":"Q66779062","names":{}},
+    {"id":"w1454473202","name":"Phra Maha Chedi Tripob Trimongkol","wikidata":"Q66792888","names":{}},
+    {"id":"w980656121","name":"Songkhla Central Mosque","wikidata":"Q56223477","names":{}},
+    {"id":"w1156247873","name":"Guan Yin of Hat Yai"},
+    {"id":"w384529910","name":"Lee Gardens Plaza"}
   ],
   "sources": [
     {

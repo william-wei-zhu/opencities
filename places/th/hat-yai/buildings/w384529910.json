@@ -1,0 +1,211 @@
+{
+  "id": "w384529910",
+  "name": "Lee Gardens Plaza",
+  "by": "MrBigleg",
+  "shapeSources": [
+    "https://www.leegardenshotel.com/",
+    "https://commons.wikimedia.org/wiki/File:View_of_Hat_Yai_City_(I).jpg"
+  ],
+  "notes": "The hotel's site gives 33 stories, with a pool on the 12th floor. We found no height on a page we could open, so 116 m is estimated from those floors and from their spacing in the skyline photo. The photo's caption doesn't name the tower: we matched it by its floors and by the two sides of its base, which fit the outline on the map. The photo shows only the north and east sides, so the others are assumed to be alike. Where the tower stands on its base, its steps and its colors are estimated from the same photo.",
+  "sections": [
+    {
+      "outline": [
+        [
+          7.0059855,
+          100.4713805
+        ],
+        [
+          7.0060506,
+          100.4719742
+        ],
+        [
+          7.0057142,
+          100.4720113
+        ],
+        [
+          7.0056491,
+          100.4714176
+        ]
+      ],
+      "top": 22,
+      "wall": "#b4c4bd",
+      "roofColor": "#c9c8c3",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          7.0059855,
+          100.4713805
+        ],
+        [
+          7.0060506,
+          100.4719742
+        ],
+        [
+          7.0057142,
+          100.4720113
+        ],
+        [
+          7.0056491,
+          100.4714176
+        ]
+      ],
+      "top": 38,
+      "wall": "#ccd6d3",
+      "roofColor": "#c9c8c3",
+      "windows": "bands",
+      "base": 22
+    },
+    {
+      "outline": [
+        [
+          7.0060238,
+          100.4718952
+        ],
+        [
+          7.0060326,
+          100.4719762
+        ],
+        [
+          7.0058707,
+          100.4719941
+        ],
+        [
+          7.0058619,
+          100.4719131
+        ]
+      ],
+      "top": 111,
+      "wall": "#e9e8e4",
+      "roofColor": "#c9c8c3",
+      "windows": "none",
+      "base": 38
+    },
+    {
+      "outline": [
+        [
+          7.0059892,
+          100.4715804
+        ],
+        [
+          7.0060238,
+          100.4718952
+        ],
+        [
+          7.0058619,
+          100.4719131
+        ],
+        [
+          7.0058273,
+          100.4715982
+        ]
+      ],
+      "top": 108,
+      "wall": "#e9e8e4",
+      "roofColor": "#c9c8c3",
+      "windows": "separate",
+      "base": 38
+    },
+    {
+      "outline": [
+        [
+          7.0059744,
+          100.4714454
+        ],
+        [
+          7.0059892,
+          100.4715804
+        ],
+        [
+          7.0058273,
+          100.4715982
+        ],
+        [
+          7.0058125,
+          100.4714633
+        ]
+      ],
+      "top": 104,
+      "wall": "#e9e8e4",
+      "roofColor": "#c9c8c3",
+      "windows": "separate",
+      "base": 38
+    },
+    {
+      "outline": [
+        [
+          7.0059685,
+          100.4713915
+        ],
+        [
+          7.0059744,
+          100.4714454
+        ],
+        [
+          7.0058125,
+          100.4714633
+        ],
+        [
+          7.0058066,
+          100.4714093
+        ]
+      ],
+      "top": 93,
+      "wall": "#e9e8e4",
+      "roofColor": "#c9c8c3",
+      "windows": "separate",
+      "base": 38
+    },
+    {
+      "outline": [
+        [
+          7.0059623,
+          100.4715834
+        ],
+        [
+          7.0059968,
+          100.4718982
+        ],
+        [
+          7.0058888,
+          100.4719101
+        ],
+        [
+          7.0058543,
+          100.4715953
+        ]
+      ],
+      "top": 111,
+      "wall": "#8f9596",
+      "roofColor": "#c9c8c3",
+      "windows": "bands",
+      "base": 108
+    },
+    {
+      "outline": [
+        [
+          7.0059612,
+          100.4716563
+        ],
+        [
+          7.0059789,
+          100.4718182
+        ],
+        [
+          7.005889,
+          100.4718282
+        ],
+        [
+          7.0058712,
+          100.4716662
+        ]
+      ],
+      "top": 116,
+      "wall": "#e9e8e4",
+      "roofColor": "#c9c8c3",
+      "windows": "none",
+      "base": 111
+    }
+  ]
+}
