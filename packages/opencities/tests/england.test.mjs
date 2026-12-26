@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { squareOf, toGrid } from "../src/builder/england.mjs";
+import { fitRoofs, levelsOf } from "../src/builder/prague.mjs";
+import { buildScene, withinAny } from "../src/builder/scene.mjs";
+
+const deg = (d, m, s) => d + m / 60 + s / 3600;
+
+test("a spot on the National Grid is where Ordnance Survey's own example puts it", () => {
+  // Caister Water Tower, from "A guide to coordinate systems in Great Britain".
+  const [east, north] = toGrid(deg(52, 39, 27.2531), deg(1, 43, 4.5177));
+  assert.ok(Math.abs(east - 651409.903) < 0.01 && Math.abs(north - 313177.27) < 0.01);
+});
+
+test("each 5 km square has its own name", () => {
+  assert.equal(squareOf(334000, 390300), "SJ3090");
+  assert.equal(squareOf(530991, 177771), "TQ3075");
+  assert.equal(squareOf(383900, 398100), "SJ8095");
+  assert.equal(squareOf(356400, 173100), "ST5570");
+  assert.equal(squareOf(384000, 400500), "SD8000");
+  assert.equal(squareOf(425000, 564000), "NZ2560");
+});
+
+const flat = (up) => { const n = 60, grid = new Int16Array(n * n), spots = [], at = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) grid[r * n + c] = up(c, r); for (let r = 10; r < 40; r++) for (let c = 10; c < 50; c++) { spots.push([r * n + c, [c, r]]); at.push([c * 2, -r * 2, grid[r * n + c]]); } return levelsOf(spots, grid, n, at); };
+
+test("a tower on a wide base becomes a base and a tower, and not one tall block or a tent", () => {
+  const r = flat((c) => (c < 40 ? 120 : 600));
+  assert.equal(r.eaves, 12);
+  assert.equal(r.rise, 0);
+  assert.equal(r.raised.up, 60);
+});
+
+test("a flat roof with a small plant room stays one block, and a pitched roof is left to its slopes", () => {
+  assert.deepEqual(flat((c, r) => (c === 20 && r === 20 ? 150 : 120)), { eaves: 12, rise: 0, raised: null });
+  assert.equal(flat((c, r) => 100 + 6 * Math.abs(r - 25)), null);
+});
+
+test("a tree that only the scan saw is found on a roof, and not in the courtyard or beside the building", () => {
+  // A ring around a courtyard, as the builder writes it, with a slit between the outside and the inside.
+  const ring = [[0, 0], [900, 0], [900, 900], [0, 900], [0, 0], [300, 300], [300, 600], [600, 600], [600, 300], [300, 300]], on = withinAny([ring, [[5000, 0], [5100, 0], [5100, 100], [5000, 100]]]);
+  assert.ok(on([100, 450]) && on([800, 100]) && on([5050, 50]));
+  assert.ok(!on([450, 450]) && !on([950, 450]) && !on([5050, 150]) && !on([-9000, 0]));
+});
+
+/** A square building of 60 by 60 m, or of another size, around a spot, as the map gives it. */
+const square = (tags, [lat, lon], side = 60) => { const dy = side / 2 / 111320, dx = dy / Math.cos((lat * Math.PI) / 180); return { type: "way", id: 1216848400, tags: { building: "yes", ...tags }, geometry: [[-dy, -dx], [-dy, dx], [dy, dx], [dy, -dx], [-dy, -dx]].map(([a, b]) => ({ lat: lat + a, lon: lon + b })) }; };
+
+test("a tower finished after the scan keeps the floors that the map gives it", () => {
+  const center = [53.478, -2.248], n = 200, up = new Int16Array(n * n).fill(60);
+  const fitted = (tags) => { const b = square(tags, center); fitRoofs([b], { up, n, half: n / 2, center, newer: true }); return parseFloat(b.tags.height); };
+  assert.ok(Number.isNaN(fitted({ "building:levels": "50" })));
+  assert.equal(fitted({ "building:levels": "2" }), 6);
+});
+
+test("an arena with a roof is a building, though the map calls it a stadium", () => {
+  const made = (center) => buildScene({ center, reach: 1000, kind: "city", map: { buildings: [square({ building: "stadium", leisure: "stadium", height: "30" }, center, 120)], parts: [], ground: [] } }).scene.stadiums.length;
+  assert.equal(made([53.478, -2.248]), 0);
+  assert.equal(made([0, 0]), 1);
+});
+
+test("no tree grows on a football pitch, and some grow in the park around it", () => {
+  const field = (leisure, side, id) => ({ ...square({}, [0, 0], side), id, tags: { leisure } });
+  const { trees } = buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [field("park", 600, 1), field("pitch", 200, 2)] } });
+  const spots = Array.from({ length: trees.length / 6 }, (_, i) => Math.max(Math.abs(trees.readInt16LE(i * 6)), Math.abs(trees.readInt16LE(i * 6 + 2))) / 2);
+  assert.ok(spots.length > 20 && spots.every((far) => far > 95));
+});
+
+test("the masts over a raised railway are not trees, though a tree beside it is", () => {
+  const line = [-0.004, 0, 0.004].map((lon) => ({ lat: 0, lon })), rail = { type: "way", id: 3, nodes: [1, 2, 3], tags: { bridge: "viaduct", layer: "1", highway: "rail", across: 3.5 }, geometry: line };
+  const { counts } = buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [rail] }, planted: [0, 0.00002, 0.0003].map((lat) => ({ lat, lon: 0.001, tall: 9, scanned: true })) });
+  assert.equal(counts.mappedTrees, 1);
+});
