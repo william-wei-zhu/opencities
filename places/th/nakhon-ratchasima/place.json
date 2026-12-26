@@ -1,0 +1,165 @@
+{
+  "id": "th/nakhon-ratchasima",
+  "name": "Nakhon Ratchasima",
+  "region": "Nakhon Ratchasima Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Nakhon Ratchasima",
+      "region": "Nakhon Ratchasima"
+    },
+    "ja": {
+      "name": "ナコーンラーチャシーマー",
+      "region": "ナコーンラーチャシーマー県"
+    },
+    "ko": {
+      "name": "나콘랏차시마",
+      "region": "나콘랏차시마"
+    },
+    "ru": {
+      "name": "Накхонратчасима",
+      "region": "Накхонратчасима"
+    }
+  },
+  "kind": "city",
+  "center": [
+    14.9775,
+    102.0985
+  ],
+  "reach": 6000,
+  "population": 126391,
+  "populationSource": "https://www.openstreetmap.org/relation/17770565",
+  "qualifies": "Nakhon Ratchasima has about 126,391 people.",
+  "osm": "relation/17770565",
+  "wikidata": "Q633036",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 1990,
+    "drawn": 1990,
+    "recorded": 0,
+    "floors": 110,
+    "guessed": 1880,
+    "sections": 7,
+    "bridges": 111,
+    "trees": 49176,
+    "mappedTrees": 1,
+    "joined": 114920,
+    "blocks": 55978
+  },
+  "relief": 51,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      14.97473,
+      102.0982
+    ],
+    "facing": 72,
+    "distance": 92,
+    "rise": 0.27,
+    "lookUp": 6
+  },
+  "walk": {
+    "at": [
+      14.97474,
+      102.09791
+    ],
+    "facing": 88
+  },
+  "landmarks": [
+    {
+      "id": "w549315244",
+      "name": "Thao Suranari Monument"
+    },
+    {
+      "id": "w363719867",
+      "name": "Terminal 21 Korat",
+      "also": [
+        "n7196558957"
+      ],
+      "names": {
+        "zh": "Terminal 21 Korat",
+        "fr": "Terminal 21 Korat",
+        "ja": "ターミナル21コラート",
+        "ru": "Terminal 21 Korat"
+      }
+    },
+    {
+      "id": "w460464456",
+      "name": "Wat Sala Loi",
+      "wikidata": "Q13020849",
+      "names": {
+        "de": "Wat Sala Loi"
+      }
+    },
+    {
+      "id": "w460482130",
+      "name": "Maha Wirawong National Museum"
+    },
+    {
+      "id": "w549397530",
+      "name": "City Pillar Shrine",
+      "wikidata": "Q112918925"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/549315244",
+      "used": "Shape of Thao Suranari Monument"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/549315243",
+      "used": "Shape of Chum Phon Gate"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/7196558957",
+      "used": "Shape of Terminal 21 Korat Tower"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/460464456",
+      "used": "Shape of Wat Sala Loi"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/549397530",
+      "used": "Shape of City Pillar Shrine"
+    }
+  ]
+}
