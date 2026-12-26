@@ -76,46 +76,11 @@
     "rise": -0.12
   },
   "landmarks": [
-    {
-      "id": "n2711505254",
-      "name": "Phra Chedi Klang Nam",
-      "wikidata": "Q30673285",
-      "names": {
-        "th": "พระเจดีย์กลางน้ำ"
-      }
-    },
-    {
-      "id": "w168899785",
-      "name": "Wat Pa Pradu",
-      "wikidata": "Q1702650",
-      "names": {
-        "de": "Wat Pa Pradu",
-        "th": "วัดป่าประดู่"
-      }
-    },
-    {
-      "id": "w1571239114",
-      "name": "King Taksin Shrine",
-      "names": {
-        "th": "ศาลสมเด็จพระเจ้าตากสิน"
-      }
-    },
-    {
-      "id": "n4626780495",
-      "name": "Wat Khot Thimtharam",
-      "wikidata": "Q104164645",
-      "names": {
-        "de": "Wat Khot Thimtharam",
-        "th": "วัดโขดทิมทาราม"
-      }
-    },
-    {
-      "id": "w1558593604",
-      "name": "Shrine of Phra Phuttha Angkhirot",
-      "names": {
-        "th": "หอพระพุทธอังคีรส"
-      }
-    }
+    {"id":"n2711505254","name":"Phra Chedi Klang Nam","wikidata":"Q30673285","names":{"th":"พระเจดีย์กลางน้ำ"}},
+    {"id":"w168899785","name":"Wat Pa Pradu","wikidata":"Q1702650","names":{"de":"Wat Pa Pradu","th":"วัดป่าประดู่"}},
+    {"id":"w1571239114","name":"King Taksin Shrine","names":{"th":"ศาลสมเด็จพระเจ้าตากสิน"}},
+    {"id":"n4626780495","name":"Wat Khot Thimtharam","wikidata":"Q104164645","names":{"de":"Wat Khot Thimtharam","th":"วัดโขดทิมทาราม"}},
+    {"id":"w1558593604","name":"Shrine of Phra Phuttha Angkhirot","names":{"th":"หอพระพุทธอังคีรส"}}
   ],
   "sources": [
     {
