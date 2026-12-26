@@ -1,0 +1,116 @@
+{
+  "id": "w765949349",
+  "name": "Nakhon Si Thammarat National Museum",
+  "by": "MrBigleg",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/765949349",
+    "https://commons.wikimedia.org/wiki/File:Nationalmuseum_Nakhon_Si_Thammarat1.jpg"
+  ],
+  "notes": "The outline is from OpenStreetMap, which marks the museum's name at the end of its west wing. No published height was found, so the height of about 9 m to the eaves and the colors are estimated from the photo. The steep red roofs above the eaves are left out.",
+  "sections": [
+    {
+      "outline": [
+        [
+          8.400702,
+          99.969742
+        ],
+        [
+          8.400722,
+          99.969885
+        ],
+        [
+          8.400513,
+          99.969914
+        ],
+        [
+          8.400497,
+          99.969798
+        ],
+        [
+          8.400426,
+          99.969808
+        ],
+        [
+          8.400432,
+          99.969847
+        ],
+        [
+          8.400368,
+          99.969856
+        ],
+        [
+          8.400389,
+          99.970007
+        ],
+        [
+          8.400322,
+          99.970016
+        ],
+        [
+          8.400329,
+          99.970068
+        ],
+        [
+          8.400096,
+          99.970101
+        ],
+        [
+          8.400092,
+          99.970068
+        ],
+        [
+          8.399987,
+          99.970082
+        ],
+        [
+          8.399959,
+          99.969879
+        ],
+        [
+          8.400056,
+          99.969866
+        ],
+        [
+          8.400068,
+          99.969947
+        ],
+        [
+          8.400309,
+          99.969913
+        ],
+        [
+          8.400291,
+          99.969781
+        ],
+        [
+          8.400339,
+          99.969774
+        ],
+        [
+          8.400316,
+          99.969606
+        ],
+        [
+          8.400419,
+          99.969591
+        ],
+        [
+          8.400436,
+          99.969713
+        ],
+        [
+          8.400583,
+          99.969692
+        ],
+        [
+          8.400592,
+          99.969758
+        ]
+      ],
+      "top": 9,
+      "wall": "#e4e1d9",
+      "roofColor": "#a4574a",
+      "windows": "bands"
+    }
+  ]
+}
