@@ -1,0 +1,259 @@
+{
+  "id": "dk/copenhagen",
+  "name": "Copenhagen",
+  "region": "Capital Region of Denmark",
+  "country": "Denmark",
+  "names": {
+    "zh": {
+      "name": "哥本哈根",
+      "region": "Region Hovedstaden"
+    },
+    "es": {
+      "name": "Copenhague",
+      "region": "Región Capital"
+    },
+    "fr": {
+      "name": "Copenhague",
+      "region": "Region Hovedstaden"
+    },
+    "ja": {
+      "name": "コペンハーゲン",
+      "region": "Region Hovedstaden"
+    },
+    "de": {
+      "name": "Kopenhagen",
+      "region": "Hauptstadtregion"
+    },
+    "pt": {
+      "name": "Copenhaga",
+      "region": "Região da Capital"
+    },
+    "it": {
+      "name": "Copenaghen",
+      "region": "Region Hovedstaden"
+    },
+    "ko": {
+      "name": "코펜하겐",
+      "region": "덴마크 수도 지역"
+    },
+    "hi": {
+      "name": "कोपनहेगन",
+      "region": "Region Hovedstaden"
+    },
+    "pl": {
+      "name": "Kopenhaga",
+      "region": "Region Stołeczny"
+    },
+    "ru": {
+      "name": "Копенгаген",
+      "region": "Столичная область"
+    },
+    "he": {
+      "name": "קופנהגן",
+      "region": "Region Hovedstaden"
+    },
+    "fi": {
+      "name": "Kööpenhamina",
+      "region": "Pääkaupunkialue"
+    },
+    "ar": {
+      "name": "كوبنهاغن",
+      "region": "Region Hovedstaden"
+    },
+    "id": {
+      "name": "Kopenhagen",
+      "region": "Region Hovedstaden"
+    },
+    "tr": {
+      "name": "Kopenhag",
+      "region": "Region Hovedstaden"
+    },
+    "vi": {
+      "name": "Copenhagen",
+      "region": "Vùng thủ đô Đan Mạch"
+    },
+    "ne": {
+      "name": "कोपनहेगन",
+      "region": "Region Hovedstaden"
+    }
+  },
+  "kind": "city",
+  "center": [
+    55.679,
+    12.579
+  ],
+  "reach": 6000,
+  "elevation": 6.5,
+  "population": 591481,
+  "populationSource": "https://www.openstreetmap.org/relation/2192363",
+  "qualifies": "Copenhagen has about 591,481 people.",
+  "osm": "relation/2192363",
+  "wikidata": "Q504125",
+  "style": "copenhagen",
+  "maintainers": [
+    "martincollignon"
+  ],
+  "photos": null,
+  "most": 44200,
+  "counts": {
+    "mapped": 76504,
+    "drawn": 44200,
+    "recorded": 35401,
+    "floors": 349,
+    "guessed": 8450,
+    "sections": 18554,
+    "bridges": 394,
+    "trees": 76279,
+    "mappedTrees": 27207
+  },
+  "relief": 36,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      55.6802,
+      12.5896
+    ],
+    "facing": 352,
+    "distance": 165,
+    "rise": 0.36
+  },
+  "walk": {
+    "at": [
+      55.680171,
+      12.588598
+    ],
+    "facing": 20
+  },
+  "landmarks": [
+    {
+      "id": "w133913944",
+      "name": "Nyhavn",
+      "wikidata": "Q943946",
+      "also": [
+        "w133913937",
+        "w133913917",
+        "w133913912",
+        "w133913938"
+      ],
+      "names": {
+        "zh": "新港",
+        "es": "Nyhavn",
+        "fr": "Nyhavn",
+        "ja": "ニューハウン",
+        "de": "Nyhavn",
+        "pt": "Nyhavn",
+        "it": "Nyhavn",
+        "ko": "뉘하운",
+        "pl": "Nyhavn",
+        "ru": "Нюхавн",
+        "he": "ניהאון",
+        "fi": "Nyhavn",
+        "ar": "نيهافن",
+        "vi": "Nyhavn"
+      }
+    },
+    {
+      "id": "w25607908",
+      "name": "Church of Our Saviour",
+      "names": {
+        "zh": "救主堂",
+        "es": "Iglesia de San Salvador",
+        "fr": "Église Notre-Sauveur",
+        "ja": "メシア教会",
+        "de": "Vor Frelsers Kirke",
+        "it": "Chiesa del Nostro Redentore",
+        "hi": "आवर सेवियर चर्च",
+        "pl": "Kościół Najświętszego Zbawiciela w Kopenhadze",
+        "ru": "Церковь Спасителя",
+        "fi": "Vapahtajamme kirkko",
+        "id": "Gereja Penyelamat Kami"
+      }
+    },
+    {
+      "id": "w25524592",
+      "name": "Rosenborg Castle",
+      "names": {
+        "zh": "羅森堡城堡",
+        "es": "Castillo de Rosenborg",
+        "fr": "Château de Rosenborg",
+        "ja": "ローゼンボー城",
+        "de": "Schloss Rosenborg",
+        "pt": "Castelo Rosenborg",
+        "it": "Castello di Rosenborg",
+        "ko": "로센보르성",
+        "pl": "Rosenborg",
+        "ru": "Розенборг",
+        "he": "טירת רוזנבורג",
+        "fi": "Rosenborgin linna",
+        "id": "Kastil Rosenborg",
+        "vi": "Lâu đài Rosenborg"
+      }
+    },
+    {
+      "id": "w25992657",
+      "name": "Christiansborg Palace",
+      "names": {
+        "zh": "克里斯蒂安堡宫",
+        "es": "Palacio de Christiansborg",
+        "fr": "Palais de Christiansborg",
+        "ja": "クリスチャンスボー城",
+        "de": "Christiansborg",
+        "pt": "Palácio de Christiansborg",
+        "it": "Palazzo di Christiansborg",
+        "ko": "크리스티안스보르성",
+        "pl": "Christiansborg",
+        "ru": "Кристиансборг",
+        "he": "ארמון כריסטיאנסבורג",
+        "fi": "Christiansborg",
+        "ar": "قصر كريستيانسبورغ",
+        "id": "Istana Christiansborg",
+        "tr": "Christiansborg Sarayı",
+        "vi": "Cung điện Christiansborg"
+      }
+    },
+    {
+      "id": "w25524833",
+      "name": "Marble Church",
+      "names": {
+        "zh": "腓特烈教堂",
+        "es": "Iglesia de Mármol",
+        "fr": "Marmorkirken",
+        "ja": "フレデリクス教会",
+        "de": "Frederikskirche",
+        "pt": "Igreja de Mármore",
+        "it": "Marmorkirken",
+        "hi": "फ़्रेडरिक्स चर्च",
+        "pl": "Kościół Fryderyka w Kopenhadze",
+        "ru": "Церковь Фредерика",
+        "he": "כנסיית פרדריק"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Klimadatastyrelsen, Danmarks Højdemodel and Skråfoto, and GeoDanmark, by way of Copenhagen Twin, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://www.dmikg.dk/om-dmi-kort-og-grunddata/vilkaar-og-priser",
+      "used": "Bare ground"
+    },
+    {
+      "name": "Klimadatastyrelsen, Danmarks Højdemodel and Skråfoto, and GeoDanmark, by way of Copenhagen Twin, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://www.dmikg.dk/om-dmi-kort-og-grunddata/vilkaar-og-priser",
+      "used": "Heights, shapes and colors of roofs"
+    }
+  ]
+}

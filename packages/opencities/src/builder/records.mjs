@@ -1,6 +1,7 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addRoofs, bavariaHouses } from "./bavaria.mjs";
+import { COPENHAGEN, copenhagenGround, copenhagenRoofs, KDS } from "./copenhagen.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -115,6 +116,8 @@ export const CITIES = [
     source: { ...IPR, used: "Bare ground, heights, shapes and colors of roofs, and towers that the map has no sections for" },
     trees: { source: { ...IPR, used: "Positions of trees. Their heights are typical, not recorded" }, read: pragueTrees },
   },
+  // Copenhagen and Frederiksberg. The national laser scan of 2019 measured nearly every roof and the bare ground. The rest of the map keeps its own heights. The canals have quays only 2 m high, which hills on a 32 m grid cover with ragged slopes, so the map is flat. That leaves out the 30 m hills at Valby and Bispebjerg, near its edge.
+  { box: COPENHAGEN, flat: true, ground: copenhagenGround, groundSource: { ...KDS, used: "Bare ground" }, roofs: copenhagenRoofs, source: { ...KDS, used: "Heights, shapes and colors of roofs" } },
   // Rome inside its ring road. The heights stop at the gutter, so `roof` puts a typical one on top, and the panel never shows the total.
   {
     box: [41.81, 12.36, 41.99, 12.65], outlines: (box, say) => lazioVolumes([374], box, say), sections: tiers, doubt: newer, wrong: tooTall, roof: roofOver, ground: (box, say) => lazioGround([374], box, say),
