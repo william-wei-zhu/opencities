@@ -256,7 +256,9 @@ Older lessons that still hold:
 
 ### Loading squares as people move
 
-Philadelphia alone opts in. The same viewer and preparation step work for other places. The camera chooses which buildings to keep, and in the Bay preview also which trees and aerial details. Ground-level roads, water, exact heights and the paint layer still cover the place.
+Philadelphia and São Paulo opt in. The same viewer and preparation step work for other places. The camera chooses which buildings to keep, and in the Bay preview also which trees and aerial details. Ground-level roads, water, exact heights and the paint layer still cover the place.
+
+On a 13.6 km map of São Paulo, streaming cut the data to open from 1.79 to 1.23 MB. The nearby ground kept its full detail and the rest used fewer triangles. Asking for the whole map took longer and still used 227 MB of graphics memory for shapes. Keep testing both the first view and the whole map as landmarks go in.
 
 #### Enable a place
 
