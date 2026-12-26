@@ -61,6 +61,13 @@ test("a model takes the place of its blocks and leaves the rest", () => {
   assert.equal(made.facts.w3.height, 9);
 });
 
+test("a house without a map id that stands under a model is left out", () => {
+  const house = (x) => ({ m: 5, ring: [[x, 0], [x + 12, 0], [x + 12, 12], [x, 12]].map(([e, n]) => at(e, n).reverse()) });
+  const joined = (models) => buildScene({ center, reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [] }, models, more: [house(4), house(300)], most: 2 }).scene.buildings.length;
+  assert.equal(joined([]), 2);
+  assert.equal(joined([model]), 1);
+});
+
 test("a model of one wing keeps the rest of its building's facts and covers only its own ground", () => {
   assert.ok(!replacedBy([{ ...model, partly: true }]).has("w1"));
   const over = coverOf(model, center);
