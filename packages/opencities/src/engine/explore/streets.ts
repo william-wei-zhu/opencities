@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { SceneData } from "../build.ts";
+import { markedCourts } from "./courts.ts";
 import { pairs } from "../facades.ts";
 import { near } from "../neighborhood.ts";
 import type { Ground } from "../hills.ts";
@@ -29,7 +31,8 @@ function localStreets(roads: Road[], green: number[][], reach: number) {
 }
 
 /** Asphalt, sidewalks, lines and crossings. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[], walks?: Walk[]) {
+export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[], walks?: Walk[], courts?: SceneData["courts"]) {
+  const fields = courts?.length ? markedCourts(scene, courts, ground, skin) : null;
   const reach = skin.uniforms.uPaving && walks?.length ? 380 : REACH;
   const bikes = cycleways?.length ? near(cycleways, 1, reach) : null;
   const paths = walks?.length ? near(walks, 2, reach) : null;
@@ -50,6 +53,7 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
   let cx = Infinity, cz = Infinity;
 
   const build = () => {
+    fields?.follow(cx, cz);
     const { roads, arms, key, inPark } = fixed ?? nearby!(cx, cz);
     const sets = surfaces.map(() => ({ position: [] as number[], road: [] as number[], index: [] as number[] }));
     const trails = paths?.(cx, cz) ?? [];
@@ -103,20 +107,20 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
     });
   };
   return {
-    visible(show: boolean) { for (const m of surfaces) m.visible = show; },
+    visible(show: boolean) { fields?.visible(show); for (const m of surfaces) m.visible = show; },
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
-    dispose() { for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
+    dispose() { fields?.dispose(); for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
 }
 
 /** The hillside picture can be several meters per pixel. Reuse the street
  * surfaces for the last few hundred meters of zoom, centered on the target. */
-export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, cycleways?: Road[], walks?: Walk[], range = 420) {
+export function streetView(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, cycleways?: Road[], walks?: Walk[], range = 420, courts?: SceneData["courts"]) {
   const focus = new THREE.Vector3();
   const patch = streetsOf(scene, roads, green, ground, {
     defines: { ...skin.defines, PAVING: 1 },
     uniforms: { ...skin.uniforms, uPaving: { value: focus } },
-  }, false, cycleways, walks);
+  }, false, cycleways, walks, courts);
   return {
     follow(x: number, z: number, distance: number) {
       patch.visible(distance < range);

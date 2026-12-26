@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GROUND_COLORS, MAP_COLORS } from "./ground-finish.mjs";
 import type { SceneData } from "./build.ts";
 import { LIGHT, type Look } from "./shaders.ts";
 
@@ -23,11 +24,18 @@ export function near<T extends number[]>(lines: T[], start: number, reach: numbe
   };
 }
 
+/** One set of outlines per material, in the same order on both maps. */
+export function byFinish(rows: SceneData["surfaces"]) {
+  const grouped = GROUND_COLORS.map(() => [] as number[][]);
+  for (const [finish, ...ring] of rows ?? []) grouped[finish]?.push(ring);
+  return grouped.flatMap((rings, i) => rings.length ? [{ rings, color: GROUND_COLORS[i], ink: MAP_COLORS[i] }] : []);
+}
+
 // The whole map uses up to seven meters per pixel on a phone. Adapt
 // sampa.world's water mask: draw just the blocks in view, including
 // the land and roads that share the same pixels as the water's edge.
 const HALF = 320, MOVE = 64;
-type Land = Pick<SceneData, "water" | "islands" | "piers" | "green" | "roads" | "stadiums">;
+type Land = Pick<SceneData, "water" | "islands" | "piers" | "green" | "roads" | "stadiums" | "surfaces">;
 
 function localPaint(data: Land, paths: SceneData["roads"], look: Look, size: number) {
   const canvas = document.createElement("canvas");
@@ -56,8 +64,9 @@ function localPaint(data: Land, paths: SceneData["roads"], look: Look, size: num
   };
   const layers = [
     layer(data.green, look.green), layer(data.water, LIGHT.water), layer(data.islands, look.green),
-    layer(data.piers, look.ground), layer(paths, "#b6aa97", true), layer(data.roads, look.road, true),
-    layer(data.stadiums.map(([, ...r]) => r), "#5f8746"),
+    layer(data.piers, look.ground), layer(data.stadiums.map(([, ...r]) => r), "#5f8746"),
+    ...byFinish(data.surfaces).map(({ rings, color }) => layer(rings, color)),
+    layer(paths, "#b6aa97", true), layer(data.roads, look.road, true),
   ];
   pen.lineJoin = pen.lineCap = "round";
   return {

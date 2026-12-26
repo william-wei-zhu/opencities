@@ -44,7 +44,7 @@ function shore(xs, ys, across, wet) {
 }
 
 /** Water lies level, but its measured heights are bumpy and pick up the towers on its shore. Each outline takes a height from its lower parts, and outlines that touch, such as a river and its bay, share the lowest. */
-export function levelWater(up, across, half, [lat0, lon0], outlines, banks = false) {
+export function levelWater(up, across, half, [lat0, lon0], outlines, banks = false, fixed = []) {
   const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((lat0 * Math.PI) / 180), out = Array.from(up), pools = [];
   for (const ring of outlines) {
     const in_ = [], xs = ring.map((p) => ((p[0] - lon0) * kx + half) / cell), ys = ring.map((p) => (half - (p[1] - lat0) * METERS) / cell);
@@ -69,6 +69,8 @@ export function levelWater(up, across, half, [lat0, lon0], outlines, banks = fal
   const bank = new Set();
   for (const { wet } of pools) for (const k of wet) for (const q of around(k, 3)) bank.add(q);
   for (const { wet } of pools) for (const k of wet) bank.delete(k);
+  // A nearby tennis court may be in those three rows. Keep it level.
+  for (const k of fixed) bank.delete(k);
   const keys = [...bank], near = keys.map((k) => around(k, 1));
   for (let n = 0; n < 10; n++) {
     const soft = near.map((row) => row.reduce((sum, k) => sum + out[k], 0) / row.length);

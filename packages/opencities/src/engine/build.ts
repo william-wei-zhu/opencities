@@ -6,7 +6,7 @@ import { compact, cornersOf, letGo } from "./corners.ts";
 import { CONTRIBUTED } from "./data.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
-import { closeGround } from "./neighborhood.ts";
+import { byFinish, closeGround } from "./neighborhood.ts";
 import type { Piece } from "./explore/roofs.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
 import { type Model, modelGeometry } from "./models.ts";
@@ -29,6 +29,10 @@ export type SceneData = {
   cycleways?: [width: number, ...line: number[]][];
   /** Paved paths (0), asphalt (1), earth (2), steps (3) and crossings (4). */
   walks?: [finish: number, width: number, ...line: number[]][];
+  /** Outlines of squares, surface lots and pitches, keyed by ground finish. */
+  surfaces?: [finish: number, ...ring: number[]][];
+  /** Half-meter centers and headings in degrees east through north. Field sizes in meters. */
+  courts?: [sport: number, east: number, north: number, angle: number, length: number, width: number, finish: number][];
   /** Gardens that have their own paving in 3D. Keep those paths on the small map. */
   gardens?: { ids: string[]; paths: [width: number, ...line: number[]][] };
   green: number[][];
@@ -292,15 +296,19 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let hills: ReturnType<typeof buildHills> | null = null;
   // At a distance a narrow stroke is enough. Stripes wait for a close view.
   const paths = data.walks?.filter(([finish]) => finish !== 4).map(([, ...line]) => line);
+  const surfaces = byFinish(data.surfaces);
   const nearGround = data.hills && data.inland && paths?.length ? closeGround(data, paths, look, detail.small) : null;
   const paving = paths?.length ? { geometry: roadGeometry(paths), color: "#b6aa97", over: true } : null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
+    const grass = { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true };
     const paint = [
       layer(data.land, look.ground), { ...layer(data.green, look.green), over: true },
       layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground),
+      ...(surfaces.length ? [grass] : []),
+      ...surfaces.map(({ rings, color }) => ({ ...layer(rings, color), over: true })),
       ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true },
-      { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true },
+      ...(surfaces.length ? [] : [grass]),
     ];
     // Triangulating the parks and raising the hills are each a full task.
     await rest();
@@ -313,6 +321,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
     if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
+    for (const { rings, color } of surfaces) flat(flatGeometry(rings.map(pairs)), color, 3.6);
     if (paving) flat(paving.geometry, paving.color, 3.8);
     flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
@@ -629,6 +638,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     country: Boolean(look.country),
     cycleways: data.cycleways,
     walks: data.walks,
+    courts: data.courts,
     footbridges: data.footbridges,
     /** How far the air is clear, where the style says so. */
     clear: look.clear,

@@ -12,6 +12,7 @@ import { heightOf, isRuin, number, ROOFS, rowOf, solemn, STONE, underside } from
 import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
 import { cornersOf, coverOf, heightsAlong, heldBy, isOpen, placeModel, replacedBy, roadsOver } from "./models.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
+import { surfacesOf } from "./surfaces.mjs";
 import { walksIn } from "./walks.mjs";
 
 /** Most green areas a map can hold before it opens too slowly. London has 9,800, and Warsaw's mappers drew every lawn, 32,000 in all. */
@@ -54,6 +55,7 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   // Keep separate cycle tracks out of the traffic and bridge network.
   if (cycleways && kind !== "park") questions[3].push('way["highway"="cycleway"]');
   const paths = walks && kind !== "park";
+  if (paths) questions[3].push('way["amenity"="parking"]', 'way["place"="square"]', 'way["area:highway"="pedestrian"]');
   if (paths) questions.push(['node["highway"="crossing"]', 'way["highway"~"^(footway|path|steps)$"]']);
   // A downloaded map also shows the coast beyond the edge, so the city doesn't end in open sea.
   const c = p.from([-k * BEYOND, -k * BEYOND]), d = p.from([k * BEYOND, k * BEYOND]), answers = extract ? readExtract(extract, questions, box, [c.lat, c.lon, d.lat, d.lon]) : [];
@@ -61,7 +63,8 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   if (!extract) for (const parts of questions) answers.push(await overpass(`[out:json][timeout:180][maxsize:1000000000];(${parts.map((q) => `${q}(${box.map((n) => n.toFixed(5)).join(",")});`).join("")});out body geom;`));
   const walking = paths ? answers.pop() : null, [buildings, parts, ways, ...ground] = answers;
   ground.unshift(bridgesIn(ways, kind, p));
-  return { buildings, parts, ground: ground.flat(), ...(walking && { walks: walking }), beyond: Boolean(extract) };
+  const all = ground.flat();
+  return { buildings, parts, ground: all, ...(walking && { walks: walking, paving: surfacesOf(all, p, halfOf(reach) * 2) }), beyond: Boolean(extract) };
 }
 /**
  * The roads, and one deck for each named bridge that is closed to cars, as wide as its outline on the map.
@@ -360,10 +363,12 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const b of blocks) buildings.push([0, Math.round(b.height * 2), ...b.ring.flat()]);
 
   // Ground.
-  const roads = [], tracks = [], green = [], pitches = [], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
+  const { surfaces = [], courts = [], painted } = map.paving ?? {};
+  const roads = [], tracks = [], green = [], pitches = [...(map.paving?.pitches ?? [])], slopes = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
+    if (e.type === "way" && painted?.has(e.id)) continue;
     if (e.type === "node") {
       const at = p.to(e);
       if (Math.max(...at.map(Math.abs)) > h) continue;
@@ -523,7 +528,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), ...(walks.length && { walks }), ...(garden && { gardens: { ids: garden.ids, paths: covered } }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(footbridges.length && { footbridges }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, ...(cycleways.length && { cycleways }), ...(walks.length && { walks }), ...(surfaces.length && { surfaces }), ...(courts.length && { courts }), ...(garden && { gardens: { ids: garden.ids, paths: covered } }), green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(footbridges.length && { footbridges }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

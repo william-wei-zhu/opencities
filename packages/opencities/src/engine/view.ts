@@ -730,7 +730,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         pavingState = "loading";
         import("./explore/streets.ts").then(({ streetView }) => {
           if (gone()) return;
-          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange);
+          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange, data.courts);
           pavingState = "ready";
           wake();
         }, () => { pavingState = "failed"; });

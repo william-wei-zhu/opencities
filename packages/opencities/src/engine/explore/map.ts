@@ -1,4 +1,5 @@
 import type { SceneData } from "../build.ts";
+import { byFinish } from "../neighborhood.ts";
 import type { Solid } from "../pick.ts";
 
 type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void; /** Goes to a spot on another map. */ leave?: (x: number, z: number, city?: string) => void };
@@ -21,6 +22,7 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: Next[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
+  for (const { rings, ink } of byFinish(data.surfaces)) areas.push([all(rings), ink]);
   const bridges = new Set(data.footbridges);
   const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w], i) => w >= 4 && !bridges.has(i)).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
   const gardens = new Set(data.gardens?.ids);

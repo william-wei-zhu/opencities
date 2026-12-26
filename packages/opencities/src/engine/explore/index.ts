@@ -203,7 +203,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   if (start.high !== undefined) aloft(start.high, start.facing);
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks), surface = { ...city.skin.uniforms, ...city.light };
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts), surface = { ...city.skin.uniforms, ...city.light };
   const clear = city.walks ? [...(city.cycleways ?? []), ...city.walks.map(([, ...line]) => line)] : city.cycleways;
   const posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, clear && roadsOf(clear));
   const who: Body[] = [];

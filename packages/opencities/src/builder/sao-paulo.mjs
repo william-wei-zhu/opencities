@@ -8,6 +8,7 @@ import { getBytes } from "./net.mjs";
 import { unmapped } from "./rio.mjs";
 import { ROADS } from "./roads.mjs";
 import { join } from "./shapes.mjs";
+import { openPaving } from "./surfaces.mjs";
 
 const SCENE = "CBERS4A_WPM_PCA_RGB321_20250227_203_143";
 const FILE = `https://data.inpe.br/bdc/data/CB4A-WPM-PCA-FUSED/v001/203/143/2025/2/${SCENE}.tif`;
@@ -183,7 +184,7 @@ export function saoPauloHouses(pieces, taken, { center, ground }) {
     if (width && t.tunnel !== "yes") {
       const q = line(e.geometry);
       for (let i = 1; i < q.length; i++) beside(...q[i - 1], ...q[i], width);
-    } else if (t.natural === "water" || /^(pitch|swimming_pool|stadium)$/.test(t.leisure)) {
+    } else if (t.natural === "water" || /^(pitch|swimming_pool|stadium)$/.test(t.leisure) || openPaving(t) !== undefined) {
       const rings = e.type === "way" ? [line(e.geometry)] : join((e.members ?? []).filter((m) => m.role !== "inner").map((m) => line(m.geometry)));
       for (const ring of rings) {
         if (ring.length <= 3 || ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) continue;
