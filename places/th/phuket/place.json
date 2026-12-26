@@ -65,7 +65,7 @@
     "guessed": 42806,
     "sections": 232,
     "bridges": 4,
-    "trees": 51134,
+    "trees": 51138,
     "mappedTrees": 193
   },
   "relief": 287,
@@ -89,11 +89,49 @@
     "rise": -0.2
   },
   "landmarks": [
-    {"id":"w242673270","name":"Big Buddha","wikidata":"Q1548655","names":{"zh":"普吉大佛","fr":"Grand Bouddha de Phuket","de":"Großer Buddha von Phuket","it":"Grande Buddha di Phuket","ru":"Большой Будда на Пхукете","tr":"Phuket Büyük Buda"}},
-    {"id":"w242673273","name":"Wat Chalong","wikidata":"Q461025","names":{"zh":"庆祖庙","fr":"Wat Chalong","de":"Wat Chalong","ru":"Ват Чалонг","vi":"Wat Chalong"}},
-    {"id":"w1020885012","name":"Phuket Thai Hua Museum","wikidata":"Q64555724","names":{}},
-    {"id":"w488226202","name":"Promthep Cape Lighthouse","wikidata":"Q16307767","names":{}},
-    {"id":"r8869853","name":"Jungceylon","wikidata":"Q123163580","names":{}}
+    {
+      "id": "w242673270",
+      "name": "Big Buddha",
+      "wikidata": "Q1548655",
+      "names": {
+        "zh": "普吉大佛",
+        "fr": "Grand Bouddha de Phuket",
+        "de": "Großer Buddha von Phuket",
+        "it": "Grande Buddha di Phuket",
+        "ru": "Большой Будда на Пхукете",
+        "tr": "Phuket Büyük Buda"
+      }
+    },
+    {
+      "id": "w242673273",
+      "name": "Wat Chalong",
+      "wikidata": "Q461025",
+      "names": {
+        "zh": "庆祖庙",
+        "fr": "Wat Chalong",
+        "de": "Wat Chalong",
+        "ru": "Ват Чалонг",
+        "vi": "Wat Chalong"
+      }
+    },
+    {
+      "id": "w1020885012",
+      "name": "Phuket Thai Hua Museum",
+      "wikidata": "Q64555724",
+      "names": {}
+    },
+    {
+      "id": "w488226202",
+      "name": "Promthep Cape Lighthouse",
+      "wikidata": "Q16307767",
+      "names": {}
+    },
+    {
+      "id": "r8869853",
+      "name": "Jungceylon",
+      "wikidata": "Q123163580",
+      "names": {}
+    }
   ],
   "sources": [
     {
