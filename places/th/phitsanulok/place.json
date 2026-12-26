@@ -1,0 +1,127 @@
+{
+  "id": "th/phitsanulok",
+  "name": "Phitsanulok",
+  "region": "Phitsanulok Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "彭世洛",
+      "region": "彭世洛府"
+    },
+    "es": {
+      "name": "Phitsanulok",
+      "region": "Provincia de Phitsanulok"
+    },
+    "fr": {
+      "name": "Phitsanulok",
+      "region": "Phitsanulok"
+    },
+    "ja": {
+      "name": "ピッサヌローク",
+      "region": "ピッサヌローク県"
+    },
+    "de": {
+      "name": "Phitsanulok",
+      "region": "Phitsanulok"
+    },
+    "ru": {
+      "name": "Пхитсанулок",
+      "region": "Пхитсанулок"
+    }
+  },
+  "kind": "city",
+  "center": [
+    16.8215,
+    100.266
+  ],
+  "reach": 4000,
+  "elevation": 46.5,
+  "population": 66106,
+  "populationSource": "https://www.openstreetmap.org/relation/20321957",
+  "qualifies": "Phitsanulok has about 66,106 people.",
+  "osm": "relation/20321957",
+  "wikidata": "Q867579",
+  "style": "city",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 4429,
+    "drawn": 4429,
+    "recorded": 2,
+    "floors": 27,
+    "guessed": 4400,
+    "sections": 19,
+    "bridges": 25,
+    "trees": 4914,
+    "mappedTrees": 0,
+    "joined": 60216,
+    "blocks": 33635
+  },
+  "relief": 13,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      16.82373,
+      100.26245
+    ],
+    "facing": 290,
+    "distance": 190,
+    "rise": 0.3,
+    "lookUp": 8
+  },
+  "walk": {
+    "at": [
+      16.82378,
+      100.26312
+    ],
+    "facing": 270
+  },
+  "landmarks": [
+    {"id":"w390676925","name":"Wat Phra Si Rattana Mahathat","wikidata":"Q1481294","names":{"zh":"帕西雷达纳玛哈泰寺","es":"Wat Phra Sri Rattana Mahathat","fr":"Wat Phra Si Rattana Mahathat","ja":"ワット・プラシーラッタナーマハータート","de":"Wat Phra Si Rattana Mahathat","pl":"Wat Phra Si Rattana Mahathat","id":"Wat Phra Si Rattana Mahathat"}},
+    {"id":"w438328123","name":"Wat Ratchaburana","wikidata":"Q1364089","names":{"de":"Wat Ratchaburana"}},
+    {"id":"w474202408","name":"King Naresuan Shrine","also":["w254010790"]},
+    {"id":"w1420166845","name":"Wat Chedi Yot Thong","wikidata":"Q2552275","names":{"zh":"契迪尤通寺","de":"Wat Chedi Yot Thong"}},
+    {"id":"w1257258421","name":"Wat Aranyik","wikidata":"Q2552257","names":{"fr":"Wat Aranyik","de":"Wat Aranyik"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
