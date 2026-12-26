@@ -1,0 +1,181 @@
+{
+  "id": "pl/wilanow",
+  "name": "Wilanów",
+  "region": "Masovian Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "Wilanów",
+      "region": "马佐夫舍省"
+    },
+    "es": {
+      "name": "Wilanów",
+      "region": "Voivodato de Mazovia"
+    },
+    "fr": {
+      "name": "Wilanów",
+      "region": "Voïvodie de Mazovie"
+    },
+    "ja": {
+      "name": "Wilanów",
+      "region": "マゾフシェ県"
+    },
+    "de": {
+      "name": "Wilanów",
+      "region": "Woiwodschaft Masowien"
+    },
+    "pt": {
+      "name": "Wilanów",
+      "region": "Voivodia da Mazóvia"
+    },
+    "it": {
+      "name": "Wilanów",
+      "region": "Voivodato della Masovia"
+    },
+    "ko": {
+      "name": "Wilanów",
+      "region": "마조프셰주"
+    },
+    "hi": {
+      "name": "Wilanów",
+      "region": "मासोवियन वोईवोडीशिप"
+    },
+    "pl": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    },
+    "ru": {
+      "name": "Вилянув",
+      "region": "Мазовецкое воеводство"
+    },
+    "he": {
+      "name": "Wilanów",
+      "region": "מזוביה"
+    },
+    "fi": {
+      "name": "Wilanów",
+      "region": "Masovian voivodikunta"
+    },
+    "ar": {
+      "name": "Wilanów",
+      "region": "محافظة مازوفيا"
+    },
+    "id": {
+      "name": "Wilanów",
+      "region": "Provinsi Mazowsze"
+    },
+    "tr": {
+      "name": "Wilanów",
+      "region": "Mazovya Voyvodalığı"
+    },
+    "vi": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    },
+    "ne": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    },
+    "th": {
+      "name": "Wilanów",
+      "region": "จังหวัดมาซอฟแช"
+    }
+  },
+  "kind": "city",
+  "center": [
+    52.1652,
+    21.0904
+  ],
+  "reach": 4000,
+  "population": 28314,
+  "populationSource": "https://www.openstreetmap.org/relation/2536108",
+  "qualifies": "Wilanów has about 28,314 people.",
+  "osm": "relation/2536108",
+  "wikidata": "Q1887504",
+  "style": "warsaw",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 20599,
+    "drawn": 20599,
+    "recorded": 17025,
+    "floors": 2846,
+    "guessed": 728,
+    "sections": 1404,
+    "bridges": 111,
+    "trees": 66532,
+    "mappedTrees": 14594
+  },
+  "relief": 34,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      52.16508,
+      21.0901
+    ],
+    "facing": 62,
+    "distance": 380,
+    "rise": 0.36
+  },
+  "walk": {
+    "at": [
+      52.1651,
+      21.0886
+    ],
+    "facing": 93
+  },
+  "landmarks": [
+    {"id":"w8106732","name":"Wilanów Palace","names":{"zh":"维拉诺夫宫","es":"Palacio de Wilanów","fr":"Palais de Wilanów","ja":"ヴィラヌフ宮殿","de":"Wilanów-Palast","pt":"Palácio Wilanów","it":"Palazzo di Wilanów","ko":"빌라노우궁","hi":"विलानुव महल","pl":"Zespół pałacowy w Wilanowie","ru":"Вилянувский дворец","he":"ארמון וילאנוב","fi":"Wilanówin palatsi","id":"Istana Wilanów","tr":"Wilanów Sarayı","vi":"Cung điện Wilanów"}},
+    {"id":"w62343341","name":"Temple of Divine Providence","names":{"zh":"天佑国家圣殿","fr":"Temple de la Divine Providence","ja":"神の恵みの神殿","de":"Tempel der Göttlichen Vorsehung","pl":"Świątynia Opatrzności Bożej w Warszawie","ru":"Храм Провидения Божия"}},
+    {"id":"w63060518","name":"St. Anne's Church","names":{"pl":"Kościół św. Anny"}},
+    {"id":"w117590389","name":"St. Catherine's Church","names":{"de":"Katharinenkirche","pl":"Kościół św. Katarzyny w Warszawie"}},
+    {"id":"w34505182","name":"Old Wilanów Railway Station","wikidata":"Q60862373","names":{"fr":"Ancienne gare de Wilanów","pl":"Dawna stacja kolejki wilanowskiej"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD2, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights and roof shapes of Wilanów Palace, St. Anne's Church, the Orangery and the houses by the gate"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), surface model (NMPT), edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "used": "Heights of the towers, statues, garden walls and the Potocki Mausoleum, and the trees of Wilanów Park"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), aerial photo, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/",
+      "used": "The flower beds, hedges and clipped yews of the palace gardens"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/wilanow.mjs",
+      "used": "Shapes of Wilanów Palace, its courtyard, gate, gardens and park buildings, and the Temple of Divine Providence, made from OpenStreetMap and GUGiK data"
+    }
+  ]
+}

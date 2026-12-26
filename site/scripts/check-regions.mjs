@@ -144,6 +144,8 @@ const WALK_TO_CAMDEN = 60;
 const BRIDGE = /Bay Bridge/, trips = {
   "drag the map from Philadelphia to Camden": slide("us/philadelphia", "us/camden", 95),
   "drag the map from Camden to Philadelphia": slide("us/camden", "us/philadelphia", 280),
+  "drag the map from Warsaw to Wilanów": slide("pl/warsaw", "pl/wilanow", 147, 30),
+  "drag the map from Wilanów to Warsaw": slide("pl/wilanow", "pl/warsaw", 327, 30),
   "drag the map from San Francisco to Oakland": slide("us/san-francisco", "us/oakland", 82, 30),
   "drag the map from Brookline to Boston": slide("us/brookline", "us/boston", 65, 30),
   "drag the map from Boston to Brookline": slide("us/boston", "us/brookline", 255, 30),
