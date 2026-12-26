@@ -7,11 +7,12 @@ import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 export type { Scenery } from "./scenery.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** Tiny photos to show first, which opencities.dev makes for each place. */ first?: boolean; base: string; photos: [near: number, mid: number, far: number] | null; /** The middle of the near and the mid photo, in meters east and north of the center. */ spots?: { near?: [east: number, north: number]; mid?: [east: number, north: number] }; /** Where people look from on a map too wide for a phone to plant all of, as east and south. Without any, that is the center. */ focus?: [east: number, south: number][]; scenery?: Scenery };
+export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** A high, spreading crown with a visible fork. */ broadleaf?: boolean; /** Traffic drives on the left. */ left?: boolean; /** Tiny photos to show first, which opencities.dev makes for each place. */ first?: boolean; base: string; photos: [near: number, mid: number, far: number] | null; /** The middle of the near and the mid photo, in meters east and north of the center. */ spots?: { near?: [east: number, north: number]; mid?: [east: number, north: number] }; /** Where people look from on a map too wide for a phone to plant all of, as east and south. Without any, that is the center. */ focus?: [east: number, south: number][]; scenery?: Scenery };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
 const WIDE = 6300;
+const LOCAL = 1100;
 const CELL = 800;
 
 type Uniforms = Record<string, THREE.IUniform>;
@@ -19,23 +20,64 @@ type Cell = { middle: THREE.Vector3; near: THREE.Mesh; far: THREE.Mesh; shadow: 
 
 /** A ball pushed in and out, so a crown isn't round. */
 function lump(detail: number, seed: number) {
-  const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, v = new THREE.Vector3();
+  const g = detail ? new THREE.IcosahedronGeometry(1, detail) : new THREE.DodecahedronGeometry(1, 0), p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    v.multiplyScalar(1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.y * 4 + seed * 2) + 0.1 * Math.sin(v.z * 7 + seed * 3));
+    if (detail) v.multiplyScalar(1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.y * 4 + seed * 2) + 0.1 * Math.sin(v.z * 7 + seed * 3));
+    else v.multiplyScalar(0.97 + 0.11 * Math.sin(v.x * 7.1 + v.y * 13.9 + v.z * 8.2 + seed * 0.63));
     p.setXYZ(i, v.x, v.y, v.z);
   }
   return g;
 }
 
-/** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. A simple tree ends with a plain trunk, which only a headset draws, because there it stands close by. */
-export function treeGeometry(fine: boolean, conifer = false) {
+/** The spreading crowns of large city trees. Adapted from the branches
+ * and layered foliage of sampa.world's RegisteredCrowns. Heights are
+ * fractions of a tree, widths are fractions of its crown radius. */
+function broadCrown(fine: boolean, add: (g: THREE.BufferGeometry, leaf: number) => void) {
+  if (!fine) {
+    add(lump(1, 2).scale(0.409, 0.254, 0.382).translate(0, 0.735, 0), 1);
+    // The simple tree also casts the close one's shadow. Join that
+    // shadow to its foot, even when the sun is low.
+    add(new THREE.CylinderGeometry(0.012, 0.028, 0.66, 3, 1, true).translate(0, 0.32, 0), 0);
+    return;
+  }
+  const up = new THREE.Vector3(0, 1, 0);
+  const branch = (from: THREE.Vector3, to: THREE.Vector3, radius: number, sides: number) => {
+    const axis = to.clone().sub(from), center = from.clone().lerp(to, 0.5);
+    const g = new THREE.CylinderGeometry(radius * 0.43, radius, axis.length(), sides, 1, true);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, axis.normalize()));
+    add(g.translate(center.x, center.y, center.z), 0);
+  };
+  const fork = (y: number) => new THREE.Vector3(0.024 * y, y, -0.017 * y);
+  branch(new THREE.Vector3(0, -0.013, 0), new THREE.Vector3(0.019, 0.78, -0.013), 0.028, 6);
+  const layers = [
+    [0, 0.77, 0, 0.55, 0.205, 0.48], [0.41, 0.74, 0.26, 0.48, 0.17, 0.43],
+    [-0.43, 0.69, 0.12, 0.45, 0.17, 0.44], [0.23, 0.68, -0.44, 0.44, 0.18, 0.45],
+    [-0.10, 0.87, -0.14, 0.43, 0.13, 0.37], [-0.44, 0.82, -0.29, 0.32, 0.14, 0.32],
+    [0.47, 0.85, -0.08, 0.31, 0.13, 0.35], [0.12, 0.79, 0.53, 0.37, 0.14, 0.34],
+    [-0.26, 0.62, 0.41, 0.35, 0.13, 0.39], [-0.58, 0.68, -0.21, 0.34, 0.13, 0.29],
+    [0.04, 0.61, -0.13, 0.39, 0.14, 0.45], [0.55, 0.64, -0.34, 0.28, 0.13, 0.29],
+  ];
+  const width = 0.49;
+  for (const [i, [x, y, z, rx, ry, rz]] of layers.entries()) {
+    if (i === 1 || i === 2 || i === 3 || i === 5 || i === 7 || i === 8)
+      branch(fork(0.28 + (i * 0.073) % 0.19), new THREE.Vector3(x * width * 0.88, y * 0.92, z * width * 0.88), 0.013, 4);
+    // Save corners in the two lobes where branches meet the trunk.
+    const g = i === 0 || i === 10 ? new THREE.IcosahedronGeometry(1, 0) : lump(0, i + 1);
+    g.scale(rx * width, ry, rz * width).rotateY(i * 1.67).translate(x * width, y, z * width);
+    add(g, 1);
+  }
+}
+
+/** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. A simple tree ends with a plain trunk, visible in a headset and under high, spreading crowns. */
+export function treeGeometry(fine: boolean, conifer = false, broadleaf = false) {
   const position: number[] = [], normal: number[] = [], leaf: number[] = [], n = new THREE.Vector3();
   const add = (g: THREE.BufferGeometry, isLeaf: number) => {
     const flat = g.index ? g.toNonIndexed() : g, p = flat.attributes.position, own = flat.attributes.normal;
     for (let i = 0; i < p.count; i++) {
       position.push(p.getX(i), p.getY(i), p.getZ(i));
-      n.set(p.getX(i), (p.getY(i) - 0.55) * 1.1, p.getZ(i)).normalize();
+      n.set(p.getX(i), (p.getY(i) - (broadleaf ? 0.68 : 0.55)) * 1.1, p.getZ(i)).normalize();
+      if (broadleaf && !isLeaf) n.fromBufferAttribute(own, i);
       if (isLeaf) n.multiplyScalar(0.65).add(new THREE.Vector3(own.getX(i), own.getY(i), own.getZ(i)).multiplyScalar(0.35)).normalize();
       normal.push(n.x, n.y, n.z);
       leaf.push(isLeaf);
@@ -50,11 +92,12 @@ export function treeGeometry(fine: boolean, conifer = false) {
       if (fine) for (let k = 0; k < p.count; k++) if (p.getY(k) < low + 0.01) { const w = 0.82 + 0.3 * Math.abs(Math.sin(Math.atan2(p.getZ(k), p.getX(k)) * 2.5 + i)); p.setXYZ(k, p.getX(k) * w, low - 0.03 * w, p.getZ(k) * w); }
       add(g, 1);
     }
-  } else if (fine) {
+  } else if (broadleaf) broadCrown(fine, add);
+  else if (fine) {
     add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 5, 1, true).translate(0, 0.22, 0), 0);
     for (const [x, y, z, r, k] of [[0, 0.74, 0, 0.25, 1], [0.17, 0.58, 0.06, 0.21, 2], [-0.15, 0.6, 0.11, 0.21, 3], [0.02, 0.56, -0.18, 0.2, 4], [-0.08, 0.46, -0.04, 0.2, 5], [0.08, 0.47, 0.17, 0.17, 6]]) add(lump(1, k).scale(r, r * 0.92, r).translate(x, y, z), 1);
   } else add(lump(1, 2).scale(0.33, 0.37, 0.33).translate(0, 0.62, 0), 1);
-  if (!fine) add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 3, 1, true).translate(0, 0.22, 0), 0);
+  if (!fine && !broadleaf) add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 3, 1, true).translate(0, 0.22, 0), 0);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
@@ -64,6 +107,25 @@ export function treeGeometry(fine: boolean, conifer = false) {
 
 /** How many corners of a tree are leaves. */
 export const leavesOf = (g: THREE.BufferGeometry) => (g.attributes.aLeaf.array as Float32Array).reduce((n, leaf) => n + leaf, 0);
+
+/** Index the rows before allocating graphics buffers. East and north
+ * are signed 16-bit half meters, so the cell numbers also fit in 16 bits.
+ * The original row number determines a tree's color and trunk radius. */
+export function treeGroups(list: Int16Array, focus?: [number, number][]) {
+  const groups = new Map<number, { cx: number; cz: number; rows: number[] }>();
+  for (let i = 0; i < list.length; i += 3) {
+    const x = list[i] / 2, z = -list[i + 1] / 2;
+    if (focus && focus.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > 4500 ** 2)) continue;
+    const east = Math.floor(x / CELL), south = Math.floor(z / CELL), key = (east << 16) | (south & 65535);
+    let group = groups.get(key);
+    if (!group) {
+      group = { cx: (east + 0.5) * CELL, cz: (south + 0.5) * CELL, rows: [] };
+      groups.set(key, group);
+    }
+    group.rows.push(i);
+  }
+  return [...groups.values()];
+}
 
 /** Loads a photo, unpacked away from the page's own work where the browser can. */
 export async function picture(url: string): Promise<THREE.Texture> {
@@ -81,7 +143,7 @@ const UNPACKS = () => {
   return typeof createImageBitmap === "function" && safari >= 17 && firefox >= 98;
 };
 
-export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, first, scenery, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
+export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, broadleaf, allTrees, first, scenery, town = 1 }: Extras & { town?: number; allTrees?: boolean }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
@@ -92,17 +154,25 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
   let loaded = false, grown = false, gone = false, planted: Int16Array | null = null;
 
   const maps = new Map<string, THREE.WebGLRenderTarget>();
+  const focusLight = new THREE.Vector3();
   let drawer: THREE.WebGLRenderer | null = null;
-  /** Draws every building from the sun's side. Nothing else moves, so this runs again only when the time of day changes. */
-  const castShadows = (renderer: THREE.WebGLRenderer, reach: number, mapName: string, viewName: string) => {
+  /** Draw only the buildings the sun can see in this part of the city. */
+  const castShadows = (renderer: THREE.WebGLRenderer, reach: number, mapName: string, viewName: string, focus = new THREE.Vector3()) => {
     const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize), back = reach * 2;
     const target = maps.get(mapName) ?? new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
     const camera = new THREE.OrthographicCamera(-reach, reach, reach, -reach, 10, back * 2), only = new THREE.Scene();
-    camera.position.copy(light.uSun.value).multiplyScalar(back);
-    camera.lookAt(0, 0, 0);
+    camera.position.copy(light.uSun.value).multiplyScalar(back).add(focus);
+    camera.lookAt(focus);
     camera.updateMatrixWorld();
+    const view = uniforms[viewName].value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(view);
     const plain = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    for (const g of blocks()) { const m = new THREE.Mesh(g, plain); m.frustumCulled = false; only.add(m); }
+    for (const g of blocks()) {
+      if (g.boundingBox && !frustum.intersectsBox(g.boundingBox)) continue;
+      const m = new THREE.Mesh(g, plain);
+      m.frustumCulled = false;
+      only.add(m);
+    }
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
@@ -110,7 +180,6 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
     renderer.setRenderTarget(before);
     plain.dispose();
     uniforms[mapName].value = target.depthTexture;
-    uniforms[viewName].value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     shaded.value = 1;
     if (!maps.has(mapName)) { maps.set(mapName, target); owned.push(target); }
   };
@@ -132,49 +201,50 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
 
   const shade = () => {
     if (!drawer || gone) return;
-    castShadows(drawer, hilly ? 1100 : SHADED, "uSunMap", "uSunView");
+    castShadows(drawer, hilly ? LOCAL : SHADED, "uSunMap", "uSunView", focusLight);
     if (hilly) castShadows(drawer, WIDE, "uWideMap", "uWideView");
   };
 
   let brush: { shapes: THREE.BufferGeometry[]; crown: number; material: THREE.ShaderMaterial } | undefined;
-  const plant = (list: Int16Array) => {
-    const groups = new Map<string, number[]>(), own: Cell[] = [];
-    for (let i = 0; i < list.length; i += 3) {
-      const x = list[i] / 2, z = -list[i + 1] / 2;
-      if (!scenery && small && focus.every(([a, b]) => Math.hypot(x - a, z - b) > 4500)) continue;
-      const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
-      if (!groups.has(key)) groups.set(key, []);
-      const variation = scenery ? treeVariation(list[i], list[i + 1]) : (i * 0.137) % 1;
-      groups.get(key)!.push(x, z, list[i + 2] / 10, variation);
-    }
+  const plant = (list: Int16Array, groups = treeGroups(list)) => {
+    const own: Cell[] = [];
     if (!brush) {
-      const shapes = [treeGeometry(true, conifers), treeGeometry(false, conifers)];
-      brush = { shapes, crown: leavesOf(shapes[1]), material: new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } }) };
+      const shapes = [treeGeometry(true, conifers, broadleaf), treeGeometry(false, conifers, broadleaf)];
+      brush = { shapes, crown: leavesOf(shapes[1]), material: new THREE.ShaderMaterial({ defines: broadleaf ? { ...defines, BROADLEAF: 1 } : defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } }) };
       owned.push(brush.material, ...brush.shapes);
     }
     const { shapes, crown, material } = brush;
-    for (const [key, numbers] of groups) {
-      const [cx, cz] = key.split(",").map((n) => (Number(n) + 0.5) * CELL), spots = new THREE.InstancedBufferAttribute(new Float32Array(numbers), 4);
-      const under = new Float32Array((numbers.length / 4) * 3), middle = ground(cx, cz);
-      for (let i = 0; i < numbers.length / 4; i++) {
-        const [x, z] = [numbers[i * 4], numbers[i * 4 + 1]];
-        if (hilly) under.set([ground(x, z), (ground(x + 8, z) - ground(x - 8, z)) / 16, (ground(x, z + 8) - ground(x, z - 8)) / 16], i * 3);
+    for (const { cx, cz, rows } of groups) {
+      const numbers = new Float32Array(rows.length * 4), under = new Float32Array(rows.length * 3), middle = ground(cx, cz);
+      for (let i = 0; i < rows.length; i++) {
+        const k = rows[i], x = list[k] / 2, z = -list[k + 1] / 2;
+        numbers[4 * i] = x;
+        numbers[4 * i + 1] = z;
+        numbers[4 * i + 2] = list[k + 2] / 10;
+        numbers[4 * i + 3] = scenery ? treeVariation(list[k], list[k + 1]) : (k * 0.137) % 1;
+        if (hilly) {
+          under[3 * i] = ground(x, z);
+          under[3 * i + 1] = (ground(x + 8, z) - ground(x - 8, z)) / 16;
+          under[3 * i + 2] = (ground(x, z + 8) - ground(x, z - 8)) / 16;
+        }
       }
-      const feet = new THREE.InstancedBufferAttribute(under, 3);
+      const spots = new THREE.InstancedBufferAttribute(numbers, 4), feet = new THREE.InstancedBufferAttribute(under, 3);
       const [near, far] = shapes.map((shape) => {
         const g = new THREE.InstancedBufferGeometry();
         for (const name of ["position", "normal", "aLeaf"]) g.setAttribute(name, scenery ? shape.attributes[name].clone() : shape.attributes[name]);
         g.setAttribute("aTree", spots);
         g.setAttribute("aGround", feet);
-        g.instanceCount = numbers.length / 4;
+        g.instanceCount = rows.length;
         g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, middle + 10, cz), CELL * (hilly ? 0.85 : 0.75));
         const m = new THREE.Mesh(g, material);
         m.renderOrder = 11;
         scene.add(m);
         return m;
       });
-      far.geometry.setDrawRange(0, crown);
+      if (!broadleaf) far.geometry.setDrawRange(0, crown);
       const shadow = shadowOf(treeShadowVertex, far.geometry);
+      if (broadleaf) (shadow.material as THREE.ShaderMaterial).defines.BROADLEAF = 1;
+      if (!grown) near.visible = far.visible = shadow.visible = false;
       const cell = { middle: new THREE.Vector3(cx, middle + 10, cz), near, far, shadow, crown };
       own.push(cell);
       cells.add(cell);
@@ -216,7 +286,23 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
       shade();
       if (streaming) { streaming.start(done); return; }
       const forest = fetch(`${base}/trees.bin`).then((r) => { if (!r.ok) throw new Error(`Trees: ${r.status}`); return r.arrayBuffer(); });
-      const grow = (list: ArrayBuffer) => { if (gone) return; plant((planted = new Int16Array(list))); grown = true; done(); };
+      const grow = async (source: ArrayBuffer) => {
+        if (gone) return;
+        // Sample the ground under each tree and around its roots. Split large
+        // forests into batches so the phone can respond between cells.
+        const list = new Int16Array(source), groups = treeGroups(list, small && !allTrees ? focus : undefined);
+        for (let start = 0; start < groups.length;) {
+          let end = start, count = 0;
+          while (end < groups.length && count < 20000) count += groups[end++].rows.length;
+          plant(list, groups.slice(start, end));
+          start = end;
+          if (start < groups.length) await new Promise<void>((r) => setTimeout(r, 0));
+          if (gone) return;
+        }
+        planted = list;
+        grown = true;
+        done();
+      };
       // Without these the plain city stays.
       forest.then(grow).catch(() => {});
       if (!photos) return;
@@ -235,12 +321,20 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
       if (grown) trees.value += (1 - trees.value) * step;
     },
     /** `worn` is for a headset, which draws everything twice: trees turn simple closer by, because they are most of what a street draws. */
-    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0) {
+    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0, local = false) {
       const [full, most, shade] = worn ? [180, worn * 0.6, 450] : small ? [700, 3000, 1500] : [1300, 5200, 3000];
       streaming?.follow(eye, target, distance);
+      // At walking height the wide shadow map cannot tell a pavement
+      // from a low roof above it. Move the sharper map with the neighborhood,
+      // only after a long walk. The wider one stays put across the whole city.
+      if (local && hilly && distance < LOCAL && drawer && !gone && Math.hypot(target.x - focusLight.x, target.z - focusLight.z) > LOCAL / 2) {
+        focusLight.set(Math.round(target.x / 200) * 200, 0, Math.round(target.z / 200) * 200);
+        castShadows(drawer, LOCAL, "uSunMap", "uSunView", focusLight);
+      }
+      if (!grown) return;
       for (const c of cells) {
         const away = eye.distanceTo(c.middle), close = away < full;
-        c.far.geometry.setDrawRange(0, worn ? Infinity : c.crown);
+        c.far.geometry.setDrawRange(0, worn || broadleaf ? Infinity : c.crown);
         c.near.visible = close;
         c.far.visible = !close && away < most;
         c.shadow.visible = away < shade;

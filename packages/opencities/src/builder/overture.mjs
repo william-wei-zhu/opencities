@@ -28,12 +28,12 @@ const size = (r) => Math.abs(r.reduce((t, [x, y], i) => { const [a, b] = r[(i + 
 
 /** One building as a piece: its outer ring as [longitude, latitude] corners without the repeated last one, its height in meters where Overture has one, and who found it. */
 export function pieceOf(r) {
-  const found = r.sources?.map((s) => FOUND[s.dataset]).find(Boolean);
-  if (!found || r.sources.some((s) => s.dataset === "OpenStreetMap") || r.is_underground) return null;
+  const source = r.sources?.find((s) => FOUND[s.dataset]);
+  if (!source || r.sources.some((s) => s.dataset === "OpenStreetMap") || r.is_underground) return null;
   const g = r.geometry, ring = g?.type === "Polygon" ? g.coordinates[0] : g?.type === "MultiPolygon" ? g.coordinates.map((p) => p[0]).sort((a, b) => size(b) - size(a))[0] : null;
   if (!ring || ring.length < 4) return null;
   const m = Number(r.height);
-  return { ring: ring.slice(0, -1), ...(m >= 2 && m <= 250 && { m: Math.round(m * 10) / 10 }), main: true, found };
+  return { ring: ring.slice(0, -1), ...(m >= 2 && m <= 250 && { m: Math.round(m * 10) / 10 }), main: true, found: FOUND[source.dataset], confidence: source.confidence };
 }
 
 /** Every building inside a box of [south, west, north, east] that OpenStreetMap doesn't supply. Only the parts of Overture's files whose own box overlaps it are downloaded. */

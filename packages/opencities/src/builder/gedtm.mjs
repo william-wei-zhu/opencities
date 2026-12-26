@@ -72,9 +72,9 @@ export async function bareGround([south, west, north, east]) {
 }
 
 /** Bare ground for a dense city, with the false hills that remain taken out of its streets. */
-export async function townGround(box, say = () => {}, ways = []) {
+export async function townGround(box, say = () => {}, ways = [], options) {
   say("Reading bare ground from GEDTM30...");
-  const ground = settle(await bareGround(box), ways);
+  const ground = settle(await bareGround(box), ways, options);
   return (lat, lon) => { const z = ground(lat, lon); return z === null ? null : Math.max(0, z); };
 }
 
@@ -82,7 +82,7 @@ export async function townGround(box, say = () => {}, ways = []) {
 const CLIMB = { motorway: 0.06, trunk: 0.06, primary: 0.06, secondary: 0.08, tertiary: 0.1, unclassified: 0.12, residential: 0.12, living_street: 0.12 };
 
 /** Takes false hills out of a town. Its ground may still hold part of the tall buildings on it, which makes streets climb where they are flat. Heights are only ever lowered, and only until each road is no steeper than its kind usually is, so real slopes stay. `ways` are roads from the map. */
-export function settle(ground, ways, { near = 50 } = {}) {
+export function settle(ground, ways, { near = 50, ceiling = 80 } = {}) {
   const spots = new Map(), KY = 111320, first = ways.flatMap((w) => w.geometry ?? []).find(Boolean);
   if (!first) return ground;
   const KX = KY * Math.cos((first.lat * Math.PI) / 180), key = (q) => `${q.lat.toFixed(6)},${q.lon.toFixed(6)}`;
@@ -118,7 +118,7 @@ export function settle(ground, ways, { near = 50 } = {}) {
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const s of grid.get(`${i + a},${j + b}`) ?? []) { const d = Math.hypot((s.lat - lat) * KY, (s.lon - lon) * KX); if (d > reach) continue; const w = 1 / (d + 8) ** 2; low += s.z * w; all += w; close = Math.min(close, d); }
     if (!all) return z;
     // Hillsides above a town are left alone: roads there really are steep, and towers are few.
-    const fade = Math.min(1, Math.max(0, (reach - close) / near)) * Math.min(1, Math.max(0, (80 - z) / 30));
+    const fade = Math.min(1, Math.max(0, (reach - close) / near)) * Math.min(1, Math.max(0, (ceiling - z) / 30));
     return Math.min(z, z + (low / all - z) * fade);
   };
 }

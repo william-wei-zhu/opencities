@@ -44,6 +44,9 @@ const KEPT = 12;
 export function roofsNear(pieces: Piece[]) {
   const made = new Map<Piece, ReturnType<typeof roofsOf>>();
   return (s: Solid, x: number, z: number) => {
+    // A roof less than EXTRA above a pavement is a separate solid.
+    // Walking on the pavement must never lift somebody up onto the roof.
+    if (s.slab) return s.high;
     let up = -Infinity;
     for (const p of pieces) {
       if (x < p.x0 || x > p.x1 || z < p.z0 || z > p.z1) continue;

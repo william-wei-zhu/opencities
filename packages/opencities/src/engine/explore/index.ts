@@ -50,10 +50,20 @@ export type Passing = { x: number; y: number; z: number; held: string[]; way: Wa
 export async function explorer({ tunnels = [], pits, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
-  /** Buildings, and also trees, posts and cars. */
-  const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
+  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges, city.rivers, city.crossed), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, city.cycleways, city.walks, city.courts, city.rivers);
+  /** Buildings, and also trees, posts, courts and cars. */
+  const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
+    const a = things.push(p, radius, tall), field = streets.push?.(p, radius, tall, lastX, lastZ), b = walls.push(p, radius, tall, lastX, lastZ);
+    const train = city.trains?.push(p, radius, tall);
+    return a || field || b || Boolean(train);
+  } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
+  const stride = (x: number, z: number) => {
+    const lastX = at.x, lastZ = at.z;
+    at.x += x; at.z += z;
+    world.push(at, RADIUS, TALL, lastX, lastZ);
+  };
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** `pack` is on from the first jump, or from when someone asks to hover, until they land or turn it off. `carry` is on while they have flying gear with them, on the ground too. */
   /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
@@ -86,8 +96,9 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   const placeAt = (px: number, pz: number, side: ReturnType<typeof streetNear>) => {
     refresh(side?.x ?? px, side?.z ?? pz);
     const facing = yaw;
-    if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
-    else at.set(px, world.ground(px, pz), pz);
+    if (side) { at.set(side.x, side.y ?? world.landing(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
+    else at.set(px, world.landing(px, pz), pz);
+    if (streets.push) streets.follow(at.x, at.z);
     if (!driving) world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
     pitch = 0.12; turn = yaw + Math.PI; away = driving ? 8 : 4.6; rising = 0; above = 0; air = false;
@@ -99,7 +110,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     if (closed()) return false;
     finish(false);
     const move = ++moving;
-    const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined);
+    const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined, city.footbridges);
     if (street && !await street.prepare(side?.x ?? px, side?.z ?? pz)) return false;
     if (closed() || move !== moving) return false;
     placeAt(px, pz, side);
@@ -190,10 +201,10 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     const safe = ready();
     if (safe) refresh(at.x, at.z);
     if (on) {
-      const side = air || !safe ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
+      const side = air || !safe ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI }, city.footbridges);
       // From the sidewalk, it starts on the road beside it.
-      const lane = side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3
-        ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }) : null;
+      const lane = side && side.far < 14 && Math.abs((side.y ?? world.landing(side.x, side.z)) - at.y) < 3
+        ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }, city.footbridges) : null;
       if (lane && (!street || street.ready(lane.x, lane.z))) placeAt(at.x, at.z, lane);
       else { drive.set(air ? WALK : 0, turn); if (safe) drive.settle(at, turn); }
     } else if (safe) world.push(at, RADIUS, TALL);
@@ -202,7 +213,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   };
   // Whoever comes to someone else arrives a step to their right, so they see each other.
   const step = start.hold ? 1.6 : 0;
-  if (!await go(start.x + Math.cos(start.facing) * step, start.z - Math.sin(start.facing) * step, start.exact)) { avatar.dispose(); return null; }
+  if (!await go(start.x + Math.cos(start.facing) * step, start.z - Math.sin(start.facing) * step, start.exact)) { avatar.dispose(); streets.dispose(); return null; }
   pitch = start.rise ?? pitch;
   if (start.hold) {
     // On the ground they stand where the other person walked, and look the same way.
@@ -211,7 +222,9 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   } else if (start.high !== undefined) aloft(start.high, start.facing);
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets, lamp.group, bubble.sprite, label.sprite);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
+  const surface = { ...city.skin.uniforms, ...city.light };
+  const clear = city.walks ? [...(city.cycleways ?? []), ...city.walks.map(([, ...line]) => line)] : city.cycleways;
+  const posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, clear && roadsOf(clear));
   const who: Body[] = [];
   // Traffic follows the same lights that people see.
   const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
@@ -229,7 +242,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     yaw = asks.facing; turn = yaw + Math.PI;
     const [dx, dz] = strideOf(asks, pack, dt), n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25));
     asks.step[0] = asks.step[1] = 0;
-    for (let i = 0; i < n; i++) { at.x += dx / n; at.z += dz / n; world.push(at, RADIUS, TALL); }
+    for (let i = 0; i < n; i++) stride(dx / n, dz / n);
     at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
     const floor = world.floor(at.x, at.y, at.z), was = pack, wasHigh = high;
     if (asks.lift > 0 && !pack) { pack = air = soaring = true; from = at.y; }
@@ -448,7 +461,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
           turn += off * Math.min(1, dt * 12);
           // Small steps, so nobody runs through a wall when the computer is slow.
           const n = Math.ceil((run * dt) / 0.25);
-          for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * run * dt) / n; at.z += (Math.cos(way) * run * dt) / n; world.push(at, RADIUS, TALL); }
+          for (let i = 0; i < n; i++) stride((Math.sin(way) * run * dt) / n, (Math.cos(way) * run * dt) / n);
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
         }
         const boost = driving && !hovering && !diving && held.has("fast") && ahead > 0;
@@ -463,7 +476,11 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
           const off = yaw + Math.PI - turn, n = Math.max(1, Math.ceil((Math.abs(pace) * dt) / 0.25));
           turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
           if (!diving) rising += (-sink - rising) * Math.min(1, dt * 5);
-          for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL); }
+          const dx = -(Math.sin(yaw) * pace * dt) / n, dz = -(Math.cos(yaw) * pace * dt) / n;
+          for (let i = 0; i < n; i++) {
+            if (driving) { at.x += dx; at.z += dz; drive.settle(at, turn); }
+            else stride(dx, dz);
+          }
           // The car keeps this speed when it stops hovering.
           if (driving) drive.set(pace, turn);
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
@@ -527,9 +544,12 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       const far = ((sitting ? 7.4 + (driving ? Math.max(0, drive.along(turn)) * 0.022 : 0) : 4.6) + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12);
       const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down));
       ray.set(aim, back);
-      const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
+      const nearby = world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5));
+      const wall = pick(ray, nearby.filter((s) => !s.rough)), hit = new THREE.Vector3();
       let room = far;
       if (wall) { const d = distanceTo(ray, wall); if (d < room + 0.4) room = Math.max(0.8, d - 0.4); }
+      const clear = world.modelRoom(ray, nearby, room);
+      if (clear < room) { room = clear; away = Math.min(away, room); }
       // The camera stops at the inside of a tunnel wall unless the ray goes out a portal.
       const tunnel = tunnels.length ? tunnelAt(tunnels, aim.x, aim.y, aim.z, 0) : null;
       if (tunnel) {
@@ -551,7 +571,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       if (car) car.group.visible = driving && away > 3;
       eye.copy(aim).addScaledVector(back, away);
       const level = tunnels.length ? tunnelLevel(tunnels, eye.x, at.y, eye.z) : null;
-      eye.y = level === null ? Math.max(eye.y, city.ground(eye.x, eye.z) + 0.3) : Math.max(level + 0.3, Math.min(eye.y, level + CLEARANCE - 0.3));
+      eye.y = level === null ? Math.max(eye.y, world.ground(eye.x, eye.z) + 0.3) : Math.max(level + 0.3, Math.min(eye.y, level + CLEARANCE - 0.3));
       camera.position.copy(eye);
       // High up nothing is close, and distant buildings would flicker.
       camera.near = Math.max(0.3, (away - 5) * 0.5);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { channelsOf, openChannels } from "./channels.ts";
 import type { Ground, Hills } from "./hills.ts";
 
 export const PATCH_CELLS = 32;
@@ -14,8 +15,14 @@ const geometryOf = (positions: Float32Array, normals: Float32Array, indices: Uin
     .setAttribute("normal", new THREE.BufferAttribute(normals, 3))
     .setIndex(new THREE.BufferAttribute(indices, 1));
 
-export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
+export function terrainGrid({ half, across, channels, crossings }: Hills, heights: Float32Array) {
   const last = across - 1, cell = (2 * half) / last;
+  const rivers = channels?.length ? channelsOf(channels, cell * COARSE_STEP, crossings) : null;
+  const finish = (g: THREE.BufferGeometry, x0: number, z0: number, x1: number, z1: number) => {
+    if (!rivers) return g;
+    if (rivers.reaches(x0 * cell - half, z0 * cell - half, x1 * cell - half, z1 * cell - half)) return openChannels(g, rivers);
+    return g.setAttribute("aChannel", new THREE.BufferAttribute(new Int16Array(g.attributes.position.count * 3), 3));
+  };
   const at = (i: number, j: number) => heights[Math.min(last, Math.max(0, j)) * across + Math.min(last, Math.max(0, i))];
   const vertex = (position: Float32Array | number[], normal: Float32Array | number[], k: number, i: number, j: number) => {
     position[k] = i * cell - half;
@@ -44,7 +51,7 @@ export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
       indices[k++] = d;
       indices[k++] = d + 1;
     }
-    return geometryOf(positions, normals, indices);
+    return finish(geometryOf(positions, normals, indices), x0, z0, x1, z1);
   }
 
   function coarse({ x0, z0, x1, z1 }: Bounds, ground: Ground) {
@@ -84,21 +91,21 @@ export function terrainGrid({ half, across }: Hills, heights: Float32Array) {
       normals.push(nx / length, 2 * cell / length, nz / length);
       for (let i = 0; i < ring.length; i++) indices.push(middle, ring[i], ring[(i + 1) % ring.length]);
     }
-    return geometryOf(new Float32Array(positions), new Float32Array(normals), new Uint16Array(indices));
+    return finish(geometryOf(new Float32Array(positions), new Float32Array(normals), new Uint16Array(indices)), x0, z0, x1, z1);
   }
 
-  return { exact, coarse };
+  return { exact, coarse, rivers: rivers ?? undefined };
 }
 
 function distanceTo({ min, max }: THREE.Box3, { x, z }: Point) {
   return Math.hypot(Math.max(min.x - x, 0, x - max.x), Math.max(min.z - z, 0, z - max.z));
 }
 
-export function terrainPatches(hills: Hills, grid: ReturnType<typeof terrainGrid>, ground: Ground, material: THREE.ShaderMaterial) {
+export function terrainPatches(hills: Hills, grid: ReturnType<typeof terrainGrid>, ground: Ground, material: THREE.ShaderMaterial, rows?: (() => void)[]) {
   const mesh = new THREE.Group(), last = hills.across - 1;
   const patches: { bounds: Bounds; mesh: THREE.Mesh; fine: boolean }[] = [];
   let closed = false, close = false;
-  for (let z = 0; z < last; z += PATCH_CELLS) for (let x = 0; x < last; x += PATCH_CELLS) {
+  const plant = (x: number, z: number) => {
     const bounds = { x0: x, z0: z, x1: Math.min(last, x + PATCH_CELLS), z1: Math.min(last, z + PATCH_CELLS) };
     const geometry = grid.coarse(bounds, ground);
     geometry.computeBoundingBox();
@@ -106,6 +113,10 @@ export function terrainPatches(hills: Hills, grid: ReturnType<typeof terrainGrid
     patch.renderOrder = 5;
     mesh.add(patch);
     patches.push({ bounds, mesh: patch, fine: false });
+  };
+  for (let z = 0; z < last; z += PATCH_CELLS) {
+    const row = () => { for (let x = 0; x < last; x += PATCH_CELLS) plant(x, z); };
+    if (rows) rows.push(row); else row();
   }
 
   return {
@@ -139,7 +150,7 @@ export function terrainPatches(hills: Hills, grid: ReturnType<typeof terrainGrid
       for (const patch of patches) {
         fine += Number(patch.fine);
         const g = patch.mesh.geometry;
-        bytes += g.index!.array.byteLength + g.attributes.position.array.byteLength + g.attributes.normal.array.byteLength;
+        bytes += g.index!.array.byteLength + g.attributes.position.array.byteLength + g.attributes.normal.array.byteLength + (g.attributes.aChannel?.array.byteLength ?? 0);
       }
       return { fine, coarse: patches.length - fine, bytes, pending: 0 };
     },

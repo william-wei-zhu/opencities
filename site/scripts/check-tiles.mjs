@@ -28,7 +28,6 @@ try {
   await page.route((url) => url.pathname === `${folder}scene.json`, unavailable);
   await page.route((url) => url.pathname === `${folder}place.json`, (route) => {
     if (!failPlace) return route.continue();
-    failPlace = false;
     return unavailable(route);
   });
 
@@ -54,16 +53,19 @@ try {
   assert.equal(placeLoads, initialPlaceLoads, "tile retry should not reopen the place");
   assert.equal(sceneLoads, 1, "tile retry should not request the full scene");
 
-  await page.getByRole("button", { name: "Contribute to the map" }).click();
+  await page.getByRole("button", { name: /^Contribute\b/ }).click();
   await page.waitForURL((url) => url.pathname === "/contribute");
   await page.getByRole("button", { name: /Back to Philadelphia/ }).click();
   await page.waitForURL(address);
   await map.waitFor();
 
+  // The dev site can request the file twice on reload. Keep it unavailable
+  // until the error appears, then count the single request made by Retry.
   failPlace = true;
   await page.reload();
   await status.filter({ hasText: "Philadelphia could not be loaded." }).waitFor();
   const failedPlaceLoads = placeLoads;
+  failPlace = false;
   await retry.click();
   await map.waitFor();
   await status.waitFor({ state: "detached" });

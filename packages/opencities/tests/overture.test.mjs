@@ -18,6 +18,11 @@ test("Overture's houses come from Microsoft or Google, never from the map itself
   assert.equal(pieceOf(row(["Google Open Buildings"], { is_underground: true })), null);
 });
 
+test("the confidence belongs to the provider that detected this roof", () => {
+  const sources = [{ dataset: "Other", confidence: 1 }, { dataset: "Google Open Buildings", confidence: 0.78 }];
+  assert.equal(pieceOf(row([], { sources })).confidence, 0.78);
+});
+
 test("a height is kept only when it is a likely one, and the largest part of a group is the outline", () => {
   assert.equal(pieceOf(row(["Google Open Buildings"], { height: 7.26 })).m, 7.3);
   for (const height of [0, 1, 900, null]) assert.equal("m" in pieceOf(row(["Google Open Buildings"], { height })), false);

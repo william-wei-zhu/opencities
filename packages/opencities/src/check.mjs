@@ -1,4 +1,5 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { ROOF } from "./engine/data.ts";
 import { trianglesOf } from "./engine/heavy.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -77,13 +78,27 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
-    if (s.roof && !["flat", "pointed", "dome", "gable", "slope"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable or slope`);
-    if (s.windows && !["auto", "separate", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands or none`);
+    if (s.roof && !["flat", "pointed", "dome", "cap", "gable", "slope", "slab"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, cap, gable, slope or slab`);
+    if (s.roof === "cap") {
+      const n = ring.length;
+      const cx = ring.reduce((s, p) => s + p[0], 0) / n, cy = ring.reduce((s, p) => s + p[1], 0) / n;
+      const radius = ring.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / (n * 2);
+      if (!(s.roofHeight > 0 && s.roofHeight <= radius + 0.01)) say(`${at}'s cap needs a positive "roofHeight" up to the radius of its circular outline`);
+    }
+    if (s.roof === "slab" && (s.roofHeight !== undefined || s.slopeToward !== undefined || s.ridge !== undefined || (s.windows && s.windows !== "none"))) say(`${at}'s slab has a flat top and no windows`);
+    if (s.lights !== undefined && (s.roof !== "slab" || s.shift !== undefined || !Array.isArray(s.lights) || s.lights.length !== 2 || !s.lights.every(Number.isFinite) || s.lights[0] < 1 || s.lights[0] > 50 || s.lights[1] < 0 || s.lights[1] > 360)) {
+      say(`${at}'s "lights" must be [spacing in meters (1 to 50), bearing in degrees (0 to 360)] on a slab without a shift`);
+    }
+    if (s.shift !== undefined) {
+      if (s.roof !== "slab" || !Array.isArray(s.shift) || s.shift.length !== 2 || !s.shift.every(Number.isFinite)) say(`${at}'s "shift" must be [east, north] in meters on a slab`);
+      else if (home && !ring.every(([x, y]) => home.some((h) => away([x + 2 * s.shift[0], y + 2 * s.shift[1]], h) <= 30))) say(`${at}'s top sits more than 15 m outside the real building`);
+    }
+    if (s.windows && !["auto", "separate", "glass", "bands", "none", "lit"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands, lit or none`);
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });
   // Up close every section is drawn, on phones too.
-  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, s.roof === "dome" ? 2 : s.roof === "pointed" ? 1 : 0, 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
+  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, ROOF[s.roof ?? "flat"], 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
   if (triangles > 45_000) say(`has about ${Math.round(triangles / 1000)},000 triangles, over the limit of 45,000. Use a 3D model instead, which can hold more: see "Add a 3D model of a landmark" in AGENTS.md`);
   const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
   if (typeof said === "number" && tallest && Math.abs(said - tallest) > Math.max(3, said * 0.05)) say(`the shape is ${tallest} m tall, but the height fact says ${said} m`);
@@ -104,13 +119,24 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "arch", "mast", "crossed", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
   for (const k of Object.keys(b)) if (!BRIDGE.includes(k)) say(`"${k}" isn't a field we use`);
   for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(b[k], n)) say(`needs "${k}"`);
   if (!["suspension", "truss", "stayed", "arch"].includes(b.type)) say("\"type\" must be suspension, truss, stayed or arch");
+  if (b.crossed !== undefined) {
+    const x = b.crossed, [lo, hi] = Array.isArray(b.towers) ? b.towers : [];
+    if (!(b.type === "stayed" && !b.mast && b.towers?.length === 2 && lo?.deck === b.deck &&
+      size(hi?.deck, 200) && hi.deck > lo?.deck && size(hi.top, 400) && hi.top === lo?.top &&
+      b.stays && b.width >= 10 && HEX.test(b.towerColor) &&
+      size(x?.radius, 2000) && size(x?.land, x.radius) && size(x?.river, x.radius) &&
+      x.land > 6.5 * b.stays && x.river > 7 * b.stays && [x.meet, x.fork, x.tie, x.cap].every(Number.isFinite) &&
+      hi.deck < x.meet && x.meet < x.fork && x.fork < x.tie && x.tie < x.cap && x.cap < hi.top)) {
+      say("\"crossed\" needs two decks on one X with increasing heights, spans long enough for the stays and a radius");
+    }
+  }
   const a = b.arch;
   if (b.type === "arch" && !(size(a?.top, 400) && size(a.thick, 100) && size(a.endThick, 150) && size(a.apart, 100) && a.foot >= 0 && a.top > b.deck && a.top - a.thick > a.foot && a.foot + a.endThick < a.top && (a.panels === undefined || (Number.isInteger(a.panels) && a.panels >= 4 && a.panels <= 60)))) say("needs \"arch\", with its \"top\", \"foot\", \"thick\", \"endThick\" and \"apart\" in meters");
   if (b.type !== "arch" && a !== undefined) say("\"arch\" is only for bridges of that type");
@@ -361,6 +387,7 @@ export function checkPlace(folder) {
   for (const s of place.sources ?? []) { const m = link(s?.url, `the link of the source "${s?.name}"`); if (m) say("place.json", m); }
   if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
+  if (scene.footbridges?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2 && scene.decks[i][0] <= 6) || scene.banks?.includes(i))) say("scene.json", "\"footbridges\" must refer to narrow raised paths in \"decks\"");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
   for (const m of checkJoins(place, scene)) say("place.json", m);
   if (place.pits) { if (!scene.hills) say("place.json", "has \"pits\", which need a map with hills"); else for (const m of checkPits(place.pits, { center: place.center, reach: scene.reach })) say("place.json", m); }

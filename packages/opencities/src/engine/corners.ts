@@ -47,21 +47,31 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
   };
 }
 
-/** The same shape in smaller numbers: 36 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. `buildingVertex` in `shaders.ts` reads it. */
+/** The same shape in smaller numbers: 32 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. `buildingVertex` in `shaders.ts` reads it. */
 export function compact(g: THREE.BufferGeometry) {
   const count = g.attributes.position.count, normal = g.attributes.normal.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
   // Which way a wall faces, with its kind of wall and how much is known about it in the fourth number.
   const turn = new Int16Array(count * 4), low = new Float32Array(count * 2);
+  // A plain wall always starts at zero and ends at its own height. Save
+  // one float per corner by identifying those ends and roofs with two bits.
+  // Roof machinery uses its own height instead of a window coordinate.
+  const wall = g.attributes.aWall.array, along = paint ? null : new Float32Array(count);
   for (let i = 0; i < count; i++) {
     for (let k = 0; k < 3; k++) turn[i * 4 + k] = Math.round(normal[i * 3 + k] * 32767);
     turn[i * 4 + 3] = about[i * 4 + 1] * 8 + about[i * 4 + 2];
     low[i * 2] = about[i * 4];
     low[i * 2 + 1] = about[i * 4 + 3];
+    if (along) {
+      const y = wall[i * 2 + 1], end = y === 0 ? 0 : y === low[i * 2 + 1] ? 1 : y === -1 ? 2 : 3;
+      turn[i * 4 + 3] += end * 32;
+      along[i] = end === 3 ? y : wall[i * 2];
+    }
   }
   g.deleteAttribute("normal");
   g.deleteAttribute("aBuild");
   g.setAttribute("aTurn", new THREE.BufferAttribute(turn, 4, true));
   g.setAttribute("aLow", new THREE.BufferAttribute(low, 2));
+  if (along) g.setAttribute("aWall", new THREE.BufferAttribute(along, 1));
   if (paint) {
     const own = new Uint8Array(count * 4);
     for (let i = 0; i < count; i++) if (paint[i * 3] >= 0) { for (let k = 0; k < 3; k++) own[i * 4 + k] = Math.round(paint[i * 3 + k] * 255); own[i * 4 + 3] = 255; }

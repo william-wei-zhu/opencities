@@ -61,6 +61,27 @@ test("contributed buildings", () => {
   fails({ script: "x" }, /isn't a field/);
 });
 
+test("a slab can lean, as long as its top also fits the building", () => {
+  const check = (change) => checkBuilding({ ...good, sections: [{ ...good.sections[0], roof: "slab", ...change }] }, "w1.json", about);
+  assert.deepEqual(check({ shift: [-1, 1.5] }), []);
+  for (const shift of [null, [1], [1, 2, 3], [0, "2"], [Infinity, 0]]) assert.match(check({ shift }).join(), /shift/);
+  assert.match(check({ roof: "flat", shift: [1, 0] }).join(), /shift/);
+  assert.match(check({ shift: [20, 0] }).join(), /outside the real building/);
+  assert.match(check({ windows: "bands" }).join(), /no windows/);
+  assert.match(check({ roofHeight: 3 }).join(), /flat top/);
+  assert.deepEqual(check({ lights: [6.66, 321.4] }), []);
+  for (const lights of [null, [0, 0], [5, 361], [5], ["6", 0]]) assert.match(check({ lights }).join(), /lights/);
+  assert.match(check({ roof: "slope", lights: [4, 0] }).join(), /lights/);
+  assert.match(check({ shift: [-1, 0], lights: [4, 0] }).join(), /lights/);
+});
+
+test("spherical caps need a rise that fits their rim", () => {
+  const outline = Array.from({ length: 20 }, (_, i) => at(20 + 10 * Math.cos(i * Math.PI / 10), 20 + 10 * Math.sin(i * Math.PI / 10)));
+  const check = (roofHeight) => checkBuilding({ ...good, sections: [{ outline, top: 20, roof: "cap", roofHeight, windows: "lit" }] }, "w1.json", about);
+  assert.deepEqual(check(4), []);
+  for (const height of [undefined, 0, 6]) assert.match(check(height).join(), /cap needs/);
+});
+
 
 test("treetops are told apart from lawns, water and roofs", () => {
   // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.

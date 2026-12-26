@@ -1,6 +1,7 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addRoofs, bavariaHouses } from "./bavaria.mjs";
+import { SAO_PAULO_CROWNS } from "./crowns.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -13,6 +14,9 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
+import { esmeralda, ibirapuera, ibirapueraPaths, ipiranga, mercado, paulista, saoPauloChannels, saoPauloGardens, saoPauloHouses } from "./sao-paulo.mjs";
+
+const OVERTURE_HOUSES = { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" };
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
 export const CITIES = [
@@ -98,7 +102,7 @@ export const CITIES = [
   // The map lacks most houses uphill, so Overture's outlines fill them in. They have no heights, so each gets the usual one for its size.
   {
     box: [-41.35, -71.85, -40.95, -71.1], outlines: overturePieces, houses: unmapped, mountains: true,
-    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+    source: OVERTURE_HOUSES,
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
@@ -130,6 +134,14 @@ export const CITIES = [
     box: [41.81, 12.36, 41.99, 12.65], outlines: (box, say) => lazioVolumes([374], box, say), sections: tiers, doubt: newer, wrong: tooTall, roof: roofOver, ground: (box, say) => lazioGround([374], box, say),
     source: { ...DBGT, used: "Ground heights, heights of buildings that the map has no height for, up to the gutter, and the tiers of tall ones" },
     trees: { source: { ...DBGT, used: "Positions of trees. Their heights are typical, not recorded" }, read: (box) => lazioTrees([374], box) },
+  },
+  // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
+  {
+    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, walks: ibirapueraPaths, gardens: saoPauloGardens, ponds: true, channels: saoPauloChannels,
+    railway: esmeralda,
+    outlines: overturePieces, houses: saoPauloHouses, source: { ...OVERTURE_HOUSES, short: "Overture, Microsoft, Google Open Buildings" },
+    ground: async (box, say, ways) => ibirapuera(ipiranga(paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 }))))),
+    groundSource: { ...GEDTM, short: "OpenGeoHub GEDTM30 (adapted)" }, step: 24,
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
@@ -165,9 +177,17 @@ export const CITIES = [
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
-/** The city's own list of trees inside a box, or null if it doesn't publish one we know of. */
+/** A garden gets its own planting only while its drawing is on this map. */
+export function gardensOf(center, models) {
+  const gardens = cityAt(center)?.gardens;
+  const drawn = gardens && models.filter((m) => Object.hasOwn(gardens, m.id));
+  return drawn?.length ? { ids: drawn.map((m) => m.building), inside: (spot) => drawn.some((m) => gardens[m.id](spot)) } : null;
+}
+
+/** An inventory takes precedence over the map. Estimated crowns only fill gaps in it. */
 export async function cityTrees(center, box) {
-  const trees = cityAt(center)?.trees;
+  const { trees, crowns } = cityAt(center) ?? {};
+  if (crowns) return { crowns: await crowns.read(box), source: crowns.source };
   return trees ? { list: await trees.read(box), source: trees.source } : null;
 }
 
@@ -176,6 +196,21 @@ export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
 /** How far apart this city's ground heights are, in meters, where a cliff needs them closer than usual. */
 export const groundStep = (center) => cityAt(center)?.step ?? null;
+
+/** Cities with a separate surface for cycle tracks in their close street views. */
+export const hasCycleways = (center) => Boolean(cityAt(center)?.cycleways);
+export const hasWalks = (center) => Boolean(cityAt(center)?.walks);
+/** A named pair of surface tracks with island platforms. */
+export const railwayAt = (center) => cityAt(center)?.railway;
+/** Missing links on foot, without changing the road network. */
+export function cityPaths(center, paths) {
+  const add = cityAt(center)?.walks;
+  return typeof add === "function" ? add(paths) : paths;
+}
+/** Park ponds where the ground grid is fine enough to level the banks too. */
+export const hasPonds = (center) => Boolean(cityAt(center)?.ponds);
+/** Mapped river banks with their own sloping water surface. */
+export const channelsOf = (center, half, ground) => cityAt(center)?.channels?.(center, half, ground);
 
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
@@ -224,7 +259,7 @@ export function towers(tags, line, m) {
 }
 
 /** Adds the city's height to buildings without one. Returns the city's credit line, or null if nothing was added. */
-export async function addRecords(buildings, center, box, country, say, drawn = []) {
+export async function addRecords(buildings, center, box, country, say, drawn = [], ground = []) {
   if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
   if (!city) return null;
@@ -240,7 +275,7 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
       if (said > 0 && city.wrong?.(b.tags, said, m)) { delete b.tags.height; said = NaN; }
       if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
-    const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
+    const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3), { center, ground }) ?? [] };
     return added || extra.houses.length ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
   }
   if (!city.read) return null;

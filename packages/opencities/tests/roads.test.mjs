@@ -102,3 +102,19 @@ test("reading roads again keeps the cables of a bridge, and their color", async 
     if (colors) assert.equal(now.deckColors.length, now.decks.length);
   }
 });
+
+test("reading roads again moves the footbridge index along with its deck and handrail color", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walks-"));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const cable = [1, -200, 0, 100, 200, 0, 100], foot = [2.5, 0, 20, 0, 0, 40, 1, 0, 60, 0];
+  writeFileSync(join(folder, "place.json"), JSON.stringify({ kind: "city", center: [0, 0], reach: 1000 }));
+  writeFileSync(join(folder, "scene.json"), JSON.stringify({
+    reach: 1000, inland: true, roads: [], buildings: [], water: [], land: [], islands: [],
+    decks: [[13, -200, 0, 60, 200, 0, 60], cable, foot], footbridges: [2], deckColors: ["", "#555555", "#336655"],
+  }));
+  await refreshRoads(folder, () => {}, async () => []);
+  const now = JSON.parse(readFileSync(join(folder, "scene.json"), "utf8"));
+  assert.deepEqual(now.footbridges, [1]);
+  assert.deepEqual(now.decks, [cable, foot]);
+  assert.deepEqual(now.deckColors, ["#555555", "#336655"]);
+});

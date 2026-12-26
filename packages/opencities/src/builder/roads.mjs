@@ -61,7 +61,7 @@ function crossingsOf(segs) {
  * Heights for a map's roads. `ways` are OpenStreetMap ways with their `nodes`, `to` turns a position into meters east and north, `ground` and `wet` answer for such a point,
  * and `known` lists bridges whose height over the water somebody has written down. One that is `whole` has no gaps, even where the map leaves out that a stretch is a bridge. `seen` gives a measured height near a point, null where there is none, or undefined outside the map, and is told what was expected.
  */
-export function levels(ways, { to, ground = () => 0, wet = () => false, known = [], seen }) {
+export function levels(ways, { to, ground = () => 0, wet = () => false, known = [], seen, train }) {
   const V = [], ids = new Map(), all = [];
   const vert = (x, y) => V.push({ x, y, g: ground([x, y]), out: [] }) - 1;
   const node = (q, id) => { if (!ids.has(id)) ids.set(id, vert(...to(q))); return ids.get(id); };
@@ -133,6 +133,14 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
   }
 
   const base = floors(V, here, { wet, known }), above = new Map(), h = new Float64Array(N), from = new Array(N), fixed = new Uint8Array(N);
+  // The electric line crosses below. Leave room for the wires,
+  // road slab and beams on both sides of the crossing.
+  if (train) for (const l of lines) if (l.bridge) {
+    for (const i of l.path) {
+      const p = V[i];
+      if (train(p.x, p.y, 8 + l.width / 2)) base[i] = Math.max(base[i], p.g + 8.5);
+    }
+  }
   for (const c of rules) push(above, c.lo, c);
   // Near the top a road falls away slowly.
   const crest = new Map();
@@ -285,7 +293,7 @@ function floors(V, here, { wet, known }) {
 }
 
 /** Turns heights into the scene's data, in half meters: roads on the ground, raised roads, which of those are earth ramps, and the posts that hold up the rest. */
-export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simplify, held = () => false }) {
+export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simplify, train, held = () => false }) {
   const lift = (v) => h[v] - V[v].g, n1 = (v) => Math.round(v * 10) / 10, half = (v) => [Math.round(V[v].x * 2), Math.round(V[v].y * 2)], roads = [], decks = [], banks = [], posts = [];
   const lay = (width, path) => { if (path.length > 1) for (const c of clip(path.map(half), edge)) roads.push([width, ...simplify(c, 1.2).flat()]); };
   for (const l of flat) lay(ROADS[l.kind], l.points);
@@ -316,7 +324,7 @@ export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simpli
       for (let s = -1; s <= 1; s++) for (let t = -1; t <= 1; t++) for (const [o, m] of near.get(`${a + s},${b + t}`) ?? []) if (h[o] < h[v] - 2 && Math.hypot(V[o].x - p.x, V[o].y - p.y) < m.width / 2 + 3) return;
       // Wide roads stand on two posts, a quarter of the width to each side, as the engine draws them.
       const side = l.width > 9 ? l.width / 4 : 0, sx = -(p.y - q.y) / d, sy = (p.x - q.x) / d;
-      if ((side ? [-side, side] : [0]).some((o) => onRoad(p.x + sx * o, p.y + sy * o))) return;
+      if ((side ? [-side, side] : [0]).some((o) => onRoad(p.x + sx * o, p.y + sy * o) || train?.(p.x + sx * o, p.y + sy * o, 3.6))) return;
       posts.push([...half(v), n1(h[v] * 2), Math.round(Math.atan2(p.y - q.y, p.x - q.x) * 100) / 100, Math.round(l.width * 2) / 2]);
       since = 0;
     });

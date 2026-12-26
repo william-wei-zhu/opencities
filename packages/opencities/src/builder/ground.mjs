@@ -1,7 +1,7 @@
 // Ground heights and aerial photos from free public services.
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { bareGround, levelWater } from "./bare.mjs";
+import { bareGround, levelWater, spanChannels } from "./bare.mjs";
 import { DALLAS, DALLAS_DAY, DALLAS_PHOTO, dallasPhoto } from "./dallas.mjs";
 import { CANYON, CANYON_CURVE, CANYON_DAY, CANYON_PHOTO, canyonPhoto } from "./canyon.mjs";
 import { METERS } from "./geo.mjs";
@@ -9,6 +9,9 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
 import { PRAGUE_PHOTO } from "./prague.mjs";
+import { railBed } from "./railway.mjs";
+import { levelCourts } from "./surfaces.mjs";
+import { SAO_PAULO_PHOTO } from "./sao-paulo.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 
 /** The US survey's elevation service. It answers with the best it has, which is a 1 meter laser scan in many parks. */
@@ -82,18 +85,26 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
 }
 
 /** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], ponds = [], courts = [], railway, channels = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
   up = up ?? (await tiled(center, half, across));
   if (known) { const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((center[0] * Math.PI) / 180); up = Array.from(up, (v, k) => { const z = known(center[0] - (Math.floor(k / across) * cell - half) / METERS, center[1] + ((k % across) * cell - half) / kx); return z === undefined ? v : z ?? Math.min(v, 2); }); }
-  if (tall && !known) up = levelWater(bareGround(up, across, half, center, tall), across, half, center, lakes);
+  if (tall && !known) up = bareGround(up, across, half, center, tall);
+  const fields = courts.length ? levelCourts(up, across, half, courts) : null;
+  if (fields) up = fields.up;
+  if (channels.length) up = spanChannels(up, across, half, channels, fields?.flat);
+  if (ponds.length) up = levelWater(up, across, half, center, ponds, true, fields?.flat);
+  if (lakes.length) up = levelWater(up, across, half, center, lakes);
+  if (railway) up = railBed(up, across, half, railway, fields?.flat);
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (forceFlat || (relief < 25 && !keep)) return { hills: null, relief, flat: { up, half, across } };
-  return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
+  const hills = { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) };
+  if (channels.length) hills.channels = channels.map((q) => ({ ...q, level: Math.round((q.level - low) * 1000) / 1000 }));
+  return { relief, survey: sharpest, hills };
 }
 
 /** Sinks the coarse country around a map wherever the coastline says there is sea, because those heights blur the shore. `onLand` takes half meters, and gives null where it can't tell. */
@@ -148,6 +159,7 @@ export const PHOTOS = {
     at: ([w, s, e, n], size, { year = "", infrared } = {}) => `https://data.geopf.fr/wms-r/wms?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", LAYERS: `ORTHOIMAGERY.ORTHOPHOTOS${infrared ? `.IRC${year && `.${year}`}` : year}`, STYLES: "", CRS: "EPSG:4326", BBOX: [s, w, n, e].join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/jpeg" })}`,
     source: { name: "IGN, BD ORTHO", license: "Licence Ouverte 2.0", url: "https://geoservices.ign.fr/bdortho" },
   },
+  saoPaulo: SAO_PAULO_PHOTO,
   // The city of Rio de Janeiro's own, in which buildings don't lean. The open sea has no photo, and comes back see-through.
   br: {
     box: [-23.09, -43.8, -22.74, -43.09],
@@ -261,7 +273,8 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
   const toned = async (png, across, even, off) => { const { data, info } = await raw(png); return sharp(even(data, info.width, across, off), { raw: { width: info.width, height: info.height, channels: 3 } }); };
   const saved = await Promise.all(shots.map(async ({ name, wide, lit: png }, k) => {
     const lit = tone ? await toned(png, widths[k] / widths[2], tone, [middles[k][0] / (2 * widths[2]), -middles[k][1] / (2 * widths[2])]) : sharp(png);
-    return [name, await lit.clone().resize({ width: 3584, withoutEnlargement: true }).webp({ quality: wide ? 60 : 68 }).toBuffer(), await lit.clone().resize({ width: wide ? 2048 : 1024, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer()];
+    const [full, small] = wide && name === "far" && PHOTOS[country].farSize ? PHOTOS[country].farSize : [3584, wide ? 2048 : 1024];
+    return [name, await lit.clone().resize({ width: full, withoutEnlargement: true }).webp({ quality: wide ? 60 : 68 }).toBuffer(), await lit.clone().resize({ width: small, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer()];
   }));
   if (beyond && !endsAtBorder(PHOTOS[country])) {
     // As bright as the far photo, so the map's edge doesn't show.

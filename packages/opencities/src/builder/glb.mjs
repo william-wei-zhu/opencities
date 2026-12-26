@@ -44,7 +44,7 @@ export async function readGlb(file) {
     const mean = await sharp(data).flatten({ background: "#888" }).stats();
     pictures.set(i, { data, w: info.width, h: info.height, mean: mean.channels.slice(0, 3).reduce((c, q) => c * 256 + Math.round(q.mean), 0) });
   }
-  const kept = [...pictures.values()].slice(0, PICTURES), { sheet, spots } = await sheetOf(kept);
+  const kept = [...pictures.values()].slice(0, PICTURES);
 
   const s = soup();
   const mesh = (m, at) => {
@@ -64,6 +64,7 @@ export async function readGlb(file) {
           uv = three.map((v) => [uvs[v * 2] * (move.scale?.[0] ?? 1) + (move.offset?.[0] ?? 0), uvs[v * 2 + 1] * (move.scale?.[1] ?? 1) + (move.offset?.[1] ?? 0)]);
           // One that repeats too often, or doesn't fit on the sheet, shows its usual color instead.
           uv = kept.includes(pic) ? repeated(uv) : null;
+          if (uv?.some(([u, v]) => u > 1 || v > 1)) pic.repeat = true;
         }
         three.forEach((v, k) => {
           const n = nor ? [0, 1, 2].map((j) => cof[j] * nor[v * 3] + cof[3 + j] * nor[v * 3 + 1] + cof[6 + j] * nor[v * 3 + 2]) : own, l = Math.hypot(...n) || 1;
@@ -83,5 +84,5 @@ export async function readGlb(file) {
   const visit = (i, above) => { const n = g.nodes[i], at = multiply(above, matrixOf(n)); if (n.mesh !== undefined) mesh(g.meshes[n.mesh], at); for (const c of n.children ?? []) visit(c, at); };
   for (const i of g.scenes?.[g.scene ?? 0]?.nodes ?? []) visit(i, ONE);
   if (!s.kind.length) throw new Error("This file has no triangles in it.");
-  return { soup: s, sheet, spots };
+  return { soup: s, ...await sheetOf(kept) };
 }

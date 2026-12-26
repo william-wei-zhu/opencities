@@ -6,6 +6,7 @@ import { checkBuilding } from "../src/check.mjs";
 import { HEAVY, lighten, simpler, trianglesOf } from "../src/engine/heavy.ts";
 import { makeRoom, ROOM } from "../src/engine/near.ts";
 import { partGeometry } from "../src/engine/parts.ts";
+import { FACADE } from "../src/engine/shaders.ts";
 import { cut } from "../src/engine/squares.ts";
 
 const places = new URL("../../../places/", import.meta.url), json = (f) => JSON.parse(readFileSync(new URL(f, places), "utf8"));
@@ -14,6 +15,86 @@ const drawn = (parts) => partGeometry(parts, () => 0, () => 0), sum = (parts) =>
 const boxOf = (parts) => { const b = drawn(parts); b.computeBoundingBox(); return b.boundingBox; };
 const heaviest = readdirSync(new URL("au/sydney/buildings/", places)).map((f) => f.slice(0, -5)).find((id) => json(`au/sydney/buildings/${id}.json`).name === "Queen Victoria Building");
 const HEAVIES = [["au/sydney", "r9596872"], ["us/philadelphia", "r4720912"], ["us/seattle", "w12903132"], ["mx/mexico-city", "w862852010"]];
+
+test("a slab has a ceiling and both ends of a leaning post fit in the square", () => {
+  const d = 0.5 / 111320, outline = [[-d, -d], [-d, d], [d, d], [d, -d]];
+  const sections = [{ outline, base: 1, top: 4, roof: "slab", shift: [-2, 3] }];
+  const data = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const { spots } = cut(data, [0, 0]), g = drawn(data.parts);
+  const { position, normal } = g.attributes;
+  assert.deepEqual(spots[0].box, [-5, -1, 1, 7]);
+  assert.equal(g.index.count / 3, 12);
+  assert.ok(sum(data.parts) >= 12);
+  const ends = [0, 0];
+  for (let i = 0; i < position.count; i++) {
+    const y = normal.getY(i);
+    if (Math.abs(y) === 1) {
+      ends[+(y > 0)]++;
+      assert.equal(position.getY(i), y > 0 ? 4 : 1);
+      assert.equal(Math.abs(position.getX(i) + (y > 0 ? 2 : 0)), 0.5);
+      assert.equal(Math.abs(position.getZ(i) + (y > 0 ? 3 : 0)), 0.5);
+    } else assert.ok(Math.abs(-2 * normal.getX(i) + 3 * y - 3 * normal.getZ(i)) < 1e-6);
+  }
+  assert.deepEqual(ends, [4, 4]);
+});
+
+test("a ceiling and the pavement below share a lighting grid without moving the building", () => {
+  const d = 3 / 111320, outline = [[0, 0], [0, d], [d, d], [d, 0]], lights = [6, 270];
+  const sections = [{ outline, top: 0.2, roof: "slab", lights }, { outline, base: 4, top: 5, roof: "slab", lights }];
+  const data = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const batched = drawn(data.parts);
+  assert.ok(batched.userData.downlights);
+  assert.ok(!drawn(data.parts.map((p) => [...p.slice(0, 3), 0, 0, 3, ...p.slice(6)])).userData.downlights);
+  const { position, normal, aBuild, aWall } = batched.attributes;
+  const lit = [], sides = [];
+  for (let i = 0; i < position.count; i++) if (aBuild.getZ(i) === FACADE.downlights) {
+    const side = normal.getY(i);
+    if (side === 0) {
+      sides.push(aWall.getY(i));
+      continue;
+    }
+    assert.equal(position.getY(i), side === 1 ? Math.fround(0.2) : 4);
+    assert.ok(Math.abs(aWall.getX(i) + position.getZ(i) / 6) < 1e-6);
+    assert.ok(Math.abs(aWall.getY(i) + position.getX(i) / 6) < 1e-6);
+    lit.push(side);
+  }
+  assert.deepEqual(lit, [1, 1, 1, 1, -1, -1, -1, -1]);
+  assert.deepEqual(new Set(sides), new Set([0, 1]));
+  assert.deepEqual(cut(data, [0, 0]).spots[0].box, [0, 0, 6, 6]);
+});
+
+test("a low circular shell keeps the sphere's curvature and a smooth normal across each ring", () => {
+  const outline = Array.from({ length: 36 }, (_, i) => [Math.cos(i * Math.PI / 18) * 12 / 111320, Math.sin(i * Math.PI / 18) * 12 / 111320]);
+  const sections = [{ outline, top: 10, roof: "cap", roofHeight: 6, windows: "lit" }];
+  const { parts } = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const g = drawn(parts);
+  const { position, normal, aWall, aBuild } = g.attributes;
+  let peak = 0, rim = 0;
+  for (let i = 0; i < position.count; i++) {
+    assert.equal(aBuild.getZ(i), FACADE.lit);
+    assert.ok(Number.isFinite(aWall.getX(i)));
+    if (aWall.getY(i) >= 0) continue;
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    // A 6 m rise on a 12 m circle lies on a sphere of radius 15.
+    assert.ok(Math.abs(Math.hypot(x, y + 5, z) - 15) < 0.004);
+    assert.ok(Math.abs(normal.getY(i) - (y + 5) / 15) < 0.001);
+    if (y === 10) peak++;
+    // The flat map rounds each coordinate to 5 mm.
+    if (Math.abs(y - 4) < 0.01) rim++;
+  }
+  assert.equal(peak, 1);
+  assert.equal(rim, 36);
+  assert.ok(sum(parts) >= g.index.count / 3);
+  // Clip one bay 20% inside the circle. Its wall is now taller,
+  // but the other three quadrants and the crown stay where they were.
+  outline[4] = outline[4].map((v) => 0.8 * v);
+  const clipped = drawn(applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]).parts);
+  const { position: p, aWall: w } = clipped.attributes;
+  const walls = Array.from({ length: p.count }, (_, i) => w.getY(i) >= 0 ? p.getY(i) : 0);
+  assert.ok(Math.abs(Math.max(...walls) - (Math.sqrt(15 ** 2 - 9.6 ** 2) - 5)) < 0.01);
+  clipped.computeBoundingBox();
+  assert.equal(clipped.boundingBox.max.y, 10);
+});
 
 test("a simple version keeps the height and the outline, and is much lighter", () => {
   for (const [place, id] of HEAVIES) {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
 import { mergeHouses } from "../src/builder/blocks.mjs";
-import { evenLight, fillGaps, photosAt, sinkSea, stepsOf } from "../src/builder/ground.mjs";
+import { evenLight, fillGaps, PHOTOS, photosAt, sinkSea, stepsOf } from "../src/builder/ground.mjs";
 import { cityGround, hasMountains } from "../src/builder/records.mjs";
 import { groundIn, pieceOf, setbacks, unmapped } from "../src/builder/rio.mjs";
 
@@ -38,8 +38,9 @@ test("ground is read between heights, and unknown over the sea", () => {
 });
 
 test("Rio's photos and mountains stay in Rio", async () => {
-  assert.ok(photosAt("br", [-22.944, -43.193]));
-  assert.equal(photosAt("br", [-23.55, -46.63]), null);
+  assert.equal(photosAt("br", [-22.944, -43.193]), PHOTOS.br);
+  assert.notEqual(photosAt("br", [-23.55, -46.63]), PHOTOS.br);
+  assert.equal(photosAt("br", [-23.95, -46.33]), null);
   assert.ok(photosAt("fr", [48.85, 2.35]));
   assert.equal(photosAt("jp", [35.67, 139.75]), null);
   assert.equal(hasMountains([-22.944, -43.193]), true);

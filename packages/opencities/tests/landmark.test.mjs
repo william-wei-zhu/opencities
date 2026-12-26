@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
 import { checkNear } from "../src/check.mjs";
+import { sheetOf } from "../src/builder/detail.mjs";
 import { readGlb, surfaceOf } from "../src/builder/glb.mjs";
 import { addLandmark } from "../src/builder/landmark.mjs";
 import { readNear } from "../src/engine/near.ts";
@@ -47,6 +48,43 @@ test("one command puts a model on the map, light far away and detailed up close"
   await addLandmark(folder, glb, { ...about, turn: 90 });
   assert.equal(JSON.parse(readFileSync(join(folder, "scene.json"))).models.length, 1);
 });
+test("a garden keeps its paths up close and only its off-center fountain for collisions", async () => {
+  const folder = town(), glb = join(folder, "garden.glb"), far = join(folder, "fountain.glb");
+  writeFileSync(glb, await boxGlb());
+  writeFileSync(far, await boxGlb({ nodes: [{ mesh: 0, translation: [6, 0, 0], scale: [0.2, 0.2, 0.2] }] }));
+  const options = { ...about, turn: 90, scale: 2 };
+  await addLandmark(folder, glb, options);
+  const near = () => readFileSync(join(folder, "near/example-tower.bin")), full = near();
+  await addLandmark(folder, glb, { ...options, far });
+  assert.deepEqual(near(), full, "the close-up model is unchanged");
+  const { corners } = JSON.parse(readFileSync(join(folder, "models/example-tower.json")));
+  const axis = (j) => { let v = 0; return corners.filter((_, i) => i % 3 === j).map((d) => v += d); };
+  assert.equal(Math.max(...axis(1)), 120, "the fountain is scaled, in decimeters");
+  assert.equal(Math.max(...axis(2)), -80, "the fountain stays south of center after turning");
+  assert.equal(Math.min(...axis(2)), -160);
+  writeFileSync(glb, await boxGlb({ nodes: [{ mesh: 0, scale: [35, 1, 1] }] }));
+  await assert.rejects(addLandmark(folder, glb, { ...options, far }), /500 m/);
+});
+test("a phone drawing shares the center, scale and turn but uses its own pictures", async () => {
+  const folder = town(), glb = join(folder, "garden.glb"), phone = join(folder, "simple.glb");
+  writeFileSync(glb, await boxGlb());
+  const plain = { materials: [{ name: "Red Brick" }, { name: "stone" }] };
+  writeFileSync(phone, await boxGlb({ ...plain, nodes: [{ mesh: 0, translation: [6, 0, 0], scale: [0.2, 0.2, 0.2] }] }));
+  const options = { ...about, turn: 90, scale: 2 };
+  await addLandmark(folder, glb, options);
+  const large = () => readFileSync(join(folder, "near/example-tower.bin"));
+  const light = () => readFileSync(join(folder, "models/example-tower.json"));
+  const a = large(), b = light();
+  await addLandmark(folder, glb, { ...options, phone });
+  assert.deepEqual(large(), a);
+  assert.deepEqual(light(), b);
+  const raw = gunzipSync(readFileSync(join(folder, "near/example-tower-small.bin")));
+  const { head, image } = readNear(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  assert.equal(image, null);
+  assert.equal(head.low[2], 8, "the small shape remains eight meters south of the center");
+  writeFileSync(phone, await boxGlb({ nodes: [{ mesh: 0, translation: [350, 0, 0] }] }));
+  await assert.rejects(addLandmark(folder, glb, { ...options, phone }), /same coordinates/);
+});
 test("a model never hides behind a building someone already shaped", async () => {
   const folder = town(), glb = join(folder, "tower.glb");
   writeFileSync(glb, await boxGlb());
@@ -66,6 +104,19 @@ test("a stadium's model takes the place of the plain bowl under it", async () =>
 test("files that can't be read say what to do", async () => {
   await assert.rejects(readGlb(Buffer.from("this is a text file, not a model")), /glTF Binary/);
   await assert.rejects(readGlb(await boxGlb({ extensionsRequired: ["KHR_draco_mesh_compression"] })), /without compression/);
+});
+test("a repeated pattern samples its opposite edge beside a second picture", async () => {
+  const draw = async color => ({ data: await sharp({ create: { width: 32, height: 16, channels: 3, background: color } }).png().toBuffer(), w: 32, h: 16 });
+  const tile = await draw("#0088aa"), wall = await draw("#ff0000");
+  tile.repeat = true;
+  tile.data = await sharp(tile.data).composite([{ input: { create: { width: 4, height: 16, channels: 3, background: "#ffaa33" } }, top: 0, left: 0 }]).png().toBuffer();
+  const { sheet, spots } = await sheetOf([wall, tile]);
+  const { data, info } = await sharp(sheet).raw().toBuffer({ resolveWithObject: true });
+  const at = (x, y) => [...data.slice(4 * (y * info.width + x), 4 * (y * info.width + x + 1))];
+  assert.deepEqual(at(tile.x - 1, tile.y), [0, 136, 170, 255]);
+  assert.deepEqual(at(tile.x + 32, tile.y), [255, 170, 51, 255]);
+  assert.deepEqual(at(wall.x, wall.y), [255, 0, 0, 255]);
+  assert.equal(spots[1][2] * info.width, 31, "the border stays outside the picture");
 });
 test("materials become surfaces by name", () => {
   assert.deepEqual([{ name: "Window glass" }, { name: "Gold leaf" }, { name: "Slate" }, {}].map(surfaceOf), [8, 6, 3, 7]);

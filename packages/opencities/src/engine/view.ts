@@ -227,18 +227,28 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
   if (requireSquares) credit.style.pointerEvents = "auto";
   const cited = new Set<string>();
-  const cite = (text: string, url: string) => {
+  const labels: ((narrow: boolean) => void)[] = [];
+  const cite = (text: string, url: string, short?: string) => {
     if (cited.has(text)) return;
     const a = document.createElement("a");
     a.textContent = text;
     // The link comes from a contributor's file, so only a web address can be opened.
     if (/^https?:\/\//i.test(url)) Object.assign(a, { href: url, target: "_blank", rel: "noopener" });
     a.style.cssText = "color:inherit;text-decoration:none";
+    if (short) {
+      // Keep every source and link on screen. A long list can cover a
+      // quarter of the opening view on a phone, as in São Paulo.
+      a.title = text;
+      a.setAttribute("aria-label", text);
+      const fit = (narrow: boolean) => { a.textContent = narrow ? `© ${short}` : text; };
+      fit(el.clientWidth < 700);
+      labels.push(fit);
+    }
     if (cited.size) credit.append(" | ");
     cited.add(text);
     credit.append(a);
   };
-  const credits = (sources: Place["sources"]) => { for (const s of sources) if (!/public domain/i.test(s.license)) cite(`© ${s.name}`, s.url); };
+  const credits = (sources: Place["sources"]) => { for (const s of sources) if (!/public domain/i.test(s.license)) cite(`© ${s.name}`, s.url, s.short); };
   cite("OpenCities", "https://opencities.dev");
   credits(place.sources);
   box.append(view, credit);
@@ -577,6 +587,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (worn) return;
     width = Math.max(1, box.clientWidth);
     height = Math.max(1, box.clientHeight);
+    if (labels.length) {
+      for (const fit of labels) fit(width < 700);
+      credit.style.lineHeight = width < 700 ? "1.3" : "1.5";
+    }
     const ratio = Math.min(devicePixelRatio, 2);
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
@@ -650,6 +664,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
   // Landmarks with a detailed version show it when the view comes close.
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
+  const paved = STYLES[place.style]?.paving, pavingRange = data.walks?.length ? 720 : 420;
+  let paving: ReturnType<typeof import("./explore/streets.ts").streetView> | undefined;
+  let pavingState: "idle" | "loading" | "failed" | "ready" = "idle";
   const sights: import("./near.ts").Spot[] = [];
   let looking = false, closeEpoch = 0;
   const rewall = (rows: Rows) => {
@@ -716,6 +733,22 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     else if (vehicle?.frame) chase(vehicle.frame);
     else { aim(); city.far.value = Math.max(hazeAt(cam.distance), air); city.follow(camera.position, look, cam.distance); }
+    if (paved) {
+      const distance = person || vehicle?.frame ? Infinity : cam.distance;
+      // A car on a marked lane needs the proportions it has at street level.
+      if (Number.isFinite(distance)) city.close(distance < 340);
+      if (distance >= pavingRange && pavingState === "failed") pavingState = "idle";
+      if (distance < pavingRange && pavingState === "idle") {
+        pavingState = "loading";
+        import("./explore/streets.ts").then(({ streetView }) => {
+          if (gone()) return;
+          paving = streetView(city.scene, data.roads, data.green, city.ground, city.skin, data.cycleways, data.walks, pavingRange, data.courts, city.rivers);
+          pavingState = "ready";
+          wake();
+        }, () => { pavingState = "failed"; });
+      }
+      paving?.follow(look.x, look.z, distance);
+    }
     updateDemand();
     checkLanding();
     if (changedSquares) {
@@ -1061,6 +1094,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.geometry.dispose();
     edge.material.dispose();
     close?.dispose();
+    paving?.dispose();
     next?.dispose();
     city.dispose();
     disposeRenderer();
@@ -1108,6 +1142,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     life.signal.throwIfAborted();
     view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); next?.restore(); wake(); });
     await city.load(renderer, () => { reportError(); wake(); }, breath);
+    // On a cold start the first frame would wait for both the river
+    // and building shaders. Have the driver compile them together.
+    if (city.rivers && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(city.scene, camera);
     await breath();
     life.signal.throwIfAborted();
   } catch (error) {

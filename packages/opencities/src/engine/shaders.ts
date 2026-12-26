@@ -5,7 +5,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** Draw the street markings too when the map is close to the ground. */ paving?: boolean; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Forked trunks and spreading crowns. */ broadleaf?: boolean; /** Keep trees more than 4.5 km from the opening views on phones too. */ allTrees?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, or in a city in the mountains, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -101,19 +101,27 @@ export const sunlight = /* glsl */ `
 `;
 
 export const buildingVertex = /* glsl */ `
-  attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
   attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known (0 to 3) and the facade in one number, then seed and height in meters
   #ifdef PAINT
+  attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
   attribute vec4 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one, which the fourth number of aPaint says
+  #else
+  attribute float aWall;
   #endif
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
   void main() {
-    vWall = aWall; vPos = position;
-    float both = floor(aTurn.w * 32767.0 + 0.5), known = floor(both / 8.0);
-    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
+    vPos = position;
+    float both = floor(aTurn.w * 32767.0 + 0.5);
     #ifdef PAINT
+    vWall = aWall;
     vPaint = aPaint.a > 0.5 ? aPaint.rgb : vec3(-1.0);
+    #else
+    float end = floor(both / 32.0);
+    both -= end * 32.0;
+    vWall = vec2(aWall, end < 0.5 ? 0.0 : end < 1.5 ? aLow.y : end < 2.5 ? -1.0 : aWall);
     #endif
+    float known = floor(both / 8.0);
+    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -121,7 +129,7 @@ export const buildingVertex = /* glsl */ `
 `;
 
 /** Facades. The map doesn't say which one a real building has, so each is picked by height. */
-export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6 } as const;
+export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6, downlights: 7 } as const;
 
 export const buildingFragment = /* glsl */ `
   #ifdef MODEL
@@ -145,6 +153,9 @@ export const buildingFragment = /* glsl */ `
     float seed = vBuild.x, kind = vBuild.y, facade = vBuild.z, tall = vBuild.w;
     vec3 n = normalize(vNormal2), eye = normalize(cameraPosition - vPos);
     bool roof = vWall.y < 0.0;
+    #ifdef DOWNLIGHTS
+    roof = roof || facade > 6.5;
+    #endif
     // The back of a parapet, seen across the roof.
     bool inner = !roof && dot(n, eye) < 0.0;
     if (inner) n = -n;
@@ -177,6 +188,9 @@ export const buildingFragment = /* glsl */ `
       // Weathering, which fades before it could shimmer.
       float close = 1.0 - smoothstep(500.0, 1800.0, vDist);
       paint *= 1.0 + close * (facade > 2.5 && facade < 3.5 ? 0.0 : 0.045) * sin(vPos.x * 0.31 + 2.0 * sin(vPos.z * 0.17 + seed)) * sin(vPos.z * 0.27 + seed);
+      #ifdef DOWNLIGHTS
+      if (facade < 6.5)
+      #endif
       paint = mix(paint, vec3(1.14, 1.13, 1.12), uSnow * 0.92);
     } else if (inner) paint *= 0.9;
     else if (facade > 3.5) {
@@ -257,11 +271,78 @@ export const buildingFragment = /* glsl */ `
     #else
     float over = vPos.y;
     #endif
+    #ifdef FLOODLIGHTS
+    // These coordinates are light levels or distance along a road.
+    // The city lights at street level are far below the mast.
+    if (facade > 5.5) over = tall;
+    #endif
     lit *= mix(0.72, 1.0, smoothstep(0.0, 14.0, over));
     // Street lamps wash the lowest floors.
     if (!roof) lit += paint * vec3(0.55, 0.36, 0.19) * uNight * exp(-max(over, 0.0) / 7.0) * (1.0 - pane);
     // Floodlights on the crowns of some tall towers.
     if (!roof && tall > 90.0 && pick > 0.5) lit += mix(vec3(1.0, 0.84, 0.62), vec3(0.80, 0.88, 1.0), step(0.8, pick)) * (0.25 + paint) * uNight * 0.55 * smoothstep(tall - 16.0, tall, vWall.y);
+    #ifdef DOWNLIGHTS
+    // Ceiling lights and their softly lit patches on the walk.
+    // The surface mask and quadratic falloff follow the sampa.world Marquise.
+    if (facade > 6.5) {
+      vec2 at = fract(vWall + 0.5) - 0.5, w = fwidth(vWall);
+      float clear = 1.0 - smoothstep(0.12, 0.48, max(w.x, w.y));
+      float bounce = max(0.0, 1.0 - dot(at, at) * 3.0);
+      bounce = mix(0.34, bounce * bounce, clear);
+      vec3 neutral = vec3(1.0, 0.96, 0.87), warmWhite = vec3(1.0, 0.86, 0.69);
+      if (abs(n.y) < 0.9999) {
+        float contact = smoothstep(0.04, 0.23, vWall.y) * (1.0 - smoothstep(0.76, 1.0, vWall.y));
+        float facing = 0.5 + 0.5 * dot(n.xz, vec2(0.6, -0.8));
+        lit += paint * neutral * (0.025 + facing * 0.055 + (0.13 + facing * 0.085) * uNight);
+        lit *= 0.62 + 0.38 * contact;
+      } else if (n.y < 0.0) {
+        float panel = band(vWall.x + 0.5, 0.454, 0.546, w.x) * band(vWall.y + 0.5, 0.481, 0.519, w.y);
+        lit += paint * neutral * (0.052 + bounce * 0.013 + (0.067 + bounce * 0.11) * uNight);
+        lit = mix(lit, neutral * (0.40 + 1.5 * uNight), panel);
+      } else {
+        // Fine joints divide the paving. They disappear gently in the distance.
+        float joint = band(vWall.x * 2.0, 0.498, 0.502, w.x * 2.0) + band(vWall.y * 2.0, 0.498, 0.502, w.y * 2.0);
+        lit += paint * mix(warmWhite, neutral, 0.62) * (0.092 + bounce * 0.155) * uNight;
+        lit *= 1.0 - joint * 0.21 * clear;
+      }
+    } else
+    #endif
+    #ifdef FLOODLIGHTS
+    // A stayed bridge. Weight the warm and neutral washes by the
+    // face under the light, as on the structures in sampa.world.
+    if (facade > 5.5) {
+      if (kind > 1.5) {
+        lit += vec3(1.0, 0.94, 0.78) * 1.6 * uNight;
+      } else if (kind > 0.5) {
+        // Distance along the deck turns with it, through all four
+        // spans. Thin markings soften as the road recedes.
+        float x = abs(vWall.x), w = max(0.01, fwidth(vWall.x));
+        float stripe = min(abs(x - seed + 0.55), mod(vWall.y, 9.0) < 3.4 ? x : 10.0);
+        float line = (1.0 - smoothstep(0.05 - w * 0.5, 0.09 + w * 0.5, stripe)) * min(1.0, 0.18 / w);
+        vec2 delta = vec2((vWall.x + 2.7) / 10.0, (mod(vWall.y, 28.0) - 14.0) / 16.0);
+        float pool = max(0.0, 1.0 - dot(delta, delta));
+        vec3 lamp = vec3(1.0, 0.86, 0.68) * uNight * (0.16 + 0.77 * pool * pool);
+        lit += lamp * paint;
+        lit = mix(lit, vec3(0.87) * (uShade * 0.74 + 0.36 * uBeam * sun + 0.54 * lamp), line);
+      } else {
+        float wall = 1.0 - smoothstep(0.22, 0.88, abs(n.y));
+        // Formwork joints and slight variation between successive
+        // pours, visible under the X but fading from the skyline.
+        if (seed < 1.5) {
+          vec2 axis = vec2(n.z, -n.x) / max(0.01, length(n.xz));
+          vec2 uv = vec2(dot(axis, vPos.xz) / 1.66, vPos.y / 2.4);
+          vec2 w = fwidth(uv);
+          float seam = band(uv.y + 0.5, 0.492, 0.508, w.y) + 0.67 * band(uv.x + 0.5, 0.494, 0.506, w.x);
+          float nearFace = wall * (1.0 - smoothstep(95.0, 265.0, vDist));
+          float tint = 0.064 * hash(vec3(floor(uv), 1.0)) - 0.034;
+          lit *= 0.83 + nearFace * (tint - 0.29 * seam);
+        }
+        vec3 wash = vec3(1.0, 0.91, 0.77) * vWall.x + vec3(1.0, 0.97, 0.90) * vWall.y;
+        float facing = 0.81 + 0.19 * abs(dot(n.xz, vec2(0.37, 0.93)));
+        lit += (wash + vec3(0.11, 0.086, 0.056)) * (0.18 + 0.69 * paint) * mix(0.42, 1.0, wall) * facing * uNight;
+      }
+    } else
+    #endif
     // A landmark whose whole frame is lit after dark, in the same light as its detailed version.
     if (facade > 5.5) lit = mix(lit, mix(paint, vec3(1.0, 0.76, 0.46), 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), uNight);
     gl_FragColor = vec4(haze(lit, vDist) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), uShow);
@@ -327,7 +408,14 @@ export const flatFragment = /* glsl */ `
 /** Hills: the photo, or the map's own colors before it arrives, lit by slope and shaded by the buildings on them. */
 export const terrainVertex = /* glsl */ `
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef CHANNELS
+    attribute vec3 aChannel;
+    varying vec3 vChannel;
+  #endif
   void main() {
+    #ifdef CHANNELS
+      vChannel = aChannel;
+    #endif
     vPos = position; vNormal2 = normal;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
@@ -348,6 +436,86 @@ export const terrainFragment = /* glsl */ `
   #endif
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef CHANNELS
+  // 1 is a water surface. 2 and 3 are retaining walls and softer banks,
+  // with centimeters above the water and below the top. For a low
+  // bridge 4 is the street, 5 the side, 6 the soffit and 7 the water beneath.
+  varying vec3 vChannel;
+  // Distance in cm to each bank. The first has a negative sign on
+  // concrete channels. Darker at the toe, with shorter waves there.
+  float shore() {
+    return 0.01 * min(abs(vChannel.y), vChannel.z);
+  }
+  float speck(vec2 p) {
+    vec3 h = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yzx + 33.33);
+    return fract((h.x + h.y) * h.z);
+  }
+  float grit(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f *= f * (3.0 - 2.0 * f);
+    return mix(mix(speck(i), speck(i + vec2(1., 0.)), f.x),
+               mix(speck(i + vec2(0., 1.)), speck(i + 1.), f.x), f.y);
+  }
+  vec3 bank(vec3 n, vec3 real, float grain) {
+    float h = 0.01 * vChannel.y, top = 0.01 * vChannel.z;
+    vec2 st = vec2(dot(vPos.xz, normalize(n.zx) * vec2(-1.0, 1.0)), h);
+    float wear = grit(st * vec2(0.9, 0.54)), fine = grit(st * 7.0);
+    float w = clamp(fwidth(st.x), 0.002, 1.0);
+    float near = 1.0 - smoothstep(0.1, 0.75, w);
+    vec3 c;
+    if (vChannel.x < 2.5) {
+      // Weathered concrete with joints, formwork, and runoff from the lip.
+      float joint = abs(fract(st.x / 6.0 + 0.5) - 0.5) * 6.0;
+      float form = abs(fract((h + 0.12) / 1.25) - 0.5) * 1.25;
+      float stains = grit(st * vec2(4.0, 0.36) + wear * 0.54) * 0.67 + 0.33 * wear;
+      float drip = smoothstep(0.59, 0.89, stains) * (1.0 - smoothstep(0.0, 5.0, top + 0.5 * fine));
+      c = mix(vec3(0.41, 0.40, 0.355), vec3(0.615, 0.596, 0.52), 0.4 * wear + 0.38 * fine + 0.22 * grain);
+      c *= 1.0 - 0.50 * drip - 0.12 * smoothstep(0.1, 0.5, n.y);
+      c *= 1.0 - 0.40 * (1.0 - smoothstep(0.014, 0.042 + w, joint)) * near;
+      c *= 1.0 - 0.12 * (1.0 - smoothstep(0.008, 0.028 + w, form)) * near;
+      c *= 0.73 + 0.27 * smoothstep(0.45, 0.64, top);
+      c = mix(c, vec3(0.68, 0.655, 0.61), 1.0 - smoothstep(0.10, 0.18, top));
+    } else {
+      vec3 grass = mix(vec3(0.24, 0.323, 0.17), vec3(0.52, 0.57, 0.25), wear + 0.2 * grain);
+      c = mix(vec3(0.45, 0.393, 0.31), grass, smoothstep(0.23, 0.83, h + 0.35 * fine));
+      c = mix(c * (0.81 + 0.39 * fine), real, 0.12);
+    }
+    c *= 0.49 + 0.51 * smoothstep(0.12, 1.25, h - 0.34 * wear + 0.2 * fine);
+    float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+    return c * (0.68 * uShade + 0.46 * uBeam * light * (1.0 - 0.82 * uStorm));
+  }
+  #endif
+  #ifdef LOCAL_GROUND
+  uniform sampler2D uLocalMap;
+  uniform vec3 uLocalArea; uniform vec3 uLocalFocus;
+  uniform vec3 uSky; uniform vec3 uMid; uniform float uTime;
+
+  // From sampa.world's waterCell and waterSurfaceSlope. A single field
+  // bends the crests of three waves that travel in different directions.
+  vec2 waterCell(vec2 p) {
+    vec3 seed = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    seed += dot(seed, seed.yzx + 33.33);
+    return fract((seed.xx + seed.yz) * seed.zy) - 0.5;
+  }
+  vec2 wind(vec2 p) {
+    vec2 cell = floor(p), f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+    return mix(mix(waterCell(cell), waterCell(cell + vec2(1, 0)), f.x),
+               mix(waterCell(cell + vec2(0, 1)), waterCell(cell + vec2(1, 1)), f.x), f.y);
+  }
+  vec3 ripple(vec3 body, float pixel) {
+    vec2 p = vPos.xz + 5.4 * wind(vPos.xz / 9.5 + 0.19 * vec2(cos(uTime * 0.1), sin(uTime * 0.1)));
+    vec3 band = 1.0 - smoothstep(vec3(0.13), vec3(0.45), pixel / vec3(3.4, 1.37, 0.56));
+    vec3 waves = cos(vec3(dot(p, vec2(1.52, 1.06)), dot(p, vec2(-1.49, 4.33)), dot(p, vec2(9.76, -5.52))) - uTime * vec3(1.35, 2.41, 3.72)) * band;
+    vec2 slope = (vec2(0.019, 0.013) * waves.x + vec2(-0.008, 0.023) * waves.y + vec2(0.016, -0.009) * waves.z) * (1.0 + 0.5 * uStorm);
+    vec3 normal = normalize(vec3(slope.x, 1.0, slope.y)), eye = normalize(cameraPosition - vPos);
+    vec3 ray = reflect(-eye, normal);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 5.0);
+    vec3 sky = mix(mix(uHorizon, uMid, smoothstep(-0.08, 0.36, ray.y)), uSky, smoothstep(0.2, 1.0, ray.y));
+    vec3 glint = uGlare * pow(max(dot(ray, uDisc), 0.0), 135.0) * (1.0 - uStorm);
+    return mix(body * (1.0 + 0.51 * slope.y), mix(sky, uHorizon, 0.65 * uStorm), 0.39 * fresnel) + 0.24 * glint;
+  }
+  #endif
   #ifdef ROCK
   uniform vec3 uRock;
   #endif
@@ -391,9 +559,58 @@ export const terrainFragment = /* glsl */ `
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
     #endif
     if (plain.a < 0.5) discard;
+    #ifdef LOCAL_GROUND
+    float sharp = uLocalFocus.z * (1.0 - smoothstep(165.0, 245.0, distance(vPos.xz, uLocalFocus.xy)));
+    float pixel = length(fwidth(vPos.xz));
+    if (uLocalFocus.z > 0.0) {
+      vec2 uv = (vPos.xz - uLocalArea.xy) * uLocalArea.z + 0.5;
+      plain.rgb = mix(plain.rgb, texture2D(uLocalMap, uv).rgb, sharp);
+    }
+    #endif
     vec3 n = normalize(vNormal2), c = plain.rgb;
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    #ifdef CHANNELS
+    if (vChannel.x > 7.5) {
+      // Timber slats turn through 90 degrees at the end of the
+      // gangway. Their joints fade before they become subpixel.
+      vec2 cm = vChannel.y < 0.0 ? vChannel.yz : vChannel.zy;
+      float gap = abs(fract(cm.x / 13.0 + 0.5) - 0.5) * 13.0;
+      float px = max(0.03, fwidth(cm.x));
+      float edge = (1.0 - smoothstep(0.05, 0.5 + 0.48 * px, gap)) / max(1.0, px);
+      float offset = fract(floor(cm.x / 13.0) * 0.618);
+      float stripe = sin(cm.x * 2.14 + sin(cm.y * 0.048 + offset * 6.28));
+      vec3 wood = vec3(0.59, 0.432, 0.326) + (offset - 0.5) * 0.13 + 0.022 * stripe / max(px, 1.0);
+      float trim = 1.0 - smoothstep(3.0, 3.0 + px, abs(vChannel.y));
+      c = mix(wood * (1.0 - 0.62 * edge), vec3(0.74, 0.75, 0.72), trim);
+      if (vChannel.x > 8.5) c = mix(vec3(0.20, 0.22, 0.24), vec3(0.46, 0.32, 0.24), 1.0 - smoothstep(11.0, 13.0, vChannel.z));
+      float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+      float glow = vChannel.x > 8.5 ? 0.0 : 0.27 * uNight * (1.0 - smoothstep(150.0, 780.0, length(vChannel.yz - vec2(390.0, 0.0))));
+      gl_FragColor = vec4(haze(c * (0.82 * uShade + 0.45 * uBeam * light + glow), vDist), 1.0);
+      return;
+    }
+    if (vChannel.x > 4.5 && vChannel.x < 6.5) {
+      float lip = 1.0 - smoothstep(7.0, 14.0, vChannel.z);
+      vec3 stone = vec3(0.56, 0.55, 0.51) + grain * 0.07 + 0.14 * lip;
+      float light = max(0.0, dot(n, uSun)) * reached(vPos, n);
+      float shade = vChannel.x > 5.5 ? 0.36 : 0.62;
+      gl_FragColor = vec4(haze(stone * (shade * uShade + 0.54 * uBeam * light), vDist), 1.0);
+      return;
+    }
+    if (vChannel.x > 1.5 && vChannel.x < 3.5) {
+      gl_FragColor = vec4(haze(bank(n, real, grain), vDist), 1.0);
+      return;
+    }
+    if (vChannel.x > 3.5 && vChannel.x < 4.5) {
+      // The paint over the sidewalk can still show water. Close the
+      // gap at the joins in the same stone as the edges.
+      c = mix(vec3(0.69, 0.66, 0.61), c, smoothstep(0.05, 0.24, distance(c, uWaterColor)));
+      plain.rgb = c;
+    } else if (vChannel.x > 0.5) {
+      c = uWaterColor;
+      plain.rgb = c;
+    }
+    #endif
     #ifndef CLIFFS
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
     #else
@@ -434,6 +651,9 @@ export const terrainFragment = /* glsl */ `
     #endif
     // Rivers and lakes are painted in one color, which tells them apart. A photo of one is often murky, so it keeps only some of it.
     float dry = smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor));
+    #ifdef LOCAL_GROUND
+    dry = mix(dry, smoothstep(0.01, 0.21, distance(plain.rgb, uWaterColor)), sharp);
+    #endif
     #ifdef CLIFFS
     // Water on a wall is a waterfall, which is drawn on its own.
     dry = max(dry, wall);
@@ -446,6 +666,27 @@ export const terrainFragment = /* glsl */ `
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));
     c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, n))) * uGround;
     c = mix(mirrored(c, vPos, vDist), c, dry);
+    #ifdef LOCAL_GROUND
+    if (sharp > 0.0 && dry < 1.0) c = mix(c, ripple(c, pixel), sharp * (1.0 - dry));
+    #endif
+    #ifdef CHANNELS
+    if (abs(vChannel.x - 1.0) < 0.5 || vChannel.x > 6.5) {
+      // Adapted from the river optics in sampa.world. Keep the color
+      // of the map from above. At eye level the sky reflects in the
+      // middle, the bank in the quieter water along the edge.
+      bool built = vChannel.y < 0.0;
+      float edge = max(0.0, shore() - (built ? 1.55 : 1.80));
+      float depth = built ? mix(0.68, 2.4, smoothstep(0.26, 3.4, edge))
+                          : mix(0.28, 2.4, smoothstep(0.35, 8.5, edge));
+      vec3 absorb = exp(-vec3(0.76, 0.63, 0.95) * depth);
+      vec3 tint = vec3(0.28, 0.32, 0.216) * uGround;
+      float view = 1.0 - smoothstep(45.0, 510.0, vDist);
+      float along = 1.0 - smoothstep(0.12, built ? 1.15 : 2.65, edge);
+      c = mix(c, mix(tint, c, absorb), 0.42 * view);
+      c *= 1.0 - 0.33 * along * view;
+      if (vChannel.x > 6.5) c *= 0.60;
+    }
+    #endif
     #ifndef COUNTRY
     c += (1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor))) * uNight * vec3(0.30, 0.17, 0.07);
     #endif
@@ -567,10 +808,29 @@ const tree = /* glsl */ `
   attribute vec4 aTree;
   attribute vec3 aGround; // the ground's height there, and its slope east and south
   uniform float uGrown;
+  #ifdef BROADLEAF
+  uniform float uTime; uniform float uStorm;
+  // The two traveling gusts of sampa.world's foliage-motion. Leaves
+  // and their shadows move together, while the base stays put.
+  float gust(vec2 p) {
+    return 0.23 * sin(dot(p, vec2(0.151, 0.187)) - uTime * 0.638)
+         + 0.11 * sin(dot(p, vec2(0.91, -0.77)) - uTime * 2.798);
+  }
+  #endif
   vec3 stand(vec3 p, out mat2 turn) {
     float a = aTree.w * 43.0, wide = 0.85 + 0.4 * fract(aTree.w * 17.3);
     turn = mat2(cos(a), sin(a), -sin(a), cos(a));
+    #ifdef BROADLEAF
+    float crown = smoothstep(0.32, 0.68, p.y);
+    p.xz *= 1.0 + crown * vec2(0.22, -0.18) * (fract(aTree.w * 7.43) - 0.5);
+    p.x += crown * (fract(aTree.w * 5.61) - 0.5) * 0.127 * p.y;
+    p.y += crown * (1.0 - p.y) * (fract(aTree.w * 3.79) - 0.5) * 0.38;
+    #endif
     p.xz = turn * p.xz * wide;
+    #ifdef BROADLEAF
+    float near = 1.0 - smoothstep(150.0, 350.0, distance(cameraPosition.xz, aTree.xy));
+    if (near > 0.0) p.xz += vec2(0.8, 0.6) * gust(aTree.xy) * (0.014 + 0.046 * uStorm) * near * crown * max(0.0, p.y);
+    #endif
     return p * aTree.z * uGrown + vec3(aTree.x, aGround.x, aTree.y);
   }
 `;
@@ -579,11 +839,28 @@ export const treeVertex = /* glsl */ `
   ${tree}
   attribute float aLeaf;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist; varying float vLeaf; varying float vUp; varying float vSeed;
+  varying float vCover;
   void main() {
     mat2 turn;
     vPos = stand(position, turn);
     vNormal2 = normal; vNormal2.xz = turn * normal.xz;
     vLeaf = aLeaf; vUp = position.y; vSeed = fract(aTree.w * 91.7);
+    // An orbit can cut the top off a tall tree, leaving a sliver of leaves
+    // across the sky. Fade the whole crown as it meets the camera. The
+    // street camera clips at just 30 cm, so walking under it is unchanged.
+    float near = projectionMatrix[3].z / (projectionMatrix[2].z - 1.0);
+    float h = aTree.z * uGrown;
+    #ifdef BROADLEAF
+    vec3 crown = vec3(aTree.x, aGround.x + 0.73 * h, aTree.y);
+    // A broad crown can cover the whole lens before the near plane
+    // cuts it. Allow for its width and leave room to see past it.
+    float width = 0.85 + 0.4 * fract(aTree.w * 17.3);
+    float gap = length((cameraPosition - crown) * vec3(1.0, 1.5, 1.0)) - (0.46 * width + 0.36) * h;
+    #else
+    vec3 crown = vec3(aTree.x, aGround.x + 0.62 * h, aTree.y);
+    float gap = distance(cameraPosition, crown) - 0.37 * h;
+    #endif
+    vCover = near < 1.0 ? 1.0 : smoothstep(near, near + 4.0, gap);
     vec4 mv = modelViewMatrix * vec4(vPos, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -595,18 +872,35 @@ export const treeFragment = /* glsl */ `
   ${sunlight}
   uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist; varying float vLeaf; varying float vUp; varying float vSeed;
+  varying float vCover;
   float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   float noise(vec3 p) {
     vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
   }
   void main() {
+    if (vCover < 1.0 && hash(vec3(gl_FragCoord.xy, vSeed)) >= vCover) discard;
     vec3 n = normalize(vNormal2), eye = normalize(cameraPosition - vPos);
     float close = 1.0 - smoothstep(350.0, 1100.0, vDist), clump = noise(vPos * 1.5);
+    #ifdef BROADLEAF
+    vec3 c;
+    if (vLeaf > 0.5) {
+      float tuft = close > 0.0 ? noise(vPos * 4.2 + 7.0) : 0.5;
+      if (tuft > 0.47 + 1.1 * abs(dot(n, eye)) + (1.0 - close)) discard;
+      // Mature crowns run from the olive of the original trees to cooler greens.
+      vec3 green = mix(vec3(0.201, 0.285, 0.18), vec3(0.341, 0.387, 0.216), vSeed);
+      float flecks = 1.0 - smoothstep(45.0, 165.0, vDist);
+      float light = smoothstep(0.31, 0.69, tuft * 0.8 + clump * 0.2);
+      c = green * (1.0 + close * (clump - 0.5) * 0.67 + flecks * (light - 0.5) * 0.32);
+    } else {
+      c = vec3(0.36, 0.30, 0.245) * (1.0 + 0.34 * (noise(vPos * vec3(12.0, 0.85, 12.0)) - 0.5));
+    }
+    #else
     // Leaves end raggedly, so the outline never looks like a ball.
     if (vLeaf > 0.5 && close > 0.0 && noise(vPos * 2.6 + 7.0) > 0.42 + 1.5 * abs(dot(n, eye)) + (1.0 - close)) discard;
     vec3 green = mix(vec3(0.22, 0.28, 0.15), vec3(0.34, 0.37, 0.21), vSeed);
     vec3 c = vLeaf > 0.5 ? green * (1.0 + close * (clump - 0.5) * 0.75) : vec3(0.34, 0.29, 0.24);
+    #endif
     c = mix(c, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(-0.1, 0.6, n.y + (clump - 0.5) * 0.6) * 0.85);
     float sun = max(dot(n, uSun) * 0.75 + 0.25, 0.0) * (1.0 - uStorm * 0.75) * reached(vPos, n);
     c *= uShade * mix(vec3(0.50, 0.54, 0.62), vec3(0.64, 0.68, 0.75), 0.5 + 0.5 * n.y) + uBeam * sun * 0.72;
@@ -618,6 +912,10 @@ export const treeFragment = /* glsl */ `
 export const treeShadowVertex = /* glsl */ `
   ${tree}
   uniform vec3 uSun;
+  #ifdef BROADLEAF
+  attribute float aLeaf;
+  varying vec3 vShade;
+  #endif
   varying float vDist;
   void main() {
     mat2 turn;
@@ -625,7 +923,16 @@ export const treeShadowVertex = /* glsl */ `
     // Slide along the sunlight until it meets the slope.
     vec2 ray = uSun.xz / uSun.y, off = p.xz - aTree.xy;
     p.xz -= ray * (p.y - aGround.x - dot(aGround.yz, off)) / max(0.3, 1.0 - dot(aGround.yz, ray));
-    p.y = aGround.x + dot(aGround.yz, p.xz - aTree.xy) + (aGround.x == 0.0 ? 0.0 : 0.5);
+    float above = 0.5;
+    #ifdef BROADLEAF
+    // A half-meter offset gives a long shadow room to cross a hill,
+    // but at eye level on flat ground it can float up a nearby wall.
+    float slope = smoothstep(0.002, 0.035, length(aGround.yz));
+    float far = smoothstep(60.0, 185.0, distance(cameraPosition.xz, p.xz));
+    above = mix(0.017, mix(0.035, above, max(slope, far)), smoothstep(0.0, 8.0, distance(p.xz, aTree.xy)));
+    vShade = vec3(p.xz, aLeaf);
+    #endif
+    p.y = aGround.x + dot(aGround.yz, p.xz - aTree.xy) + (aGround.x == 0.0 ? 0.0 : above);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -635,7 +942,22 @@ export const treeShadowVertex = /* glsl */ `
 export const shadowFragment = /* glsl */ `
   uniform float uStorm; uniform float uFar; uniform float uDark; uniform vec3 uGround;
   varying float vDist;
-  void main() { gl_FragColor = vec4(vec3(0.13, 0.16, 0.24) * uGround, uDark * (1.0 - uStorm * 0.8) * (1.0 - smoothstep(uFar * 0.4, uFar, vDist))); }
+  #ifdef BROADLEAF
+  varying vec3 vShade;
+  #endif
+  void main() {
+    float opacity = uDark * (1.0 - uStorm * 0.8) * (1.0 - smoothstep(uFar * 0.4, uFar, vDist));
+    #ifdef BROADLEAF
+    if (vShade.z > 0.5 && vDist < 110.0) {
+      // Shafts of light between leaves, visible under the trees.
+      vec2 p = vShade.xy * 3.9, f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+      vec4 spots = fract(sin(dot(floor(p), vec2(12.9898, 78.233)) + vec4(0.0, 12.9898, 78.233, 91.2228)) * 43758.5453);
+      float through = mix(mix(spots.x, spots.y, f.x), mix(spots.z, spots.w, f.x), f.y);
+      opacity *= 1.0 - 0.68 * smoothstep(0.58, 0.95, through) * (1.0 - smoothstep(35.0, 90.0, vDist));
+    }
+    #endif
+    gl_FragColor = vec4(vec3(0.13, 0.16, 0.24) * uGround, opacity);
+  }
 `;
 
 /** Streets around a person. `aRoad` is how far across, how far from the nearest crossing, half the road's width, and how far along. */
@@ -654,6 +976,9 @@ export const streetFragment = /* glsl */ `
   ${photo}
   ${sunlight}
   uniform float uWalk; uniform float uStorm;
+  #ifdef PAVING
+  uniform vec3 uPaving;
+  #endif
   varying vec4 vRoad; varying vec3 vPos; varying float vDist;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
@@ -663,7 +988,41 @@ export const streetFragment = /* glsl */ `
     float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
     float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
     vec3 c;
-    if (uWalk > 0.5) {
+    #ifdef WALKS
+    float cover = 1.0;
+    if (uWalk > 3.5) {
+      // Center the stripes as a set and fade to their average at a distance.
+      float run = (along - free * 0.5) / 0.94, pixel = max(0.003, fwidth(run) * 0.65);
+      float stripe = 1.0 - smoothstep(0.245 - pixel, 0.245 + pixel, abs(fract(run + 0.5) - 0.5));
+      cover = mix(stripe, 0.49, smoothstep(0.2, 0.55, pixel)) * (0.74 + 0.18 * soft(vPos.xz * 3.0));
+      c = vec3(0.84, 0.83, 0.79) * (1.0 + grain * 0.11);
+    } else if (uWalk > 2.5) {
+      // Concrete, asphalt and earth colors from sampa.world. Steps keep
+      // to the slope, with a pale edge and a shadow between treads.
+      c = vec3(0.643, 0.627, 0.604);
+      if (free > 2.5) {
+        float tread = fract(along / 0.34);
+        c *= 1.0 + close * (0.18 * within(tread, 0.05, 0.24) - 0.32 * within(tread, 0.74, 0.98));
+      } else if (free > 1.5) {
+        c = vec3(0.624, 0.545, 0.455) * (1.0 + 0.16 * grain);
+      } else if (free > 0.5) {
+        c = vec3(0.349, 0.357, 0.361);
+      } else {
+        vec2 slab = vec2(across + half_, along) / 1.3;
+        c *= 1.0 + 0.07 * (hash(floor(slab)) - 0.5) * close;
+        c *= 1.0 - 0.15 * close * max(within(fract(slab.x), 0.0, 0.02), within(fract(slab.y), 0.0, 0.02));
+      }
+      c *= 1.0 + grain * 0.17;
+    } else
+    #endif
+    if (uWalk > 1.5) {
+      // Cycleway palette from sampa.world. The painted center line and
+      // narrow border are typical of the two-way track along Paulista.
+      c = vec3(0.651, 0.333, 0.294) * (1.0 + 0.18 * grain);
+      float line = within(off, -1.0, 0.065) * within(fract(along / 5.0), 0.0, 0.52) * step(1.1, half_);
+      c = mix(c, vec3(0.882, 0.835, 0.678), line * 0.92);
+      c = mix(c, vec3(0.79, 0.77, 0.72), within(off - half_, -0.10, 0.0));
+    } else if (uWalk > 0.5) {
       c = vec3(0.60, 0.59, 0.57) * (1.0 + 0.10 * grain);
       // Slabs, and a lighter curb along the road.
       vec2 slab = vec2(off - half_, along) / 1.8;
@@ -677,11 +1036,18 @@ export const streetFragment = /* glsl */ `
       // Dashes between lanes, which stop before a crossing.
       if (half_ >= 4.0) line = max(line, within(off, -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
       if (half_ >= 6.4) line = max(line, within(abs(off - half_ * 0.5), -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
+      #ifndef WALKS
       if (half_ >= 3.0) {
         line = max(line, within(free, 1.0, 4.0) * within(fract(across / 1.3), 0.25, 0.75) * step(off, half_ - 0.5));
         line = max(line, within(free, 5.2, 5.6) * step(off, half_ - 0.4));
       }
+      #endif
       c = mix(c, vec3(0.80, 0.80, 0.77), line * worn * 0.85);
+      #ifdef PAVING
+      // A lighter surface on narrow, shared streets and pedestrian lanes.
+      if (half_ < 3.0) c = vec3(0.51, 0.49, 0.46) * (1.0 + 0.12 * grain);
+      else c = mix(c, vec3(0.33, 0.34, 0.35) * (1.0 + 0.22 * grain), 0.62 * (1.0 - line));
+      #endif
     }
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * (uWalk > 0.5 ? 0.85 : 0.55));
     c *= 1.0 - 0.18 * uStorm * (1.0 - uSnow);
@@ -690,7 +1056,19 @@ export const streetFragment = /* glsl */ `
     #endif
     // Lamplight pools on the street after dark.
     c = c * uGround + c * uNight * vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417));
+    #ifdef PAVING
+    #ifdef WALKS
+    float fade = (1.0 - smoothstep(170.0, 300.0, distance(vPos.xz, uPaving.xy))) * uPaving.z;
+    #else
+    float fade = (1.0 - smoothstep(120.0, 205.0, distance(vPos.xz, uPaving.xy))) * uPaving.z;
+    #endif
+    gl_FragColor = vec4(haze(c, vDist), fade);
+    #else
     gl_FragColor = vec4(haze(c, vDist), 1.0 - smoothstep(210.0, 270.0, vDist));
+    #endif
+    #ifdef WALKS
+    gl_FragColor.a *= cover;
+    #endif
   }
 `;
 

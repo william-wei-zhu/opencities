@@ -1,4 +1,5 @@
 import type { SceneData } from "../build.ts";
+import { byFinish } from "../neighborhood.ts";
 import type { Solid } from "../pick.ts";
 
 type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void; /** Goes to a spot on another map. */ leave?: (x: number, z: number, city?: string) => void };
@@ -21,14 +22,25 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: Next[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
-  const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
+  for (const { rings, ink } of byFinish(data.surfaces)) areas.push([all(rings), ink]);
+  const bridges = new Set(data.footbridges);
+  const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w], i) => w >= 4 && !bridges.has(i)).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
+  const gardens = new Set(data.gardens?.ids);
+  const paths = (data.gardens?.paths ?? []).map(([w, ...line]) => shape(line, w)), stripes: Shape[] = [];
+  for (const i of bridges) {
+    const [width, ...line] = data.decks![i];
+    paths.push(shape(line, width, 3));
+  }
+  for (const [finish, width, ...line] of data.walks ?? []) (finish === 4 ? stripes : paths).push(shape(line, width));
+  const tracks = (data.cycleways ?? []).map(([w, ...line]) => shape(line, w));
   let current: Solid[] | null = null, walls: Shape[] = [];
   let names: { name: string; x: number; y: number; rank: number }[] = [];
   const changed = () => {
     const source = typeof solids === "function" ? solids() : solids;
     if (source === current) return false;
     current = source;
-    walls = source.map((s) => shape(s.ring.flatMap((p) => [p.x * 2, p.y * 2])));
+    // A garden's picking hull would hide all of its fountains and paths.
+    walls = source.filter((s) => !gardens.has(s.id)).map((s) => shape(s.ring.flatMap((p) => [p.x * 2, p.y * 2])));
     // The best-known and tallest buildings get their names first.
     const tops = new Map<string, Solid>(), feet = new Map<string, number>();
     for (const s of source) feet.set(s.id, Math.min(feet.get(s.id) ?? Infinity, s.low));
@@ -51,12 +63,23 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     pen.fillRect(x0, y0, x1 - x0, y1 - y0);
     if (land) fill(land, INK.land);
     for (const [list, color] of areas) fill(list, color);
+    const lines = (list: Shape[], color: string) => {
+      pen.strokeStyle = color;
+      for (const s of list) if (seen(s)) { pen.lineWidth = Math.max(s.width, per * 1.15); pen.beginPath(); trace(s); pen.stroke(); }
+    };
+    if (per < 4 && paths.length) lines(paths, "#fff8df");
     // Far out, only the larger streets are drawn.
     const least = per > 14 ? 11 : per > 7 ? 9 : 0, shown = roads.filter((r) => r.width >= least && seen(r));
     for (const edge of per < 5 ? [true, false] : [false]) {
       pen.strokeStyle = edge ? INK.edge : per < 5 ? INK.road : "#fffdf8";
       for (const r of shown) { pen.lineWidth = Math.max(r.width, per * (per < 5 ? 1.6 : 0.8)) + (edge ? per * 1.6 : 0); pen.beginPath(); trace(r); pen.stroke(); }
     }
+    if (per < 2 && stripes.length) {
+      pen.lineCap = "butt"; pen.setLineDash([0.8, 1.2]);
+      lines(stripes, "#a89986");
+      pen.setLineDash([]); pen.lineCap = "round";
+    }
+    if (per < 5 && tracks.length) lines(tracks, "#c47062");
     if (per < 6) fill(walls, INK.wall);
     drawn = { x: cx, y: cy, per, w, h };
   };

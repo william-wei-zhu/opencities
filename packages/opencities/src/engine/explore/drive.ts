@@ -33,7 +33,7 @@ export function driveOf(world: World) {
     return !ENDS.some((o) => { Object.assign(spot, { x: at.x + Math.sin(heading) * o, y: at.y, z: at.z + Math.cos(heading) * o }); return world.push(spot, WIDE * 0.5, TALL); });
   };
   /** Whether the car would hang over the side of a raised road. */
-  const over = (x: number, y: number, z: number, way: number) => [-1, 1].some((s) => { const px = x + Math.sin(way) * 2 + Math.cos(way) * s * WIDE, pz = z + Math.cos(way) * 2 - Math.sin(way) * s * WIDE; return y - world.floor(px, y, pz) > 1.5; });
+  const over = (x: number, y: number, z: number, way: number) => [-1, 1].some((s) => { const px = x + Math.sin(way) * 2 + Math.cos(way) * s * WIDE, pz = z + Math.cos(way) * 2 - Math.sin(way) * s * WIDE; return y - world.floor(px, y, pz, true) > 1.5; });
   /** Along the railing of a raised road, the way to go on without driving over the side. Null at a dead end. */
   const rail = (at: Spot, way: number) => {
     for (let a = 0.02; a < 1.3; a += 0.04) for (const s of [1, -1]) if (!over(at.x + Math.sin(way + a * s) * 0.5, at.y, at.z + Math.cos(way + a * s) * 0.5, way + a * s)) return a * s;

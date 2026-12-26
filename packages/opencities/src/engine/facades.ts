@@ -9,7 +9,7 @@ export const pairs = (flat: number[]) => {
 };
 
 /** Meters between windows on each kind of facade. */
-export const BAY = [3.4, 1.9, 4.2, 2.8, 3, 3];
+export const BAY = [3.4, 1.9, 4.2, 2.8, 3, 3, 3];
 /** Picks a likely facade. Towers are mostly glass or tall piers, small buildings mostly separate windows. */
 export function facadeOf(height: number, roll: number, share = 1) {
   const [glass, piers, ribbon] = height > 60 ? [0.42, 0.74, 0.9] : height > 18 ? [0.14, 0.32, 0.55] : [0.03, 0.08, 0.2];

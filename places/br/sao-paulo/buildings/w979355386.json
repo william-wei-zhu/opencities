@@ -1,0 +1,36 @@
+{
+  "id": "w979355386",
+  "name": "Bicicletário da Estação Vila Olímpia",
+  "by": "Iucarassi",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/979355386",
+    "https://www.openstreetmap.org/way/163510297",
+    "https://www.openstreetmap.org/way/228075926",
+    "https://commons.wikimedia.org/wiki/File:Inaugura%C3%A7%C3%A3o_da_esta%C3%A7%C3%A3o_CPTM_Vila_Ol%C3%ADmpia_Sustent%C3%A1vel_(51218092611).jpg",
+    "https://commons.wikimedia.org/wiki/File:Entrada_Esta%C3%A7%C3%A3o_Vila_Ol%C3%ADmpia.jpg"
+  ],
+  "notes": "The map gives the bicycle parking its own outline under the entrance building. Only a low canopy and stands at the south end are represented. The covered parking does not extend into the ticket hall. The footprint is simplified. Secondary volumes, floor heights, entrances, materials and colors are estimates. The row of stations shares a common design, with Vila Olímpia used for comparison.",
+  "sections": [
+    {"outline":[[-23.5938611,-46.6919915],[-23.5937356,-46.6919821],[-23.5937286,-46.6920946],[-23.593854,-46.692104]],"base":2.6,"top":2.82,"wall":"#525856","roofColor":"#525856","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938536,-46.6919924],[-23.5938505,-46.6919922],[-23.5938502,-46.6919961],[-23.5938533,-46.6919963]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938177,-46.6919897],[-23.5938146,-46.6919895],[-23.5938144,-46.6919934],[-23.5938175,-46.6919936]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937819,-46.6919871],[-23.5937788,-46.6919868],[-23.5937785,-46.6919907],[-23.5937816,-46.691991]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.593746,-46.6919844],[-23.5937429,-46.6919842],[-23.5937427,-46.6919881],[-23.5937458,-46.6919883]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938542,-46.6919936],[-23.5937422,-46.6919853],[-23.5937421,-46.6919869],[-23.5938541,-46.6919952]],"base":0.68,"top":0.81,"wall":"#c7c4b8","roofColor":"#c7c4b8","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938514,-46.6920276],[-23.5938483,-46.6920274],[-23.593848,-46.6920313],[-23.5938511,-46.6920315]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938155,-46.6920249],[-23.5938124,-46.6920247],[-23.5938122,-46.6920286],[-23.5938153,-46.6920289]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937797,-46.6920223],[-23.5937766,-46.692022],[-23.5937763,-46.692026],[-23.5937794,-46.6920262]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937438,-46.6920196],[-23.5937407,-46.6920194],[-23.5937405,-46.6920233],[-23.5937436,-46.6920235]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.593852,-46.6920288],[-23.59374,-46.6920205],[-23.5937399,-46.6920221],[-23.5938519,-46.6920304]],"base":0.68,"top":0.81,"wall":"#c7c4b8","roofColor":"#c7c4b8","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938492,-46.6920628],[-23.5938461,-46.6920626],[-23.5938458,-46.6920665],[-23.5938489,-46.6920667]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938133,-46.6920601],[-23.5938102,-46.6920599],[-23.59381,-46.6920638],[-23.5938131,-46.6920641]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937775,-46.6920575],[-23.5937744,-46.6920572],[-23.5937741,-46.6920612],[-23.5937772,-46.6920614]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937416,-46.6920548],[-23.5937385,-46.6920546],[-23.5937383,-46.6920585],[-23.5937414,-46.6920587]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938498,-46.692064],[-23.5937378,-46.6920557],[-23.5937377,-46.6920573],[-23.5938497,-46.6920656]],"base":0.68,"top":0.81,"wall":"#c7c4b8","roofColor":"#c7c4b8","windows":"none","roof":"slab"},
+    {"outline":[[-23.593847,-46.692098],[-23.5938439,-46.6920978],[-23.5938436,-46.6921017],[-23.5938467,-46.6921019]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938111,-46.6920954],[-23.593808,-46.6920951],[-23.5938078,-46.692099],[-23.5938109,-46.6920993]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937753,-46.6920927],[-23.5937722,-46.6920925],[-23.5937719,-46.6920964],[-23.593775,-46.6920966]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5937394,-46.69209],[-23.5937363,-46.6920898],[-23.5937361,-46.6920937],[-23.5937392,-46.6920939]],"top":2.66,"wall":"#949ba1","roofColor":"#949ba1","windows":"none","roof":"slab"},
+    {"outline":[[-23.5938476,-46.6920992],[-23.5937356,-46.6920909],[-23.5937355,-46.6920925],[-23.5938475,-46.6921008]],"base":0.68,"top":0.81,"wall":"#c7c4b8","roofColor":"#c7c4b8","windows":"none","roof":"slab"}
+  ]
+}

@@ -17,6 +17,8 @@ export const STYLES: Record<string, Look> = {
   paris: { walls: ["#dccba8", "#d2c09b", "#e0d4b8", "#d6c5a2", "#c9b998", "#dccfb3"], roofs: ["#8f979d", "#7f888f", "#a3a8aa"], ground: "#aba292", road: "#6b6a69", green: "#5f7a48", glass: 0.2, photo: 0.35 },
   // White and pale plaster, beige tile and concrete, with clay roofs on old houses and dark green forest on the hills.
   rio: { walls: ["#e6e1d6", "#d8cdb9", "#c9c3b7", "#efece4", "#c9ae93", "#b9b6ae"], roofs: ["#b5b0a6", "#9a968f", "#c4beb2"], ground: "#aea798", road: "#626367", green: "#4d6b3a", tiles: ["#a8674a", "#b0755a", "#94604a", "#a98068"], wild: "#5c6b4f", glass: 0.35 },
+  // Pale concrete towers, painted render and clay tiles. Tall buildings lean across streets in the photo.
+  "sao-paulo": { walls: ["#e3ddd2", "#d2c1ac", "#c5c4ba", "#ebe7dc", "#bc9e88", "#adb7b7"], roofs: ["#a8a59f", "#8e8f90", "#bdbab1"], ground: "#aaa495", road: "#5e6063", green: "#4c703e", tiles: ["#ac6244", "#ad7557", "#934f3d", "#887467"], wild: "#647451", glass: 0.24, photo: 0.32, paving: true, broadleaf: true, allTrees: true },
   // Pale tile and painted concrete, some blue-gray glass, gray roof decks and deep green hills.
   "hong-kong": { walls: ["#d9d2c5", "#c9b9a6", "#bfc4c3", "#e2ddd2", "#c4a898", "#a9b3b6"], roofs: ["#a3a29c", "#8b8d8a", "#bbb8af"], ground: "#a09d95", road: "#5e6064", green: "#4c6e40", wild: "#4c6b41", glass: 0.45 },
   // Whitewash and pale plaster under orange clay tiles, with golden limestone cliffs and dusty green pines.

@@ -138,15 +138,15 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
     const group = new THREE.Group(), materials: THREE.Material[] = [land], tile3: Here = { node, group, ground, shown: { value: 1 }, whole: false, cells: new Map(), solid: [], trees: null, dispose() {} };
     const floor = (cells: number[], into: THREE.Object3D) => { const m = new THREE.Mesh(groundGeometry(up, span, cells, full ? 6 : 25), land); m.renderOrder = 5; into.add(m); };
     const skins = new Map<string, THREE.ShaderMaterial>();
-    const skin = (style: string, painted: boolean) => {
-      const name = `${style} ${painted}`, l = lookOf(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
+    const skin = (style: string, painted: boolean, downlights: boolean) => {
+      const name = `${style} ${painted} ${downlights}`, l = lookOf(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }), ...(downlights && { DOWNLIGHTS: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
       if (!skins.has(name)) { skins.set(name, m); materials.push(m); }
       return m;
     };
     const stand = (g: THREE.BufferGeometry, style: string, painted: boolean, into: THREE.Object3D) => {
       if (!g.index!.count) return void g.dispose();
       letGo(compact(g));
-      const m = new THREE.Mesh(g, skin(style, painted));
+      const m = new THREE.Mesh(g, skin(style, painted, Boolean(g.userData.downlights)));
       m.renderOrder = 10;
       into.add(m);
       if (full) tile3.solid.push(g);
@@ -162,7 +162,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
         if (sections.length) job(() => stand(partGeometry(sections.map((r) => row(r, 10)), known, ground, l.glass), t.style, true, group));
       }
       const decks = tile.decks ?? [], every = [...decks, ...(tile.around ?? [])], posts = tile.posts ?? [];
-      if (decks.length || posts.length) job(() => stand(decksOf(every.map(([w, , , ...line]) => [w, ...row(line, 0, 3)] as Deck), look.road, every.map((d) => d[1]), { ground, banks: every.flatMap((d, i) => (d[2] ? [i] : [])), posts: posts.map(([u, v, ...r]) => [east(u), north(v), ...r]) })(decks.map((_, i) => i)), tile.look, true, group));
+      if (decks.length || posts.length) job(() => stand(decksOf(every.map(([w, , , ...line]) => [w, ...row(line, 0, 3)] as Deck), look.road, every.map((d) => d[1]), { ground, banks: every.flatMap((d, i) => (d[2] === 1 ? [i] : [])), footbridges: every.flatMap((d, i) => (d[2] === 2 ? [i] : [])), posts: posts.map(([u, v, ...r]) => [east(u), north(v), ...r]) })(decks.map((_, i) => i)), tile.look, true, group));
       const list = new Int16Array(Uint8Array.from(atob(tile.trees ?? ""), (c) => c.charCodeAt(0)).buffer);
       if (list.length) job(() => {
         const count = list.length / 3, spots = new Float32Array(count * 4), feet = new Float32Array(count * 3);

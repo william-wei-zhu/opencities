@@ -6,10 +6,12 @@ import { compact, cornersOf, letGo } from "./corners.ts";
 import { CONTRIBUTED } from "./data.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
+import { byFinish, closeGround } from "./neighborhood.ts";
 import type { Piece } from "./explore/roofs.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
 import { type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
+import type { Railway } from "./train-path.ts";
 import { buildFalls, type Fall } from "./falls.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
@@ -24,6 +26,18 @@ export type SceneData = {
   /** Real sections of some buildings, which take the place of their plain blocks. */
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
+  /** A pair of rail lines with island stations and a simulated service. */
+  railway?: Railway;
+  /** Separate cycle tracks, in the same units as roads. Never used for car routes. */
+  cycleways?: [width: number, ...line: number[]][];
+  /** Paved paths (0), asphalt (1), earth (2), steps (3) and crossings (4). */
+  walks?: [finish: number, width: number, ...line: number[]][];
+  /** Outlines of squares, surface lots and pitches, keyed by ground finish. */
+  surfaces?: [finish: number, ...ring: number[]][];
+  /** Half-meter centers and headings in degrees east through north. Field sizes in meters. */
+  courts?: [sport: number, east: number, north: number, angle: number, length: number, width: number, finish: number][];
+  /** Gardens that have their own paving in 3D. Keep those paths on the small map. */
+  gardens?: { ids: string[]; paths: [width: number, ...line: number[]][] };
   green: number[][];
   water: number[][];
   /** Set only where the sea is in view: everything outside it is water. */
@@ -42,6 +56,10 @@ export type SceneData = {
   decks?: Deck[];
   /** One color for the sides of each deck, or "" for concrete. */
   deckColors?: string[];
+  /** Which decks are paths, with handrails and no hard shoulder. */
+  footbridges?: number[];
+  /** Curved viaducts with a pair of stay anchorages at the edges. */
+  stayed?: number[];
   /** Which raised roads are ramps of earth, solid down to the ground. */
   banks?: number[];
   /** What holds up the others, each as [east, north, height of the road, direction, width of the road]. */
@@ -163,23 +181,29 @@ export function flatGeometry(rings: THREE.Vector2[][]) {
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
 }
 
+/** Write straight into the buffer. A large city has over 80,000 stretches
+ * including its footpaths. Building vectors and a growable array for them
+ * used to stall the first frame on a phone. */
 export function roadGeometry(roads: SceneData["roads"]) {
-  const position: number[] = [];
-  for (const [width, ...flat] of roads) {
-    const line = pairs(flat);
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]];
-      const d = b.clone().sub(a);
-      if (d.lengthSq() < 0.01) continue;
+  let size = 0, i = 0;
+  for (const line of roads) if (line.length > 3) size += (line.length - 3) * 9;
+  const position = new Float32Array(size);
+  const add = (x: number, y: number) => { position[i] = x; position[i + 2] = -y; i += 3; };
+  for (const line of roads) {
+    const half = line[0] / 2, extra = line[0] * 0.3;
+    for (let k = 3; k + 1 < line.length; k += 2) {
+      const x = line[k - 2] / 2, y = line[k - 1] / 2, u = line[k] / 2, v = line[k + 1] / 2;
+      const dx = u - x, dy = v - y, length2 = dx * dx + dy * dy;
+      if (length2 < 0.01) continue;
       // Run each piece slightly long so bends have no gaps.
-      const along = d.clone().normalize().multiplyScalar(width * 0.3);
-      const side = new THREE.Vector2(-d.y, d.x).normalize().multiplyScalar(width / 2);
-      const [p, q] = [a.clone().sub(along), b.clone().add(along)];
-      const [ax, ay, bx, by, cx, cy, dx, dy] = [p.x - side.x, p.y - side.y, q.x - side.x, q.y - side.y, q.x + side.x, q.y + side.y, p.x + side.x, p.y + side.y];
-      position.push(ax, 0, -ay, bx, 0, -by, cx, 0, -cy, ax, 0, -ay, cx, 0, -cy, dx, 0, -dy);
+      const unit = 1 / Math.sqrt(length2), a = dx * unit, b = dy * unit;
+      const px = x - a * extra, py = y - b * extra, qx = u + a * extra, qy = v + b * extra;
+      const sx = -b * half, sy = a * half;
+      add(px - sx, py - sy); add(qx - sx, qy - sy); add(qx + sx, qy + sy);
+      add(px - sx, py - sy); add(qx + sx, qy + sy); add(px + sx, py + sy);
     }
   }
-  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(position.subarray(0, i), 3));
 }
 
 /** A small car, in the same double size as the plain one: a body, a cabin that narrows toward the roof, and wheels. */
@@ -233,7 +257,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry) => {
-    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uTime: time, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
     return shadow;
   };
@@ -257,8 +281,9 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const landmarks = new Map<number, Standing["solid"]>(), hidden = new Set<number>();
   let closed = false;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
-  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => Array.from(standing, (s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
+  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers, broadleaf: look.broadleaf, allTrees: look.allTrees }, scene, () => Array.from(standing, (s) => s.solid.geometry), { ...sun, uTime: time }, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
+  const trains = data.railway && (await import("./trains.ts")).railwayOf(data.railway, ground, scene, { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } });
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
   const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0, edge?: string) => {
@@ -275,9 +300,33 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   if (coastal) flat(flatGeometry(data.land.map(pairs)), look.ground, 1);
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
+  // At a distance a narrow stroke is enough. Stripes wait for a close view.
+  const paths = data.walks?.filter(([finish]) => finish !== 4).map(([, ...line]) => line);
+  const surfaces = byFinish(data.surfaces);
+  const nearGround = data.hills && data.inland && paths?.length ? closeGround(data, paths, look, detail.small) : null;
+  const paving = paths?.length ? { geometry: roadGeometry(paths), color: "#b6aa97", over: true } : null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock);
+    const grass = { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true };
+    const paint = [
+      layer(data.land, look.ground), { ...layer(data.green, look.green), over: true },
+      layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground),
+      ...(surfaces.length ? [grass] : []),
+      ...surfaces.map(({ rings, color }) => ({ ...layer(rings, color), over: true })),
+      ...(paving ? [paving] : []), { geometry: roadGeometry(data.roads), color: look.road, over: true },
+      ...(surfaces.length ? [] : [grass]),
+    ];
+    // Triangulating the parks and raising the hills are each a full task.
+    await rest();
+    const rows: (() => void)[] = [];
+    hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, ...nearGround?.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream, look.rock, data.hills.channels?.length ? rows : undefined);
+    // Cutting the banks into a large grid can take several frames
+    // on a phone. Let the browser answer between rows of terrain.
+    let since = performance.now();
+    for (const row of rows) {
+      row();
+      if (performance.now() - since >= 12) { await rest(); since = performance.now(); }
+    }
     scene.add(hills.mesh);
     if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
@@ -286,6 +335,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
     if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
+    for (const { rings, color } of surfaces) flat(flatGeometry(rings.map(pairs)), color, 3.6);
+    if (paving) flat(paving.geometry, paving.color, 3.8);
     flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
   await rest();
@@ -296,7 +347,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const lit = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
-  type Defines = { PAINT?: number; MODEL?: number };
+  type Defines = { PAINT?: number; MODEL?: number; DOWNLIGHTS?: number; FLOODLIGHTS?: number };
   const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
   /** Squares that just arrived, on their way to fully visible. */
@@ -304,6 +355,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const compactOf = (g: THREE.BufferGeometry) => { g.computeBoundingBox(); return compact(g); };
   const makeStanding = (make: Standing["make"], defines: Defines, fresh: boolean, measure: boolean, model?: number): Standing => {
     const geometry = make();
+    if (geometry.userData.downlights) defines = { ...defines, DOWNLIGHTS: 1 };
+    if (geometry.userData.floodlights) defines = { ...defines, FLOODLIGHTS: 1 };
     let fade: THREE.ShaderMaterial | undefined;
     try {
       compactOf(geometry);
@@ -375,7 +428,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     (shadow as THREE.Mesh & { boundingSphere?: THREE.Sphere }).boundingSphere = all.getBoundingSphere(new THREE.Sphere());
     shadow.frustumCulled = castTo.y > 0.01;
   };
-  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
+  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts, footbridges: data.footbridges, stayed: data.stayed }) : null;
 
   /** A square full of detailed houses is built a few houses at a time, so a slow phone doesn't freeze. A house stays whole, because its sections share its footing. */
   const inTurn = (parts: Part[]) => {
@@ -429,7 +482,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
 
   // Street lamps on both sides of every street, nearest the center first. They are only drawn after dark.
   const spots: [x: number, y: number, z: number, wide: number][] = [], glow = { value: 0 };
-  for (const [wide, ...line] of (look.country ? [] : [...data.roads]).sort((a, b) => Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]))) {
+  const distance2 = (road: Road) => road[1] ** 2 + road[2] ** 2;
+  for (const [wide, ...line] of (look.country ? [] : [...data.roads]).sort((a, b) => distance2(a) - distance2(b))) {
     if (spots.length > (detail.small ? 7000 : 20000)) break;
     let next = 20, side = 1;
     for (let i = 0; i + 3 < line.length; i += 2) {
@@ -544,6 +598,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   return {
     scene,
     ground,
+    rivers: hills?.rivers && { ...hills.rivers, roadAbove: deckShapes?.roadAbove },
     scale,
     ballpark,
     far: uFar,
@@ -566,8 +621,10 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
-      detail.follow(eye, target, distance, worn);
+      trains?.follow(eye);
+      detail.follow(eye, target, distance, worn, Boolean(nearGround));
       hills?.follow?.(eye, target, distance);
+      nearGround?.follow(target.x, target.z, distance);
       const size = Math.max(1, distance / 430);
       for (const w of [rain.o, flakes.o]) {
         w.position.set(target.x, ground(target.x, target.z), target.z);
@@ -596,6 +653,12 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     spots,
     country: Boolean(look.country),
+    trains,
+    cycleways: data.cycleways,
+    walks: data.walks,
+    courts: data.courts,
+    footbridges: data.footbridges,
+    crossed: data.stayed && { stayed: data.stayed, beams: data.beams },
     /** How far the air is clear, where the style says so. */
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
@@ -633,6 +696,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Steps that build what doesn't belong to a square: open stadiums, and towers measured in a laser scan. */
     first(): (() => void)[] {
       return [
+        ...(trains?.first ?? []),
         ...(data.stadiums.some(isBowl) ? [() => void stand(() => buildingGeometry({ stadiums: data.stadiums, buildings: [] }, ground, () => 0, look.glass), {})] : []),
         ...(data.tapers || data.beams ? [() => void stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 })] : []),
       ];
@@ -723,6 +787,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     update(dt: number) {
       time.value += dt;
       drive(dt);
+      trains?.update(time.value);
     },
     dispose() {
       if (closed) return;
@@ -731,7 +796,9 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       for (const own of standing) takeDown(own);
       hidden.clear();
       for (const paint of skins.values()) paint.dispose();
+      trains?.dispose();
       detail.dispose();
+      nearGround?.dispose();
       hills?.dispose();
       past?.dispose();
       for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }

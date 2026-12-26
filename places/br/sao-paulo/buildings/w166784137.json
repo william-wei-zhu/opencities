@@ -1,0 +1,30 @@
+{
+  "id": "w166784137",
+  "name": "Museu Paulista",
+  "by": "Iucarassi",
+  "facts": {
+    "height": {
+      "value": 31,
+      "source": "https://museudoipiranga.org.br/historias-compartilhadas-um-sonho/",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/166784137",
+    "https://museudoipiranga.org.br/wp-content/uploads/2024/09/para_entender_o_museu.pdf#page=7",
+    "https://hf.arq.br/projeto/museu-paulista/",
+    "https://rpaa.com.br/arte-paisagem/jardim-frances-do-museu-do-ipiranga/",
+    "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga-_Fachada.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_-_10.02.2026_(2).jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_-_fachada_-_17.06.2026.jpg",
+    "https://commons.wikimedia.org/wiki/File:Edif%C3%ADcio-Monumento,20221021_125828.jpg",
+    "https://commons.wikimedia.org/wiki/File:6tag_280916-082003.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_(2)_-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_do_Ipiranga_2018_336.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_Ipiranga_4.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_Paulista_-_S%C3%A3o_Paulo_-_20220902150406.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_Paulista_-_S%C3%A3o_Paulo_-_20220902150544.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museu_Paulista_-_S%C3%A3o_Paulo_-_20220902150715.jpg"
+  ],
+  "notes": "The museum gives 123 m across, 31 m high and 18 m deep. The depth fits the wings. The center projects on both sides as in the museum plans. I used the footprint, the section drawings by Hereñú and Ferroni, and my original sampa.world bays, column profiles and colors. Dimensions of individual openings, roofs, cornices, ornaments and lighting are estimates. The building faces the formal garden."
+}

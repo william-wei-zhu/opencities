@@ -1,7 +1,106 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import test from "node:test";
+import * as THREE from "three";
+import { buildDetail, leavesOf, treeGeometry, treeGroups } from "../src/engine/detail.ts";
 import { sceneryStream } from "../src/engine/scenery.ts";
+
+test("tree groups keep the original row numbers and split correctly on both axes", () => {
+  const list = new Int16Array([0, 0, 140, -2, 1, 165, 20, -20, 130, -2, -1, 200, 5, 1, 110, 11111, 4422, 192]);
+  const inner = [
+    { cx: 400, cz: 400, rows: [0, 6] },
+    { cx: -400, cz: -400, rows: [3] },
+    { cx: -400, cz: 400, rows: [9] },
+    { cx: 400, cz: -400, rows: [12] },
+  ];
+  assert.deepEqual(treeGroups(list, [[0, 0]]), inner);
+  assert.deepEqual(treeGroups(list), [...inner, { cx: 5200, cz: -2000, rows: [15] }]);
+  assert.deepEqual(treeGroups(list, [[5600, -2200]]), treeGroups(list).slice(-1));
+});
+
+test("a phone keeps distant trees when asked and can leave a place between batches", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  globalThis.matchMedia = () => ({ matches: true });
+  t.after(() => { delete globalThis.matchMedia; });
+  const list = new Int16Array(20001 * 3);
+  list.set([13700, 20, 150], 20000 * 3);
+  t.mock.method(globalThis, "fetch", async () => ({ ok: true, arrayBuffer: () => list.buffer }));
+  const renderer = { xr: {}, capabilities: { maxTextureSize: 128 }, getRenderTarget() {}, setRenderTarget() {}, clear() {}, render() {} };
+  for (const mode of ["limited", "leave", "stay"]) {
+    const scene = new THREE.Scene(), light = { uSun: { value: new THREE.Vector3(0.1, 1, 0) } };
+    const forest = buildDetail({ base: "", photos: null, allTrees: mode !== "limited" }, scene, () => [], light,
+      () => 0, false, (_, g) => new THREE.Mesh(g));
+    let ready = 0;
+    forest.load(renderer, () => { ready++; });
+    await setImmediate();
+    if (mode === "limited") assert.equal(ready, 1);
+    else {
+      assert.equal(ready, 0);
+      forest.follow(new THREE.Vector3());
+      assert.ok(scene.children.every((tree) => !tree.visible));
+      if (mode === "leave") forest.dispose();
+      t.mock.timers.tick(1);
+      await setImmediate();
+    }
+    forest.follow(new THREE.Vector3(6850, 0, -10));
+    assert.equal(scene.children.some((tree) => tree.visible), mode === "stay");
+    assert.equal(ready, mode === "leave" ? 0 : 1);
+    if (mode === "leave") assert.equal(forest.trees(), null);
+    else forest.dispose();
+  }
+});
+
+test("spreading crowns have forks without adding triangles and a trunk in the distant shadow", () => {
+  const broad = treeGeometry(true, false, true), round = treeGeometry(true), simple = treeGeometry(false, false, true);
+  assert.ok(broad.attributes.position.count <= round.attributes.position.count);
+  assert.ok(broad.attributes.position.count - leavesOf(broad) > round.attributes.position.count - leavesOf(round));
+  for (const tree of [broad, simple]) {
+    tree.computeBoundingBox();
+    const { min, max } = tree.boundingBox;
+    assert.ok(min.y <= 0 && min.y > -0.02 && max.y > 0.97 && max.y < 1.04);
+    assert.ok(max.x - min.x > 0.75 && max.z - min.z > 0.70);
+    assert.ok(tree.attributes.normal.array.every(Number.isFinite));
+  }
+  const end = leavesOf(simple), { aLeaf } = simple.attributes;
+  assert.ok(aLeaf.count > end && aLeaf.array.slice(0, end).every(Boolean));
+  assert.ok(aLeaf.array.slice(end).every((n) => n === 0));
+});
+
+test("a long walk moves just the close shadows, reuses both maps and skips blocks outside the light", (t) => {
+  globalThis.matchMedia = () => ({ matches: true });
+  t.after(() => { delete globalThis.matchMedia; });
+  t.mock.method(globalThis, "fetch", async () => new Response(new Int16Array()));
+  const blocks = [0, 3000].map((x) => {
+    const box = new THREE.BoxGeometry(10, 10, 10).translate(x, 5, 0);
+    box.computeBoundingBox();
+    return box;
+  });
+  const seen = [], renderer = {
+    xr: {}, capabilities: { maxTextureSize: 128 }, getRenderTarget() {}, setRenderTarget() {}, clear() {},
+    render(only, camera) { seen.push([camera.right, camera.position.x, only.children.map((c) => blocks.indexOf(c.geometry))]); },
+  };
+  const detail = buildDetail({ base: "", photos: null }, new THREE.Scene(), () => blocks,
+    { uSun: { value: new THREE.Vector3(0, 1, 0) } }, () => 0, true, (_, g) => new THREE.Mesh(g));
+  detail.load(renderer, () => {});
+  const near = [1100, 0, [0]], wide = [6300, 0, [0, 1]], away = [1100, 3000, [1]];
+  const { uSunMap, uWideMap, uWideView } = detail.uniforms;
+  const local = uSunMap.value, city = uWideMap.value, view = uWideView.value.clone();
+  const here = new THREE.Vector3(3080, 0, 0);
+  detail.follow(here);
+  detail.follow(here, here, 1300, 0, true);
+  assert.deepEqual(seen, [near, wide]);
+  detail.follow(here, here, 20, 0, true);
+  here.x += 250;
+  detail.follow(here, here, 20, 0, true);
+  assert.deepEqual(seen, [near, wide, away]);
+  detail.shade();
+  assert.equal(uSunMap.value, local);
+  assert.equal(uWideMap.value, city);
+  assert.ok(uWideView.value.equals(view));
+  detail.dispose();
+  detail.follow(new THREE.Vector3(), undefined, 0, 0, true);
+  assert.deepEqual(seen, [near, wide, away, away, wide]);
+});
 
 test("scenery pins a destination without releasing live trees, retries failed cells, and cleans up on close", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });

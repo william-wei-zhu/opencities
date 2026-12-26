@@ -3,7 +3,7 @@ import type { SceneData } from "./build.ts";
 import type { Part } from "./parts.ts";
 import type { Squares } from "./squares.ts";
 
-export type Source = { name: string; license: string; url: string; used: string };
+export type Source = { name: string; /** The same credit on a narrow map. */ short?: string; license: string; url: string; used: string };
 /** A straight block to click, for a landmark that isn't a building on the map, such as a bridge: from one end to the other, with its width and its lowest and highest point in meters above the map's zero. Nothing is drawn, and people walk through it. */
 export type Block = { ends: [from: [lat: number, lon: number], to: [lat: number, lon: number]]; width: number; low: number; high: number };
 /** One of the five stops on a place's tour. */
@@ -16,16 +16,28 @@ export type Sight = { kind: "peak" | "fall" | "camp" | "icefall"; name: string; 
 /** One fact a contributor added, with where it came from and when they looked. */
 export type Checked = { value: string | number; source: string; checked: string };
 /** One piece of a building's shape. Meters, and corners as [latitude, longitude]. */
-export type Section = { outline: [lat: number, lon: number][]; base?: number; top: number; roof?: "flat" | "pointed" | "dome" | "gable" | "slope"; roofHeight?: number; slopeToward?: number; /** Which way a gable's ridge runs. */ ridge?: "long" | "short"; wall?: string; roofColor?: string; windows?: "auto" | "separate" | "glass" | "bands" | "none" };
+export type Section = { outline: [lat: number, lon: number][]; base?: number; top: number; roof?: "flat" | "pointed" | "dome" | "cap" | "gable" | "slope" | "slab"; /** How far the top of a slab extends from its base, meters. */ shift?: [east: number, north: number]; /** Downlights under a slab, reflected on the floor below it. */ lights?: [spacing: number, bearing: number]; roofHeight?: number; slopeToward?: number; /** Which way a gable's ridge runs. */ ridge?: "long" | "short"; wall?: string; roofColor?: string; windows?: "auto" | "separate" | "glass" | "bands" | "none" | "lit" };
 export type BuildingEdit = { id: string; name: string; facts?: Record<string, Checked>; sections?: Section[]; /** Pages the shape and colors came from. */ shapeSources?: string[]; /** What was estimated, in plain words. */ notes?: string; by: string };
 export type Business = { id: string; name: string; category: string; at: [lat: number, lon: number]; building?: string; address?: string; website: string; hours?: string; source: string; checked: string; by: string };
 export type Edits = { buildings: Record<string, BuildingEdit>; businesses: Business[] };
 
 export const flatten = ([lat0, lon0]: [number, number]) => ([lat, lon]: [number, number]) => [(lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180) * 2, (lat - lat0) * 111320 * 2];
-const ROOF = { flat: 0, pointed: 1, dome: 2, gable: 3, slope: 4 }, WINDOWS = { auto: 0, glass: 1, bands: 2, none: 3, separate: 4 };
+export const ROOF = { flat: 0, pointed: 1, dome: 2, gable: 3, slope: 4, mansard: 5, slab: 6, cap: 7 };
+const WINDOWS = { auto: 0, glass: 1, bands: 2, none: 3, separate: 4, lit: 6 };
 /** Contributed buildings are numbered from their map id, so one never changes when another is added. */
 export const CONTRIBUTED = 1_000_000;
 const numberOf = (id: string) => CONTRIBUTED + Number(id.slice(1)) + (id[0] === "r" ? 0.5 : 0);
+
+/** A slab with downlights uses the offset fields for spacing and direction. */
+export const DOWNLIGHTS = 5;
+export const leaning = (p: Part) => p[2] === ROOF.slab && p[5] !== DOWNLIGHTS && (p[3] !== 0 || p[4] !== 0);
+
+/** The plan of a section, including both ends of a leaning support, in half meters. */
+export function footprint(p: Part) {
+  const flat = p.slice(10) as number[];
+  if (leaning(p)) flat.push(...flat.map((v, i) => v + (i % 2 ? p[4] : p[3])));
+  return flat;
+}
 
 /** Puts contributors' building shapes in place of the ones from the open map. */
 export function applyEdits(scene: SceneData, edits: Edits, center: [number, number]): SceneData {
@@ -36,7 +48,14 @@ export function applyEdits(scene: SceneData, edits: Edits, center: [number, numb
   const parts = shaped.flatMap((b) => b.sections!.map((s): Part => {
     let ring = s.outline.map(to);
     if (THREE.ShapeUtils.area(ring.map(([x, y]) => new THREE.Vector2(x, y))) < 0) ring = ring.reverse();
-    return [s.top * 2, (s.base ?? 0) * 2, ROOF[s.roof ?? "flat"], (s.roofHeight ?? 0) * 2, s.roof === "gable" ? Number(s.ridge === "short") : Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", numberOf(b.id), b.id, ...ring.flat().map(short)];
+    // Slabs have a flat top, so use the two slope fields for its horizontal offset.
+    const slab = s.roof === "slab";
+    const rise = slab ? short((s.shift?.[0] ?? 0) * 2) : (s.roofHeight ?? 0) * 2;
+    const turn = slab ? short((s.shift?.[1] ?? 0) * 2) : s.roof === "gable" ? Number(s.ridge === "short") : Math.round(s.slopeToward ?? 0);
+    const style: [number, number, number] = slab && s.lights
+      ? [s.lights[0] * 2, s.lights[1], DOWNLIGHTS]
+      : [rise, turn, WINDOWS[slab ? "none" : s.windows ?? "auto"]];
+    return [s.top * 2, (s.base ?? 0) * 2, ROOF[s.roof ?? "flat"], ...style, s.wall ?? "", s.roofColor ?? "", numberOf(b.id), b.id, ...ring.flat().map(short)];
   }));
   // Remember where the replaced blocks were, so every other building keeps its look.
   const gone = [...(scene.gone ?? [])], old = new Set(gone);

@@ -45,10 +45,26 @@ export async function addLandmark(folder, file, o, say = () => {}) {
     by = [-(first.low[0] + first.high[0]) / 2, -first.low[1], -(first.low[2] + first.high[2]) / 2];
   }
   const s = moved(turned, { by }), box = boxOf(s.position), size = [0, 1, 2].map((j) => box.high[j] - box.low[j]);
-  const { corners, faces } = await lightShape(s), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], ...(o.road && { road: o.road }), notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
+  // The light shape also determines what a walker bumps into. A garden may
+  // need only a fountain here, with all its paths in the close-up model.
+  // Both drawings use the full model's origin, even for an off-center fountain.
+  const far = o.far ? moved((await readGlb(readFileSync(o.far))).soup, { scale: o.scale, turn: o.turn, by }) : s;
+  if (o.far && [0, 2].some((i) => Math.max(-box.low[i], box.high[i]) > 500)) throw new Error("The close-up model reaches more than 500 m from its own spot.");
+  if (o.far && box.high[1] > 850) throw new Error("The close-up model is taller than 850 m.");
+  const { corners, faces } = await lightShape(far), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], ...(o.road && { road: o.road }), notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
   const bad = checkModel(model, `${id}.json`, { center: place.center, reach: scene.reach, outlines, low: lowestOf(scene.hills) });
   if (bad.length) throw new Error(bad.join("\n"));
-  const { full, small, faces: count } = await packNear(s, pictures);
+  // A set of adjoining landmarks can share a phone's triangle budget.
+  // Keep the large drawing's origin and use the small one's own pictures.
+  const phone = o.phone ? await readGlb(readFileSync(o.phone)) : null;
+  if (phone) {
+    phone.soup = moved(phone.soup, { scale: o.scale, turn: o.turn, by });
+    const bounds = boxOf(phone.soup.position);
+    if (size.some((_, i) => bounds.low[i] < box.low[i] - 1 || bounds.high[i] > box.high[i] + 1)) {
+      throw new Error("The phone model extends outside the full model. Export both in the same coordinates.");
+    }
+  }
+  const { full, small, faces: count } = await packNear(s, pictures, phone);
   for (const f of ["models", "near"]) mkdirSync(join(folder, f), { recursive: true });
   writeFileSync(join(folder, "near", `${id}.bin`), full);
   writeFileSync(join(folder, "near", `${id}-small.bin`), small);
