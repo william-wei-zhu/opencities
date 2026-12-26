@@ -12,6 +12,7 @@ export type Extras = { /** Pines and firs instead of trees with round crowns. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
 const WIDE = 6300;
+const LOCAL = 1100;
 const CELL = 800;
 
 type Uniforms = Record<string, THREE.IUniform>;
@@ -153,17 +154,25 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, b
   let loaded = false, grown = false, gone = false, planted: Int16Array | null = null;
 
   const maps = new Map<string, THREE.WebGLRenderTarget>();
+  const focusLight = new THREE.Vector3();
   let drawer: THREE.WebGLRenderer | null = null;
-  /** Draws every building from the sun's side. Nothing else moves, so this runs again only when the time of day changes. */
-  const castShadows = (renderer: THREE.WebGLRenderer, reach: number, mapName: string, viewName: string) => {
+  /** Draw only the buildings the sun can see in this part of the city. */
+  const castShadows = (renderer: THREE.WebGLRenderer, reach: number, mapName: string, viewName: string, focus = new THREE.Vector3()) => {
     const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize), back = reach * 2;
     const target = maps.get(mapName) ?? new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
     const camera = new THREE.OrthographicCamera(-reach, reach, reach, -reach, 10, back * 2), only = new THREE.Scene();
-    camera.position.copy(light.uSun.value).multiplyScalar(back);
-    camera.lookAt(0, 0, 0);
+    camera.position.copy(light.uSun.value).multiplyScalar(back).add(focus);
+    camera.lookAt(focus);
     camera.updateMatrixWorld();
+    const view = uniforms[viewName].value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(view);
     const plain = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    for (const g of blocks()) { const m = new THREE.Mesh(g, plain); m.frustumCulled = false; only.add(m); }
+    for (const g of blocks()) {
+      if (g.boundingBox && !frustum.intersectsBox(g.boundingBox)) continue;
+      const m = new THREE.Mesh(g, plain);
+      m.frustumCulled = false;
+      only.add(m);
+    }
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
@@ -171,7 +180,6 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, b
     renderer.setRenderTarget(before);
     plain.dispose();
     uniforms[mapName].value = target.depthTexture;
-    uniforms[viewName].value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     shaded.value = 1;
     if (!maps.has(mapName)) { maps.set(mapName, target); owned.push(target); }
   };
@@ -193,7 +201,7 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, b
 
   const shade = () => {
     if (!drawer || gone) return;
-    castShadows(drawer, hilly ? 1100 : SHADED, "uSunMap", "uSunView");
+    castShadows(drawer, hilly ? LOCAL : SHADED, "uSunMap", "uSunView", focusLight);
     if (hilly) castShadows(drawer, WIDE, "uWideMap", "uWideView");
   };
 
@@ -313,9 +321,16 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, b
       if (grown) trees.value += (1 - trees.value) * step;
     },
     /** `worn` is for a headset, which draws everything twice: trees turn simple closer by, because they are most of what a street draws. */
-    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0) {
+    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0, local = false) {
       const [full, most, shade] = worn ? [180, worn * 0.6, 450] : small ? [700, 3000, 1500] : [1300, 5200, 3000];
       streaming?.follow(eye, target, distance);
+      // At walking height the wide shadow map cannot tell a pavement
+      // from a low roof above it. Move the sharper map with the neighborhood,
+      // only after a long walk. The wider one stays put across the whole city.
+      if (local && hilly && distance < LOCAL && drawer && !gone && Math.hypot(target.x - focusLight.x, target.z - focusLight.z) > LOCAL / 2) {
+        focusLight.set(Math.round(target.x / 200) * 200, 0, Math.round(target.z / 200) * 200);
+        castShadows(drawer, LOCAL, "uSunMap", "uSunView", focusLight);
+      }
       if (!grown) return;
       for (const c of cells) {
         const away = eye.distanceTo(c.middle), close = away < full;

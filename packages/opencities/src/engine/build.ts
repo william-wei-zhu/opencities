@@ -595,7 +595,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
-      detail.follow(eye, target, distance, worn);
+      detail.follow(eye, target, distance, worn, Boolean(nearGround));
       hills?.follow?.(eye, target, distance);
       nearGround?.follow(target.x, target.z, distance);
       const size = Math.max(1, distance / 430);

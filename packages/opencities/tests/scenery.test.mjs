@@ -66,6 +66,42 @@ test("spreading crowns have forks without adding triangles and a trunk in the di
   assert.ok(aLeaf.array.slice(end).every((n) => n === 0));
 });
 
+test("a long walk moves just the close shadows, reuses both maps and skips blocks outside the light", (t) => {
+  globalThis.matchMedia = () => ({ matches: true });
+  t.after(() => { delete globalThis.matchMedia; });
+  t.mock.method(globalThis, "fetch", async () => new Response(new Int16Array()));
+  const blocks = [0, 3000].map((x) => {
+    const box = new THREE.BoxGeometry(10, 10, 10).translate(x, 5, 0);
+    box.computeBoundingBox();
+    return box;
+  });
+  const seen = [], renderer = {
+    xr: {}, capabilities: { maxTextureSize: 128 }, getRenderTarget() {}, setRenderTarget() {}, clear() {},
+    render(only, camera) { seen.push([camera.right, camera.position.x, only.children.map((c) => blocks.indexOf(c.geometry))]); },
+  };
+  const detail = buildDetail({ base: "", photos: null }, new THREE.Scene(), () => blocks,
+    { uSun: { value: new THREE.Vector3(0, 1, 0) } }, () => 0, true, (_, g) => new THREE.Mesh(g));
+  detail.load(renderer, () => {});
+  const near = [1100, 0, [0]], wide = [6300, 0, [0, 1]], away = [1100, 3000, [1]];
+  const { uSunMap, uWideMap, uWideView } = detail.uniforms;
+  const local = uSunMap.value, city = uWideMap.value, view = uWideView.value.clone();
+  const here = new THREE.Vector3(3080, 0, 0);
+  detail.follow(here);
+  detail.follow(here, here, 1300, 0, true);
+  assert.deepEqual(seen, [near, wide]);
+  detail.follow(here, here, 20, 0, true);
+  here.x += 250;
+  detail.follow(here, here, 20, 0, true);
+  assert.deepEqual(seen, [near, wide, away]);
+  detail.shade();
+  assert.equal(uSunMap.value, local);
+  assert.equal(uWideMap.value, city);
+  assert.ok(uWideView.value.equals(view));
+  detail.dispose();
+  detail.follow(new THREE.Vector3(), undefined, 0, 0, true);
+  assert.deepEqual(seen, [near, wide, away, away, wide]);
+});
+
 test("scenery pins a destination without releasing live trees, retries failed cells, and cleans up on close", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const near = "tree_0_0", far = "tree_10_0", pending = "tree_20_0";
