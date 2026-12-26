@@ -322,7 +322,57 @@ function italia(height) {
   return k.sections;
 }
 
-const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia };
+/** MASP. +x runs southeast along Paulista. Use the broad planes, red portals
+ * and cool glass of sampa.world with the floor levels from the section.
+ * The glass has two tiers, about three bays to each transverse girder. */
+function masp(height) {
+  const k = plan([-23.5615, -46.6559624], -43.9);
+  const red = "#d8322b", slab = "#b1a99b", edge = "#959084", steel = "#333438", tint = "#656866";
+  const y = 0.16, x = -0.25, n = -0.4;
+  const span = (width, depth, low, high, ...colors) => k.box(x, n, width, depth, low + y, high + y, ...colors);
+
+  // The esplanade and the two reflecting pools. Keep the middle of the span
+  // open at street level, including the view through to the valley.
+  k.box(x, 0.67, 70.2, 35, 0, y, edge, "none", "#aea798");
+  for (const side of [-1, 1]) {
+    const pool = x + side * 39.06;
+    k.box(pool, 1, 7.99, 32.4, 0, y, edge);
+    k.box(pool, 1, 7.28, 31.8, y, y + 0.04, "#567a76");
+    for (const center of [-9.4, 8.4]) {
+      k.box(x + side * 37, center, 4.55, 3.09, y, y + 0.37, "#797268");
+      k.box(x + side * 37, center, 4, 2.5, 0, 21.92 + y, red);
+    }
+  }
+  for (const center of [-9.4, 8.4]) k.box(x, center, 78, 2.5, 21.92 + y, height, red);
+  span(70.48, 30.2, 7.9, 7.98, slab, "none", "#7b746c");
+  span(70.46, 30.18, 7.98, 8.4, slab);
+  span(69.98, 29.91, 8.4, 20.47, tint, "glass");
+  span(70.3, 30.12, 14.31, 14.49, steel);
+  for (const side of [-1, 1]) {
+    for (let i = -30; i <= 30; i++) k.box(x + i * 35 / 30, n + side * 14.63, 0.108, 0.89, 8.38 + y, 20.5 + y, steel);
+    for (let i = -12; i <= 12; i++) k.box(x + side * 34.66, n + i * 1.15, 0.9, 0.108, 8.38 + y, 20.5 + y, steel);
+  }
+  span(70.45, 30.19, 20.47, 21.91, edge, "none", "#a19f91");
+  for (let i = -10; i <= 10; i++) k.box(x + i * 3.5, n, 0.37, 30, 21.86 + y, 22 + y, "#c4bfb3");
+
+  // Lift and dogleg stair at the Trianon-MASP station end. The first
+  // flight climbs toward the end wall and the second turns to the valley.
+  k.box(29.24, 5.09, 5.4, 2.82, 0, y + 7.95, "#4f5553", "glass");
+  for (const u of [26.5, 29.24, 31.98]) for (const v of [3.74, 6.45]) k.box(u, v, 0.31, 0.33, 0, y + 7.94, steel);
+  const stair = "#989183", landing = y + 4.91;
+  for (let i = 0; i < 26; i++) {
+    const top = y + 4.91 * (i + 1) / 26;
+    k.box(19.72 + i * 0.343, -5.54, 0.354, 3.1, Math.max(0, top - 0.53), top, stair);
+  }
+  k.box(30.04, -5.54, 3.18, 3.1, landing - 0.52, landing, slab);
+  for (let i = 0; i < 16; i++) {
+    const top = landing + 3.06 * (i + 1) / 16;
+    k.box(30.04, -3.83 + i * 0.316, 3.17, 0.327, top - 0.53, top, stair);
+  }
+  return k.sections;
+}
+
+const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
