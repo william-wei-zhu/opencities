@@ -1,0 +1,154 @@
+{
+  "id": "th/phetchaburi",
+  "name": "Phetchaburi",
+  "region": "Phetchaburi Province",
+  "country": "Thailand",
+  "names": {
+    "zh": {
+      "name": "佛丕",
+      "region": "佛丕府"
+    },
+    "fr": {
+      "name": "Phetchaburi",
+      "region": "Phetchaburi"
+    },
+    "ja": {
+      "name": "ペッチャブリー",
+      "region": "ペッチャブリー県"
+    },
+    "ru": {
+      "name": "Пхетбури",
+      "region": "Пхетчабури"
+    }
+  },
+  "kind": "city",
+  "center": [
+    13.1053,
+    99.9475
+  ],
+  "reach": 5000,
+  "population": 31354,
+  "populationSource": "https://www.openstreetmap.org/node/302845879",
+  "qualifies": "Phetchaburi has about 31,354 people.",
+  "osm": "node/302845879",
+  "wikidata": "Q641383",
+  "style": "bangkok",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 766,
+    "drawn": 766,
+    "recorded": 0,
+    "floors": 19,
+    "guessed": 747,
+    "sections": 14,
+    "bridges": 51,
+    "trees": 34934,
+    "mappedTrees": 79,
+    "joined": 53462,
+    "blocks": 31573
+  },
+  "relief": 6,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      13.105478,
+      99.946654
+    ],
+    "facing": 300,
+    "distance": 190,
+    "rise": 0.2,
+    "lookUp": 22
+  },
+  "walk": {
+    "at": [
+      13.10553,
+      99.9472
+    ],
+    "facing": 265
+  },
+  "landmarks": [
+    {"id":"w396643502","name":"Phra Nakhon Khiri","wikidata":"Q1517753","names":{"ja":"プラナコーンキリ国立歴史公園","de":"Geschichtspark Phra Nakhon Khiri","vi":"Công viên lịch sử Phra Nakhon Khiri"}},
+    {"id":"w679603523","name":"Wat Mahathat Worawihan","wikidata":"Q13020797","names":{"zh":"瑪哈泰寺","de":"Wat Mahathat Worawihan"}},
+    {"id":"r2004804","name":"Phra Ram Ratchaniwet","wikidata":"Q13017714","names":{"ru":"Пхра Рам Ратчанивет"}},
+    {"id":"n2508265174","name":"Wat Kamphaeng Laeng","wikidata":"Q13020634","names":{"fr":"Wat Kamphaeng Laeng"}},
+    {"id":"w1426009544","name":"Wat Yai Suwannaram","wikidata":"Q16004400","names":{"de":"Wat Yai Suwannaram"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/232252570",
+      "used": "Shape of Phra Nakhon Khiri"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/232250197",
+      "used": "Shape of Phra That Chom Phet"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/232250175",
+      "used": "Shape of Wat Phra Kaeo Noi"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/232250177",
+      "used": "Shape of Red Prang of Wat Phra Kaeo Noi"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/679603523",
+      "used": "Shape of Wat Mahathat Worawihan"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/2004804",
+      "used": "Shape of Phra Ram Ratchaniwet"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/1426009544",
+      "used": "Shape of Wat Yai Suwannaram"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/2508265174",
+      "used": "Shape of Wat Kamphaeng Laeng"
+    }
+  ]
+}
