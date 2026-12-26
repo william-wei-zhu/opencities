@@ -3,7 +3,7 @@ import * as Lerc from "lerc";
 import sharp from "sharp";
 import { CONE, ROUND } from "../engine/tree-shapes.mjs";
 import { area, inside, METERS, project, tidy } from "./geo.mjs";
-import { cells, towersOf } from "./measure.mjs";
+import { cells, fromScan, towersOf } from "./measure.mjs";
 import { getBytes, getJson } from "./net.mjs";
 import { solemn } from "./sections.mjs";
 
@@ -103,6 +103,20 @@ export function shapeOf(ring, spots, { church = false, yards = false } = {}) {
   return { eaves: top / 10 - rise, rise, kind, across: kind === 3 && lengthwise < crosswise ? 1 : 0, raised };
 }
 
+/** A roof that is level nearly everywhere: its main height, and what stands well above it. Null for a pitched one. `spots` holds [index in the grid, ...], and `at` the same spots as [east, north, height]. */
+export function levelsOf(spots, up, n, at) {
+  let sloped = 0, seen = 0;
+  // A pitched roof climbs 2 to 15 dm over each meter. A step between two levels climbs far more, and only at one spot.
+  for (const [k] of spots) { if (up[k] < 20) continue; seen++; const by = Math.hypot(up[k + 1] - up[k - 1], up[k + n] - up[k - n]) / 2; if (by > 2 && by < 15) sloped++; }
+  if (seen < 60 || sloped > seen * 0.4) return null;
+  const m = fromScan(null, at, seen);
+  if (!m) return null;
+  const high = m.split > Math.max(50, m.low * 0.3) ? at.filter((q) => q[2] >= m.line) : [];
+  return high.length > 40 && high.length < at.length * 0.9 ? { eaves: m.low / 10, rise: 0, raised: { spots: high, up: m.high / 10 } } : { eaves: m.main / 10, rise: 0, raised: null };
+}
+/** The middle height of the spots inside a box, in meters. */
+const heightIn = (r, spots) => { const xs = r.map((q) => q[0]), ys = r.map((q) => q[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], turned = tidy(r), own = spots.filter((q) => q[0] >= box[0] && q[0] <= box[2] && q[1] >= box[1] && q[1] <= box[3] && inside(q, turned)).map((q) => q[2]).sort((a, b) => a - b); return ranked(own.length ? own : spots.map((q) => q[2]).sort((a, b) => a - b), 0.5) / 10; };
+
 /** Towers and spires: what stands well above the rest of a building on a small footprint. `spots` are square meters by [column, row, height]. */
 export function spiresOf(spots, over, most = 400) {
   const high = new Map(spots.filter((q) => q[2] > over).map((q) => [q[1] * 1e5 + q[0], q])), out = [];
@@ -124,7 +138,7 @@ const linesOf = (b, role) => (b.geometry ? (role === "outer" ? [b.geometry] : []
 /** Gives every building the roof that the city measured, as `official`, or just its height when the roof is flat. Also draws towers and spires that the map has no sections for. */
 export async function pragueRoofs(buildings, box, { center, drawn = [], say = () => {} } = {}) {
   say("Reading roofs from Prague's height model...");
-  const { half } = around(box), { to, from } = project(center), { up, n } = await heights("relativni_vysky_budov", center, half, 1);
+  const { half } = around(box), { up, n } = await heights("relativni_vysky_budov", center, half, 1);
   const photo = new Uint8Array(n * n * 3);
   await inPieces(center, half, 1, PRAGUE_PHOTO.at, async (b, top, left, size) => {
     const data = await sharp(b).removeAlpha().raw().toBuffer();
@@ -132,9 +146,22 @@ export async function pragueRoofs(buildings, box, { center, drawn = [], say = ()
   });
   // The sunny half of a roof has its real color. Skylights and sheds don't make a clay roof gray.
   const paint = (spots) => { const seen = spots.map(([c, r]) => { const k = (r * n + c) * 3; return [photo[k], photo[k + 1], photo[k + 2]]; }).sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]), clay = seen.filter(([r, g, b]) => r > g * 1.12 && r > b * 1.18), sunny = clay.length > seen.length * 0.4 ? clay.slice(clay.length >> 1) : seen.slice(seen.length >> 1); return paintOf([0, 1, 2].map((k) => sunny.reduce((s, q) => s + q[k], 0) / sunny.length)); };
+  return fitRoofs(buildings, { up, n, half, center, drawn, say, paint });
+}
+
+/** The same for any square meter grid `up` of what stands above the ground, in decimeters. `paint` gives a roof's color from its spots, or "" for the usual one of the city's style. With `newer`, a building that the map says is far taller than the grid was built after it was measured, and stays as the map has it. With `stepped`, a roof that is level nearly everywhere is drawn flat, with its higher levels as sections, instead of as one slope from its lowest to its highest level. Modern cities need that. */
+export function fitRoofs(buildings, { up, n, half, center, drawn = [], say = () => {}, paint, whose = "city", newer = false, stepped = false }) {
+  const { to, from } = project(center);
   // Buildings that the map already draws in sections keep those.
-  const known = new Set();
-  for (const p of drawn) for (const line of linesOf(p, "outer")) { const at = line.filter(Boolean).map(to); if (at.length) { const [x, y] = [0, 1].map((k) => at.reduce((s, q) => s + q[k], 0) / at.length); known.add(`${Math.floor(x / 40)},${Math.floor(y / 40)}`); } }
+  const known = new Set(), spotsOf = [];
+  for (const p of drawn) for (const line of linesOf(p, "outer")) { const at = line.filter(Boolean).map(to); if (at.length) { const [x, y] = [0, 1].map((k) => at.reduce((s, q) => s + q[k], 0) / at.length); known.add(`${Math.floor(x / 40)},${Math.floor(y / 40)}`); spotsOf.push([x, y]); } }
+  // A section that the map gives no height gets the one measured over it. Something taller may stand on part of it.
+  if (stepped) for (const p of drawn) {
+    if (p.tags?.height || p.tags?.["building:levels"] || p.tags?.["building:part"] === "no") continue;
+    const ring = tidy((linesOf(p, "outer")[0] ?? []).filter(Boolean).map(to)), seen = [];
+    if (ring) cells(ring, half, n, (k) => { if (up[k] >= 20) seen.push(up[k]); });
+    if (seen.length >= 6) p.tags.height = (ranked(seen.sort((a, b) => a - b), 0.35) / 10).toFixed(1);
+  }
   // The city sees a mast and not the hall it stands on, so such a hall keeps the height it has.
   const masts = buildings.filter((b) => /tower|mast|chimney/.test(b.tags?.man_made ?? "")).map((b) => [b, linesOf(b, "outer")[0]?.filter(Boolean).map(to)[0]]).filter(([, q]) => q);
   const sections = [], differ = [], section = (b, k, ring, tags) => sections.push({ type: "way", id: b.id * 100 + k, tags: { "building:part": "yes", ...tags }, geometry: [...ring, ring[0]].map(from) });
@@ -151,9 +178,11 @@ export async function pragueRoofs(buildings, box, { center, drawn = [], say = ()
     const core = [...mine].filter(([k]) => mine.has(k - 1) && mine.has(k + 1) && mine.has(k - n) && mine.has(k + n)), read = (list) => list.filter(([k]) => up[k] >= 20).map(([k, [c, r]]) => [c, r, up[k]]);
     const use = core.length >= 12 ? core : [...mine], seen = read(use);
     if (seen.length < 4 || seen.length < use.length * 0.35) continue;
-    const church = solemn(t), at = seen.map(([c, r, m]) => [(c + 0.5 - half) * 2, (half - r - 0.5) * 2, m]), roof = shapeOf(ring, at, { church, yards: yards.length > 0 }), top = roof.eaves + roof.rise;
+    const church = solemn(t), at = seen.map(([c, r, m]) => [(c + 0.5 - half) * 2, (half - r - 0.5) * 2, m]), level = stepped && !church && levelsOf(use, up, n, at), roof = level || shapeOf(ring, at, { church, yards: yards.length > 0 }), top = roof.eaves + roof.rise;
     let said = parseFloat(t.height);
-    if (said > 0 && Math.abs(said - top) > Math.max(8, top * 0.3)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t["name:en"] ?? t.name ?? ""} (map ${said} m, city ${top.toFixed(1)} m)`]);
+    if (said > 0 && Math.abs(said - top) > Math.max(8, top * 0.3)) differ.push([Math.abs(said - top), `${b.type[0]}${b.id} ${t["name:en"] ?? t.name ?? ""} (map ${said} m, ${whose} ${top.toFixed(1)} m)`]);
+    // The map often knows a new building's floors and not its height.
+    if (newer && Math.max(said || 0, parseFloat(t["building:levels"]) * 3 || 0) * 0.6 > top && !church) continue;
     // Some mappers gave a hotel the height of its ground floor. A taller height on the map can be a newer building, so it stays.
     if (said < top * 0.6 && top - said > 8 && area(ring) > 150) { delete t.height; said = NaN; }
     if (!(said > 0)) added++;
@@ -162,11 +191,12 @@ export async function pragueRoofs(buildings, box, { center, drawn = [], say = ()
     if (roof.rise && area(ring) >= 40) b.official = { eaves: roof.eaves, rise: roof.rise, shape: roof.kind, across: roof.across, color: paint(seen), church };
     else if (!(said > 0)) t.height = top.toFixed(1);
     const [x0, y0, x1, y1] = ring.reduce(([a, c, d, e], [x, y]) => [Math.min(a, x), Math.min(c, y), Math.max(d, x), Math.max(e, y)], [Infinity, Infinity, -Infinity, -Infinity]);
-    let own = false;
-    for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40) && !own; i++) for (let j = Math.floor(y0 / 40); j <= Math.floor(y1 / 40); j++) if (known.has(`${i},${j}`)) { own = true; break; }
+    // Beside a tower in sections there is often another one without any, so a modern city looks inside each outline.
+    let own = stepped && spotsOf.some((q) => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1 && inside(q, ring));
+    if (!stepped) for (let i = Math.floor(x0 / 40); i <= Math.floor(x1 / 40) && !own; i++) for (let j = Math.floor(y0 / 40); j <= Math.floor(y1 / 40); j++) if (known.has(`${i},${j}`)) { own = true; break; }
     if (own) continue;
     let k = 0;
-    if (roof.raised) for (const r of towersOf(ring, roof.raised.spots)) section(b, k++, r, { height: roof.raised.up.toFixed(1) });
+    if (roof.raised) for (const r of towersOf(ring, roof.raised.spots)) section(b, k++, r, { height: (level ? heightIn(r, roof.raised.spots) : roof.raised.up).toFixed(1) });
     // Towers stand along the building's longest wall.
     let long = 0, turn = 0;
     ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > long) [long, turn] = [d, Math.atan2(q[1] - p[1], q[0] - p[0])]; });
@@ -175,7 +205,7 @@ export async function pragueRoofs(buildings, box, { center, drawn = [], say = ()
       section(b, k++, Array.from({ length: corners }, (_, i) => { const a = turn + ((i + 0.5) / corners) * 2 * Math.PI; return [x + Math.cos(a) * far, y + Math.sin(a) * far]; }), { height: s.top.toFixed(1), min_height: Math.max(0, roof.eaves - 1).toFixed(1), ...(s.shape !== "flat" && { "roof:shape": s.shape, "roof:height": s.rise.toFixed(1) }), "roof:colour": paint(s.spots) });
     }
   }
-  if (differ.length) say(`${differ.length} heights on the map are far from the city's, so check these by hand: ${differ.sort((a, b) => b[0] - a[0]).slice(0, 30).map(([, d]) => d).join(", ")}`);
+  if (differ.length) say(`${differ.length} heights on the map are far from the ${whose}'s, so check these by hand: ${differ.sort((a, b) => b[0] - a[0]).slice(0, 30).map(([, d]) => d).join(", ")}`);
   return { added, sections };
 }
 
