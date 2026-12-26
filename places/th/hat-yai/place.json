@@ -19,6 +19,10 @@
     "ru": {
       "name": "Хатъяй",
       "region": "Сонгкхла"
+    },
+    "th": {
+      "name": "หาดใหญ่",
+      "region": "จังหวัดสงขลา"
     }
   },
   "kind": "city",
@@ -67,10 +71,10 @@
     "rise": -0.2
   },
   "landmarks": [
-    {"id":"n12976128304","name":"Phra Phutthamongkol Maharat","wikidata":"Q66779062","names":{}},
-    {"id":"w1454473202","name":"Phra Maha Chedi Tripob Trimongkol","wikidata":"Q66792888","names":{}},
-    {"id":"w980656121","name":"Songkhla Central Mosque","wikidata":"Q56223477","names":{}},
-    {"id":"w1156247873","name":"Guan Yin of Hat Yai"},
+    {"id":"n12976128304","name":"Phra Phutthamongkol Maharat","wikidata":"Q66779062","names":{"th":"พระพุทธมงคลมหาราช"}},
+    {"id":"w1454473202","name":"Phra Maha Chedi Tripob Trimongkol","wikidata":"Q66792888","names":{"th":"พระมหาธาตุเจดีย์ไตรภพไตรมงคล"}},
+    {"id":"w980656121","name":"Songkhla Central Mosque","wikidata":"Q56223477","names":{"th":"มัสยิดกลางสงขลา"}},
+    {"id":"w1156247873","name":"Guan Yin of Hat Yai","names":{"zh":"合艾市菩萨观音","th":"พระโพธิสัตว์กวนอิมนครหาดใหญ่"}},
     {"id":"w384529910","name":"Lee Gardens Plaza"}
   ],
   "sources": [
