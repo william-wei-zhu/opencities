@@ -4,6 +4,8 @@ import * as THREE from "three";
  * and south. The banks are in half meters east and north like the map. */
 export type Channel = { level: number; east: number; south: number; wall?: boolean; edge: number[] };
 export const SLAB_DEPTH = 1.1;
+/** A top edge, with the direction facing into open water. */
+export type Rim = { x: number; z: number; u: number; v: number; nx: number; nz: number; bridge: boolean };
 type Line = { x: number; z: number; u: number; v: number; x0: number; z0: number; x1: number; z1: number; channel?: Channel; bank?: Edge };
 const level = (q: Channel, x: number, z: number) => q.level + (x * q.east + z * q.south) / 1000;
 const SIZE = 128, row = (v: number) => Math.floor(v / SIZE);
@@ -73,8 +75,10 @@ function slopesOf() {
   type Face = { x: number; z: number; y: number; u: number; v: number; a: number; b: number; h: number; k: number };
   const cells = new Map<number, Set<Face>>();
   const cell = (x: number) => Math.floor(x / 32);
-  const contact = (g: THREE.BufferGeometry, faces: number[]) => {
-    if (!faces.length) return;
+  const edges = new Set<Rim[]>();
+  const contact = (g: THREE.BufferGeometry, faces: number[], rims: Rim[]) => {
+    if (!faces.length && !rims.length) return;
+    if (rims.length) edges.add(rims);
     const p = g.attributes.position.array;
     const made: [number, Face][] = [];
     for (let n = 0; n < faces.length; n += 3) {
@@ -100,6 +104,7 @@ function slopesOf() {
         if (!all?.size) cells.delete(id);
       }
       made.length = 0;
+      edges.delete(rims);
     });
   };
   const above = (x: number, z: number, top: number) => {
@@ -110,7 +115,7 @@ function slopesOf() {
     }
     return top;
   };
-  return { contact, above };
+  return { contact, above, edges };
 }
 
 /** A river may be narrower than one terrain triangle. Keep a short
@@ -177,12 +182,25 @@ export function channelsOf(channels: Channel[], reach: number, crossings: number
     }
     return [Math.round(100 * Math.sqrt(a)), Math.round(100 * Math.sqrt(b))];
   };
-  const { contact, above } = slopesOf();
+  // A street patch may contain tens of thousands of small triangles.
+  // Classify whole 32 m squares away from the water and its bridges.
+  const squares = new Map<number, boolean | Line[]>();
+  const street = (x: number, z: number) => {
+    const i = Math.floor(x / 32), j = Math.floor(z / 32), id = key(i, j);
+    const known = squares.get(id);
+    if (known !== undefined) return known;
+    const a = i * 32, b = j * 32;
+    const lines = nearby(a + 16, b + 16)?.filter((l) => l.x1 > a - 16 && l.x0 < a + 48 && l.z1 > b - 16 && l.z0 < b + 48);
+    const dry = lines?.length ? lines : !at(x, z) || covered(x, z);
+    squares.set(id, dry);
+    return dry;
+  };
+  const { contact, above, edges } = slopesOf();
   const height = (x: number, z: number) => {
     const river = at(x, z);
     return river ? above(x, z, level(river, x, z)) : null;
   };
-  return { at, nearby, covered, reaches, height, distances, contact };
+  return { at, nearby, covered, reaches, height, distances, contact, edges, street };
 }
 
 type Corner = [x: number, y: number, z: number, ...attributes: number[]];
@@ -208,7 +226,7 @@ function divide(ring: Corner[], line: Line, out: Corner[][]) {
   if (right.length >= 3) out.push(right);
 }
 
-export type Rivers = ReturnType<typeof channelsOf>;
+export type Rivers = ReturnType<typeof channelsOf> & { roadAbove?: (x: number, y: number, z: number) => boolean };
 
 function piecesOf(lines: Line[], pos: ArrayLike<number>, corner: (i: number) => Corner, a: number, b: number, c: number) {
   let pieces: Corner[][] | undefined;
@@ -216,6 +234,13 @@ function piecesOf(lines: Line[], pos: ArrayLike<number>, corner: (i: number) => 
   const z0 = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]), z1 = Math.max(pos[a + 2], pos[b + 2], pos[c + 2]);
   for (const line of lines) {
     if (x0 >= line.x1 || x1 <= line.x0 || z0 >= line.z1 || z1 <= line.z0) continue;
+    // A long diagonal can have a bounding box several city blocks
+    // wide. Only split if this triangle straddles its actual line.
+    const dx = line.u - line.x, dz = line.v - line.z;
+    const d = dx * (pos[a + 2] - line.z) - dz * (pos[a] - line.x);
+    const e = dx * (pos[b + 2] - line.z) - dz * (pos[b] - line.x);
+    const f = dx * (pos[c + 2] - line.z) - dz * (pos[c] - line.x);
+    if (Math.min(d, e, f) >= -1e-7 || Math.max(d, e, f) <= 1e-7) continue;
     const next: Corner[][] = [];
     for (const polygon of pieces ?? [[corner(a), corner(b), corner(c)]]) divide(polygon, line, next);
     pieces = next;
@@ -237,8 +262,18 @@ export function trimStreets({ position: pos, road, index }: { position: number[]
   for (let i = 0; i < end; i += 3) {
     const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3;
     const x = (pos[a] + pos[b] + pos[c]) / 3, z = (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
-    const lines = rivers.nearby(x, z);
-    const parts = lines && piecesOf(lines, pos, corner, a, b, c);
+    const lines = rivers.street(x, z);
+    if (lines === false) continue;
+    if (lines === true) {
+      if (count < i) {
+        index[count] = index[i];
+        index[count + 1] = index[i + 1];
+        index[count + 2] = index[i + 2];
+      }
+      count += 3;
+      continue;
+    }
+    const parts = piecesOf(lines, pos, corner, a, b, c);
     if (parts) {
       for (const ring of parts) {
         let u = 0, v = 0;
@@ -267,7 +302,7 @@ export function trimStreets({ position: pos, road, index }: { position: number[]
 export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
   const pos = g.attributes.position.array, normal = g.attributes.normal.array, index = g.index!.array;
   const p: number[] = [], n: number[] = [], kind: number[] = [], order: number[] = [];
-  const slopes: number[] = [], first = pos.length / 3;
+  const slopes: number[] = [], rims: Rim[] = [], first = pos.length / 3;
   const corner = (i: number): Corner => [pos[i], pos[i + 1], pos[i + 2], normal[i], normal[i + 1], normal[i + 2]];
   const vertex = (q: Corner, river?: Channel, roof = false) => {
     const [x, y, z] = q;
@@ -311,6 +346,7 @@ export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
       face(0, 0.18, 1, 1);
       face(0.18, 0.46, 1, 0);
       face(0.46, 1, 0, 0);
+      if (!channels.covered(x, z)) rims.push({ x: a[0], z: a[2], u: b[0], v: b[2], nx, nz, bridge: false });
     } else face(0, 1, 1, 0);
   };
   // Keep the drivable part at its original pitch, including at the
@@ -332,7 +368,9 @@ export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
       if (size < 0.0005) continue;
       const nx = -dz / size, nz = dx / size;
       const u = (a[0] + b[0]) / 2 + nx * 0.001, v = (a[2] + b[2]) / 2 + nz * 0.001;
-      if (channels.covered(u, v) || !channels.at(u, v)) continue;
+      const river = channels.at(u, v);
+      if (!river || channels.covered(u, v)) continue;
+      if (river.wall) rims.push({ x: a[0], z: a[2], u: b[0], v: b[2], nx, nz, bridge: true });
       const start = first + p.length / 3;
       for (const [x, y, z] of [a, b]) {
         p.push(x, y - depth, z, x, y, z);
@@ -381,6 +419,6 @@ export function openChannels(g: THREE.BufferGeometry, channels: Rivers) {
   const indices = new (positions.length / 3 < 65536 ? Uint16Array : Uint32Array)(count + order.length);
   indices.set(index.subarray(0, count)); indices.set(order, count);
   g.setAttribute("position", new THREE.BufferAttribute(positions, 3)).setAttribute("normal", new THREE.BufferAttribute(normals, 3)).setIndex(new THREE.BufferAttribute(indices, 1));
-  channels.contact(g, slopes);
+  channels.contact(g, slopes, rims);
   return g;
 }

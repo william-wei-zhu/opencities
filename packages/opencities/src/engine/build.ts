@@ -591,7 +591,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   return {
     scene,
     ground,
-    rivers: hills?.rivers,
+    rivers: hills?.rivers && { ...hills.rivers, roadAbove: deckShapes?.roadAbove },
     scale,
     ballpark,
     far: uFar,

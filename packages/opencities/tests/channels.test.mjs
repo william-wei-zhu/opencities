@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Ray, Vector3 } from "three";
+import { Ray, Scene, Vector3 } from "three";
 import { spanChannels } from "../src/builder/bare.mjs";
 import { lowBridges } from "../src/builder/low-bridges.mjs";
 import { channelsOf, SLAB_DEPTH, trimStreets } from "../src/engine/channels.ts";
+import { railings } from "../src/engine/explore/railings.ts";
+import { decksOf } from "../src/engine/hills.ts";
 import { terrainGrid } from "../src/engine/terrain.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 
@@ -134,4 +136,31 @@ test("the sidewalk ends at the bank except over a supported crossing", () => {
     area += b.sub(a).cross(c.sub(a)).length() / 2;
   }
   close(area, 12 * 14 - 6 * (14 - 6));
+});
+
+test("rails guard a channel and bridge, leaving the roadway and a viaduct approach open", () => {
+  const ground = () => 10;
+  const grid = terrainGrid({ half: 160, across: 33, channels: banks, crossings: [crossing] }, new Float32Array(33 * 33).fill(10));
+  const patch = grid.exact({ x0: 0, z0: 0, x1: 32, z1: 32 });
+  const decks = decksOf([[8, -30, 40, 22, 30, 40, 22]], "#888888", [], { ground, banks: [] });
+  const scene = new Scene(), rivers = { ...grid.rivers, roadAbove: decks.roadAbove };
+  const rails = railings(scene, ground, { defines: {}, uniforms: {} }, rivers);
+  rails.follow(0, 0);
+  const stop = (x, z, y = 10) => rails.push({ x, y, z }, 0.35, 1.8);
+  assert.ok(scene.children[0].geometry.index.count > 100);
+  assert.ok(stop(-3.25, 14), "the river bank");
+  assert.ok(stop(0, 6.8), "the parapet");
+  assert.ok(!stop(0, 6.8, 4), "below the parapet");
+  assert.ok(!stop(0, 6.8, 12), "a jump over the rail");
+  for (let x = -8; x <= 8; x += 0.2) {
+    assert.ok(!stop(x, 4), "the bridge");
+    assert.ok(!stop(x, -20), "the raised road");
+  }
+  rails.follow(2300, 100);
+  assert.ok(!scene.children[0].visible);
+  assert.ok(!stop(-3.25, 14));
+  patch.dispose();
+  assert.equal(rivers.edges.size, 0);
+  rails.dispose();
+  assert.equal(scene.children.length, 0);
 });

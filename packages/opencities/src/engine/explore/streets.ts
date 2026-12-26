@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { SceneData } from "../build.ts";
 import { type Rivers, trimStreets } from "../channels.ts";
+import { railings } from "./railings.ts";
 import { markedCourts } from "./courts.ts";
 import { pairs } from "../facades.ts";
 import { near } from "../neighborhood.ts";
@@ -33,6 +34,7 @@ function localStreets(roads: Road[], green: number[][], reach: number) {
 
 /** Asphalt, sidewalks, lines and crossings. The widths come from the map, and the markings are typical. */
 export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], ground: Ground, skin: Skin, country = false, cycleways?: Road[], walks?: Walk[], courts?: SceneData["courts"], rivers?: Rivers) {
+  const rails = rivers ? railings(scene, ground, skin, rivers) : null;
   const fields = courts?.length ? markedCourts(scene, courts, ground, skin) : null;
   const reach = skin.uniforms.uPaving && walks?.length ? 380 : REACH;
   const bikes = cycleways?.length ? near(cycleways, 1, reach) : null;
@@ -55,6 +57,7 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
 
   const build = () => {
     fields?.follow(cx, cz);
+    rails?.follow(cx, cz);
     const { roads, arms, key, inPark } = fixed ?? nearby!(cx, cz);
     const sets = surfaces.map(() => ({ position: [] as number[], road: [] as number[], index: [] as number[] }));
     const trails = paths?.(cx, cz) ?? [];
@@ -111,10 +114,13 @@ export function streetsOf(scene: THREE.Scene, lines: Road[], green: number[][], 
     });
   };
   return {
-    push: fields?.push,
-    visible(show: boolean) { fields?.visible(show); for (const m of surfaces) m.visible = show; },
+    push: rails ? (...a: Parameters<typeof rails.push>) => {
+      const side = rails.push(...a);
+      return fields?.push(...a) || side;
+    } : fields?.push,
+    visible(show: boolean) { fields?.visible(show); rails?.visible(show); for (const m of surfaces) m.visible = show; },
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
-    dispose() { fields?.dispose(); for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
+    dispose() { fields?.dispose(); rails?.dispose(); for (const m of surfaces) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
 }
 

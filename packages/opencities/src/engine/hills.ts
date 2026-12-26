@@ -200,10 +200,10 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { all.start(); all.add(p[i].x, p[i].y, p[i].z); all.add(n.x, n.y, n.z); all.add(0, isTop ? -1 : 20); all.add(5, 0, 5, 20); all.add(color[0], color[1], color[2]); all.end(); } };
   const CELL = 30, squares = new Map<string, { index: number; a: THREE.Vector3; b: THREE.Vector3; half: number }[]>();
   /** Whether another raised road carries on past this edge. */
-  const joined = (index: number, x: number, y: number, z: number) => (squares.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((s) => {
+  const joined = (index: number, x: number, y: number, z: number, clearance = 1.3) => (squares.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((s) => {
     if (s.index === index) return false;
     const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (dx * dx + dz * dz || 1)));
-    return Math.hypot(s.a.x + dx * t - x, s.a.z + dz * t - z) < s.half && Math.abs(s.a.y + (s.b.y - s.a.y) * t - y) < 1.3;
+    return Math.hypot(s.a.x + dx * t - x, s.a.z + dz * t - z) < s.half && Math.abs(s.a.y + (s.b.y - s.a.y) * t - y) < clearance;
   });
   const lines = decks.map(([width, ...flat], index) => {
     const line: THREE.Vector3[] = [];
@@ -211,7 +211,7 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
     if (banks && width >= 2 && !walks.has(index)) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], half = width / 2 + 0.9; for (let x = Math.floor((Math.min(a.x, b.x) - half) / CELL); x <= Math.floor((Math.max(a.x, b.x) + half) / CELL); x++) for (let z = Math.floor((Math.min(a.z, b.z) - half) / CELL); z <= Math.floor((Math.max(a.z, b.z) + half) / CELL); z++) { const k = `${x},${z}`, l = squares.get(k), s = { index, a, b, half }; if (l) l.push(s); else squares.set(k, [s]); } }
     return line;
   });
-  return (which = lines.map((_, i) => i), held = posts.map((_, i) => i)) => {
+  const draw = (which = lines.map((_, i) => i), held = posts.map((_, i) => i)) => {
   all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   for (const index of which) {
     const line = lines[index];
@@ -265,6 +265,7 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   }
   return all.done();
   };
+  return Object.assign(draw, { roadAbove: (x: number, y: number, z: number) => joined(-1, x, y, z, 2.5) });
 }
 
 /** Cuts the ground open over the pits, and draws their floors and walls in the same colors and light. */
