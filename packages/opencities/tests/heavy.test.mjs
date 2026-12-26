@@ -63,6 +63,39 @@ test("a ceiling and the pavement below share a lighting grid without moving the 
   assert.deepEqual(cut(data, [0, 0]).spots[0].box, [0, 0, 6, 6]);
 });
 
+test("a low circular shell keeps the sphere's curvature and a smooth normal across each ring", () => {
+  const outline = Array.from({ length: 36 }, (_, i) => [Math.cos(i * Math.PI / 18) * 12 / 111320, Math.sin(i * Math.PI / 18) * 12 / 111320]);
+  const sections = [{ outline, top: 10, roof: "cap", roofHeight: 6, windows: "lit" }];
+  const { parts } = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const g = drawn(parts);
+  const { position, normal, aWall, aBuild } = g.attributes;
+  let peak = 0, rim = 0;
+  for (let i = 0; i < position.count; i++) {
+    assert.equal(aBuild.getZ(i), FACADE.lit);
+    assert.ok(Number.isFinite(aWall.getX(i)));
+    if (aWall.getY(i) >= 0) continue;
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    // A 6 m rise on a 12 m circle lies on a sphere of radius 15.
+    assert.ok(Math.abs(Math.hypot(x, y + 5, z) - 15) < 0.004);
+    assert.ok(Math.abs(normal.getY(i) - (y + 5) / 15) < 0.001);
+    if (y === 10) peak++;
+    // The flat map rounds each coordinate to 5 mm.
+    if (Math.abs(y - 4) < 0.01) rim++;
+  }
+  assert.equal(peak, 1);
+  assert.equal(rim, 36);
+  assert.ok(sum(parts) >= g.index.count / 3);
+  // Clip one bay 20% inside the circle. Its wall is now taller,
+  // but the other three quadrants and the crown stay where they were.
+  outline[4] = outline[4].map((v) => 0.8 * v);
+  const clipped = drawn(applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]).parts);
+  const { position: p, aWall: w } = clipped.attributes;
+  const walls = Array.from({ length: p.count }, (_, i) => w.getY(i) >= 0 ? p.getY(i) : 0);
+  assert.ok(Math.abs(Math.max(...walls) - (Math.sqrt(15 ** 2 - 9.6 ** 2) - 5)) < 0.01);
+  clipped.computeBoundingBox();
+  assert.equal(clipped.boundingBox.max.y, 10);
+});
+
 test("a simple version keeps the height and the outline, and is much lighter", () => {
   for (const [place, id] of HEAVIES) {
     const parts = partsOf(place, id), few = simpler(parts, 1500), a = boxOf(parts), b = boxOf(few);

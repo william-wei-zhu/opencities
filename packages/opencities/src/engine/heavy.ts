@@ -11,7 +11,7 @@ export const SIMPLE = 4000;
 export type Heavy = [group: number, id: string, triangles: number];
 
 /** About how many triangles a section takes: its walls, then its roof. A dome has seven rings. */
-export const trianglesOf = (part: Part) => { const n = (part.length - 10) / 2; return n * 2 + (part[2] === ROOF.dome ? n * 14 : part[2] === ROOF.pointed || part[2] === ROOF.slab ? n * 2 : n); };
+export const trianglesOf = (part: Part) => { const n = (part.length - 10) / 2; return n * 2 + (part[2] === ROOF.dome || part[2] === ROOF.cap ? n * 14 : part[2] === ROOF.pointed || part[2] === ROOF.slab ? n * 2 : n); };
 const count = (parts: Part[]) => parts.reduce((n, p) => n + trianglesOf(p), 0);
 
 /** An outline without the corners that stand out less than `by`, in half meters. */

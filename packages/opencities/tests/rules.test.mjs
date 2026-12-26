@@ -75,6 +75,13 @@ test("a slab can lean, as long as its top also fits the building", () => {
   assert.match(check({ shift: [-1, 0], lights: [4, 0] }).join(), /lights/);
 });
 
+test("spherical caps need a rise that fits their rim", () => {
+  const outline = Array.from({ length: 20 }, (_, i) => at(20 + 10 * Math.cos(i * Math.PI / 10), 20 + 10 * Math.sin(i * Math.PI / 10)));
+  const check = (roofHeight) => checkBuilding({ ...good, sections: [{ outline, top: 20, roof: "cap", roofHeight, windows: "lit" }] }, "w1.json", about);
+  assert.deepEqual(check(4), []);
+  for (const height of [undefined, 0, 6]) assert.match(check(height).join(), /cap needs/);
+});
+
 
 test("treetops are told apart from lawns, water and roofs", () => {
   // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.

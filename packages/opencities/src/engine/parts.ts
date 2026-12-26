@@ -21,7 +21,7 @@ export function setBack(ring: THREE.Vector2[], free: boolean[], by: number) {
   for (let again = 0; again < 3; again++) deck.forEach((q, i) => { const j = (i + 1) % n; if (deck[j].clone().sub(q).dot(sides[i].d) < -0.05) { deck[i] = ring[i].clone(); deck[j] = ring[j].clone(); } });
   return THREE.ShapeUtils.area(deck) < THREE.ShapeUtils.area(ring) * 0.3 ? null : deck;
 }
-const LOOKS = [null, FACADE.glass, FACADE.ribbon, FACADE.plain, FACADE.punched];
+const LOOKS = [null, FACADE.glass, FACADE.ribbon, FACADE.plain, FACADE.punched, FACADE.plain, FACADE.lit];
 
 /** Gives small, simple, low buildings a pitched tile roof. Typical of the place, not recorded for each building. */
 export function pitched(buildings: [id: string | 0, height: number, ...ring: number[]][], tiles: string[]) {
@@ -76,7 +76,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const ring = pairs(flat), top = top2 / 2 + lift, base = base2 ? base2 / 2 + lift : 0, rise = roof === ROOF.slab ? 0 : rise2 / 2, eaves = top - rise;
     // Nobody recorded glass, so anything short of a tower, or with a wall color, gets windows in a wall. Pyramid towers have tall piers.
     const guess = facadeOf(tops.get(group)!, rollOf(group, 5), glass), likely = rise > 60 ? FACADE.piers : guess !== FACADE.glass ? guess : tops.get(group)! < 80 ? FACADE.punched : wallColor ? FACADE.piers : guess;
-    const facade = look === DOWNLIGHTS ? FACADE.plain : LOOKS[look] ?? likely;
+    const facade = LOOKS[look] ?? likely;
     const kind = known(id);
     // A single window pane is glass up to its top edge, and has its own lights after dark instead of sharing them with its whole floor.
     const [x0, x1, y0, y1] = ring.reduce(([a, b, d, e], p) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(d, p.y), Math.max(e, p.y)], [1e9, -1e9, 1e9, -1e9]);
@@ -189,6 +189,30 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
         upTo = () => top;
         for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, top], [0, 1, 0], 0, -1, roofPaint, ring.length);
       }
+    } else if (roof === ROOF.cap && rise > 0) {
+      // A shallow spherical cap meets its rim at an angle. On an
+      // otherwise circular rim, a recessed doorway clips the sphere
+      // a little higher up instead of pulling the whole roof inward.
+      const center = new THREE.Vector2((x0 + x1) / 2, (y0 + y1) / 2);
+      const radius = Math.max(...ring.map((p) => center.distanceTo(p)));
+      const sphere = (radius * radius + rise * rise) / (2 * rise);
+      const arc = (p: THREE.Vector2) => Math.asin(Math.min(1, center.distanceTo(p) / sphere));
+      const y = (a: number) => top - sphere * (1 - Math.cos(a));
+      upTo = (p) => y(arc(p));
+      const bands = ring.map((p) => {
+        const direction = p.clone().sub(center).normalize(), limit = arc(p);
+        return Array.from({ length: 8 }, (_, k) => {
+          const a = limit * (7 - k) / 7, r = Math.sin(a);
+          const nx = direction.x * r, ny = direction.y * r;
+          const point: Spot = [center.x + sphere * nx, center.y + sphere * ny, y(a)];
+          return () => put(point, [nx, Math.cos(a), -ny], 0, -1, roofPaint, ring.length * 2 + 1);
+        });
+      });
+      for (let k = 0; k < 7; k++) bands.forEach((a, i) => {
+        const b = bands[(i + 1) % bands.length];
+        a[k](); b[k](); b[k + 1]();
+        if (k < 6) { a[k](); b[k + 1](); a[k + 1](); }
+      });
     } else if (roof === ROOF.dome) {
       const at = (p: THREE.Vector2, k: number): Spot => { const t = (k / 7) * (Math.PI / 2), q = c.clone().lerp(p, Math.cos(t)); return [q.x, q.y, eaves + rise * Math.sin(t)]; };
       for (let k = 0; k < 7; k++) ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; face(at(a, k), at(b, k), at(b, k + 1)); face(at(a, k), at(b, k + 1), at(a, k + 1)); });

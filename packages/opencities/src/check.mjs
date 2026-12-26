@@ -65,7 +65,13 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
-    if (s.roof && !["flat", "pointed", "dome", "gable", "slope", "slab"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable, slope or slab`);
+    if (s.roof && !["flat", "pointed", "dome", "cap", "gable", "slope", "slab"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, cap, gable, slope or slab`);
+    if (s.roof === "cap") {
+      const n = ring.length;
+      const cx = ring.reduce((s, p) => s + p[0], 0) / n, cy = ring.reduce((s, p) => s + p[1], 0) / n;
+      const radius = ring.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / (n * 2);
+      if (!(s.roofHeight > 0 && s.roofHeight <= radius + 0.01)) say(`${at}'s cap needs a positive "roofHeight" up to the radius of its circular outline`);
+    }
     if (s.roof === "slab" && (s.roofHeight !== undefined || s.slopeToward !== undefined || s.ridge !== undefined || (s.windows && s.windows !== "none"))) say(`${at}'s slab has a flat top and no windows`);
     if (s.lights !== undefined && (s.roof !== "slab" || s.shift !== undefined || !Array.isArray(s.lights) || s.lights.length !== 2 || !s.lights.every(Number.isFinite) || s.lights[0] < 1 || s.lights[0] > 50 || s.lights[1] < 0 || s.lights[1] > 360)) {
       say(`${at}'s "lights" must be [spacing in meters (1 to 50), bearing in degrees (0 to 360)] on a slab without a shift`);
@@ -74,7 +80,7 @@ export function checkBuilding(b, file, { center, outlines }) {
       if (s.roof !== "slab" || !Array.isArray(s.shift) || s.shift.length !== 2 || !s.shift.every(Number.isFinite)) say(`${at}'s "shift" must be [east, north] in meters on a slab`);
       else if (home && !ring.every(([x, y]) => home.some((h) => away([x + 2 * s.shift[0], y + 2 * s.shift[1]], h) <= 30))) say(`${at}'s top sits more than 15 m outside the real building`);
     }
-    if (s.windows && !["auto", "separate", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands or none`);
+    if (s.windows && !["auto", "separate", "glass", "bands", "none", "lit"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands, lit or none`);
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });

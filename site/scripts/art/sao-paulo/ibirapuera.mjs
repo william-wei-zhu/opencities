@@ -131,6 +131,50 @@ function marquise(plan) {
   return k.sections;
 }
 
+/** A single spherical cap with a clip where the glazed doorway
+ * cuts into its base. The park plan gives the number of round lights. */
+function oca(plan, height) {
+  const k = plan(center, angle), concrete = "#dedbd2", base = "#d7d3ca", sill = "#545652";
+  const radius = 38, rim = 4.3, sphere = (radius ** 2 + height ** 2) / (2 * height);
+  const r = Math.sqrt(sphere ** 2 - (sphere - height + rim) ** 2);
+  const radial = (turn, out, side = 0) => {
+    const a = (turn + 3.6) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [58.06 + out * s + side * c, 27.46 + out * c - side * s];
+  };
+  const arc = (out, begin, count) => Array.from({ length: count }, (_, i) => radial(begin + i * 5, out));
+  const rimLine = [...arc(radius, 12.5, 68), radial(-12, r), ...arc(r, -7.5, 4), radial(12, r)];
+  k.part(rimLine, 0, height, concrete, "none", concrete, { roof: "cap", roofHeight: height });
+
+  const slope = (turn, rise) => ({ roof: "slope", slopeToward: (turn + 325) % 360, roofHeight: Math.round(rise * 100) / 100 });
+  // Align each window to the tangent of the lowest band on the shell.
+  const a = 2 * Math.atan2(height, radius) * 6 / 7, outside = radius * Math.cos(Math.PI / 72);
+  const grade = (height - sphere * (1 - Math.cos(a))) / (outside - sphere * Math.sin(a) * Math.cos(Math.PI / 72));
+  for (let turn = 20; turn <= 340; turn += 10) {
+    // Thirty-three round lights. Two small planes follow the slope,
+    // the outer one standing for the reveal around the dark glass.
+    const porthole = (width, count, y, lip, color, finish) => {
+      const ring = Array.from({ length: count }, (_, i) => {
+        const a = i * Math.PI * 2 / count;
+        const out = outside - (y + width * Math.cos(a)) / grade;
+        return radial(turn, out, width * Math.sin(a));
+      });
+      k.part(ring, 0.38, y + width + lip, color, finish, color, slope(turn, width * 2));
+    };
+    porthole(1.05, 18, 2.04, 0.047, "#a29c92", "none");
+    porthole(0.87, 18, 2.12, 0.084, "#3a4442", "lit");
+  }
+
+  // Glazed entrance and four paired doors looking toward the auditorium.
+  const bay = (x, n, w, d, ...rest) => k.part([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => radial(0, n + j * d / 2, x + i * w / 2)), ...rest);
+  bay(0, 34.22, 14.9, 2.1, 0, rim, "#696c68", "glass");
+  bay(0, 36.7, 15.22, 7.05, 0, 0.15, "#c5c1b7");
+  bay(0, 34.64, 14.99, 2.38, 3.94, 4.32, concrete, "none", base, { roof: "slab" });
+  for (let i = -2; i <= 2; i++) bay(i * 2.94, 35.43, 0.16, 0.66, 0, 2.19, sill);
+  bay(0, 35.43, 11.92, 0.66, 2.15, 2.28, sill);
+  return k.sections;
+}
+
 export const ibirapuera = (plan) => ({
+  w27030322: (height) => oca(plan, height),
   r2738162: () => marquise(plan),
 });
