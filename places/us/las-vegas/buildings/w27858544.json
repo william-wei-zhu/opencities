@@ -1,0 +1,45 @@
+{
+ "id": "w27858544",
+ "name": "Luxor Las Vegas",
+ "by": "tbrecheisen",
+ "facts": {
+  "height": {
+   "value": 106.7,
+   "source": "https://www.skyscrapercenter.com/building/luxor-pyramid/13708",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/27858544",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "Deliberately one plain pyramid without details. The base follows the map, and the slope and top fit the 2022 laser scan, which reads 107.1 m. The dark glass is estimated from photos.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0946515,
+     -115.1768267
+    ],
+    [
+     36.0946515,
+     -115.1747833
+    ],
+    [
+     36.0962883,
+     -115.1747833
+    ],
+    [
+     36.0962883,
+     -115.1768267
+    ]
+   ],
+   "top": 106.7,
+   "roof": "pointed",
+   "roofHeight": 106.7,
+   "wall": "#2b2a2b",
+   "roofColor": "#2b2a2b",
+   "windows": "none"
+  }
+ ]
+}

@@ -14,7 +14,7 @@ export const nearVertex = /* glsl */ `
   }
 `;
 
-/** 0 stone blocks, 1 smooth stone, 2 brick, 3 slate and lead, 4 paint, 5 metal, 6 gold, 7 dull things, 8 glass, 9 lamps, 10 a picture that is lit after dark, 11 any other picture. */
+/** 0 stone blocks, 1 smooth stone, 2 brick, 3 slate and lead, 4 paint, 5 metal, 6 gold, 7 dull things, 8 glass, 9 lamps, 10 a picture that is lit after dark, 11 any other picture, 12 neon, which glows in its own color. */
 export const nearFragment = /* glsl */ `
   ${fog}
   ${sunlight}
@@ -45,7 +45,7 @@ export const nearFragment = /* glsl */ `
     float open = clamp(vColor2.a * 255.0 / 248.0, 0.0, 1.0), px = max(length(dFdx(vNear)), length(dFdy(vNear))), rough = 0.9, shine = 0.0, lamp = 0.0, cover = 1.0;
     bool wall = abs(n.y) < 0.6;
     vec2 along = normalize(vec2(-n.z, n.x) + 1e-5), at = vec2(dot(vNear.xz, along), vNear.y);
-    if (vKind >= 10) {
+    if (vKind == 10 || vKind == 11) {
       // A picture can repeat. From far away it stays inside its own spot on the sheet.
       vec4 spot = uSpots[vSpot]; vec2 dx = dFdx(vPicture), dy = dFdy(vPicture); float wide = max(1.0, 8.0 * max(length(dx), length(dy)));
       vec4 c = textureGrad(uSheet, spot.xy + fract(vPicture) * spot.zw, dx * spot.zw / wide, dy * spot.zw / wide);
@@ -89,7 +89,7 @@ export const nearFragment = /* glsl */ `
     else if (vKind == 5) { rough = 0.4; shine = 0.4; }
     else if (vKind == 6) { rough = 0.3; shine = 0.55; paint *= 0.9 + 0.2 * noise(vNear * 1.3); }
     else if (vKind == 8) { rough = 0.08; shine = 0.5; vec3 room = floor(vNear * vec3(0.62, 0.3, 0.62) + n * 0.01); lamp = step(0.55, hash(room)) * (0.4 + 0.6 * hash(room + 7.0)); }
-    else lamp = 1.0;
+    else { lamp = 1.0; if (vKind == 12) paint = mix(min(paint * 1.65, vec3(1.0)), paint, uNight); }
     paint = mix(paint, vec3(dot(paint, vec3(0.3, 0.59, 0.11))), 0.12);
     if (n.y > 0.35) paint = mix(paint, vec3(1.1), uSnow * 0.9 * open * smoothstep(0.35, 0.7, n.y));
 
@@ -125,6 +125,7 @@ export const nearFragment = /* glsl */ `
       vec3 warm = vec3(1.0, 0.76, 0.46);
       if (vKind == 10) lit = mix(lit, paint * vec3(1.0, 0.95, 0.82), uNight * lamp);
       else if (vKind == 9) lit = mix(lit, mix(paint, warm, 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), uNight);
+      else if (vKind == 12) lit = mix(lit, paint * (0.80 + 0.22 * abs(n.x * 0.8 + n.z * 0.6) + 0.16 * n.y + 0.22 * exp(-max(over, 0.0) / 5.0)), uNight);
       else if (vKind == 8) lit += warm * lamp * uNight * 0.7;
       else lit += paint * vec3(1.0, 0.72, 0.42) * uNight * (0.22 + 0.5 * exp(-max(over, 0.0) / 22.0)) * mix(0.35, 1.0, open) * (0.65 - 0.35 * n.y);
     }

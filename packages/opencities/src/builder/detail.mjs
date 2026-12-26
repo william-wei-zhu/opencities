@@ -4,10 +4,12 @@ import { MeshoptEncoder, MeshoptSimplifier as M } from "meshoptimizer";
 import sharp from "sharp";
 
 /** The kinds of surface, by number, as the viewer draws them. A lit picture glows after dark, as a clock face does. */
-export const SURFACES = ["stone blocks", "smooth stone", "brick", "slate or lead", "paint", "metal", "gold", "dull", "glass", "lamp", "lit picture", "picture"];
-const PICTURE = 10, LAMP = 9, GLASS = 8;
+export const SURFACES = ["stone blocks", "smooth stone", "brick", "slate or lead", "paint", "metal", "gold", "dull", "glass", "lamp", "lit picture", "picture", "neon"];
+const PICTURE = 10, NEON = 12, LAMP = 9, GLASS = 8;
 /** At most this many triangles in the detailed shape, the one for phones and the light one. */
 const MOST = 250_000, PHONE = 45_000, LIGHT = 5000;
+/** A surface's number keeps its picture above the lowest four bits. */
+const pictured = (k) => (k & 15) === PICTURE || (k & 15) === PICTURE + 1;
 const hex = (c) => c.toString(16).padStart(6, "0"), length = (v) => Math.hypot(...v);
 const crossOf = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; };
 /** How different two colors look, near enough. */
@@ -54,7 +56,7 @@ function weld(s, fine) {
   const step = Math.max(fine, Math.max(...high.map((v, j) => v - low[j])) / 65535), at = new Map(), corners = [], triangles = [];
   for (let t = 0; t < s.kind.length; t++) {
     const three = [0, 1, 2].map((k) => {
-      const v = t * 3 + k, q = [0, 1, 2].map((j) => Math.round((s.position[v * 3 + j] - low[j]) / step)), n = [0, 1, 2].map((j) => Math.round(s.normal[v * 3 + j] * 31)), uv = s.kind[t] >= PICTURE ? [Math.round((s.uv[v * 2] / REPEATS) * 65535), Math.round((s.uv[v * 2 + 1] / REPEATS) * 65535)] : [0, 0], kind = s.kind[t] + (s.kind[t] >= PICTURE ? s.picture[t] * 16 : 0), c = palette.of(s.color[v]);
+      const v = t * 3 + k, q = [0, 1, 2].map((j) => Math.round((s.position[v * 3 + j] - low[j]) / step)), n = [0, 1, 2].map((j) => Math.round(s.normal[v * 3 + j] * 31)), uv = pictured(s.kind[t]) ? [Math.round((s.uv[v * 2] / REPEATS) * 65535), Math.round((s.uv[v * 2 + 1] / REPEATS) * 65535)] : [0, 0], kind = s.kind[t] + (pictured(s.kind[t]) ? s.picture[t] * 16 : 0), c = palette.of(s.color[v]);
       const key = `${q},${n},${uv},${c},${kind}`;
       if (!at.has(key)) { at.set(key, corners.length); corners.push({ q, n, uv, c, kind }); }
       return at.get(key);
@@ -66,7 +68,7 @@ function weld(s, fine) {
 
 /** Removes corners that change nothing you could see from the street. */
 function tidy(m, error) {
-  const place = new Float32Array(m.corners.flatMap((c) => c.q.map((v) => v * m.step))), about = new Float32Array(m.corners.flatMap((c) => [...c.n.map((v) => v / 31), c.kind * 2, c.c])), lock = new Uint8Array(m.corners.map((c) => Number(c.kind >= PICTURE)));
+  const place = new Float32Array(m.corners.flatMap((c) => c.q.map((v) => v * m.step))), about = new Float32Array(m.corners.flatMap((c) => [...c.n.map((v) => v / 31), c.kind * 2, c.c])), lock = new Uint8Array(m.corners.map((c) => Number(pictured(c.kind))));
   const [list] = M.simplifyWithAttributes(new Uint32Array(m.triangles), place, 3, about, 5, [0.4, 0.4, 0.4, 2, 2], lock, 3, error, ["ErrorAbsolute"]);
   return { ...m, triangles: [...list] };
 }
@@ -86,7 +88,7 @@ export function split(m, long = 5) {
     };
     while (stack.length && out.length / 3 + stack.length <= most) {
       const t = stack.pop(), sides = [0, 1, 2].map((k) => far(t[k], t[(k + 1) % 3])), k = sides.indexOf(Math.max(...sides));
-      if (sides[k] <= limit || corners[t[0]].kind >= PICTURE) { out.push(...t); continue; }
+      if (sides[k] <= limit || pictured(corners[t[0]].kind)) { out.push(...t); continue; }
       const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]], n = middle(a, b);
       stack.push([a, n, c], [n, b, c]);
     }
@@ -145,7 +147,7 @@ function write(m, picture, spots) {
   planes(corners.map((c) => c.kind), 1);
   planes(corners.map((c) => c.c), 1);
   planes(order.map((i) => Math.round(open[i] * 31)), 1);
-  const drawn = corners.filter((c) => c.kind >= PICTURE);
+  const drawn = corners.filter((c) => pictured(c.kind));
   out.push(Buffer.from(new Uint16Array(drawn.flatMap((c) => c.uv)).buffer));
   const head = Buffer.from(JSON.stringify({ corners: n, faces: index.length / 3, low: m.low.map((v) => Math.round(v * 1000) / 1000), step: m.step, palette: m.palette.map(hex).join(""), drawn: drawn.length, picture: picture.length, ...(spots.length && { spots: spots.map((r) => r.map((v) => Math.round(v * 1e5) / 1e5)) }) })), size = Buffer.alloc(4);
   size.writeUInt32LE(head.length);
@@ -157,7 +159,7 @@ function fewer(s, most, error, { colors, crumbs = 0 }) {
   const groups = new Map(), kept = soup(), palette = paletteOf(s.color, colors);
   const copy = (t) => { for (let k = 0; k < 9; k++) { kept.position.push(s.position[t * 9 + k]); kept.normal.push(s.normal[t * 9 + k]); } for (let k = 0; k < 6; k++) kept.uv.push(s.uv[t * 6 + k]); for (let k = 0; k < 3; k++) kept.color.push(s.color[t * 3 + k]); kept.kind.push(s.kind[t]); kept.picture.push(s.picture[t]); };
   for (let t = 0; t < s.kind.length; t++) {
-    if (s.kind[t] >= PICTURE) { copy(t); continue; }
+    if (pictured(s.kind[t])) { copy(t); continue; }
     const c = palette.of(s.color[t * 3]), key = `${s.kind[t]},${c}`;
     if (!groups.has(key)) groups.set(key, { kind: s.kind[t], color: palette.list[c], at: new Map(), place: [], index: [] });
     const g = groups.get(key), three = [0, 1, 2].map((k) => { const p = [0, 1, 2].map((j) => Math.round(s.position[t * 9 + k * 3 + j] * 50) / 50), name = p.join(); if (!g.at.has(name)) { g.at.set(name, g.place.length / 3); g.place.push(...p); } return g.at.get(name); });
@@ -192,7 +194,7 @@ function fewer(s, most, error, { colors, crumbs = 0 }) {
 }
 
 /** Shows pictured triangles in their usual color instead. */
-const unpictured = (s, which) => ({ ...s, color: s.color.map((c, i) => { const t = Math.floor(i / 3); return s.kind[t] >= PICTURE && which(t) ? s.flat[t] : c; }), kind: s.kind.map((k, t) => (k >= PICTURE && which(t) ? s.under[t] : k)) });
+const unpictured = (s, which) => ({ ...s, color: s.color.map((c, i) => { const t = Math.floor(i / 3); return pictured(s.kind[t]) && which(t) ? s.flat[t] : c; }), kind: s.kind.map((k, t) => (pictured(k) && which(t) ? s.under[t] : k)) });
 
 /** Both close-up files. `sheet` and `spots` come from sheetOf. */
 export async function packNear(s, { sheet, spots }) {
@@ -208,7 +210,7 @@ export async function packNear(s, { sheet, spots }) {
   for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(320 * 1024, 2048), spots); if (full.length <= 1160 * 1024 || error > 0.3) break; } }
   // Clock faces and signs stay on phones. A texture over a whole building would keep every triangle, so there it becomes a color.
   const often = new Map();
-  s.kind.forEach((k, t) => k >= PICTURE && often.set(s.picture[t], (often.get(s.picture[t]) ?? 0) + 1));
+  s.kind.forEach((k, t) => pictured(k) && often.set(s.picture[t], (often.get(s.picture[t]) ?? 0) + 1));
   const plain = unpictured(s, (t) => often.get(s.picture[t]) > 2500), picture = await drawn(90 * 1024, 1024);
   // A very ornate one gives up more detail until a phone can take it.
   let small;
@@ -224,7 +226,7 @@ export async function lightShape(s) {
 async function lighter(s, error) {
   await M.ready;
   M.useExperimentalFeatures = true;
-  const far = unpictured(s, () => true), plain = { ...far, kind: far.kind.map((k) => (k === GLASS || k === LAMP ? k : 0)) };
+  const far = unpictured(s, () => true), plain = { ...far, kind: far.kind.map((k) => (k === GLASS || k === LAMP ? k : k === NEON ? LAMP : 0)) };
   let glass = 0, all = 0;
   for (let t = 0; t < s.kind.length; t++) { const [a, b, c] = [0, 3, 6].map((k) => s.position.slice(t * 9 + k, t * 9 + k + 3)), size = length(crossOf(a, b, c)); all += size; if (s.kind[t] === GLASS) glass += size; }
   const m = fewer(plain, LIGHT, error, { colors: 18, crumbs: 0.1 }), at = new Map(), corners = [], groups = new Map();
