@@ -21,6 +21,35 @@ export const SAO_PAULO_PHOTO = {
 const unit = (x) => Math.max(0, Math.min(1, x));
 const fade = (x) => { const t = unit(x); return t * t * (3 - 2 * t); };
 
+// Local meters along the front of Museu Paulista and down its garden axis.
+const museum = [-23.5855774, -46.609716], kx = METERS * Math.cos(museum[0] * Math.PI / 180);
+const turn = 5.1 * Math.PI / 180, ca = Math.cos(turn), sa = Math.sin(turn);
+const local = (lat, lon) => {
+  const x = (lon - museum[1]) * kx, y = (lat - museum[0]) * METERS;
+  return [x * ca + y * sa, y * ca - x * sa];
+};
+
+/** The raw grid climbs through the two wings. Average the levels at the
+ * ends, then use the relative drops estimated from the museum section.
+ * The retaining wall stands above its foot here. The raised square and
+ * both stairs are drawn separately. Keep the lower basin level.
+ * https://hf.arq.br/projeto/museu-paulista/
+ * https://www.openstreetmap.org/way/166784137
+ * https://www.openstreetmap.org/way/196505899 */
+export function ipiranga(ground) {
+  const end = (x) => ground(museum[0] + x * sa / METERS, museum[1] + x * ca / kx);
+  const left = end(-61), right = end(61);
+  if (left == null || right == null) return ground;
+  const level = Math.round((left + right) * 5) / 10;
+  return (lat, lon) => {
+    const z = ground(lat, lon), [x, n] = local(lat, lon), side = Math.abs(x);
+    if (z == null || side >= 134 || n <= -87 || n >= 244) return z;
+    const mix = fade((134 - side) / 56) * fade((n + 87) / 56) * fade((244 - n) / 64);
+    const drop = 7.2 * unit((n - 9) / 24) + 2.4 * unit((n - 78) / 43) + 0.045 * Math.max(0, n - 148);
+    return z + mix * (level - drop - z);
+  };
+}
+
 /** The market stands on the floodplain. In the coarse grid the slope runs
  * through it, from the roofs on Rua da Cantareira down into the canal.
  * Level the hall at the estimate under its center. Stop at the riverbank.

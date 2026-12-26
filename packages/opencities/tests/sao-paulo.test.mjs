@@ -7,7 +7,7 @@ import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+import { ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
 test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
   const center = [-23.56, -46.65], { from } = project(center);
@@ -137,6 +137,22 @@ test("only a plateau city lowers a rooftop bump at 800 m above sea level", () =>
   assert.equal(peak(), 830);
   const lower = peak({ near: 75, ceiling: 900 });
   assert.ok(lower >= 800 && lower < 810);
+});
+
+test("the two museum wings stand level above the pools of the Jardim Francês", () => {
+  const lat = -23.5855774, lon = -46.609716, { from } = project([lat, lon]);
+  const t = 5.1 * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  const before = (y, x) => 774 + (x - lon) * 6100 - (y - lat) * 2200;
+  const after = ipiranga(before), at = (x, n, height = after) => {
+    const q = from([2 * (x * c - n * s), 2 * (x * s + n * c)]);
+    return height(q.lat, q.lon);
+  };
+  assert.equal(at(61, 0), at(-61, 0));
+  assert.equal(at(-10, 54), at(10, 60));
+  assert.equal(at(-22, 126), at(22, 140));
+  assert.ok(at(0, 0) > at(0, 54) && at(0, 54) > at(0, 126));
+  for (const [x, n] of [[-145, 60], [145, 50], [0, 246], [0, -90]]) assert.equal(at(x, n), at(x, n, before));
+  assert.equal(ipiranga(() => null)(lat, lon), null);
 });
 
 test("the two market entrances meet the same hall floor and the Tamanduateí keeps its level", () => {
