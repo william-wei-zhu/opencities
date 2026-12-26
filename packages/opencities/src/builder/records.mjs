@@ -100,11 +100,6 @@ export const CITIES = [
     box: [-41.35, -71.85, -40.95, -71.1], outlines: overturePieces, houses: unmapped, mountains: true,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
-  // Udon Thani stands on a low, rolling plateau. The map lacks most of its houses.
-  {
-    box: [17.3, 102.67, 17.52, 102.9], ground: townGround, groundSource: GEDTM, outlines: overturePieces, houses: unmapped,
-    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
-  },
   // Hua Hin, a long beach town below a few steep hills. The map lacks about half of its houses.
   {
     box: [12.4, 99.8, 12.7, 100.1], outlines: overturePieces, houses: unmapped, hilly: true,
