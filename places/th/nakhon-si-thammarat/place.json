@@ -138,43 +138,11 @@
     "rise": 0.22
   },
   "landmarks": [
-    {
-      "id": "w774945305",
-      "name": "Wat Phra Mahathat",
-      "wikidata": "Q2552354",
-      "names": {
-        "zh": "瑪哈泰寺",
-        "es": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat",
-        "fr": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat",
-        "ja": "ワット・プラマハータート",
-        "de": "Wat Phra Mahathat",
-        "it": "Wat Phra Mahathat Woramahawihan",
-        "ru": "Ват Пхра Махатхат",
-        "he": "ואט פרה מהטהט וורמהוויהן",
-        "ar": "وات فرا ماهاتات ووراماهاويهان، محافظة ناخون سي تامارات",
-        "vi": "Wat Phra Mahathat"
-      }
-    },
-    {
-      "id": "w781194536",
-      "name": "Old City Wall"
-    },
-    {
-      "id": "w766420736",
-      "name": "City Pillar Shrine"
-    },
-    {
-      "id": "w765949349",
-      "name": "National Museum",
-      "wikidata": "Q1968675",
-      "names": {
-        "de": "Nationalmuseum Nakhon Si Thammarat"
-      }
-    },
-    {
-      "id": "w1575712748",
-      "name": "Chedi Yak"
-    }
+    {"id":"w774945305","name":"Wat Phra Mahathat","wikidata":"Q2552354","names":{"zh":"瑪哈泰寺","es":"Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat","fr":"Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat","ja":"ワット・プラマハータート","de":"Wat Phra Mahathat","it":"Wat Phra Mahathat Woramahawihan","ru":"Ват Пхра Махатхат","he":"ואט פרה מהטהט וורמהוויהן","ar":"وات فرا ماهاتات ووراماهاويهان، محافظة ناخون سي تامارات","vi":"Wat Phra Mahathat"}},
+    {"id":"w781194536","name":"Old City Wall"},
+    {"id":"w766420736","name":"City Pillar Shrine"},
+    {"id":"w765949349","name":"National Museum","wikidata":"Q1968675","names":{"de":"Nationalmuseum Nakhon Si Thammarat"}},
+    {"id":"w1575712748","name":"Chedi Yak"}
   ],
   "walk": {
     "at": [
