@@ -19,6 +19,10 @@
     "ru": {
       "name": "Пхетбури",
       "region": "Пхетчабури"
+    },
+    "th": {
+      "name": "เพชรบุรี",
+      "region": "จังหวัดเพชรบุรี"
     }
   },
   "kind": "city",
@@ -71,11 +75,11 @@
     "facing": 265
   },
   "landmarks": [
-    {"id":"w396643502","name":"Phra Nakhon Khiri","wikidata":"Q1517753","names":{"ja":"プラナコーンキリ国立歴史公園","de":"Geschichtspark Phra Nakhon Khiri","vi":"Công viên lịch sử Phra Nakhon Khiri"}},
-    {"id":"w679603523","name":"Wat Mahathat Worawihan","wikidata":"Q13020797","names":{"zh":"瑪哈泰寺","de":"Wat Mahathat Worawihan"}},
-    {"id":"r2004804","name":"Phra Ram Ratchaniwet","wikidata":"Q13017714","names":{"ru":"Пхра Рам Ратчанивет"}},
-    {"id":"n2508265174","name":"Wat Kamphaeng Laeng","wikidata":"Q13020634","names":{"fr":"Wat Kamphaeng Laeng"}},
-    {"id":"w1426009544","name":"Wat Yai Suwannaram","wikidata":"Q16004400","names":{"de":"Wat Yai Suwannaram"}}
+    {"id":"w396643502","name":"Phra Nakhon Khiri","wikidata":"Q1517753","names":{"ja":"プラナコーンキリ","de":"Phra Nakhon Khiri","vi":"Phra Nakhon Khiri","th":"พระนครคีรี"}},
+    {"id":"w679603523","name":"Wat Mahathat Worawihan","wikidata":"Q13020797","names":{"zh":"瑪哈泰寺","de":"Wat Mahathat Worawihan","th":"วัดมหาธาตุวรวิหาร"}},
+    {"id":"r2004804","name":"Phra Ram Ratchaniwet","wikidata":"Q13017714","names":{"ru":"Пхра Рам Ратчанивет","th":"พระรามราชนิเวศน์"}},
+    {"id":"n2508265174","name":"Wat Kamphaeng Laeng","wikidata":"Q13020634","names":{"fr":"Wat Kamphaeng Laeng","th":"วัดกำแพงแลง"}},
+    {"id":"w1426009544","name":"Wat Yai Suwannaram","wikidata":"Q16004400","names":{"de":"Wat Yai Suwannaram","th":"วัดใหญ่สุวรรณาราม"}}
   ],
   "sources": [
     {

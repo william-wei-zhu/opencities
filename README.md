@@ -32,7 +32,7 @@ Or click any building on [opencities.dev](https://opencities.dev) to get a promp
 
 You can add:
 
-- **A city, town or national park** in any country, built from open map data with one command
+- **A city, town or national park** anywhere in the world, built from open map data with one command
 - **An area**, such as a campus, park or downtown
 - **A building**, with its real shape and height. Its history and facts come live from Exa, so you don't have to write them
 - **A business**, with its website, address and hours
@@ -52,7 +52,7 @@ There is no key and no sign-up.
 
 - **Every place and its id:** `https://opencities.dev/places/index.json`
 - **Controls:** pass `onReady: (city) => {}` to get `zoom`, `turn`, `tilt`, `reset`, `goTo([lat, lon])`, `select(buildingId)`, `weather("snow")` and `time("night")`. Pass `onPick: (picked) => {}` to know what someone clicked. `mountCity` returns a function that removes the city.
-- **Plain data:** `place.json`, `scene.json`, `facts.json` and `edits.json` in `https://opencities.dev/places/us/chicago/`. [AGENTS.md](AGENTS.md) explains the formats.
+- **Plain data:** `place.json`, `scene.json`, `facts.json` and `edits.json` in `https://opencities.dev/places/us/chicago/`. [AGENTS.md](AGENTS.md) explains the formats. Large files may answer with a redirect, so let your code follow it.
 - **Credit:** keep the credit line in the corner of the map, and share improvements to the city data under the same license.
 
 To let your agent search the map, paste this:
