@@ -1,0 +1,115 @@
+{
+  "id": "th/phetchabun",
+  "name": "Phetchabun",
+  "region": "Phetchabun Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Phetchabun",
+      "region": "Phetchabun"
+    },
+    "ja": {
+      "name": "ペッチャブーン",
+      "region": "ペッチャブーン県"
+    },
+    "th": {
+      "name": "เพชรบูรณ์",
+      "region": "จังหวัดเพชรบูรณ์"
+    }
+  },
+  "kind": "city",
+  "center": [
+    16.432,
+    101.156
+  ],
+  "reach": 4000,
+  "population": 23823,
+  "populationSource": "https://www.openstreetmap.org/node/407997799",
+  "qualifies": "Phetchabun has about 23,823 people.",
+  "osm": "node/407997799",
+  "wikidata": "Q240520",
+  "style": "ayutthaya",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 85,
+    "drawn": 85,
+    "recorded": 0,
+    "floors": 10,
+    "guessed": 75,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 8145,
+    "mappedTrees": 15,
+    "joined": 26169,
+    "blocks": 16537
+  },
+  "relief": 28,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      16.446394,
+      101.1531
+    ],
+    "facing": 95,
+    "distance": 150,
+    "rise": 0.24,
+    "lookUp": 8
+  },
+  "walk": {
+    "at": [
+      16.44645,
+      101.15258
+    ],
+    "facing": 95,
+    "rise": -0.12
+  },
+  "landmarks": [
+    {"id":"w1340993941","name":"Phra Phuttha Maha Thammaracha"},
+    {"id":"n2322827369","name":"Phetchabun City Pillar Shrine","wikidata":"Q102185169","names":{}},
+    {"id":"w1456688283","name":"Wat Mahathat","wikidata":"Q60658802","names":{"zh":"瑪哈泰寺","th":"วัดมหาธาตุ"}},
+    {"id":"w570565038","name":"Wat Tung Sadiang"},
+    {"id":"w1464335062","name":"Phetchabun Rajabhat University","wikidata":"Q2128658","names":{"zh":"碧差汶皇家大学","de":"Rajabhat-Universität Phetchabun","hi":"फेतचाबुन राजभट विश्वविद्यालय","th":"มหาวิทยาลัยราชภัฏเพชรบูรณ์"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
