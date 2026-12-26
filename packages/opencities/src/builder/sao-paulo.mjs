@@ -67,6 +67,36 @@ export function ipiranga(ground) {
   };
 }
 
+/** One continuous floor links the pavilions. The coarse grid sees roofs
+ * in the Bienal and Museu Afro Brasil and puts hills across the walkway.
+ * Estimate the shared level from open ground on either side of the roof.
+ * Use the axes of the complex, leaving the banks of the lakes to the west.
+ * https://www.openstreetmap.org/relation/2738162
+ * https://ibirapuera.org/arquivos/pd/proposta_plano_diretor_compactada.pdf#page=65 */
+export function ibirapuera(ground) {
+  const lat0 = -23.5874, lon0 = -46.6557, k = METERS * Math.cos(lat0 * Math.PI / 180);
+  const a = 38.6 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const paths = [[-88, 60], [7, 129], [-145, 167], [-90, 255], [-143, 374], [-55, 437], [6, -42]];
+  const samples = paths.map(([u, v]) => ground(lat0 + (s * u + c * v) / METERS, lon0 + (c * u - s * v) / k)).filter(Number.isFinite);
+  if (samples.length < 4) return ground;
+  const level = samples.sort((a, b) => a - b)[samples.length >> 1];
+  return (lat, lon) => {
+    const z = ground(lat, lon), x = (lon - lon0) * k, n = (lat - lat0) * METERS;
+    if (z == null || x < -690 || x > 350 || n < -340 || n > 635) return z;
+    const u = x * c + n * s, v = n * c - x * s;
+    // The inner margins include the terrain corners under the paving.
+    const pad = (west, east, south, north) => Math.max(west - u, u - east, south - v, v - north);
+    const away = Math.min(
+      pad(-118, 154, -223, -104), // Bienal
+      pad(-92, 124, -147, 268), // MAM, Oca, Auditório
+      pad(-164, -29, 129, 386), // junction and garden
+      pad(-238, -41, 322, 493), // Culturas Brasileiras
+      pad(-125, 52, 471, 555), // Museu Afro Brasil
+    );
+    return z + (level - z) * fade((72 - away) / 55);
+  };
+}
+
 /** The market stands on the floodplain. In the coarse grid the slope runs
  * through it, from the roofs on Rua da Cantareira down into the canal.
  * Level the hall at the estimate under its center. Stop at the riverbank.

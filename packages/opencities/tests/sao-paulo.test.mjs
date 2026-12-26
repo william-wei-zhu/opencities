@@ -7,7 +7,7 @@ import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
 import { gardensOf, hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
-import { ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+import { ibirapuera, ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
 
 test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
   const center = [-23.56, -46.65], { from } = project(center);
@@ -44,6 +44,29 @@ test("only Ipiranga's own drawings replace the trees and keep an extra house off
   assert.deepEqual(make(terrace), [2, 12, 0]);
   assert.deepEqual(make(garden), [2, 12, 1]);
   assert.deepEqual(make(terrace, garden), [1, 6, 0]);
+});
+
+test("a roof stays on the map when a contributor drew open spans underneath it", () => {
+  const center = [-23.586, -46.658], { from } = project(center);
+  const outline = [[-53, -31], [53, -31], [53, 31], [-53, 31], [-53, -31]].map(from);
+  const roof = { type: "relation", id: 2738162, tags: { building: "roof", name: "Marquise", height: "5.284" },
+    members: [{ type: "way", role: "outer", geometry: outline }] };
+  const map = { buildings: [roof], parts: [], ground: [] };
+  const draw = (...edits) => buildScene({ center, reach: 1000, kind: "city", map, edits });
+  const id = "r2738162", edit = { id, sections: [{ base: 0, top: 0.15 }, { base: 4, top: 5 }] };
+  assert.equal(draw().counts.drawn, 0);
+  assert.equal(draw({ id, sections: [{ top: 5 }] }).counts.drawn, 0);
+  assert.equal(draw({ ...edit, id: "w2738162" }).counts.drawn, 0);
+  const { scene, facts } = draw(edit);
+  assert.equal(facts[id].name, "Marquise");
+  assert.equal(scene.buildings.length, 0);
+  assert.equal(scene.parts[0][1], 8);
+  assert.equal(scene.parts[0][9], id);
+  assert.equal(roof.tags.min_height, undefined);
+  roof.tags.min_height = "3";
+  assert.equal(draw(edit).scene.parts[0][1], 6);
+  roof.tags.location = "underground";
+  assert.equal(draw(edit).counts.drawn, 0);
 });
 
 test("cycle tracks are clipped and kept separate from traffic, raised decks and park paths", () => {
@@ -211,6 +234,17 @@ test("the two museum wings stand level above the pools of the Jardim Francês", 
   assert.ok(at(0, 0) > at(0, 54) && at(0, 54) > at(0, 126));
   for (const [x, n] of [[-145, 60], [145, 50], [0, 246], [0, -90]]) assert.equal(at(x, n), at(x, n, before));
   assert.equal(ipiranga(() => null)(lat, lon), null);
+});
+
+test("the Ibirapuera canopy and pavilions share a floor without changing the lake", () => {
+  const raw = (a, b) => 752 + 5 * Math.sin(a * 4500) + 4 * Math.sin(b * 4600);
+  const park = ibirapuera(raw), middle = park(-23.5865, -46.6573);
+  for (const at of [[-23.58857, -46.6545], [-23.58569, -46.65982], [-23.58389, -46.65919], [-23.58688, -46.65542]])
+    assert.equal(park(...at), middle);
+  for (const at of [[-23.5895, -46.6606], [-23.587, -46.661], [-23.564, -46.651]])
+    assert.equal(park(...at), raw(...at));
+  const empty = () => null;
+  assert.equal(ibirapuera(empty), empty);
 });
 
 test("the two market entrances meet the same hall floor and the Tamanduateí keeps its level", () => {

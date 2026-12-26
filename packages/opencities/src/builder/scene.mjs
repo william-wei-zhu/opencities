@@ -182,7 +182,7 @@ export function includeCompleted(map, ids) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], crowns = null, garden, canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], edits = [], planted = [], crowns = null, garden, canopy = null, leafy = false, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   // On a wide map people look from a few spots, given as [lat, lon], and not from the middle.
@@ -201,10 +201,18 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const supports = bridges.flatMap((b) => b.towers.map((q) => p.to({ lat: q.at[0], lon: q.at[1] })));
   // A contributed bridge brings its own towers. The map may draw them as supports, or as buildings named after the bridge.
   const isSupport = (e) => (e.tags?.["bridge:support"] || bridges.some((b) => e.tags?.name?.startsWith(b.name))) && supports.some((q) => Math.hypot(...middle(outers(e)[0] ?? [[1e9, 1e9]]).map((v, i) => v - q[i])) < 120);
+  // A free-standing roof would ordinarily turn into a solid building.
+  // Keep it only when somebody drew the raised spans, as in Ibirapuera.
+  const canopies = new Map(edits.map((b) => [b.id, b.sections?.find((s) => s.base >= 2.5)]));
   for (const e of map.buildings) {
-    const t = e.tags ?? {};
+    let t = e.tags ?? {};
     if (isSupport(e)) continue;
-    if (/^(roof|no|ruins|construction)$/.test(t.building) || t.construction === "yes" || t.location === "underground") continue;
+    if (/^(no|ruins|construction)$/.test(t.building) || t.construction === "yes" || t.location === "underground") continue;
+    if (t.building === "roof") {
+      const span = canopies.get(idOf(e));
+      if (!span) continue;
+      t = { ...t, min_height: t.min_height ?? String(span.base) };
+    }
     const ring = tidy(simplify(outers(e).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0] ?? [], 0.7));
     if (!ring || area(ring) < 12) continue;
     const away = Math.hypot(...middle(ring));

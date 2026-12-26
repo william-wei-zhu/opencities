@@ -2,6 +2,7 @@
 // The building files keep each measurement, the open sources and what was estimated.
 // These are basic volumes with the map's own windows. Reserve detailed models for older buildings.
 import { readFileSync, writeFileSync } from "node:fs";
+import { ibirapuera } from "./ibirapuera.mjs";
 import { aboveStreet } from "./street.mjs";
 
 const { cos, sin, PI } = Math;
@@ -416,7 +417,7 @@ function bardi() {
   return aboveStreet(k.sections, 815);
 }
 
-const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp, r18874084: bardi };
+const builders = { w191607149: altino, w191607150: martinelli, w8100248: copan, w421215442: italia, w1370081491: masp, r18874084: bardi, ...ibirapuera(plan) };
 const ids = process.argv.slice(2);
 for (const id of ids.length ? ids : Object.keys(builders)) {
   const file = `places/br/sao-paulo/buildings/${id}.json`;
