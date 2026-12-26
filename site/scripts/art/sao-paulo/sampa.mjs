@@ -64,3 +64,35 @@ export function streetLight(k, x, n, ground, height = 7.65, reach = 2.3) {
     k.s.box("lamp #ffe1ad", x, z, 0.29, 0.43, y - 0.18, y - 0.11);
   }
 }
+
+// The seeded stones of sampa.world's paulista-avenue/materials.ts.
+// A cell owns a chip of limestone or basalt. The two shortest distances
+// blend into the slender joint between neighboring chips.
+function hash(x, y) {
+  let bits = Math.imul(x, 1597334677) ^ Math.imul(y, 3812015801);
+  bits = Math.imul(bits ^ bits >>> 16, 0x7feb352d);
+  bits = Math.imul(bits ^ bits >>> 15, 0x846ca68b);
+  return ((bits ^ bits >>> 16) >>> 0) / 4294967296;
+}
+
+export async function mosaic(k, color, seed = 106, cells = 32) {
+  const size = cells * 7, data = Buffer.alloc(size * size * 3), mod = v => (v + cells) % cells;
+  const stones = Array.from({ length: cells * cells }, (_, i) =>
+    [0.2 + hash(i, seed) * 0.6, 0.2 + hash(i, seed + 1) * 0.6, hash(i, seed + 2)]);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const sx = x * cells / size, sy = y * cells / size, ix = Math.floor(sx), iy = Math.floor(sy);
+    let nearest = Infinity, second = Infinity, stone = 0;
+    for (let j = iy - 1; j <= iy + 1; j++) for (let i = ix - 1; i <= ix + 1; i++) {
+      const [u, v, shade] = stones[mod(j) * cells + mod(i)];
+      const d = (i + u - sx) ** 2 + (j + v - sy) ** 2;
+      if (d < nearest) { second = nearest; nearest = d; stone = shade; }
+      else if (d < second) second = d;
+    }
+    const t = Math.min(1, Math.max(0, (Math.sqrt(second) - Math.sqrt(nearest) - 0.028) / 0.13));
+    const face = t * t * (3 - 2 * t), grit = hash(x + seed, y * 11 + seed);
+    const tone = 0.74 + grit * 0.1 + face * (0.015 + stone * 0.33);
+    for (let j = 0; j < 3; j++) data[(y * size + x) * 3 + j] = Math.min(255, color[j] * tone);
+  }
+  const png = await sharp(data, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
+  return k.addPicture(png, "stone", false);
+}

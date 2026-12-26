@@ -111,8 +111,9 @@ export function masonry() {
       const a = (degrees * PI) / 180, c = cos(a), e = sin(a);
       for (const { position: p } of pictures) for (let i = 0; i < p.length; i += 3) [p[i], p[i + 2]] = [p[i] * c + p[i + 2] * e, p[i + 2] * c - p[i] * e];
     },
-    /** Adds a PNG that is lit after dark. `surface` is what it is made of from far away, where no picture shows. */
-    addPicture(png, surface = "stone") { return pictures.push({ png, surface, position: [], uv: [] }) - 1; },
+    /** Adds a PNG. Clocks glow at night by default. Pass false for paving.
+     * `surface` is what it is made of from far away, where no picture shows. */
+    addPicture(png, surface = "stone", lit = true) { return pictures.push({ png, surface, lit, position: [], uv: [] }) - 1; },
     /** Everything as one .glb file. */
     save() { return withPictures(glb(s), pictures); },
   };
@@ -125,11 +126,11 @@ function withPictures(file, pictures) {
   let at = chunks[0].length;
   const add = (b) => { const pad = Buffer.alloc((4 - (b.length % 4)) % 4), view = g.bufferViews.push({ buffer: 0, byteOffset: at, byteLength: b.length }) - 1; chunks.push(b, pad); at += b.length + pad.length; return view; };
   Object.assign(g, { images: [], textures: [] });
-  for (const { png, surface, position, uv } of pictures) {
+  for (const { png, surface, lit, position, uv } of pictures) {
     if (!position.length) continue;
     const source = g.images.push({ mimeType: "image/png", bufferView: add(png) }) - 1, index = g.textures.push({ source }) - 1;
     const list = (v, type, n) => g.accessors.push({ bufferView: add(Buffer.from(new Float32Array(v).buffer)), componentType: 5126, count: v.length / n, type }) - 1;
-    const material = g.materials.push({ name: surface, emissiveFactor: [1, 1, 1], pbrMetallicRoughness: { baseColorTexture: { index }, metallicFactor: 0 } }) - 1;
+    const material = g.materials.push({ name: surface, ...(lit && { emissiveFactor: [1, 1, 1] }), pbrMetallicRoughness: { baseColorTexture: { index }, metallicFactor: 0 } }) - 1;
     g.meshes[0].primitives.push({ attributes: { POSITION: list(position, "VEC3", 3), TEXCOORD_0: list(uv, "VEC2", 2) }, material });
   }
   g.buffers[0].byteLength = at;
