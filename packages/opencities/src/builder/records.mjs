@@ -14,6 +14,7 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
+import { SWEDEN, swedenGround } from "./sweden.mjs";
 import { FLOOR, taichungPieces } from "./taichung.mjs";
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
@@ -140,6 +141,8 @@ export const CITIES = [
     box: [48.62, 11.5, 48.75, 11.73], outlines: bavariaHouses, sections: addRoofs,
     source: { name: "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2", used: "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors" },
   },
+  // Stockholm. Its islands are real hills of 20 to 40 m, and the world's heights hold the tops of its buildings. Another Swedish town only needs a wider box.
+  { box: [59.2, 17.8, 59.45, 18.3], ground: swedenGround, groundSource: SWEDEN, hilly: true },
   // Prague. Every roof's gutter, ridge and color are measured, so roofs are drawn as they stand.
   {
     box: PRAGUE, ground: pragueGround, whole: true, roofs: pragueRoofs,

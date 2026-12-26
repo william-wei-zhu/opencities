@@ -1,0 +1,171 @@
+{
+  "id": "se/stockholm",
+  "name": "Stockholm",
+  "region": null,
+  "country": "Sweden",
+  "names": {
+    "zh": {
+      "name": "斯德哥尔摩",
+      "region": null
+    },
+    "es": {
+      "name": "Estocolmo",
+      "region": null
+    },
+    "fr": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "ja": {
+      "name": "ストックホルム",
+      "region": null
+    },
+    "de": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "pt": {
+      "name": "Estocolmo",
+      "region": null
+    },
+    "it": {
+      "name": "Stoccolma",
+      "region": null
+    },
+    "ko": {
+      "name": "스톡홀름",
+      "region": null
+    },
+    "hi": {
+      "name": "स्टॉकहोम",
+      "region": null
+    },
+    "pl": {
+      "name": "Sztokholm",
+      "region": null
+    },
+    "ru": {
+      "name": "Стокгольм",
+      "region": null
+    },
+    "he": {
+      "name": "סטוקהולם",
+      "region": null
+    },
+    "fi": {
+      "name": "Tukholma",
+      "region": null
+    },
+    "ar": {
+      "name": "ستوكهولم",
+      "region": null
+    },
+    "id": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "tr": {
+      "name": "Stokholm",
+      "region": null
+    },
+    "vi": {
+      "name": "Stockholm",
+      "region": null
+    },
+    "ne": {
+      "name": "स्टकहोम",
+      "region": null
+    },
+    "th": {
+      "name": "สตอกโฮล์ม",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    59.3262,
+    18.0716
+  ],
+  "reach": 6000,
+  "population": 984748,
+  "populationSource": "https://www.openstreetmap.org/node/25929985",
+  "qualifies": "Stockholm has about 984,748 people.",
+  "osm": "node/25929985",
+  "wikidata": "Q1754",
+  "style": "stockholm",
+  "maintainers": [
+    "jgerell"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 43957,
+    "drawn": 26000,
+    "recorded": 1623,
+    "floors": 13147,
+    "guessed": 11230,
+    "sections": 10352,
+    "bridges": 1273,
+    "trees": 56415,
+    "mappedTrees": 6533
+  },
+  "relief": 54,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Lantmäteriet, Markhöjdmodell, through Mapterhorn",
+      "license": "CC0",
+      "url": "https://www.lantmateriet.se/sv/geodata/vara-produkter/produktlista/markhojdmodell-nedladdning/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "OpenCities, landmarks of Stockholm drawn in code",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm.mjs",
+      "used": "Shape of Stockholm City Hall"
+    }
+  ],
+  "view": {
+    "at": [
+      59.327,
+      18.0575
+    ],
+    "facing": 300,
+    "distance": 900,
+    "rise": 0.24
+  },
+  "landmarks": [
+    {
+      "id": "r29368",
+      "name": "Stockholm City Hall"
+    },
+    {
+      "id": "w27288534",
+      "name": "Vasa Museum"
+    },
+    {
+      "id": "r34394",
+      "name": "Royal Palace"
+    },
+    {
+      "id": "w25431325",
+      "name": "Avicii Arena"
+    },
+    {
+      "id": "w23841420",
+      "name": "Riddarholm Church"
+    }
+  ]
+}
