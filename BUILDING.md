@@ -433,9 +433,6 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **The 2019 scan marks only the ground and the bridges.** That is still good for bridges: it gives each road's height, both decks of the Fort Pitt Bridge, and where the towers stand.
   - **Steel over a road belongs in `bridges/`, and what is under it in a 3D model.** A model without a `road` is solid, so chains or an arch in it would throw people off the bridge. The Three Sisters have their chains and towers in `bridges/`, and their piers, girders and railings in models that stay below the road or beside it. Walk across each bridge to be sure.
   - **A model must follow the road as the map draws it.** Girders set to the scan's road stood 2 m too high near the north bank, and blocked the way.
-- **Khon Kaen, Thailand:** a flat city whose best-known sight is an 80 m stupa of nine floors. What it taught us:
-  - **A gate over a street needs a `road` too, or it blocks everyone.** Give its model a `road` with `along` at the height of the ground plus 0.2 m. The street stays where it was, and people can walk and drive through. Try it on foot.
-  - **Two photos can give every floor of a tapering tower.** With only the published height and the ground line fixed, each photo gave the same floor heights to within about 1.5 m.
 - **Hawaii:** Honolulu was the first. What it taught us:
   - **The US aerial photo covers Oʻahu too,** but the server was often too busy, answering 502 or 504 for minutes at a time. Finished pieces are kept, so run `npm run new` again later, and `npm run measure` after it. White roofs came out mint green, so `photo: 0.45` in the style shows less of the photo.
   - **The photo has no summer date there,** so no trees are planted from it. The woods and single trees come from the map.
