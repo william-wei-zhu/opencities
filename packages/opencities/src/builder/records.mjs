@@ -94,6 +94,8 @@ export const CITIES = [
     box: [-41.35, -71.85, -40.95, -71.1], outlines: overturePieces, houses: unmapped, mountains: true,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
+  // Cheow Lan Lake in Khao Sok lies between limestone cliffs. The world's heights put some of them inside its outline, and the water ran uphill.
+  { box: [8.9, 98.6, 9.14, 98.85], levelLakes: true, step: 36 },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
@@ -163,6 +165,8 @@ export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
 export const isFlat = (center) => Boolean(cityAt(center)?.flat);
 /** Whether tall buildings must be taken out of the world's ground heights here. A number is how tall they must be, in meters, for a city with ordinary houses on a real slope. */
 export const needsBare = (center) => cityAt(center)?.bare ?? false;
+/** Whether lakes must be levelled here, all but their islands, because steep shores in the world's ground heights reach into the water. */
+export const levelsLakes = (center) => Boolean(cityAt(center)?.levelLakes);
 
 const lineOf = (b) => (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
 
