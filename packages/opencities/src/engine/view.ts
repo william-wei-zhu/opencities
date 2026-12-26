@@ -224,16 +224,26 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
   if (requireSquares) credit.style.pointerEvents = "auto";
   const cited = new Set<string>();
-  const cite = (text: string, url: string) => {
+  const labels: ((narrow: boolean) => void)[] = [];
+  const cite = (text: string, url: string, short?: string) => {
     if (cited.has(text)) return;
     const a = document.createElement("a");
     Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
     a.style.cssText = "color:inherit;text-decoration:none";
+    if (short) {
+      // Keep every source and link on screen. A long list can cover a
+      // quarter of the opening view on a phone, as in São Paulo.
+      a.title = text;
+      a.setAttribute("aria-label", text);
+      const fit = (narrow: boolean) => { a.textContent = narrow ? `© ${short}` : text; };
+      fit(el.clientWidth < 700);
+      labels.push(fit);
+    }
     if (cited.size) credit.append(" | ");
     cited.add(text);
     credit.append(a);
   };
-  const credits = (sources: Place["sources"]) => { for (const s of sources) if (!/public domain/i.test(s.license)) cite(`© ${s.name}`, s.url); };
+  const credits = (sources: Place["sources"]) => { for (const s of sources) if (!/public domain/i.test(s.license)) cite(`© ${s.name}`, s.url, s.short); };
   cite("OpenCities", "https://opencities.dev");
   credits(place.sources);
   box.append(view, credit);
@@ -565,6 +575,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (worn) return;
     width = Math.max(1, box.clientWidth);
     height = Math.max(1, box.clientHeight);
+    if (labels.length) {
+      for (const fit of labels) fit(width < 700);
+      credit.style.lineHeight = width < 700 ? "1.3" : "1.5";
+    }
     const ratio = Math.min(devicePixelRatio, 2);
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);

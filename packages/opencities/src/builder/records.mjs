@@ -128,8 +128,9 @@ export const CITIES = [
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
     box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true,
-    outlines: overturePieces, houses: saoPauloHouses, source: OVERTURE_HOUSES,
-    ground: async (box, say, ways) => paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 }))), groundSource: GEDTM, step: 24,
+    outlines: overturePieces, houses: saoPauloHouses, source: { ...OVERTURE_HOUSES, short: "Overture, Microsoft, Google Open Buildings" },
+    ground: async (box, say, ways) => paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 }))),
+    groundSource: { ...GEDTM, short: "OpenGeoHub GEDTM30 (adapted)" }, step: 24,
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },

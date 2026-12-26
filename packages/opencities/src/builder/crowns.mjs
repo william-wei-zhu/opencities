@@ -9,7 +9,7 @@ const BASE = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/din
 const R = Math.PI / 180, east = (lon) => lon * R * EARTH, north = (lat) => Math.asinh(Math.tan(lat * R)) * EARTH;
 const latitude = (y) => Math.atan(Math.sinh(y / EARTH)) / R;
 export const SAO_PAULO_CROWNS = {
-  source: { name: "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor", license: "CC BY 4.0", url: "https://registry.opendata.aws/dataforgood-fb-forestsv2/", used: "Tree positions and heights estimated from canopy peaks" },
+  source: { name: "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor", short: "Meta & WRI CHMv2, imagery © 2016 Vantor", license: "CC BY 4.0", url: "https://registry.opendata.aws/dataforgood-fb-forestsv2/", used: "Tree positions and heights estimated from canopy peaks" },
   // One file north of the Paulista ridge and one south of it.
   read: (box) => crownsIn(box, ["2103111211", "2103111213"]),
 };

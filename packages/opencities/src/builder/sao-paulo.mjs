@@ -15,7 +15,7 @@ export const SAO_PAULO_PHOTO = {
   country: "br", area: [-23.61, -46.71, -23.5, -46.59], read: saoPauloPhoto,
   // About six meters per pixel across the widest view, as on the 12 km map.
   farSize: [2560, 1280],
-  source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
+  source: { name: "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities", short: "INPE CBERS-4A (adapted)", license: "CC BY 4.0", url: `https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/${SCENE}` },
 };
 
 const unit = (x) => Math.max(0, Math.min(1, x));

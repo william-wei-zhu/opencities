@@ -166,16 +166,19 @@
       "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
       "license": "CC BY 4.0",
       "url": "https://zenodo.org/records/18887460",
-      "used": "Ground heights"
+      "used": "Ground heights",
+      "short": "OpenGeoHub GEDTM30 (adapted)"
     },
     {
       "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
       "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
       "url": "https://docs.overturemaps.org/attribution/",
-      "used": "Houses that OpenStreetMap doesn't have"
+      "used": "Houses that OpenStreetMap doesn't have",
+      "short": "Overture, Microsoft, Google Open Buildings"
     },
     {
       "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
+      "short": "Meta & WRI CHMv2, imagery © 2016 Vantor",
       "license": "CC BY 4.0",
       "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
       "used": "Tree positions and heights estimated from canopy peaks"
@@ -188,6 +191,7 @@
     },
     {
       "name": "INPE, CBERS-4A/WPM, 27 February 2025, aligned and color corrected by OpenCities",
+      "short": "INPE CBERS-4A (adapted)",
       "license": "CC BY 4.0",
       "url": "https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20250227_203_143",
       "used": "Aerial photos"

@@ -3,7 +3,7 @@ import type { SceneData } from "./build.ts";
 import type { Part } from "./parts.ts";
 import type { Squares } from "./squares.ts";
 
-export type Source = { name: string; license: string; url: string; used: string };
+export type Source = { name: string; /** The same credit on a narrow map. */ short?: string; license: string; url: string; used: string };
 /** A straight block to click, for a landmark that isn't a building on the map, such as a bridge: from one end to the other, with its width and its lowest and highest point in meters above the map's zero. Nothing is drawn, and people walk through it. */
 export type Block = { ends: [from: [lat: number, lon: number], to: [lat: number, lon: number]]; width: number; low: number; high: number };
 /** One of the five stops on a place's tour. */
