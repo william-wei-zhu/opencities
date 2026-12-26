@@ -1,0 +1,123 @@
+{
+  "id": "th/kamphaeng-phet",
+  "name": "Kamphaeng Phet",
+  "region": "Kamphaeng Phet Province",
+  "country": "Thailand",
+  "names": {
+    "fr": {
+      "name": "Kamphaeng Phet",
+      "region": "Kamphaeng Phet"
+    },
+    "ja": {
+      "name": "カムペーンペット",
+      "region": "カムペーンペット県"
+    },
+    "de": {
+      "name": "Kamphaeng Phet",
+      "region": "Kamphaeng Phet (Provinz)"
+    },
+    "ru": {
+      "name": "Кампхэнгпхет",
+      "region": "Кампхэнгпхет"
+    },
+    "th": {
+      "name": "กำแพงเพชร",
+      "region": "จังหวัดกำแพงเพชร"
+    }
+  },
+  "kind": "city",
+  "center": [
+    16.49,
+    99.515
+  ],
+  "reach": 4000,
+  "elevation": 79.9,
+  "population": 30114,
+  "populationSource": "https://www.openstreetmap.org/node/409704578",
+  "qualifies": "Kamphaeng Phet has about 30,114 people.",
+  "osm": "node/409704578",
+  "wikidata": null,
+  "style": "ayutthaya",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 644,
+    "drawn": 644,
+    "recorded": 0,
+    "floors": 3,
+    "guessed": 641,
+    "sections": 10,
+    "bridges": 33,
+    "trees": 7605,
+    "mappedTrees": 7,
+    "joined": 31501,
+    "blocks": 18573
+  },
+  "relief": 21,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      16.50291,
+      99.50962
+    ],
+    "facing": 100,
+    "distance": 135,
+    "rise": 0.3,
+    "lookUp": 6
+  },
+  "walk": {
+    "at": [
+      16.50298,
+      99.50943
+    ],
+    "facing": 103
+  },
+  "landmarks": [
+    {"id":"n739820312","name":"Wat Chang Rop","wikidata":"Q2552258","names":{"de":"Wat Chang Rop","th":"วัดช้างรอบ"}},
+    {"id":"n739818593","name":"Wat Phra Si Iriyabot","wikidata":"Q1750655","names":{"de":"Wat Phra Si Iriyabot","th":"วัดพระสี่อิริยาบถ"}},
+    {"id":"n12784783296","name":"Wat Phra Kaeo","wikidata":"Q2552325","names":{"de":"Wat Phra Kaeo","th":"วัดพระแก้ว"}},
+    {"id":"n4133355890","name":"Wat Phra That","wikidata":"Q2552352","names":{"de":"Wat Phra That","th":"วัดพระธาตุ"}},
+    {"id":"w530434055","name":"Wat Phra Borommathat"}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    }
+  ]
+}
