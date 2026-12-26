@@ -82,6 +82,18 @@ test("walking paths draw no roads, sidewalks of their own or elevated passages",
   assert.equal(make([]).walks, undefined);
 });
 
+test("a sidewalk across a lawn can be the only path to a pavilion", () => {
+  const park = way([[-110, -60], [110, -60], [110, 60], [-110, 60], [-110, -60]], { leisure: "park" });
+  const walk = (line, tags) => way(line, { footway: "sidewalk", width: "3", ...tags });
+  const links = [
+    walk([[-99, 10], [99, 10]]), walk([[-99, 40], [99, 40]]), walk([[-99, 70], [99, 70]]),
+    walk([[92, -40], [93, -40]]), walk([[-99, -32], [99, -32]], { access: "private" }),
+    walk([[-99, -44], [99, -44]], { layer: "1" }), walk([[0, -12], [0, -52]]),
+  ];
+  assert.deepEqual(make(links, [street, park]).walks, [[0, 3, -99, 40, 99, 40], [0, 3, 0, -12, 0, -52]]);
+  assert.equal(make(links, [street]).walks, undefined);
+});
+
 test("a park path stops at a modeled garden, resumes and carries its width into the next section", () => {
   const first = way([[-40, 0], [40, 0]], { name: "Eixo", width: "6" });
   const next = way([[40, 0], [60, 0]], { name: "Eixo" });

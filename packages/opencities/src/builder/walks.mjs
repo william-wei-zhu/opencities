@@ -1,4 +1,4 @@
-import { simplify, sites } from "./geo.mjs";
+import { boxOf, insideOf, simplify, sites } from "./geo.mjs";
 import { ROADS } from "./roads.mjs";
 import { number } from "./sections.mjs";
 import { clipLine } from "./shapes.mjs";
@@ -117,10 +117,41 @@ function footbridges(candidates, paths, p, h, { wet, ground }) {
   return spans;
 }
 
+// Ordinary sidewalks are already drawn beside the roads. In a park,
+// however, a path tagged as a sidewalk may cross a whole lawn on its
+// own. Sample at 4 m intervals and keep it when most of it is separate.
+function parkSidewalks(candidates, roads, parks, p) {
+  if (!candidates.length || !parks?.length) return [];
+  const probes = [], groups = [];
+  for (const way of candidates) {
+    const line = (way.geometry ?? []).filter(Boolean).map(p.to), start = probes.length;
+    for (let i = 1; i < line.length; i++) {
+      const [x, y] = line[i - 1], u = line[i][0] - x, v = line[i][1] - y;
+      const d = Math.hypot(u, v), count = Math.ceil(d / 8);
+      for (let k = 0.5; k < count; k++) probes.push([x + u * k / count, y + v * k / count, d / count]);
+    }
+    groups.push([way, start, probes.length]);
+  }
+  const grass = sites(probes);
+  for (const ring of parks) grass.mark(...boxOf(ring), insideOf(ring));
+  const { blocked, beside } = sites([...grass.blocked]);
+  // The road builder leaves 4 or 7 m at either side for pavement.
+  for (const [w, ...l] of roads) for (let j = 2; j < l.length; j += 2) beside(l[j - 2], l[j - 1], l[j], l[j + 1], w + (w >= 9 ? 14 : 8));
+  return groups.flatMap(([way, start, end]) => {
+    let clear = 0, total = 0;
+    for (let j = start; j < end; j++) {
+      const q = probes[j];
+      if (grass.blocked.has(q) && !blocked.has(q)) clear += q[2];
+      total += q[2];
+    }
+    return clear >= 10 && clear > total / 2 ? [way] : [];
+  });
+}
+
 /** Independent footpaths and painted street crossings. They are never
  * fed to the traffic or ramp builders. Widths are in meters. */
-export function walksIn(elements, streets, roads, p, h, garden, water) {
-  const nodes = new Map(), named = new Map(), paths = [], out = [], covered = [], candidates = [];
+export function walksIn(elements, streets, roads, p, h, garden, water, parks) {
+  const nodes = new Map(), named = new Map(), paths = [], sidewalks = [], out = [], covered = [], candidates = [];
   for (const e of elements) {
     const t = e.tags;
     if (!t || /^(no|private)$/.test(t.foot ?? t.access)) continue;
@@ -130,11 +161,13 @@ export function walksIn(elements, streets, roads, p, h, garden, water) {
       if (t.highway === "crossing" && paint(t) !== false) nodes.set(key(e), { point: e, marked: paint(t) });
       continue;
     }
-    if (!/^(footway|path|steps)$/.test(t.highway) || /^(sidewalk|traffic_island)$/.test(t.footway)) continue;
+    if (!/^(footway|path|steps)$/.test(t.highway) || t.footway === "traffic_island") continue;
+    if (t.footway === "sidewalk") { sidewalks.push(e); continue; }
     const w = width(t);
     if (t.name && w >= 1 && w <= 12) named.set(t.name, w);
     paths.push(e);
   }
+  paths.push(...parkSidewalks(sidewalks, roads, parks, p));
   for (const { tags: t, geometry } of paths) {
     const line = (geometry ?? []).filter(Boolean), w = width(t), measured = w >= 0.5 && w <= 12 ? w : named.get(t.name);
     if (t.footway === "crossing" || t.crossing) {

@@ -409,7 +409,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const { roads: paved, decks, banks, posts } = layOut(solved, { wet: twice(wetAt), h, clip: clipLine, simplify, held: heldBy(models, p) });
   roads.push(...paved);
   const cycleways = tracksIn(tracks, drivable, p, h);
-  const { walks, covered, spans } = kind !== "park" && map.walks?.length ? walksIn(map.walks, drivable, paved, p, h, garden?.inside, { wet: isWet, ground: up }) : { walks: [], covered: [], spans: [] };
+  const { walks, covered, spans } = kind !== "park" && map.walks?.length ? walksIn(map.walks, drivable, paved, p, h, garden?.inside, { wet: isWet, ground: up }, green) : { walks: [], covered: [], spans: [] };
   /** The raised road nearest a point in half meters. */
   const heightAt = (q, within = 60) => { let best = within, v = null; for (const [, ...f] of decks) for (let i = 0; i < f.length; i += 3) { const d = Math.hypot(q[0] - f[i], q[1] - f[i + 1]); if (d < best) [best, v] = [d, f[i + 2] / 2]; } return v; };
   const deckColors = decks.map(() => ""), beams = [];

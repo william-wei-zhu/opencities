@@ -5,9 +5,26 @@ import { freeCrowns, peaksIn } from "../src/builder/crowns.mjs";
 import { settle } from "../src/builder/gedtm.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { photoKey, photosAt } from "../src/builder/ground.mjs";
-import { gardensOf, hasCycleways } from "../src/builder/records.mjs";
+import { cityPaths, gardensOf, hasCycleways } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { ibirapuera, ipiranga, mercado, paulista, SAO_PAULO_PHOTO, sampleCity, saoPauloHouses, sensorShift, utm23 } from "../src/builder/sao-paulo.mjs";
+
+test("the Ibirapuera approaches follow their mapped walk only while it is open", () => {
+  const center = [-23.56, -46.65], walk = { type: "way", id: 712333115, tags: { highway: "footway", footway: "sidewalk" } };
+  const paths = cityPaths(center, [walk]);
+  assert.equal(paths.length, 4);
+  assert.equal(paths[0].tags.width, "8");
+  assert.equal(walk.tags.width, undefined);
+  assert.ok(paths.slice(1).every((e) => e.geometry.every(({ lat, lon }) => lat < -23.585 && lat > -23.588 && lon < -46.654 && lon > -46.657)));
+  const measured = { ...walk, tags: { ...walk.tags, width: "7.4" } };
+  assert.equal(cityPaths(center, [measured])[0].tags.width, "7.4");
+  for (const tags of [{ access: "private" }, { foot: "no" }]) {
+    const closed = [{ ...walk, tags: { ...walk.tags, ...tags } }];
+    assert.equal(cityPaths(center, closed), closed);
+  }
+  assert.deepEqual(cityPaths(center, []), []);
+  assert.deepEqual(cityPaths([-22.94, -43.2], [walk]), [walk]);
+});
 
 test("São Paulo keeps confident roofs off the streets, courts, pools and mapped buildings", () => {
   const center = [-23.56, -46.65], { from } = project(center);

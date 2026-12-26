@@ -67,6 +67,33 @@ export function ipiranga(ground) {
   };
 }
 
+const parkLat = -23.5874, parkLon = -46.6557, parkMeter = METERS * Math.cos(parkLat * Math.PI / 180);
+const axis = 38.6 * Math.PI / 180, east = Math.cos(axis), north = Math.sin(axis);
+const parkPoint = ([u, v]) => ({ lat: parkLat + (north * u + east * v) / METERS, lon: parkLon + (east * u - north * v) / parkMeter });
+
+/** The path ends partway to the Marquise on the map. Estimate the missing
+ * stretch past the car park to the Oca, including its wider landing.
+ * Follow the existing walk between the entrances. The large square
+ * in an early design of the auditorium was never built.
+ * https://www.openstreetmap.org/way/712333115
+ * https://www.openstreetmap.org/way/125451406
+ * https://prefeitura.sp.gov.br/documents/d/meio_ambiente/urb-ibi-urb-ap-015-r01-estacionamentos-pdf#page=1
+ * https://revistaprojeto.com.br/acervo/oscar-niemeyer-auditorio-sao-14-12-2005/
+ * https://ibirapuera.org/arquivos/pd/proposta_plano_diretor_compactada.pdf#page=43 */
+export function ibirapueraPaths(paths) {
+  const i = paths.findIndex((e) => e.type === "way" && e.id === 712333115);
+  if (i < 0) return paths;
+  const walk = paths[i], t = walk.tags;
+  if (/^(no|private)$/.test(t.foot ?? t.access)) return paths;
+  const out = paths.slice();
+  if (!t.width) out[i] = { ...walk, tags: { ...t, width: "8" } };
+  const link = (width, ...points) => out.push({ type: "way", tags: { highway: "footway", width: String(width) }, geometry: points.map(parkPoint) });
+  link(7, [60.9, 71], [60.5, 112.7], [61, 136.5]);
+  link(11, [60.5, 66], [60.9, 76]);
+  link(5, [60.5, 112.7], [67, 106.7]);
+  return out;
+}
+
 /** One continuous floor links the pavilions. The coarse grid sees roofs
  * in the Bienal and Museu Afro Brasil and puts hills across the walkway.
  * Estimate the shared level from open ground on either side of the roof.
@@ -74,16 +101,14 @@ export function ipiranga(ground) {
  * https://www.openstreetmap.org/relation/2738162
  * https://ibirapuera.org/arquivos/pd/proposta_plano_diretor_compactada.pdf#page=65 */
 export function ibirapuera(ground) {
-  const lat0 = -23.5874, lon0 = -46.6557, k = METERS * Math.cos(lat0 * Math.PI / 180);
-  const a = 38.6 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   const paths = [[-88, 60], [7, 129], [-145, 167], [-90, 255], [-143, 374], [-55, 437], [6, -42]];
-  const samples = paths.map(([u, v]) => ground(lat0 + (s * u + c * v) / METERS, lon0 + (c * u - s * v) / k)).filter(Number.isFinite);
+  const samples = paths.map(parkPoint).map(({ lat, lon }) => ground(lat, lon)).filter(Number.isFinite);
   if (samples.length < 4) return ground;
   const level = samples.sort((a, b) => a - b)[samples.length >> 1];
   return (lat, lon) => {
-    const z = ground(lat, lon), x = (lon - lon0) * k, n = (lat - lat0) * METERS;
+    const z = ground(lat, lon), x = (lon - parkLon) * parkMeter, n = (lat - parkLat) * METERS;
     if (z == null || x < -690 || x > 350 || n < -340 || n > 635) return z;
-    const u = x * c + n * s, v = n * c - x * s;
+    const u = x * east + n * north, v = n * east - x * north;
     // The inner margins include the terrain corners under the paving.
     const pad = (west, east, south, north) => Math.max(west - u, u - east, south - v, v - north);
     const away = Math.min(

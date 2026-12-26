@@ -14,7 +14,7 @@ import { doubtful, polandBlocks } from "./poland.mjs";
 import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
-import { ibirapuera, ipiranga, mercado, paulista, saoPauloGardens, saoPauloHouses } from "./sao-paulo.mjs";
+import { ibirapuera, ibirapueraPaths, ipiranga, mercado, paulista, saoPauloGardens, saoPauloHouses } from "./sao-paulo.mjs";
 
 const OVERTURE_HOUSES = { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" };
 
@@ -127,7 +127,7 @@ export const CITIES = [
   },
   // São Paulo sits on a plateau. Even its rivers are far above the cutoff for coastal cities.
   {
-    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, walks: true, gardens: saoPauloGardens, ponds: true,
+    box: [-23.61, -46.71, -23.50, -46.59], bare: 40, crowns: SAO_PAULO_CROWNS, cycleways: true, walks: ibirapueraPaths, gardens: saoPauloGardens, ponds: true,
     outlines: overturePieces, houses: saoPauloHouses, source: { ...OVERTURE_HOUSES, short: "Overture, Microsoft, Google Open Buildings" },
     ground: async (box, say, ways) => ibirapuera(ipiranga(paulista(mercado(await townGround(box, say, ways, { near: 75, ceiling: 900 }))))),
     groundSource: { ...GEDTM, short: "OpenGeoHub GEDTM30 (adapted)" }, step: 24,
@@ -171,6 +171,11 @@ export const groundStep = (center) => cityAt(center)?.step ?? null;
 /** Cities with a separate surface for cycle tracks in their close street views. */
 export const hasCycleways = (center) => Boolean(cityAt(center)?.cycleways);
 export const hasWalks = (center) => Boolean(cityAt(center)?.walks);
+/** Missing links on foot, without changing the road network. */
+export function cityPaths(center, paths) {
+  const add = cityAt(center)?.walks;
+  return typeof add === "function" ? add(paths) : paths;
+}
 /** Park ponds where the ground grid is fine enough to level the banks too. */
 export const hasPonds = (center) => Boolean(cityAt(center)?.ponds);
 
