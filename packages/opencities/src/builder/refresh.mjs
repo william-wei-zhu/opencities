@@ -24,11 +24,16 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
   const filter = `way["highway"~"^(${Object.keys(ROADS).join("|")})$"]`, box = [a.lat, a.lon, b.lat, b.lon];
   const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];${filter}(${box.map((n) => n.toFixed(5)).join(",")});out body geom;`, filter, box)).filter((w) => isOpen(w, known, p) && w.tags.area !== "yes");
   // Heights from a scan are better than worked out ones.
-  const old = scene.decks ?? [], seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
+  const old = scene.decks ?? [], colors = scene.deckColors, seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
   const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen, along: heightsAlong(kept("models"), p), held: heldBy(kept("models"), p) }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
   // Some places leave the color of a bridge with cables to the viewer, which knows it. An empty color here would paint over that.
   const plain = !scene.deckColors && thin.length > 0;
   Object.assign(scene, { roads, decks: [...decks, ...thin.map(([d]) => d)], deckColors: plain ? undefined : [...decks.map(() => ""), ...thin.map(([, c]) => c)], banks, posts });
+  // The driving network was rebuilt. Keep the footpaths, in their new positions after the cables.
+  if (scene.footbridges) scene.footbridges = scene.footbridges.map((i) => {
+    scene.deckColors?.push(colors?.[i] ?? "");
+    return scene.decks.push(old[i]) - 1;
+  });
   writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
   say(`Roads of ${folder}: ${counts.cleared} of ${counts.crossings} overpasses clear the road beneath, with ${decks.length} raised roads and ${posts.length} supports.`);
 }

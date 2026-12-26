@@ -83,13 +83,49 @@ function divide(line, garden, p) {
   return pieces;
 }
 
+// One arched span survives from the 1954 pavilion in Ibirapuera.
+// https://www.openstreetmap.org/way/713125182
+// https://www.archdaily.com.br/br/765082/classicos-da-arquitetura-pavilhao-de-volta-redonda-sergio-bernardes
+// https://prefeitura.sp.gov.br/documents/d/cultura/ata-805-ro-02-09-2024-pagina-pdf#page=9
+const arch = { 86286533: { width: 4.5, lift: 3.5, color: "#337962" } };
+
+/** The short spans between paths that end at the water. Named bridges go
+ * through the road builder. As in sampa.world's parkFootbridge, the ends
+ * follow the paths and the profile between them carries both handrails. */
+function footbridges(candidates, paths, p, h, { wet, ground }) {
+  const ends = new Set(paths.flatMap((l) => [l.slice(2, 4).join(), l.slice(-2).join()]));
+  const spans = [];
+  for (const { tags: t, id, geometry } of candidates) {
+    const line = simplify((geometry ?? []).filter(Boolean).map(p.to), 2);
+    if (line.length !== 2 || !line.every((q) => ends.has(q.join()) && !wet(q) && q.every((n) => Math.abs(n) <= h))) continue;
+    const [[x, y], [a, b]] = line, length = Math.hypot(a - x, b - y) / 2;
+    const point = (u) => [x + (a - x) * u, y + (b - y) * u];
+    if (length < 4 || length > 45 || ![0.4, 0.5, 0.6].some((u) => wet(point(u)))) continue;
+    const [start, end] = line.map(ground), known = arch[id], w = known?.width ?? width(t) ?? 2.5;
+    if (Math.abs(start - end) > 0.12 * length || w < 2 || w > 6) continue;
+    const steps = known ? 16 : 4, deck = [w];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, q = point(u), rise = (known?.lift ?? Math.min(0.48, length * 0.03)) * 4 * u * (1 - u);
+      // The ground slopes across a path too. Keep both edges above it.
+      const side = [(y - b) * w / (2 * length), (a - x) * w / (2 * length)];
+      const edge = (s) => ground([q[0] + side[0] * s, q[1] + side[1] * s]);
+      const top = Math.max(edge(-1), ground(q), edge(1), start + (end - start) * u + rise) + 0.065;
+      deck.push(...q.map((v) => Math.round(v * 100) / 100), Math.round(top * 200) / 100);
+    }
+    spans.push({ deck, color: known?.color ?? (t.surface === "metal" ? "#586d68" : "#898b83") });
+  }
+  return spans;
+}
+
 /** Independent footpaths and painted street crossings. They are never
- * fed to the traffic, ramps or bridge builders. Widths are in meters. */
-export function walksIn(elements, streets, roads, p, h, garden) {
-  const nodes = new Map(), named = new Map(), paths = [], out = [], covered = [];
+ * fed to the traffic or ramp builders. Widths are in meters. */
+export function walksIn(elements, streets, roads, p, h, garden, water) {
+  const nodes = new Map(), named = new Map(), paths = [], out = [], covered = [], candidates = [];
   for (const e of elements) {
     const t = e.tags;
-    if (!t || !atGrade(t) || /^(no|private)$/.test(t.foot ?? t.access)) continue;
+    if (!t || /^(no|private)$/.test(t.foot ?? t.access)) continue;
+    if (t.bridge === "yes" && t.highway === "footway" && !t.name && !t.footway && !t.crossing && !t.indoor && !t.tunnel) candidates.push(e);
+    if (!atGrade(t)) continue;
     if (e.type === "node") {
       if (t.highway === "crossing" && paint(t) !== false) nodes.set(key(e), { point: e, marked: paint(t) });
       continue;
@@ -120,5 +156,6 @@ export function walksIn(elements, streets, roads, p, h, garden) {
       else out.push([finish, span, ...way.flat()]);
     }
   }
-  return { walks: out.concat(stripes(nodes, streets, roads, p, h)), covered };
+  const spans = water && candidates.length ? footbridges(candidates, out, p, h, water) : [];
+  return { walks: out.concat(stripes(nodes, streets, roads, p, h)), covered, spans };
 }

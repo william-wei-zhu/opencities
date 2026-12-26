@@ -165,14 +165,35 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
   };
 }
 
-type Raised = { ground?: (x: number, z: number) => number; /** Which decks are earth ramps. */ banks?: number[]; /** Supports, each as [east, north, height of the road, direction, width of the road]. */ posts?: number[][] };
+// Two open rails instead of a motorway parapet. Adapted from sampa.world's
+// parkFootbridge. Every segment follows the same profile as the walk.
+function rail(a: THREE.Vector3, b: THREE.Vector3, out: THREE.Vector3, color: number[], face: (p: THREE.Vector3[], n: THREE.Vector3, color: number[]) => void, first: boolean) {
+  const up = new THREE.Vector3(0, 1, 0), along = b.clone().sub(a).setY(0).normalize();
+  const bar = (start: THREE.Vector3, end: THREE.Vector3, across: THREE.Vector3, r: number) => {
+    const sides = [out, across, out.clone().negate(), across.clone().negate()];
+    const edge = (p: THREE.Vector3) => sides.map((s, i) => p.clone().addScaledVector(s, r).addScaledVector(sides[(i + 1) % 4], r));
+    const left = edge(start), right = edge(end);
+    sides.forEach((side, i) => {
+      const j = (i + 3) % 4;
+      face([left[j], left[i], right[i], right[j]], side, color);
+    });
+  };
+  const at = (t: number, h: number) => a.clone().lerp(b, t).addScaledVector(out, -0.07).addScaledVector(up, h);
+  bar(at(0, 1.03), at(1, 1.03), up, 0.055);
+  bar(at(0, 0.4), at(1, 0.4), up, 0.035);
+  const n = Math.max(1, Math.ceil(a.distanceTo(b) / 1.45));
+  for (let i = first ? 0 : 1; i <= n; i++) bar(at(i / n, 0), at(i / n, 1.03), along, 0.044);
+}
+
+type Raised = { footbridges?: number[]; ground?: (x: number, z: number) => number; /** Which decks are earth ramps. */ banks?: number[]; /** Supports, each as [east, north, height of the road, direction, width of the road]. */ posts?: number[][] };
 
 /** Bridges and raised roads: a road on top, a side you can see, and a soffit. Ramps reach the ground, and edges have a low wall except where another road joins. */
 export const deckGeometry = (decks: Deck[], road: string, colors?: string[], raised?: Raised) => decksOf(decks, road, colors, raised)();
 
 /** The same, for making only some of the roads at a time. They still join the others. */
-export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [] }: Raised = {}) {
+export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [], footbridges }: Raised = {}) {
   let all: ReturnType<typeof cornersOf>;
+  const walks = new Set(footbridges), path = new THREE.Color("#a09990").toArray();
   const top = new THREE.Color(road).toArray(), solid = new Set(banks), concrete = new THREE.Color("#a3a29d").toArray();
   const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { all.start(); all.add(p[i].x, p[i].y, p[i].z); all.add(n.x, n.y, n.z); all.add(0, isTop ? -1 : 20); all.add(5, 0, 5, 20); all.add(color[0], color[1], color[2]); all.end(); } };
   const CELL = 30, squares = new Map<string, { index: number; a: THREE.Vector3; b: THREE.Vector3; half: number }[]>();
@@ -185,7 +206,7 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   const lines = decks.map(([width, ...flat], index) => {
     const line: THREE.Vector3[] = [];
     for (let i = 0; i < flat.length; i += 3) line.push(new THREE.Vector3(flat[i] / 2, flat[i + 2] / 2, -flat[i + 1] / 2));
-    if (banks && width >= 2) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], half = width / 2 + 0.9; for (let x = Math.floor((Math.min(a.x, b.x) - half) / CELL); x <= Math.floor((Math.max(a.x, b.x) + half) / CELL); x++) for (let z = Math.floor((Math.min(a.z, b.z) - half) / CELL); z <= Math.floor((Math.max(a.z, b.z) + half) / CELL); z++) { const k = `${x},${z}`, l = squares.get(k), s = { index, a, b, half }; if (l) l.push(s); else squares.set(k, [s]); } }
+    if (banks && width >= 2 && !walks.has(index)) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], half = width / 2 + 0.9; for (let x = Math.floor((Math.min(a.x, b.x) - half) / CELL); x <= Math.floor((Math.max(a.x, b.x) + half) / CELL); x++) for (let z = Math.floor((Math.min(a.z, b.z) - half) / CELL); z <= Math.floor((Math.max(a.z, b.z) + half) / CELL); z++) { const k = `${x},${z}`, l = squares.get(k), s = { index, a, b, half }; if (l) l.push(s); else squares.set(k, [s]); } }
     return line;
   });
   return (which = lines.map((_, i) => i), held = posts.map((_, i) => i)) => {
@@ -195,18 +216,29 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
     const width = decks[index][0];
     // The Golden Gate Bridge is orange. Everything else here is concrete or steel.
     const side = colors ? (colors[index] ? new THREE.Color(colors[index]).toArray() : concrete) : line.some((p) => p.x < -4400 && p.z < -1300 && p.z > -2700) ? new THREE.Color("#b5452f").toArray() : concrete;
-    const cable = width < 2;
+    const cable = width < 2, foot = walks.has(index);
     const across = line.map((_, i) => {
       const d = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]);
-      return new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(cable ? 1.1 : width / 2 + 0.8);
+      return new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(cable ? 1.1 : foot ? width / 2 : width / 2 + 0.8);
     });
-    const thick = cable ? 2.2 : banks ? 1.4 : width > 10 ? 2.6 : 1.8, down = (p: THREE.Vector3) => { const q = p.clone(); q.y = solid.has(index) ? Math.min(p.y - 0.4, ground(p.x, p.z) - 1.5) : p.y - thick; return q; };
+    const thick = foot ? 0.32 : cable ? 2.2 : banks ? 1.4 : width > 10 ? 2.6 : 1.8, down = (p: THREE.Vector3) => { const q = p.clone(); q.y = solid.has(index) ? Math.min(p.y - 0.4, ground(p.x, p.z) - 1.5) : p.y - thick; return q; };
     for (let i = 0; i + 1 < line.length; i++) {
       const [a, b, s, t] = [line[i], line[i + 1], across[i], across[i + 1]], [al, ar, bl, br] = [a.clone().sub(s), a.clone().add(s), b.clone().sub(t), b.clone().add(t)];
-      face([al, ar, br, bl], new THREE.Vector3(0, 1, 0), cable ? side : top, true);
+      const normal = foot ? s.clone().cross(b.clone().sub(a)).normalize() : new THREE.Vector3(0, 1, 0);
+      face([al, ar, br, bl], normal, foot ? path : cable ? side : top, true);
       if (!solid.has(index)) face([down(al), down(ar), down(br), down(bl)], new THREE.Vector3(0, -1, 0), side);
       face([al, bl, down(bl), down(al)], s.clone().negate().normalize(), side);
       face([ar, br, down(br), down(ar)], s.clone().normalize(), side);
+      if (foot) {
+        const end = b.clone().sub(a).setY(0).normalize();
+        if (i === 0) face([al, ar, down(ar), down(al)], end.clone().negate(), side);
+        if (i + 2 === line.length) face([bl, br, down(br), down(bl)], end, side);
+        for (const way of [-1, 1]) {
+          const u = s.clone().normalize().multiplyScalar(way);
+          rail(a.clone().addScaledVector(s, way), b.clone().addScaledVector(t, way), u, side, face, i === 0);
+        }
+        continue;
+      }
       if (!banks || cable) continue;
       const n = Math.max(1, Math.ceil(a.distanceTo(b) / 12));
       for (const way of [-1, 1]) for (let k = 0; k < n; k++) {

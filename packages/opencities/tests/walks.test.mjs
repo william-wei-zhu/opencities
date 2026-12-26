@@ -4,12 +4,63 @@ import { project } from "../src/builder/geo.mjs";
 import { hasWalks } from "../src/builder/records.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { walksIn } from "../src/builder/walks.mjs";
+import { worldOf } from "../src/engine/explore/collide.ts";
+import { streetNear } from "../src/engine/explore/street-near.ts";
+import { deckGeometry } from "../src/engine/hills.ts";
 
 const center = [-23.5615, -46.66], p = project(center);
 const way = (line, tags = {}) => ({ type: "way", tags: { highway: "footway", ...tags }, geometry: line.map(p.from) });
 const node = (point, tags = {}) => ({ type: "node", tags: { highway: "crossing", ...tags }, ...p.from(point) });
 const street = way([[-100, 0], [0, 0], [100, 0]], { highway: "secondary" });
 const make = (walks, ground = [], kind = "city") => buildScene({ center, reach: 1000, kind, map: { buildings: [], parts: [], ground, walks } }).scene;
+
+const crossing = (tags = {}) => [
+  way([[-95, 0], [-35, 0]]), way([[-35, 0], [11, 0], [35, 0]], { bridge: "yes", layer: "1", ...tags }), way([[35, 0], [95, 0]]),
+];
+const lake = { ...way([[-25, -50], [25, -50], [25, 50], [-25, 50], [-25, -50]]), tags: { natural: "water", water: "pond" } };
+
+test("both approaches and open water are required for a separate footbridge", () => {
+  const span = make(crossing({ width: "3" }), [lake]);
+  assert.equal(span.walks.length, 2);
+  assert.deepEqual(span.roads, []);
+  assert.deepEqual(span.footbridges, [0]);
+  assert.equal(span.decks[0][0], 3);
+  assert.equal(span.deckColors.length, span.decks.length);
+  for (const tags of [{ name: "A" }, { bridge: "viaduct" }, { footway: "sidewalk" }, { footway: "crossing" }, { foot: "no" }, { access: "private" }]) {
+    assert.equal(make(crossing(tags), [lake]).footbridges, undefined);
+  }
+  assert.equal(make(crossing().slice(1), [lake]).decks, undefined);
+  assert.equal(make(crossing()).decks, undefined);
+});
+
+test("Ibirapuera's arch carries a walker in both directions, with no car lane or invisible shoulder", () => {
+  const links = crossing({ "bridge:structure": "humpback" });
+  links[1].id = 86286533;
+  const { decks, deckColors, footbridges } = make(links, [lake]);
+  const [width, ...line] = decks[0], top = Math.max(...line.filter((_, i) => i % 3 === 2)) / 2;
+  assert.equal(width, 4.5);
+  assert.equal(top - line[2] / 2, 3.5);
+  const geo = deckGeometry(decks, "#333333", deckColors, { footbridges });
+  geo.computeBoundingBox();
+  assert.ok(Math.abs(geo.boundingBox.max.y - top - 1.085) < 0.01);
+  assert.equal(geo.boundingBox.max.z, width / 2);
+  assert.ok(geo.attributes.normal.array.every(Number.isFinite));
+  geo.dispose();
+  assert.equal(streetNear([], decks, 0, 0, undefined, footbridges).y, top);
+  assert.equal(streetNear([], decks, 0, 0, { left: false, facing: 0 }, footbridges), null);
+  const world = worldOf([], () => 0, decks, undefined, [], [], footbridges);
+  for (const dir of [-1, 1]) {
+    let y = 0;
+    for (let i = -180; i <= 180; i++) {
+      const z = world.floor(i * dir / 10, y, 0);
+      assert.ok(Math.abs(z - y) < 0.2);
+      if (i === 0) assert.equal(z, top);
+      y = z;
+    }
+    assert.equal(y, 0);
+  }
+  assert.equal(world.floor(0, top, width / 2 + 0.05), 0);
+});
 
 test("walking paths draw no roads, sidewalks of their own or elevated passages", () => {
   assert.ok(hasWalks(center));

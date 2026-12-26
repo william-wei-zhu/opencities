@@ -162,7 +162,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
         if (sections.length) job(() => stand(partGeometry(sections.map((r) => row(r, 10)), known, ground, l.glass), t.style, true, group));
       }
       const decks = tile.decks ?? [], every = [...decks, ...(tile.around ?? [])], posts = tile.posts ?? [];
-      if (decks.length || posts.length) job(() => stand(decksOf(every.map(([w, , , ...line]) => [w, ...row(line, 0, 3)] as Deck), look.road, every.map((d) => d[1]), { ground, banks: every.flatMap((d, i) => (d[2] ? [i] : [])), posts: posts.map(([u, v, ...r]) => [east(u), north(v), ...r]) })(decks.map((_, i) => i)), tile.look, true, group));
+      if (decks.length || posts.length) job(() => stand(decksOf(every.map(([w, , , ...line]) => [w, ...row(line, 0, 3)] as Deck), look.road, every.map((d) => d[1]), { ground, banks: every.flatMap((d, i) => (d[2] === 1 ? [i] : [])), footbridges: every.flatMap((d, i) => (d[2] === 2 ? [i] : [])), posts: posts.map(([u, v, ...r]) => [east(u), north(v), ...r]) })(decks.map((_, i) => i)), tile.look, true, group));
       const list = new Int16Array(Uint8Array.from(atob(tile.trees ?? ""), (c) => c.charCodeAt(0)).buffer);
       if (list.length) job(() => {
         const count = list.length / 3, spots = new Float32Array(count * 4), feet = new Float32Array(count * 3);

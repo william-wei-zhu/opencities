@@ -21,9 +21,14 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: Next[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
-  const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
+  const bridges = new Set(data.footbridges);
+  const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w], i) => w >= 4 && !bridges.has(i)).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
   const gardens = new Set(data.gardens?.ids);
   const paths = (data.gardens?.paths ?? []).map(([w, ...line]) => shape(line, w)), stripes: Shape[] = [];
+  for (const i of bridges) {
+    const [width, ...line] = data.decks![i];
+    paths.push(shape(line, width, 3));
+  }
   for (const [finish, width, ...line] of data.walks ?? []) (finish === 4 ? stripes : paths).push(shape(line, width));
   const tracks = (data.cycleways ?? []).map(([w, ...line]) => shape(line, w));
   let current: Solid[] | null = null, walls: Shape[] = [];

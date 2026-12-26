@@ -1,7 +1,7 @@
 import type { Deck } from "../hills.ts";
 
 /** The spot beside the closest street, or for a car, in the lane for the way it faces. On a bridge it is on the road itself, with its height. */
-export function streetNear(roads: number[][], decks: Deck[], px: number, pz: number, lane?: { left: boolean; facing: number }) {
+export function streetNear(roads: number[][], decks: Deck[], px: number, pz: number, lane?: { left: boolean; facing: number }, footbridges?: number[]) {
   let near = Infinity, best: { x: number; z: number; y?: number; along: number; far: number } | null = null;
   const look = ([width, ...l]: number[], step: 2 | 3) => {
     for (let i = 0; i + 2 * step - 1 < l.length; i += step) {
@@ -14,6 +14,6 @@ export function streetNear(roads: number[][], decks: Deck[], px: number, pz: num
     }
   };
   for (const r of roads) look(r, 2);
-  for (const d of decks) if (d[0] >= 4) look(d, 3);
+  for (const [i, d] of decks.entries()) if (footbridges?.includes(i) ? !lane : d[0] >= 4) look(d, 3);
   return best as { x: number; z: number; y?: number; along: number; far: number } | null;
 }

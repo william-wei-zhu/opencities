@@ -47,7 +47,7 @@ export type Passing = { x: number; y: number; z: number; held: string[]; way: Wa
 export async function explorer({ tunnels = [], pits, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, city.footbridges), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number, lastX?: number, lastZ?: number) {
     const a = things.push(p, radius, tall), b = walls.push(p, radius, tall, lastX, lastZ);
@@ -99,7 +99,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     if (closed()) return false;
     finish(false);
     const move = ++moving;
-    const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined);
+    const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined, city.footbridges);
     if (street && !await street.prepare(side?.x ?? px, side?.z ?? pz)) return false;
     if (closed() || move !== moving) return false;
     placeAt(px, pz, side);
@@ -188,10 +188,10 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     const safe = ready();
     if (safe) refresh(at.x, at.z);
     if (on) {
-      const side = air || !safe ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
+      const side = air || !safe ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI }, city.footbridges);
       // From the sidewalk, it starts on the road beside it.
       const lane = side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3
-        ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }) : null;
+        ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }, city.footbridges) : null;
       if (lane && (!street || street.ready(lane.x, lane.z))) placeAt(at.x, at.z, lane);
       else { drive.set(air ? WALK : 0, turn); if (safe) drive.settle(at, turn); }
     } else if (safe) world.push(at, RADIUS, TALL);

@@ -82,7 +82,7 @@ async function open(head, folder, place) {
     ...head, zero, things, known, flat, trees: new Int16Array(trees.buffer.slice(trees.byteOffset, trees.byteOffset + trees.length)),
     height: (lon, lat) => { const [x, y] = head.meters([lon, lat, lon, lat]); return level(x, -y) + zero; },
     roads: base.roads.map(([wide, ...r]) => ({ wide, line: two(r), box: spanOf(two(r)) })),
-    decks: (base.decks ?? []).map(([wide, ...r], i) => ({ wide, line: two(r, 3).map(([x, y, up]) => [x, y, up + zero * 2]), box: spanOf(two(r, 3)), color: base.deckColors?.[i] ?? "", bank: base.banks?.includes(i) ?? false })),
+    decks: (base.decks ?? []).map(([wide, ...r], i) => ({ wide, line: two(r, 3).map(([x, y, up]) => [x, y, up + zero * 2]), box: spanOf(two(r, 3)), color: base.deckColors?.[i] ?? "", kind: base.footbridges?.includes(i) ? 2 : base.banks?.includes(i) ? 1 : 0 })),
     posts: (base.posts ?? []).map(([x, y, up, ...r]) => [x, y, up + zero * 2, ...r]),
   };
 }
@@ -148,7 +148,7 @@ export function fullTile(box, places, things) {
     const near = place.meters(own).map((v) => v * 2), to = stepsIn(box, place), more = [near[0] - 80, near[1] - 80, near[2] + 80, near[3] + 80];
     for (const d of place.decks) {
       if (!cross([d.box[0] - 1, d.box[1] - 1, d.box[2] + 1, d.box[3] + 1], more)) continue;
-      const row = (c) => [d.wide, d.color, Number(d.bank), ...c.flatMap(to)];
+      const row = (c) => [d.wide, d.color, d.kind, ...c.flatMap(to)];
       for (const c of clipPath(d.line, near)) decks.push(row(c));
       // Raised roads just outside, so a road that joins one there has no wall across it.
       for (const b of [[more[0], more[1], more[2], near[1]], [more[0], near[3], more[2], more[3]], [more[0], near[1], near[0], near[3]], [near[2], near[1], more[2], near[3]]]) for (const c of clipPath(d.line, b)) around.push(row(c));

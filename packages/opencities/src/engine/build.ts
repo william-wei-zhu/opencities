@@ -48,6 +48,8 @@ export type SceneData = {
   decks?: Deck[];
   /** One color for the sides of each deck, or "" for concrete. */
   deckColors?: string[];
+  /** Which decks are paths, with handrails and no hard shoulder. */
+  footbridges?: number[];
   /** Which raised roads are ramps of earth, solid down to the ground. */
   banks?: number[];
   /** What holds up the others, each as [east, north, height of the road, direction, width of the road]. */
@@ -385,7 +387,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     (shadow as THREE.Mesh & { boundingSphere?: THREE.Sphere }).boundingSphere = all.getBoundingSphere(new THREE.Sphere());
     shadow.frustumCulled = castTo.y > 0.01;
   };
-  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
+  const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts, footbridges: data.footbridges }) : null;
 
   /** A square full of detailed houses is built a few houses at a time, so a slow phone doesn't freeze. A house stays whole, because its sections share its footing. */
   const inTurn = (parts: Part[]) => {
@@ -608,6 +610,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     country: Boolean(look.country),
     cycleways: data.cycleways,
     walks: data.walks,
+    footbridges: data.footbridges,
     /** How far the air is clear, where the style says so. */
     clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
