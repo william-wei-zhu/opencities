@@ -579,11 +579,20 @@ export const treeVertex = /* glsl */ `
   ${tree}
   attribute float aLeaf;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist; varying float vLeaf; varying float vUp; varying float vSeed;
+  varying float vCover;
   void main() {
     mat2 turn;
     vPos = stand(position, turn);
     vNormal2 = normal; vNormal2.xz = turn * normal.xz;
     vLeaf = aLeaf; vUp = position.y; vSeed = fract(aTree.w * 91.7);
+    // An orbit can cut the top off a tall tree, leaving a sliver of leaves
+    // across the sky. Fade the whole crown as it meets the camera. The
+    // street camera clips at just 30 cm, so walking under it is unchanged.
+    float near = projectionMatrix[3].z / (projectionMatrix[2].z - 1.0);
+    float h = aTree.z * uGrown;
+    vec3 crown = vec3(aTree.x, aGround.x + 0.62 * h, aTree.y);
+    float gap = distance(cameraPosition, crown) - 0.37 * h;
+    vCover = near < 1.0 ? 1.0 : smoothstep(near, near + 4.0, gap);
     vec4 mv = modelViewMatrix * vec4(vPos, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -595,12 +604,14 @@ export const treeFragment = /* glsl */ `
   ${sunlight}
   uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist; varying float vLeaf; varying float vUp; varying float vSeed;
+  varying float vCover;
   float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   float noise(vec3 p) {
     vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
   }
   void main() {
+    if (vCover < 1.0 && hash(vec3(gl_FragCoord.xy, vSeed)) >= vCover) discard;
     vec3 n = normalize(vNormal2), eye = normalize(cameraPosition - vPos);
     float close = 1.0 - smoothstep(350.0, 1100.0, vDist), clump = noise(vPos * 1.5);
     // Leaves end raggedly, so the outline never looks like a ball.
