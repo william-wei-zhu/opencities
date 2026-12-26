@@ -6,6 +6,8 @@ import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
 import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealand.mjs";
 import { DBGT, lazioGround, lazioTrees, lazioVolumes, newer, roofOver, tiers, tooTall } from "./lazio.mjs";
+import { krabiGround, krabiWoods } from "./krabi.mjs";
+import { WORLDCOVER } from "./landcover.mjs";
 import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
@@ -134,6 +136,11 @@ export const CITIES = [
     box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
+  // Krabi and Ao Nang, among limestone towers that rise straight out of the sea and the plain. The world's heights miss the thinnest ones, so `ground` puts them back. The map lacks most of the houses between them, and the forest and plantations east of Ao Nang, which `woods` adds.
+  {
+    box: [7.9, 98.7, 8.25, 99.05], ground: krabiGround, outlines: overturePieces, houses: unmapped, mountains: true, woods: krabiWoods, woodsSource: WORLDCOVER,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -154,6 +161,14 @@ export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
+
+/** Woods the map lacks at a place, with their credit, or null. `ground` keeps them off bare rock, steeper than about 60 degrees. */
+export async function cityWoods(center, box, say, ground) {
+  const city = cityAt(center), D = 15 / METERS;
+  if (!city?.woods) return null;
+  const wall = ground ? (lat, lon) => Math.hypot(ground(lat + D, lon) - ground(lat - D, lon), ground(lat, lon + D) - ground(lat, lon - D)) > 52 : undefined;
+  return { ways: await city.woods(box, say, wall), source: city.woodsSource };
+}
 
 /** Whom to credit for the bare ground, where that isn't already the source of the building heights. */
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
