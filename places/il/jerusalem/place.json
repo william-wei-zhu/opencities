@@ -110,112 +110,11 @@
     "rise": -0.05
   },
   "landmarks": [
-    {
-      "id": "w4709536",
-      "name": "Dome of the Rock",
-      "names": {
-        "zh": "圆顶清真寺",
-        "es": "Cúpula de la Roca",
-        "fr": "Dôme du Rocher",
-        "ja": "岩のドーム",
-        "de": "Felsendom",
-        "pt": "Cúpula da Rocha",
-        "it": "Cupola della Roccia",
-        "ko": "바위의 돔",
-        "hi": "चट्टान का गुंबद",
-        "pl": "Kopuła na Skale",
-        "ru": "Купол Скалы",
-        "he": "כיפת הסלע",
-        "fi": "Kalliomoskeija",
-        "ar": "قبة الصخرة",
-        "id": "Kubah Shakhrah",
-        "tr": "Kubbetü's-Sahre",
-        "vi": "Dome of the Rock"
-      }
-    },
-    {
-      "id": "w817206833",
-      "name": "Western Wall",
-      "names": {
-        "zh": "西墙",
-        "es": "Muro de las Lamentaciones",
-        "fr": "Mur des Lamentations",
-        "ja": "嘆きの壁",
-        "de": "Westmauer",
-        "pt": "Muro das Lamentações",
-        "it": "Muro Occidentale",
-        "ko": "통곡의 벽",
-        "hi": "पश्चिमी दीवार",
-        "pl": "Ściana Płaczu",
-        "ru": "Стена Плача",
-        "he": "הכותל המערבי",
-        "fi": "Länsimuuri",
-        "ar": "حائط البراق",
-        "id": "Tembok Ratapan",
-        "tr": "Ağlama Duvarı",
-        "vi": "Bức tường Than Khóc"
-      }
-    },
-    {
-      "id": "w1022672085",
-      "name": "Church of the Holy Sepulchre",
-      "names": {
-        "zh": "圣墓教堂",
-        "es": "Basílica del Santo Sepulcro",
-        "fr": "Église du Saint-Sépulcre",
-        "ja": "聖墳墓教会",
-        "de": "Grabeskirche",
-        "pt": "Santo Sepulcro",
-        "it": "Basilica del Santo Sepolcro",
-        "ko": "성묘교회",
-        "hi": "पवित्र कब्र वाला चर्च",
-        "pl": "Bazylika Grobu Świętego",
-        "ru": "Храм Гроба Господня",
-        "he": "כנסיית הקבר",
-        "fi": "Pyhän haudan kirkko",
-        "ar": "كنيسة القيامة",
-        "id": "Gereja Makam Kudus",
-        "tr": "Kutsal Kabir Kilisesi",
-        "vi": "Nhà thờ Mộ Thánh"
-      }
-    },
-    {
-      "id": "r136164",
-      "name": "Tower of David",
-      "names": {
-        "zh": "大卫塔",
-        "es": "Torre de David",
-        "fr": "Tour de David",
-        "ja": "ダビデの塔",
-        "de": "Davidszitadelle",
-        "pt": "Torre de David",
-        "it": "Torre di Davide",
-        "ko": "다윗의 탑",
-        "pl": "Cytadela Dawida",
-        "ru": "Башня Давида",
-        "he": "מגדל דוד",
-        "ar": "برج القلعة",
-        "id": "Menara Daud",
-        "tr": "Davut Kulesi"
-      }
-    },
-    {
-      "id": "w158934535",
-      "name": "Shrine of the Book",
-      "names": {
-        "zh": "聖經之龕",
-        "es": "Santuario del Libro",
-        "fr": "Sanctuaire du Livre",
-        "ja": "聖書の社",
-        "de": "Schrein des Buches",
-        "pt": "Santuário do Livro",
-        "ko": "책의 전당",
-        "ru": "Храм Книги",
-        "he": "היכל הספר",
-        "ar": "مزار الكتاب",
-        "id": "Shrine of the Book"
-      }
-    }
+    {"id":"w4709536","name":"Dome of the Rock","names":{"zh":"圆顶清真寺","es":"Cúpula de la Roca","fr":"Dôme du Rocher","ja":"岩のドーム","de":"Felsendom","pt":"Cúpula da Rocha","it":"Cupola della Roccia","ko":"바위의 돔","hi":"चट्टान का गुंबद","pl":"Kopuła na Skale","ru":"Купол Скалы","he":"כיפת הסלע","fi":"Kalliomoskeija","ar":"قبة الصخرة","id":"Kubah Shakhrah","tr":"Kubbetü's-Sahre","vi":"Dome of the Rock"}},
+    {"id":"w817206833","name":"Western Wall","names":{"zh":"西墙","es":"Muro de las Lamentaciones","fr":"Mur des Lamentations","ja":"嘆きの壁","de":"Westmauer","pt":"Muro das Lamentações","it":"Muro Occidentale","ko":"통곡의 벽","hi":"पश्चिमी दीवार","pl":"Ściana Płaczu","ru":"Стена Плача","he":"הכותל המערבי","fi":"Länsimuuri","ar":"حائط البراق","id":"Tembok Ratapan","tr":"Ağlama Duvarı","vi":"Bức tường Than Khóc"}},
+    {"id":"w1022672085","name":"Church of the Holy Sepulchre","names":{"zh":"圣墓教堂","es":"Basílica del Santo Sepulcro","fr":"Église du Saint-Sépulcre","ja":"聖墳墓教会","de":"Grabeskirche","pt":"Santo Sepulcro","it":"Basilica del Santo Sepolcro","ko":"성묘교회","hi":"पवित्र कब्र वाला चर्च","pl":"Bazylika Grobu Świętego","ru":"Храм Гроба Господня","he":"כנסיית הקבר","fi":"Pyhän haudan kirkko","ar":"كنيسة القيامة","id":"Gereja Makam Kudus","tr":"Kutsal Kabir Kilisesi","vi":"Nhà thờ Mộ Thánh"}},
+    {"id":"r136164","name":"Tower of David","names":{"zh":"大卫塔","es":"Torre de David","fr":"Tour de David","ja":"ダビデの塔","de":"Davidszitadelle","pt":"Torre de David","it":"Torre di Davide","ko":"다윗의 탑","pl":"Cytadela Dawida","ru":"Башня Давида","he":"מגדל דוד","ar":"برج القلعة","id":"Menara Daud","tr":"Davut Kulesi"}},
+    {"id":"w158934535","name":"Shrine of the Book","names":{"zh":"聖經之龕","es":"Santuario del Libro","fr":"Sanctuaire du Livre","ja":"聖書の社","de":"Schrein des Buches","pt":"Santuário do Livro","ko":"책의 전당","ru":"Храм Книги","he":"היכל הספר","ar":"مزار الكتاب","id":"Shrine of the Book"}}
   ],
   "pits": [
     {
