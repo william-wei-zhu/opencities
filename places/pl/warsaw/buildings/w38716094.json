@@ -1,0 +1,3 @@
+{"id":"w38716094","name":"Papugi","by":"pablo-mano","facts":{},"shapeSources":["https://www.openstreetmap.org/way/38716094","https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities","https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/"],"notes":"The outline is from OpenStreetMap, and the roof and its height from GUGiK's 3D building model. Walls, windows and colors are estimated.",
+"sections":[
+{"outline":[[52.25529957,21.02435583],[52.25524888,21.02422549],[52.25523422,21.02418611],[52.25521643,21.02420372],[52.25511095,21.02392672],[52.2550789,21.02396059],[52.25524935,21.02440667]],"top":0.45,"wall":"#a29d90","roofColor":"#7d8660","windows":"none","roof":"flat"}]}

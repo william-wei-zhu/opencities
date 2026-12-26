@@ -5,6 +5,7 @@ import { groundOf } from "../src/engine/hills.ts";
 import { driveOf } from "../src/engine/explore/drive.ts";
 import { tunnelLevel } from "../src/engine/tunnel.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
+import { sunk } from "../src/engine/pit.ts";
 test("a car or walker stays on either deck under a hill, a flyer can land on top", () => {
   const bores = [{from:[0,0,50],to:[100,0,49],width:20,levels:[0,10]}];
   const decks = [[20,0,0,100,200,0,98],[20,0,0,120,200,0,118]];
@@ -85,4 +86,15 @@ test("either Yerba Buena deck can be crossed from portal to portal", () => {
       assert.ok(Math.abs(world.floor(at.x, at.y, at.z) - at.y) < 1);
     }
   }
+});
+test("a tunnel that starts in a pit is open from its portal on, and walkers can go in", () => {
+  // The hill is 60 m high. A pit at 50 m leads to the portal at x = 0.
+  const bores = [{ from: [0, 0, 50], to: [100, 0, 50], width: 16, levels: [0], approach: 1.5, bare: true }];
+  const pits = [{ edge: [[-40, -12], [0, -12], [0, 12], [-40, 12]], floor: [[[-40, -12, 50], [0, -12, 50], [0, 12, 50], [-40, 12, 50]]] }];
+  assert.equal(tunnelLevel(bores, -10, 50, 0), null);
+  assert.equal(tunnelLevel(bores, 5, 50, 0), 50);
+  const world = worldOf([], sunk(() => 60, pits), [], undefined, bores, pits);
+  const go = (z) => { const p = { x: -20, y: 50, z }; for (let i = 0; i < 200; i++) { p.x += 0.2; world.push(p, 0.35, 1.8); p.y = world.floor(p.x, p.y, p.z); } return p; };
+  assert.ok(go(0).x > 19 && go(0).y === 50);
+  assert.ok(go(10).x < 0);
 });
