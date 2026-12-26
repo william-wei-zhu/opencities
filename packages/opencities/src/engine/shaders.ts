@@ -768,7 +768,11 @@ export const treeShadowVertex = /* glsl */ `
     p.xz -= ray * (p.y - aGround.x - dot(aGround.yz, off)) / max(0.3, 1.0 - dot(aGround.yz, ray));
     float above = 0.5;
     #ifdef BROADLEAF
-    above = mix(0.022, above, smoothstep(0.0, 8.0, distance(p.xz, aTree.xy)));
+    // A half-meter offset gives a long shadow room to cross a hill,
+    // but at eye level on flat ground it can float up a nearby wall.
+    float slope = smoothstep(0.002, 0.035, length(aGround.yz));
+    float far = smoothstep(60.0, 185.0, distance(cameraPosition.xz, p.xz));
+    above = mix(0.017, mix(0.035, above, max(slope, far)), smoothstep(0.0, 8.0, distance(p.xz, aTree.xy)));
     vShade = vec3(p.xz, aLeaf);
     #endif
     p.y = aGround.x + dot(aGround.yz, p.xz - aTree.xy) + (aGround.x == 0.0 ? 0.0 : above);
