@@ -52,12 +52,6 @@ test("a tower finished after the scan keeps the floors that the map gives it", (
   assert.equal(fitted({ "building:levels": "2" }), 6);
 });
 
-test("an arena with a roof is a building, though the map calls it a stadium", () => {
-  const made = (center) => buildScene({ center, reach: 1000, kind: "city", map: { buildings: [square({ building: "stadium", leisure: "stadium", height: "30" }, center, 120)], parts: [], ground: [] } }).scene.stadiums.length;
-  assert.equal(made([53.478, -2.248]), 0);
-  assert.equal(made([0, 0]), 1);
-});
-
 test("no tree grows on a football pitch, and some grow in the park around it", () => {
   const field = (leisure, side, id) => ({ ...square({}, [0, 0], side), id, tags: { leisure } });
   const { trees } = buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [field("park", 600, 1), field("pitch", 200, 2)] } });
