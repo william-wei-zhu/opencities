@@ -2,6 +2,7 @@ import { nearPit, type Pit, pushIn } from "../pit.ts";
 import { tunnelAt, WALL_HALF, type Tunnel } from "../tunnel.ts";
 import type { Deck, Ground } from "../hills.ts";
 import type { Solid } from "../pick.ts";
+import type { Ray } from "three";
 
 const CELL = 32;
 /** How high a person can step up without jumping, in meters. */
@@ -57,6 +58,23 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
 
   return {
     ground, setSolids,
+    /** Room behind the eyes for the camera. On a terrace the outline can end
+     * at the foot of the steps, far past the wall. Check the same surface
+     * the walker stands on, even when the whole ray is inside that outline. */
+    modelRoom({ origin: o, direction: d }: Ray, nearby: Solid[], room: number) {
+      for (const s of nearby) {
+        if (!s.rough) continue;
+        const { min, max } = s.box;
+        if (o.x + room + 0.4 < min.x || o.x - room - 0.4 > max.x || o.z + room + 0.4 < min.z || o.z - room - 0.4 > max.z) continue;
+        // Shorter steps than the 40 cm gap we leave in front of a wall.
+        for (let t = 0.2; t < room + 0.4; t += 0.25) {
+          const x = o.x + t * d.x, y = o.y + t * d.y, z = o.z + t * d.z;
+          if (y < s.low || y > s.high + 6 || x < min.x || x > max.x || z < min.z || z > max.z) continue;
+          if (inside(s, x, z) && roof(s, x, z) >= y) { room = Math.max(0.05, t - 0.4); break; }
+        }
+      }
+      return room;
+    },
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
     floor(x: number, y: number, z: number) {
       const bore = tunnels.length ? tunnelAt(tunnels, x, y, z) : null;

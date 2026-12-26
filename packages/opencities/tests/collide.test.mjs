@@ -36,6 +36,17 @@ test("the wall at the top of an outside stair stops a walker without pushing the
   world.push(inside, 0.35, 1.8);
   assert.ok(inside.x > 15);
 });
+test("turning on an outdoor stair keeps the camera out of the wall and lets it look over the steps", () => {
+  const terrace = { ...box(0, 9, 15), rough: true }, wall = box(0, 15);
+  const nearby = [wall, terrace], world = worldOf(nearby, () => 0, [], (_, x) => x > 0 ? 9 : Math.max(0, 4 + x * 0.4));
+  const room = (x, y, side) => world.modelRoom({ origin: { x, y, z: 0 }, direction: { x: side, y: 0, z: 0 } }, nearby, 4.6);
+  // Only the terrace has a rough outline. Ordinary walls have their own ray test.
+  assert.equal(room(-13, 1.5, -1), 4.6);
+  assert.equal(room(-3, 4.3, -1), 4.6);
+  assert.ok(room(-3, 4.3, 1) >= 2.6 && room(-3, 4.3, 1) < 3);
+  assert.equal(room(-0.1, 5.5, 1), 0.05);
+  assert.equal(room(-3, 10.5, 1), 4.6);
+});
 test("people walk under something high, and stand on a roof", () => {
   const under = worldOf([box(6, 30)], () => 0, []), at = { x: 0, y: 0, z: 0 };
   assert.equal(under.push(at, 0.35, 1.8), false);

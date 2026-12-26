@@ -473,9 +473,12 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       const far = ((driving ? 7.4 + Math.max(0, drive.along(turn)) * 0.022 : 4.6) + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12);
       const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down));
       ray.set(aim, back);
-      const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
+      const nearby = world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5));
+      const wall = pick(ray, nearby.filter((s) => !s.rough)), hit = new THREE.Vector3();
       let room = far;
       if (wall) { const d = distanceTo(ray, wall); if (d < room + 0.4) room = Math.max(0.8, d - 0.4); }
+      const clear = world.modelRoom(ray, nearby, room);
+      if (clear < room) { room = clear; away = Math.min(away, room); }
       // The camera stops at the inside of a tunnel wall unless the ray goes out a portal.
       const tunnel = tunnels.length ? tunnelAt(tunnels, aim.x, aim.y, aim.z, 0) : null;
       if (tunnel) {
