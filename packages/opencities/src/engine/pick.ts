@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
 import { pairs } from "./facades.ts";
-import { CONTRIBUTED, type Landmark } from "./data.ts";
+import { CONTRIBUTED, ROOF, type Landmark } from "./data.ts";
 import { footing, type Ground } from "./hills.ts";
 import { partFeet } from "./parts.ts";
 
@@ -28,8 +28,16 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
   const parts = data.parts ?? [], feet = partFeet(parts.filter((p) => p[8] >= CONTRIBUTED), ground);
   for (const p of parts) {
     const ring = pairs(p.slice(10) as number[]), { foot, rise } = feet.get(p[8]) ?? footing(ground, ring);
-    const slab = p[8] >= CONTRIBUTED && !p[2] && p[5] === 3;
-    add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2, false, slab);
+    const low = foot + (p[1] ? p[1] / 2 + rise : 0), high = foot + rise + p[0] / 2;
+    if (p[2] === ROOF.slab && (p[3] || p[4])) {
+      // Keep the space under a leaning arm open down to a walker's radius.
+      const dx = p[3] / 2, dy = p[4] / 2, steps = Math.min(32, Math.ceil(Math.hypot(dx, dy) / 0.35));
+      for (let i = 0; i < steps; i++) {
+        const k = (i + 0.5) / steps;
+        const slice = ring.map((v) => new THREE.Vector2(v.x + dx * k, v.y + dy * k));
+        add(p[9], slice, low + (high - low) * i / steps, low + (high - low) * (i + 1) / steps, false, true);
+      }
+    } else add(p[9], ring, low, high, false, p[2] === ROOF.slab || (p[8] >= CONTRIBUTED && !p[2] && p[5] === 3));
   }
   for (const m of data.models ?? []) {
     // People walk along the road of a bridge, through its towers.

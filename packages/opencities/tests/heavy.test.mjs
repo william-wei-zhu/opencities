@@ -15,6 +15,28 @@ const boxOf = (parts) => { const b = drawn(parts); b.computeBoundingBox(); retur
 const heaviest = readdirSync(new URL("au/sydney/buildings/", places)).map((f) => f.slice(0, -5)).find((id) => json(`au/sydney/buildings/${id}.json`).name === "Queen Victoria Building");
 const HEAVIES = [["au/sydney", "r9596872"], ["us/philadelphia", "r4720912"], ["us/seattle", "w12903132"], ["mx/mexico-city", "w862852010"]];
 
+test("a slab has a ceiling and both ends of a leaning post fit in the square", () => {
+  const d = 0.5 / 111320, outline = [[-d, -d], [-d, d], [d, d], [d, -d]];
+  const sections = [{ outline, base: 1, top: 4, roof: "slab", shift: [-2, 3] }];
+  const data = applyEdits({ buildings: [] }, { buildings: { w1: { id: "w1", sections } } }, [0, 0]);
+  const { spots } = cut(data, [0, 0]), g = drawn(data.parts);
+  const { position, normal } = g.attributes;
+  assert.deepEqual(spots[0].box, [-5, -1, 1, 7]);
+  assert.equal(g.index.count / 3, 12);
+  assert.ok(sum(data.parts) >= 12);
+  const ends = [0, 0];
+  for (let i = 0; i < position.count; i++) {
+    const y = normal.getY(i);
+    if (Math.abs(y) === 1) {
+      ends[+(y > 0)]++;
+      assert.equal(position.getY(i), y > 0 ? 4 : 1);
+      assert.equal(Math.abs(position.getX(i) + (y > 0 ? 2 : 0)), 0.5);
+      assert.equal(Math.abs(position.getZ(i) + (y > 0 ? 3 : 0)), 0.5);
+    } else assert.ok(Math.abs(-2 * normal.getX(i) + 3 * y - 3 * normal.getZ(i)) < 1e-6);
+  }
+  assert.deepEqual(ends, [4, 4]);
+});
+
 test("a simple version keeps the height and the outline, and is much lighter", () => {
   for (const [place, id] of HEAVIES) {
     const parts = partsOf(place, id), few = simpler(parts, 1500), a = boxOf(parts), b = boxOf(few);

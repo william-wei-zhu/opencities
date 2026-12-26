@@ -1,4 +1,5 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { ROOF } from "./engine/data.ts";
 import { trianglesOf } from "./engine/heavy.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -64,13 +65,18 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
-    if (s.roof && !["flat", "pointed", "dome", "gable", "slope"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable or slope`);
+    if (s.roof && !["flat", "pointed", "dome", "gable", "slope", "slab"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable, slope or slab`);
+    if (s.roof === "slab" && (s.roofHeight !== undefined || s.slopeToward !== undefined || s.ridge !== undefined || (s.windows && s.windows !== "none"))) say(`${at}'s slab has a flat top and no windows`);
+    if (s.shift !== undefined) {
+      if (s.roof !== "slab" || !Array.isArray(s.shift) || s.shift.length !== 2 || !s.shift.every(Number.isFinite)) say(`${at}'s "shift" must be [east, north] in meters on a slab`);
+      else if (home && !ring.every(([x, y]) => home.some((h) => away([x + 2 * s.shift[0], y + 2 * s.shift[1]], h) <= 30))) say(`${at}'s top sits more than 15 m outside the real building`);
+    }
     if (s.windows && !["auto", "separate", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands or none`);
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });
   // Up close every section is drawn, on phones too.
-  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, s.roof === "dome" ? 2 : s.roof === "pointed" ? 1 : 0, 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
+  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, ROOF[s.roof ?? "flat"], 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
   if (triangles > 45_000) say(`has about ${Math.round(triangles / 1000)},000 triangles, over the limit of 45,000. Use a 3D model instead, which can hold more: see "Add a 3D model of a landmark" in AGENTS.md`);
   const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
   if (typeof said === "number" && tallest && Math.abs(said - tallest) > Math.max(3, said * 0.05)) say(`the shape is ${tallest} m tall, but the height fact says ${said} m`);

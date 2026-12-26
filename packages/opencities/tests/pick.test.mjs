@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { apart, blocksOf, pick } from "../src/engine/pick.ts";
+import { apart, blocksOf, pick, solidsOf } from "../src/engine/pick.ts";
+import { ROOF } from "../src/engine/data.ts";
 
 const tower = (id, x, z, high) => ({ id, low: 0, high, ring: [[-5, -5], [5, -5], [5, 5], [-5, 5]].map(([a, b]) => new THREE.Vector2(x + a, -z + b)), box: new THREE.Box3(new THREE.Vector3(x - 5, 0, z - 5), new THREE.Vector3(x + 5, high, z + 5)) });
 const north = (up = 0) => new THREE.Ray(new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, up, -1).normalize());
@@ -10,6 +11,15 @@ test("finds the building in front, also from the street", () => {
   assert.equal(pick(north(), [tower("far", 0, -100, 80), tower("near", 0, -40, 30)]).id, "near");
   assert.equal(pick(north(0.6), [tower("far", 0, -100, 80), tower("near", 0, -40, 10)]).id, "far");
 });
+test("tapping a slanted post follows the lean from the pavement to the canopy", () => {
+  const post = [8, 0, ROOF.slab, 8, 0, 3, "", "", 1000001, "w1", -1, -1, 1, -1, 1, 1, -1, 1];
+  const solids = solidsOf({ buildings: [], parts: [post] }, () => 0);
+  const tap = (x, y) => pick(new THREE.Ray(new THREE.Vector3(x, y, 3), new THREE.Vector3(0, 0, -1)), solids);
+  for (const y of [0.1, 1, 2.7, 3.95]) assert.equal(tap(y, y)?.id, "w1");
+  assert.equal(tap(4, 1), null);
+  assert.equal(tap(0, 3), null);
+});
+
 test("a building behind a hill can't be chosen", () => {
   const far = [tower("far", 0, -200, 80)], hill = (_, z) => (z < -80 && z > -120 ? 40 : 0);
   assert.equal(pick(north(), far, () => 0).id, "far");

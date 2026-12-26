@@ -3,6 +3,7 @@ import type { SceneData } from "./build.ts";
 import type { Scenery } from "./scenery.ts";
 import type { Model } from "./models.ts";
 import type { Part } from "./parts.ts";
+import { footprint } from "./data.ts";
 import { pitched } from "./parts.ts";
 import { tileOf } from "./grid.ts";
 import { type Heavy, lighten } from "./heavy.ts";
@@ -44,7 +45,7 @@ export function cut(data: SceneData, center: [lat: number, lon: number], tiles?:
   for (const [list, into] of [[light.parts, "p"], [tiled, "t"]] as const) {
     const groups = new Map<number, Part[]>();
     for (const p of list) { const g = groups.get(p[8]); if (g) g.push(p); else groups.set(p[8], [p]); }
-    for (const g of groups.values()) add(g.flatMap((p) => p.slice(10) as number[]), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * (stream && p[2] === 2 ? 8 : 2), 0), (r) => { r[into].push(...g); const own = into === "p" && light.details.get(g[0][8]); if (own) (r.x ??= []).push([g[0][8], own.id, own.triangles]); });
+    for (const g of groups.values()) add(g.flatMap(footprint), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * (stream && p[2] === 2 ? 8 : 2), 0), (r) => { r[into].push(...g); const own = into === "p" && light.details.get(g[0][8]); if (own) (r.x ??= []).push([g[0][8], own.id, own.triangles]); });
   }
   (data.decks ?? []).forEach(([width, ...line], i) => {
     let size = line.length * 2;

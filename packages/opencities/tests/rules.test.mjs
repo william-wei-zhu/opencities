@@ -61,6 +61,16 @@ test("contributed buildings", () => {
   fails({ script: "x" }, /isn't a field/);
 });
 
+test("a slab can lean, as long as its top also fits the building", () => {
+  const check = (change) => checkBuilding({ ...good, sections: [{ ...good.sections[0], roof: "slab", ...change }] }, "w1.json", about);
+  assert.deepEqual(check({ shift: [-1, 1.5] }), []);
+  for (const shift of [null, [1], [1, 2, 3], [0, "2"], [Infinity, 0]]) assert.match(check({ shift }).join(), /shift/);
+  assert.match(check({ roof: "flat", shift: [1, 0] }).join(), /shift/);
+  assert.match(check({ shift: [20, 0] }).join(), /outside the real building/);
+  assert.match(check({ windows: "bands" }).join(), /no windows/);
+  assert.match(check({ roofHeight: 3 }).join(), /flat top/);
+});
+
 
 test("treetops are told apart from lawns, water and roofs", () => {
   // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.
