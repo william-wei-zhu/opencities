@@ -145,6 +145,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "Iucarassi",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/sao-paulo.mjs",
+      "used": "Shape of Catedral da Sé"
     }
   ]
 }

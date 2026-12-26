@@ -1,0 +1,25 @@
+{
+  "id": "w8093737",
+  "name": "Catedral da Sé",
+  "by": "Iucarassi",
+  "facts": {
+    "height": {
+      "value": 92,
+      "source": "https://todospelocentro.prefeitura.sp.gov.br/noticias/conheca-a-historia-de-um-dos-predios-simbolos-da-cidade-de-sao-paulo-cathedral-da-se",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/8093737",
+    "https://todospelocentro.prefeitura.sp.gov.br/noticias/conheca-a-historia-de-um-dos-predios-simbolos-da-cidade-de-sao-paulo-cathedral-da-se",
+    "https://teses.usp.br/teses/disponiveis/44/44144/tde-27052015-090139/publico/Machado2015_corrigida.pdf#page=52",
+    "https://prefeitura.sp.gov.br/web/se/w/noticias/57326",
+    "https://commons.wikimedia.org/wiki/File:2018-11-15_-_S%C3%A3o_Paulo_Cathedral_-_003.jpg",
+    "https://commons.wikimedia.org/wiki/File:Catedral_da_S%C3%A9_-_vista_lateral.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_la_Catedral_metropolitana_de_S%C3%A3o_Paulo_13.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_la_Catedral_metropolitana_de_S%C3%A3o_Paulo_02.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_la_Catedral_metropolitana_de_S%C3%A3o_Paulo_07.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_la_Catedral_metropolitana_de_S%C3%A3o_Paulo_09.jpg"
+  ],
+  "notes": "The towers follow the city's 92 m figure, also given by Machado (USP). The earlier district page gives 100 m. The plan measures about 111 by 46 m. The dome follows the 65 m given by Machado and the district, compared with 70 m on the city page. The steps, buttresses, lantern, tracery and colors are estimated from open photographs. The sculpture is omitted."
+}
