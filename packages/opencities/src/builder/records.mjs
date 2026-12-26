@@ -35,6 +35,14 @@ export function riversIn(center) {
   return own ? { ways: own.lines.map(({ name, width, line }, i) => ({ type: "way", id: -1 - i, tags: { waterway: "river", name, width: String(width) }, geometry: line.map(([lat, lon]) => ({ lat, lon })) })), source: own.source } : null;
 }
 
+/** Woods the map lacks at a place, with their credit, or null. `ground` keeps them off bare rock, steeper than about 60 degrees. */
+export async function cityWoods(center, box, say, ground) {
+  const city = cityAt(center), D = 15 / METERS;
+  if (!city?.woods) return null;
+  const wall = ground ? (lat, lon) => Math.hypot(ground(lat + D, lon) - ground(lat - D, lon), ground(lat, lon + D) - ground(lat, lon - D)) > 52 : undefined;
+  return { ways: await city.woods(box, say, wall), source: city.woodsSource };
+}
+
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
 

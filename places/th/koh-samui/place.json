@@ -1,0 +1,181 @@
+{
+  "id": "th/koh-samui",
+  "name": "Koh Samui",
+  "region": "Surat Thani Province",
+  "country": "Thailand",
+  "names": {},
+  "kind": "city",
+  "center": [
+    9.5012,
+    100.0014
+  ],
+  "reach": 10800,
+  "population": 70059,
+  "populationSource": "https://www.openstreetmap.org/relation/18990148",
+  "qualifies": "Koh Samui has about 70,059 people.",
+  "osm": "relation/18990148",
+  "wikidata": "Q270375",
+  "style": "samui",
+  "maintainers": [
+    "MrBigleg"
+  ],
+  "photos": null,
+  "photoSpots": {
+    "near": [
+      9.5705,
+      100.0635
+    ],
+    "mid": [
+      9.527,
+      100.06
+    ]
+  },
+  "counts": {
+    "mapped": 9461,
+    "drawn": 9461,
+    "recorded": 44,
+    "floors": 1482,
+    "guessed": 7935,
+    "sections": 50,
+    "bridges": 1,
+    "trees": 90013,
+    "mappedTrees": 13,
+    "joined": 68872,
+    "blocks": 44245
+  },
+  "relief": 477,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      9.57083,
+      100.05984
+    ],
+    "facing": 262,
+    "distance": 170,
+    "rise": 0.2,
+    "lookUp": 14
+  },
+  "walk": {
+    "at": [
+      9.5708,
+      100.06022
+    ],
+    "facing": 270,
+    "rise": -0.12
+  },
+  "landmarks": [
+    {
+      "id": "w326226483",
+      "name": "Big Buddha",
+      "wikidata": "Q15907894",
+      "names": {
+        "de": "Wat Phra Yai"
+      }
+    },
+    {
+      "id": "w545464307",
+      "name": "Wat Plai Laem",
+      "wikidata": "Q15980279",
+      "names": {
+        "de": "Wat Plai Laem"
+      }
+    },
+    {
+      "id": "n416628083",
+      "name": "Hin Ta and Hin Yai",
+      "shape": [
+        {
+          "ends": [
+            [
+              9.4518,
+              100.03895
+            ],
+            [
+              9.45203,
+              100.0398
+            ]
+          ],
+          "width": 26,
+          "low": 4,
+          "high": 15
+        }
+      ]
+    },
+    {
+      "id": "w246391044",
+      "name": "Chaweng Beach",
+      "shape": [
+        {
+          "ends": [
+            [
+              9.527,
+              100.0615
+            ],
+            [
+              9.5235,
+              100.05995
+            ]
+          ],
+          "width": 40,
+          "low": 3,
+          "high": 9
+        }
+      ]
+    },
+    {
+      "id": "w179791388",
+      "name": "Laem Sor Pagoda"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Forest and mangroves that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "MrBigleg",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Phra_Phuttha_Kodom_Ko_Samui.jpg",
+      "used": "Shape of Wat Phra Yai (Big Buddha)"
+    },
+    {
+      "name": "MrBigleg",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Laem_Sor_Temple_Pagoda_IMG_0793.jpg",
+      "used": "Shape of Laem Sor Pagoda"
+    },
+    {
+      "name": "MrBigleg",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:12_Armige_Statue.jpg",
+      "used": "Shape of Wat Plai Laem"
+    },
+    {
+      "name": "MrBigleg",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Statue_Chinese_monk_in_Samui.jpg",
+      "used": "Shape of Laughing Buddha of Wat Plai Laem"
+    }
+  ]
+}
