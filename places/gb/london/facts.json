@@ -6,7 +6,7 @@
 "w4254054":{"name":"Foundling Court","height":27.8,"use":"apartments"},
 "w4254073":{"name":"Babington Court","height":44.8,"use":"apartments"},
 "w4256244":{"name":"Holiday Inn, Bloomsbury","use":"hotel"},
-"w4256246":{"name":"St Pancras International Station","height":30.5,"year":"2007-12-08","architect":"William Henry Barlow;Foster & Partners","use":"train_station","wikidata":"Q720102"},
+"w4256246":{"name":"St Pancras International Station","year":"2007-12-08","architect":"William Henry Barlow;Foster & Partners","use":"train_station","wikidata":"Q720102"},
 "w4266524":{"name":"Lancaster House","year":"1840","architect":"Benjamin Dean Wyatt","wikidata":"Q1146311"},
 "w4266528":{"name":"Carlton House","year":"1829","architect":"John Nash"},
 "w4366294":{"name":"Saint Anne's Limehouse","year":"1730","architect":"Nicholas Hawksmoor","use":"church","website":"https://stanneslimehouse.org/","wikidata":"Q2150581"},
