@@ -97,6 +97,8 @@ export const CITIES = [
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
+  // Bangkok stands on a river plain 1 to 2 m above the sea. The world's heights hold the tops of its towers, which look like hills.
+  { box: [13.48, 100.32, 13.98, 100.95], bare: true, flat: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
   { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
@@ -138,6 +140,24 @@ export const CITIES = [
   // Koh Samui, a whole island with granite hills up to 635 m in the middle. The map lacks many of the houses, and most of the forest and coconut groves around them, which `woods` adds.
   {
     box: [9.37, 99.87, 9.64, 100.13], outlines: overturePieces, houses: unmapped, mountains: true, woods: woodsFrom, woodsSource: WORLDCOVER,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
+  // Quy Nhon, on the coast of Gia Lai. OpenStreetMap has only a few hundred buildings here, so Overture's outlines fill in the houses.
+  // Tháp Đôi's two towers are drawn as a 3D model, so Overture's footprints of them are left out.
+  {
+    box: [13.68, 109.14, 13.86, 109.33], houses: unmapped, mountains: true,
+    async outlines(box, say) {
+      const [lat, lon] = [13.7862534, 109.2110825], kx = 111320 * Math.cos((lat * Math.PI) / 180), ky = 111320;
+      return (await overturePieces(box, say)).filter(({ ring }) => {
+        const [y, x] = [ring.reduce((s, q) => s + q[1], 0) / ring.length, ring.reduce((s, q) => s + q[0], 0) / ring.length];
+        return Math.hypot((y - lat) * ky, (x - lon) * kx) > 18;
+      });
+    },
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
+  // Ayutthaya, an island between three rivers on a plain 2 to 5 m above the sea. The world's heights hold treetops and towers, which look like hills. The map lacks many of its houses.
+  {
+    box: [14.27, 100.48, 14.45, 100.66], bare: true, flat: true, outlines: overturePieces, houses: unmapped,
     source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings", license: "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   },
 ];
