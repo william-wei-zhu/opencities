@@ -1,0 +1,13 @@
+{
+  "id": "r6486918",
+  "name": "Buda Castle",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 65,
+      "source": "http://pestbuda.hu/cikk/20201121_mestermuvek_panoramaval",
+      "checked": "2026-12-26"
+    }
+  },
+  "notes": "The height is that of the dome."
+}

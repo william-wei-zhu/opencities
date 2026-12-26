@@ -1,0 +1,13 @@
+{
+  "id": "n1488974596",
+  "name": "Liberty Statue",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 40,
+      "source": "https://hu.wikipedia.org/wiki/Szabads%C3%A1g-szobor_(Budapest)",
+      "checked": "2026-12-26"
+    }
+  },
+  "notes": "The height is that of the statue with its pedestal. The figure itself is 14 m tall."
+}

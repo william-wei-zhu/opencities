@@ -1,0 +1,12 @@
+{
+  "id": "w743811204",
+  "name": "MOL Campus",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 143,
+      "source": "https://vilati.hu/referencia/mol-campus/",
+      "checked": "2026-12-26"
+    }
+  }
+}

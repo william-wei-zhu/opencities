@@ -1,0 +1,236 @@
+{
+  "id": "hu/budapest",
+  "name": "Budapest",
+  "region": "Budapest",
+  "country": "Hungary",
+  "names": {
+    "zh": {
+      "name": "布达佩斯",
+      "region": "Budapest"
+    },
+    "es": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "fr": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "ja": {
+      "name": "ブダペスト",
+      "region": "Budapest"
+    },
+    "de": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "pt": {
+      "name": "Budapeste",
+      "region": "Budapest"
+    },
+    "it": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "ko": {
+      "name": "부다페스트",
+      "region": "Budapest"
+    },
+    "hi": {
+      "name": "बुडापेस्ट",
+      "region": "Budapest"
+    },
+    "pl": {
+      "name": "Budapeszt",
+      "region": "Budapeszt"
+    },
+    "ru": {
+      "name": "Будапешт",
+      "region": "Будапешт"
+    },
+    "he": {
+      "name": "בודפשט",
+      "region": "Budapest"
+    },
+    "fi": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "ar": {
+      "name": "بودابست",
+      "region": "بودابست"
+    },
+    "id": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "tr": {
+      "name": "Budapeşte",
+      "region": "Budapest"
+    },
+    "vi": {
+      "name": "Budapest",
+      "region": "Budapest"
+    },
+    "ne": {
+      "name": "बुडापेस्ट",
+      "region": "Budapest"
+    }
+  },
+  "kind": "city",
+  "center": [
+    47.5035,
+    19.056
+  ],
+  "reach": 4500,
+  "population": 1686222,
+  "populationSource": "https://www.openstreetmap.org/relation/1244004",
+  "qualifies": "Budapest has about 1,686,222 people.",
+  "osm": "relation/1244004",
+  "wikidata": "Q1781",
+  "style": "budapest",
+  "maintainers": [
+    "armandParser"
+  ],
+  "photos": [
+    900,
+    2070,
+    4725
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 42855,
+    "drawn": 42855,
+    "recorded": 18369,
+    "floors": 13705,
+    "guessed": 10781,
+    "sections": 14301,
+    "bridges": 406,
+    "trees": 62448,
+    "mappedTrees": 15557
+  },
+  "relief": 221,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      47.50707,
+      19.0462
+    ],
+    "facing": 78,
+    "distance": 570,
+    "rise": 0.24
+  },
+  "walk": {
+    "at": [
+      47.5062,
+      19.0394
+    ],
+    "facing": 75
+  },
+  "landmarks": [
+    {"id":"r3199085","name":"Parliament","names":{"zh":"匈牙利國會大廈","es":"Parlamento de Budapest","fr":"Parlement hongrois","ja":"国会議事堂","de":"Parlamentsgebäude","pt":"Parlamento de Budapeste","it":"Palazzo del Parlamento","ko":"국회의사당","hi":"हंगरी संसद भवन","pl":"Budynek parlamentu w Budapeszcie","ru":"Здание венгерского парламента","he":"בניין הפרלמנט ההונגרי","fi":"Unkarin parlamenttitalo","ar":"مبنى البرلمان المجري","id":"Gedung Parlemen Hongaria","tr":"Macar Parlamento Binası","vi":"Tòa nhà Nghị viện Hungary"}},
+    {"id":"r6486918","name":"Buda Castle","names":{"zh":"布达城堡","es":"Castillo de Buda","fr":"Palais de Budavár","ja":"ブダ城","de":"Budaer Burg","pt":"Castelo de Buda","it":"Castello di Buda","ko":"부다성","hi":"बुडा क़िला","pl":"Zamek Królewski w Budapeszcie","ru":"Будайская крепость","he":"ארמון בודה","fi":"Budan linna","ar":"قلعة بودا","id":"Istana Buda","tr":"Budin Kalesi","vi":"Lâu đài Buda"}},
+    {"id":"w197110386","name":"Chain Bridge","wikidata":"Q465534","names":{"zh":"塞切尼链桥","es":"Puente de las Cadenas","fr":"Széchenyi Lánchíd","ja":"セーチェーニ鎖橋","de":"Széchenyi-Kettenbrücke","pt":"Ponte Széchenyi Lánchíd","it":"Ponte delle Catene","ko":"세체니 다리","hi":"सेचेनी चेन ब्रिज","pl":"Most Łańcuchowy w Budapeszcie","ru":"Цепной мост","he":"גשר השלשלאות","fi":"Széchenyin ketjusilta","ar":"جسر سلسلة سيشيني","id":"Jembatan Rantai Széchenyi","tr":"Széchenyi Köprüsü","vi":"Cầu Xích ở Budapest"}},
+    {"id":"r17948384","name":"Fisherman's Bastion","also":["w37135081"],"names":{"zh":"渔人堡","es":"Bastión de los Pescadores","fr":"Bastion des pêcheurs","ja":"漁夫の砦","de":"Fischerbastei","pt":"Bastião dos Pescadores","it":"Bastione dei Pescatori","ko":"어부의 요새","pl":"Baszta Rybacka","ru":"Рыбацкий бастион","he":"באסטיון הדייגים","fi":"Kalastajanlinnake","ar":"حصن الصيادين","id":"Halászbástya","tr":"Balıkçılar Burcu","vi":"Thành Ngư Phủ"}},
+    {"id":"r19023","name":"Széchenyi Baths","names":{"zh":"塞切尼温泉浴场","es":"Baños Széchenyi","fr":"Thermes Széchenyi","ja":"セーチェーニ温泉","de":"Széchenyi-Heilbad","it":"Bagni Széchenyi","ko":"세체니 온천","hi":"सेचेन्यी स्नानागार","pl":"Széchenyi Fürdő","ru":"Купальня Сечени","he":"ספא סצ'ני","fi":"Széchenyin kylpylä","id":"Pemandian air panas Széchenyi","tr":"Széchenyi termal hamamı"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "European Union's Copernicus Land Monitoring Service information, Urban Atlas Building Block Height 2021, modified by OpenCities",
+      "license": "Copernicus data policy (free, full and open, with the source named)",
+      "url": "https://land.copernicus.eu/en/products/urban-atlas/building-height-2021",
+      "used": "Heights of buildings that the map has no height or floors for"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/197110386",
+      "used": "Shape of Chain Bridge"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/6486918",
+      "used": "Shape of Buda Castle"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/313947864",
+      "used": "Shape of St. Stephen's Basilica"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/19023",
+      "used": "Shape of Széchenyi Baths"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/17948384",
+      "used": "Shape of Fisherman's Bastion"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/37135081",
+      "used": "Shape of Matthias Church"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/197315957",
+      "used": "Shape of Szabadság Bridge"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/197376889",
+      "used": "Shape of Elisabeth Bridge"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/6932527",
+      "used": "Shape of Millennium Monument"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/node/1488974596",
+      "used": "Shape of Liberty Statue"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/relation/3199085",
+      "used": "Shape of Parliament"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2025",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    }
+  ]
+}

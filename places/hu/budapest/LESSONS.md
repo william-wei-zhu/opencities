@@ -1,0 +1,11 @@
+# What we learned building Budapest
+
+## By kind of place
+
+- **Budapest:** the first city in Hungary. What it taught us:
+  - **Hungary's survey office doesn't share its data openly.** Its aerial photos and heights need a permit to publish, even where looking at them is free. So the ground colors are from Sentinel-2, at 10 m.
+  - **Copernicus measured building heights in about 800 European cities.** Its [Urban Atlas](https://land.copernicus.eu/en/products/urban-atlas/building-height-2021) has one height for every 10 m square, from 2021, free with an account. `builder/copernicus.mjs` reads a city's file from `.cache/`. For buildings over 150 square meters whose height the map records, the typical error here fell from 5 to 10 m to 3 to 4 m, and estimates fell from 28,497 to 10,781. Smaller ones pick up their taller neighbors, and mapped floors did as well as the satellite, so both are left alone. The panel never shows these heights. For another city, put its file in `.cache/`, add `roofs: atlasHeights("NAME"), source: URBAN_ATLAS` to its entry in `builder/records.mjs`, and compare with recorded heights first. Without the file, the builder says so and estimates.
+  - **GEDTM30 keeps some big buildings on a plain.** Pest is flat, so `flatten` in `builder/budapest.mjs` takes out whatever stands up from it and is narrower than a neighborhood, and leaves the hills of Buda alone. It works for any flat city, but give it the outline of the plain.
+  - **A city can look gray because the map lacks its roofs.** Few houses here have a roof shape or color on the map. `clayOver` gives ordinary houses in the city of before 1945 a typical tiled roof, inside their own height, and they still count as estimates. A `clay` function in the city's entry in `builder/records.mjs` turns this on.
+  - **A road along the river can pass under the end of a bridge.** With a bridge drawn as a model, `npm run roads` then finds crossings that don't clear. Raise the model's `along` at that end, and check that every overpass clears again.
+  - **A browser keeps the detailed file of a model for an hour.** After changing a model, your own tab may still show the old one, while `shots.mjs` shows the new one. Look in a new private window before you change a color twice.

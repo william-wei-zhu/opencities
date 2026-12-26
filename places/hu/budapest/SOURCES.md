@@ -1,0 +1,5 @@
+# Sources for Budapest
+
+These parts of the map are under other terms than the rest of the city data. See [DATA-LICENSE.md](../../../DATA-LICENSE.md).
+
+- **Budapest:** building heights from [Urban Atlas Building Block Height 2021](https://land.copernicus.eu/en/products/urban-atlas/building-height-2021), European Union's Copernicus Land Monitoring Service information, under the Copernicus data policy: free, full and open, with the source named. OpenCities modified them, by taking one middle height for each building. Ground heights from [GEDTM30 v1.2](https://zenodo.org/records/18887460) by OpenGeoHub and the Open-Earth-Monitor project (Ho et al., 2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and Terrain Tiles, resampled, with buildings taken out of the plain of Pest. Contains modified Copernicus Sentinel data 2025 (Sentinel-2, June 22, 2025), under the [Copernicus Sentinel data terms](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice), read through Microsoft's Planetary Computer, recolored and cropped. The landmarks are drawn from OpenStreetMap, under the ODbL, and openly licensed photos.

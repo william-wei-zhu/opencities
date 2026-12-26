@@ -39,7 +39,7 @@ async function surveyed([lat0, lon0], half, across) {
 }
 
 /** Heights in meters from open terrain tiles, which cover the whole world but blur cliffs. */
-async function tiled([lat0, lon0], half, across, z = 13) {
+export async function tiled([lat0, lon0], half, across, z = 13) {
   const cos = Math.cos((lat0 * Math.PI) / 180), kx = METERS * cos, n = 2 ** z;
   const px = (lon) => ((lon + 180) / 360) * n * 256, py = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n * 256;
   const tiles = new Map(), cell = (2 * half) / (across - 1);
@@ -170,6 +170,12 @@ export const PHOTOS = {
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
+  // Only around Budapest, for the color of its hills, parks and the island. A pixel is 10 m, so the style shows little of it in the streets. June 22, 2025 had no clouds.
+  hu: {
+    area: [47.35, 18.92, 47.62, 19.33],
+    at: satellite(["S2C_MSIL2A_20250622T094051_R036_T34TCT_20250622T124416"], { range: "1000,5000", gamma: 1.6 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Dublin's center from a plane, and the rest from a satellite. June 4, 2023 had no clouds over the city.
   ie: { area: DUBLIN, read: dublinPhoto(satellite(["S2B_MSIL2A_20230604T114349_R123_T29UPV_20240926T153613"], { range: "1000,5000", gamma: 1.6 })), source: DUBLIN_PHOTO },
   // Only Turku's own.

@@ -1,0 +1,13 @@
+{
+  "id": "w313947864",
+  "name": "St. Stephen's Basilica",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 96,
+      "source": "https://funiq.hu/2926-szent-istv%C3%A1n-bazilika-budapest",
+      "checked": "2026-12-26"
+    }
+  },
+  "notes": "The height is that of the dome with its cross."
+}
