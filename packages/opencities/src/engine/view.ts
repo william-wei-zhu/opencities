@@ -475,7 +475,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffffff");
       if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(150, all.getSize(new THREE.Vector3()).length() * 2)) });
       // On a summit, the ground around is so far below that the building would be out of view, so the view looks at the building itself.
-      const lone = c.y - level(c.x, c.z) > 60;
+      const lone = all.min.y - level(c.x, c.z) > 60;
       if (fly && (lone || framed?.lone)) framed = lone ? { aloft: c.y - level(c.x, c.z), distance: goal.distance, lone } : null;
       const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
       onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] }, { tapped });
