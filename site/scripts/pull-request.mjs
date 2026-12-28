@@ -92,7 +92,8 @@ export async function pictures(site, place, landmarks, out, { opening = true, ar
       const file = `${i}.jpg`;
       try {
         await page.goto(`${site}/${place.split("/").at(-1)}${l.id ? `?building=${encodeURIComponent(l.id)}` : ""}`);
-        await page.getByRole("status").first().waitFor({ state: "detached", timeout: 40_000 });
+        // The search keeps an empty status line on every page, for screen readers, so only one that says something counts.
+        await page.getByRole("status").filter({ hasText: /\S/ }).first().waitFor({ state: "detached", timeout: 40_000 });
         await wait(4500);
         await page.screenshot({ path: join(out, file), type: "jpeg", quality: 80 });
         const more = [], press = async (key, times) => { for (let k = 0; k < times; k++) await page.getByLabel(/^3D map of/).press(`Shift+${key}`); };
