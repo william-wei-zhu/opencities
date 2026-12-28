@@ -52,7 +52,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 4. **Improve two or three landmarks.** Simple shapes are fine, and anyone can add detail later.
 5. **Look at it** with `npm run dev`, and take the whole tour.
 6. **Run `npm run ready -- us/portland`.** It compares your branch with the newest rules, fills in names, runs every check, measures the speed, takes the pictures and writes the description of the pull request. Fix what it names and run it again.
-7. **Open the pull request** with that description. If `main` moves while you wait, a maintainer merges it for you. There is no limit for cities and buildings. Of app-level pull requests we review at most 2 per person per day, so if your person has more of those open, tell them that the rest wait for the next day.
+7. **Open the pull request** with that description. If `main` moves while you wait, a maintainer merges it for you. There is no limit for cities and buildings. Of app-level pull requests we review at most 2 per person per day, so if your person has more of those open, tell them that the rest wait for the next day. This limit doesn't count for the collaborators listed in [Who can merge](docs/reviewing.md#who-can-merge).
 
 `places/fi/turku` ([#31](https://github.com/william-wei-zhu/opencities/pull/31)) is a good one to copy. What we corrected most often:
 

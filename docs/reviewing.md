@@ -102,13 +102,13 @@ The order matters: when two of them pull against each other, the higher one wins
 - **Claim it first.** Assign the pull request to yourself on GitHub before you start, so nobody reviews the same one twice. Skip one that is assigned to somebody else.
 - **Never merge your own.** Ask one of the others. Only Andy and William may.
 - **First-time contributors go first.** Where you can, take a pull request from somebody with nothing merged yet before the others. This changes only the order: every rule on this page still applies.
-- **There is no limit for cities and buildings** (William, December 27, 2026). **Review at most 2 app-level changes a day from one contributor,** counting what all of us reviewed, merged or not, so everyone gets a turn.
+- **There is no limit for cities and buildings** (William, December 27, 2026). **Review at most 2 app-level changes a day from one outside contributor,** counting what all of us reviewed, merged or not, so everyone gets a turn.
   - **City:** a new place, or a change to a whole place, such as its streets.
   - **Building:** only buildings, landmark models or businesses in a place that is already live.
   - **App-level:** it changes the engine, the site or other code that every city uses, also when it comes with a city.
   - **When somebody has reached the limit,** their other app-level pull requests stay unassigned until the next day. That says nothing about their quality.
   - **Never sit idle because of the limit.** If nothing else is left for you, take one that is over, from a first-time contributor first. The limit doesn't hold back its merge either: a clear go is merged right away, without waiting for the next day.
-  - **The limit doesn't count for Andy,** and William's own sessions may review over it. It is for contributors' turns, and he decides how many his sessions on his Mac take.
+  - **The limit doesn't count for collaborators,** which is everybody in the table above (William, December 28, 2026). It is only there so that outside contributors all get a turn. William's own sessions may also review over it, and he decides how many they take.
   - **To count,** this lists what somebody had merged today. Add the ones that we sent back with questions:
 
     ```sh

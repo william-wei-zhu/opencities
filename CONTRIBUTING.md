@@ -28,7 +28,7 @@ They help you decide what to add, and help us decide what to merge. The most imp
    - **Claude, an AI, reads every new version** and leaves one comment with what it found, also when everything is fine. If something has to change, fix it, and it reads the new version by itself. If it is wrong, say so in a comment, and a person decides
 3. Once it is merged, it goes live on opencities.dev, and your GitHub username goes on the contributors page.
 
-**Open as many city and building pull requests as you like.** Of app-level ones we review at most 2 per person per day, so everyone gets a turn, and the rest wait for the next day. App-level means that it changes the viewer, the site or other code that every city uses, also when it comes with a city.
+**Open as many city and building pull requests as you like.** Of app-level ones we review at most 2 per person per day, so everyone gets a turn, and the rest wait for the next day. This limit doesn't count for the collaborators listed in [Who can merge](docs/reviewing.md#who-can-merge). App-level means that it changes the viewer, the site or other code that every city uses, also when it comes with a city.
 
 ## Good first contributions
 
