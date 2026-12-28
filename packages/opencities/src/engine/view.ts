@@ -1,4 +1,5 @@
 import { meaning } from "./gesture.ts";
+import { limitTarget, replaceSurface, type MapSurface } from "./surface.ts";
 import { sunFlare } from "./flare.ts";
 import { carVertex } from "./shaders.ts";
 import { vehicleFrame, type VehiclePose } from "./vehicle.ts";
@@ -336,6 +337,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** The ground of this city, or of the one next to it. */
   const groundAt = (x: number, z: number) => next?.ground(x, z) ?? city.ground(x, z);
   const startAt = initialPose ? viewOf(place, initialPose) : home;
+  let surface: MapSurface | undefined;
   const goal = { ...startAt }, cam = { ...startAt };
   let focusHeight = initialPose?.height;
 
@@ -602,9 +604,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
   };
 
+  const maxDistance = () => surface ? 48000 : place.reach * 1.9;
   const limit = () => {
     goal.rise = Math.min(1.45, Math.max(0.07, goal.rise));
-    goal.distance = Math.min(place.reach * 1.9, Math.max(NEAREST, goal.distance));
+    goal.distance = Math.min(maxDistance(), Math.max(NEAREST, goal.distance));
+    if (surface) return limitTarget(surface, goal);
     // The map is a square, so its corners can be visited too.
     const x = Math.min(place.reach, Math.max(-place.reach, goal.x)), z = Math.min(place.reach, Math.max(-place.reach, goal.z));
     // Where another city goes on, so does the view.
@@ -647,11 +651,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const aim = () => {
     // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
     const near = park ? Math.min(1, cam.distance / home.distance) : 1;
-    look.set(cam.x, focusHeight ?? aloft * near + level(cam.x, cam.z, near), cam.z);
+    look.set(cam.x, surface ? surface.ground(cam.x, cam.z) + Math.min(aloft, 18) : focusHeight ?? aloft * near + level(cam.x, cam.z, near), cam.z);
     const across = Math.cos(cam.rise) * cam.distance;
     camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
     // Never inside a hill.
-    camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + 25);
+    const floor = surface ? surface.ground(camera.position.x, camera.position.z) : groundAt(camera.position.x, camera.position.z);
+    camera.position.y = Math.max(camera.position.y, floor + 25);
     camera.near = Math.max(4, cam.distance / 60);
     camera.updateProjectionMatrix();
     camera.lookAt(look);
@@ -798,6 +803,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
     if (framed && goal.distance > framed.distance * 1.4) framed = null;
     aloft += ((framed?.aloft ?? up) - aloft) * follow * 0.3;
+    if (surface && !person && !vehicle?.frame) {
+      aim();
+      surface.draw(renderer, camera, look, cam.distance, wake);
+      for (const t of tags) t.node.style.visibility = "hidden";
+      if (shot) { const done = shot; shot = null; keep(done); }
+      if (!still && visible && !resting && !frame && !gone() &&
+        (["x", "z", "angle", "rise", "distance"] as const).some(k => Math.abs(goal[k] - cam[k]) > .0001)) frame = requestAnimationFrame(draw);
+      return;
+    }
     edgeOf();
     if (person) {
       headset?.sense(dt, elapsed);
@@ -862,7 +876,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** Nothing is drawn until the first view is whole. */
   let opened = false, resting = false, askedForSurfaces = false;
   const wake = () => { if (!opened || resting || !visible || worn || gone() || frame) return; before = performance.now(); frame = requestAnimationFrame(draw); };
-  const nudge = () => { limit(); if (still) wake(); };
+  const nudge = () => { limit(); if (still || surface) wake(); };
 
   const squareByKey = new Map(streaming ? spots!.map((spot) => [spot.key, spot]) : []), demand = prepareDemand(streaming ? spots! : [], data.hills && streaming ? data.hills : undefined);
   const nextFocus = new THREE.Vector3();
@@ -1090,7 +1104,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
           goal.angle += Math.atan2(Math.sin(twist), Math.cos(twist));
           slide(dx / 2, dy / 2);
           // Zooms toward the fingers. The view is centered a little below the middle of the map.
-          const to = Math.min(place.reach * 1.9, Math.max(NEAREST, was * (a.gap / Math.max(1, b.gap)))), k = 1 - to / was;
+          const to = Math.min(maxDistance(), Math.max(NEAREST, was * (a.gap / Math.max(1, b.gap)))), k = 1 - to / was;
           slide((r.left + r.width / 2 - (now[0][0] + now[1][0]) / 2) * k, (r.top + r.height * 0.6 - (now[0][1] + now[1][1]) / 2) * k);
           goal.distance = to;
         }
@@ -1108,7 +1122,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (vehicle?.frame) return;
       view.style.cursor = "grab";
       // A drag never counts as a tap.
-      if (walked > 8 || fingers.size || e.button) return;
+      if (walked > 8 || fingers.size || e.button || surface) return;
       const name = idUnder(e, e.pointerType === "mouse" ? 2 : 9);
       if (name) return choose(name);
       const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
@@ -1147,6 +1161,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    surface = replaceSurface(surface, undefined, true);
     entering++;
     cancelLanding();
     buildingStream?.dispose();
@@ -1255,6 +1270,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
 
   return {
     place, facts, edits, sights: parkSights,
+    /** Replace the orbit layer, or clear it to return to the map. The view owns its disposal. */
+    setSurface(layer?: MapSurface) {
+      if (surface === layer) return;
+      surface = replaceSurface(surface, layer, gone());
+      if (gone()) return;
+      limit();
+      Object.assign(cam, goal);
+      wake();
+    },
     /** Load all building squares. Scenery still follows the camera. */
     complete,
     /**
@@ -1288,7 +1312,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const next = viewOf(place, pose);
       focusHeight = pose.height;
       Object.assign(goal, next);
-      Object.assign(cam, next);
+      if (surface) limit();
+      Object.assign(cam, goal);
       aim();
       wake();
     },
