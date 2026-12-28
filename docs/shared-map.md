@@ -229,3 +229,5 @@ The repo's `places/` folder is 0.32 GB now. So full detail everywhere is out of 
 - Something would cost money, such as file storage.
 - The way contributors add places would have to change.
 - A data source's license is unclear.
+
+<!-- Only to try the check. This is never merged. -->
