@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { DAY, HOUR } from "../src/lib/limits.ts";
-import { parse, TAGS } from "../src/lib/report.ts";
+import { NOTE, parse, TAGS } from "../src/lib/report.ts";
 import { clean, KEPT, LIMITS, newest, receive, reported, wrong } from "../src/lib/reports.ts";
 import { linesOf } from "../scripts/reports.mjs";
 
@@ -30,7 +30,7 @@ const send = (b, body, { site = "same-origin", from = "1.2.3.4" } = {}) => recei
 const nth = (n) => ({ ...report, id: id(n), on: `w${n}` });
 
 test("a report is read only when every part of it makes sense", () => {
-  assert.deepEqual(parse({ ...report, note: "hello" }, places), report, "words are left out");
+  assert.deepEqual(parse({ ...report, note: "hello" }, places), report, "words are left out without Something else");
   assert.deepEqual(parse({ ...report, tags: ["name", "shape", "name"] }, places), report, "a tag counts once");
   assert.deepEqual(parse({ ...report, tags: [...TAGS], version: "a".repeat(40) }, places)?.tags, [...TAGS]);
   for (const [why, x] of Object.entries({ nothing: null, text: "hi", "a bad id": { ...report, id: "../own/secret" }, "an unknown place": { ...report, place: "pt/porto" }, "a map id with words": { ...report, on: "w12 hi" }, "no building": { ...report, on: "" }, "no tags": { ...report, tags: [] }, "an unknown tag": { ...report, tags: ["shape", "ugly"] }, "tags as text": { ...report, tags: "shape" }, "too many tags": { ...report, tags: Array(8).fill("shape") }, "words as the version": { ...report, version: "hello" } })) assert.equal(parse(x, places), null, why);
@@ -47,7 +47,7 @@ test("a report is kept once, and nothing says who sent it", async () => {
 test("other sites, long texts and nonsense are refused, and without a database nothing is taken", async () => {
   const b = base();
   assert.equal(await send(b, report, { site: "cross-site" }), 403);
-  assert.equal(await send(b, { ...report, note: "x".repeat(1000) }), 403);
+  assert.equal(await send(b, { ...report, note: "x".repeat(2000) }), 403);
   assert.equal(await send(b, "{"), 400);
   assert.equal(await send(null, report), 503);
   assert.equal(b.docs.size, 0);
@@ -102,4 +102,17 @@ test("the list on Contribute has the most reported building first, and leaves ou
   await send(b, nth(7)); await send(b, report); await send(b, { ...report, id: id(2), tags: ["shape"] }, { from: "9.9.9.9" });
   assert.deepEqual(await wrong(b.store, new Map()), [{ place: "pt/lisbon", on: "w123", n: 2, tags: { shape: 2, name: 1 } }, { place: "pt/lisbon", on: "w7", n: 1, tags: { shape: 1, name: 1 } }]);
   assert.deepEqual((await wrong(b.store, new Map([["w123", b.clock]]))).map((w) => w.on), ["w7"]);
+});
+test("what someone writes for Something else is kept for maintainers, and is in no open answer", async () => {
+  const b = base(), other = { ...report, tags: ["other"], note: "  The door\n is \u202e on the wrong side " };
+  assert.equal(await send(b, other), 202); assert.equal(await send(b, { ...nth(7), tags: ["shape", "other"], note: "SECRET" }), 202);
+  const kept = await newest(b.store, 5);
+  assert.equal(kept.find((k) => k.report.on === "w123").report.note, "The door is on the wrong side");
+  assert.match(linesOf(kept, "https://x.test").join("\n"), /building=w123\n {5}"The door is on the wrong side"/);
+  const open = [await reported(b.store, "pt/lisbon", new Map()), await wrong(b.store, new Map())];
+  assert.ok(!/door|SECRET|note/.test(JSON.stringify(open)));
+  assert.deepEqual(open[1].map((w) => w.on), ["w7"], "Something else alone is not in the list on Contribute");
+  assert.equal(parse({ ...other, note: "x".repeat(NOTE + 1) }, places), null);
+  assert.equal(await send(base(), { ...other, note: "\u5efa".repeat(NOTE) }), 202, "a full text fits in any script");
+  assert.ok(parse({ ...other, note: undefined }, places), "an older page sends no words");
 });

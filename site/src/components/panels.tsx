@@ -123,7 +123,7 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
       </p>
       <ReportedHere key={`reported ${id}`} place={place.id} on={id} {...reported} />
       <ReportWrong key={id} place={place.id} on={id} onSent={reported.add} />
-      <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t(reported.list.length ? "improve.sight.fix" : "improve.sight")} text={contributePrompt(text, { place, building: { id, name: s.name, at: s.at }, reported: reported.list.map(([tag]) => t(`report.${tag}`)) })} />
+      <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t(reported.known.length ? "improve.sight.fix" : "improve.sight")} text={contributePrompt(text, { place, building: { id, name: s.name, at: s.at }, reported: reported.known.map((tag) => t(`report.${tag}`)) })} />
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
       <p className="text-[15px]"><Out href={`https://www.openstreetmap.org/node/${id.slice(1)}`}>OpenStreetMap</Out></p>
     </>
@@ -210,7 +210,7 @@ function Building({ picked: { facts: f, edit, id, at }, place, onMakers }: { pic
       </p>
       <ReportedHere key={`reported ${id}`} place={place.id} on={id} {...reported} />
       <ReportWrong key={id} place={place.id} on={id} onSent={reported.add} />
-      <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t(reported.list.length ? "improve.fix" : "improve")} text={contributePrompt(text, { place, building: { id, name: named, at }, reported: reported.list.map(([tag]) => t(`report.${tag}`)), inside: Boolean(named) && PUBLIC.test(f.use ?? "") && !place.insides?.includes(id) })} />
+      <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t(reported.known.length ? "improve.fix" : "improve")} text={contributePrompt(text, { place, building: { id, name: named, at }, reported: reported.known.map((tag) => t(`report.${tag}`)), inside: Boolean(named) && PUBLIC.test(f.use ?? "") && !place.insides?.includes(id) })} />
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
       {edit?.notes && <p>{edit.notes}</p>}
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">

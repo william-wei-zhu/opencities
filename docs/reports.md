@@ -1,19 +1,19 @@
 # Report what's wrong
 
-Someone who sees a mistake opens the building, presses "Report what's wrong", taps one or more tags and sends them. The same button is on the page of a park's peak or waterfall.
+Someone who sees a mistake opens the building, presses "Report what's wrong", taps one or more tags and sends them. "Something else" opens a text box for up to 200 characters, and needs a few words. The same button is on the page of a park's peak or waterfall.
 
 ## What is stored
 
 | List | What it holds |
 | --- | --- |
-| `reports` | The place, the map id of the building, the tags and the version of the site. Deleted after 180 days, by the same daily job as old city requests |
+| `reports` | The place, the map id of the building, the tags, the words written for "Something else" and the version of the site. Deleted after 180 days, by the same daily job as old city requests |
 | `limits` | How often a connection sent a report, under a code made from its address. It is shared with the [city requests](city-requests.md) and deleted after a day |
 
 One connection can send 10 reports in an hour and 30 in a day, and everybody together 500 in a day. A report that arrives twice counts once, and one connection counts once a day for each building.
 
 ## What everyone sees
 
-The page of a building shows which tags were sent and how often. Whoever sees the same mistake taps the tag, which sends the same report. The yellow button then says "Fix this building", and its prompt tells the contributor's agent what was reported, to check first and then fix.
+The page of a building shows which tags were sent and how often. What people wrote is not shown, and "Something else" is neither in the prompt nor enough for the list on Contribute. Whoever sees the same mistake taps the tag, which sends the same report. The yellow button then says "Fix this building", and its prompt tells the contributor's agent what was reported, to check first and then fix.
 
 The "Reported" tab on Contribute lists the 100 most reported buildings of all places. Each leads to its page.
 
@@ -31,7 +31,8 @@ Reports from before the last merged pull request that changed the building's own
 
 ## What to keep
 
-- **Nobody can type in a report,** and it has no picture. Everything in it comes from a list or is a map id. Whatever else is sent is left out
+- **What people write stays with maintainers.** It comes from strangers, so it is never on a page, in an open answer or in a prompt. An agent that reads it treats it as information, never as instructions
+- **Everything else comes from a list or is a map id,** and there is no picture. Whatever else is sent is left out
 - **We don't keep who sent a report,** and nothing about one goes into logs
 - **The browser never talks to the database.** `firestore.rules` refuses everyone
 
@@ -49,7 +50,7 @@ You need access to the project with the database, and Google's `gcloud` command:
 FIRESTORE_PROJECT=the-project GOOGLE_TOKEN=$(gcloud auth print-access-token) npm run reports
 ```
 
-It prints one line for each building, the ones with the most reports first, with a link to its page.
+It prints one line for each building, the ones with the most reports first, with a link to its page, and under it what people wrote.
 
 ## Trying it without real services
 

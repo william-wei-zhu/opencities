@@ -8,13 +8,13 @@ import { parse, type Report, type Reported, type Wrong } from "./report.ts";
 export const KEPT = 180 * DAY;
 /** How many reports one connection may send in an hour and in a day, and everybody together in a day. */
 export const LIMITS = { hour: 10, day: 30, all: 500 };
-const HEAVIEST = 1000;
+const HEAVIEST = 2000;
 
 const json = (x: string) => { try { return JSON.parse(x) as unknown; } catch { return null; } };
 /** Which places a report in the database may name. It was compared with the list when it came in. */
 const LISTED = { has: (id: string) => /^[a-z]{2}\/[a-z0-9-]+$/.test(id) };
 
-async function keep(base: Base, { id, place, on, tags, version }: Report, from: string): Promise<"sent" | "often" | "already"> {
+async function keep(base: Base, { id, place, on, tags, note, version }: Report, from: string): Promise<"sent" | "often" | "already"> {
   const { store } = base, now = base.now(), limits = limitsOf(base), day = Math.floor(now / DAY), path = `reports/${id}`, own = `limits/${code(base.secret, `report ${from} ${place} ${on} ${day}`)}`, counted: string[] = [];
   if (await store.get(path)) return "sent";
   // One connection counts once a day for each building, so nobody can make a mistake look bigger than it is.
@@ -26,7 +26,7 @@ async function keep(base: Base, { id, place, on, tags, version }: Report, from: 
     counted.push(what);
     if (!(await limits.take(what, most))) { await limits.back(...counted); return "often"; }
   }
-  if (await store.commit([{ add: path, data: { place, on, tags: tags.join(" "), version, at: now } }, { add: own, data: { at: now } }])) return "sent";
+  if (await store.commit([{ add: path, data: { place, on, tags: tags.join(" "), ...(note ? { note } : {}), version, at: now } }, { add: own, data: { at: now } }])) return "sent";
   // The same report, or another one about this building, arrived at the same moment. The other one is kept, and nothing counts twice.
   await limits.back(...counted);
   return (await store.get(path)) ? "sent" : "already";
@@ -58,7 +58,7 @@ export async function reported(store: Pick<Store, "find">, place: string, improv
   return all;
 }
 
-/** The buildings that people reported, the most reported first, without their names. An improved one is left out. */
+/** The buildings that people reported, the most reported first, without their names. An improved one is left out, and so is one with only "Something else", because its page can't say what to fix. */
 export async function wrong(store: Pick<Store, "find">, improved: Map<string, number>, most = 100): Promise<Omit<Wrong, "name">[]> {
   const all = new Map<string, Omit<Wrong, "name">>();
   for (const { report: r, at } of await newest(store, 1000)) {
@@ -68,7 +68,7 @@ export async function wrong(store: Pick<Store, "find">, improved: Map<string, nu
     for (const t of r.tags) one.tags[t] = (one.tags[t] ?? 0) + 1;
     all.set(key, one);
   }
-  return [...all.values()].sort((a, b) => b.n - a.n).slice(0, most);
+  return [...all.values()].filter((w) => Object.keys(w.tags).some((t) => t !== "other")).sort((a, b) => b.n - a.n).slice(0, most);
 }
 
 /** The newest reports. One that can't be read any more is left out. */

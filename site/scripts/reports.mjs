@@ -7,16 +7,17 @@ import { firestore } from "../src/lib/firestore.ts";
 import { pathOf } from "../src/lib/language.ts";
 import { newest } from "../src/lib/reports.ts";
 
-/** One line for each building: how many reports, what they say, when the last one came, and its page. `reports` come newest first. */
+/** One line for each building: how many reports, what they say, when the last one came, and its page. Under it is what people wrote. `reports` come newest first. */
 export function linesOf(reports, site = SITE) {
   const all = new Map();
   for (const { report: r, at } of reports) {
-    const key = `${r.place} ${r.on}`, one = all.get(key) ?? { r, at, n: 0, tags: new Map() };
+    const key = `${r.place} ${r.on}`, one = all.get(key) ?? { r, at, n: 0, tags: new Map(), notes: [] };
     one.n++;
     for (const t of r.tags) one.tags.set(t, (one.tags.get(t) ?? 0) + 1);
+    if (r.note) one.notes.push(r.note);
     all.set(key, one);
   }
-  return [...all.values()].sort((a, b) => b.n - a.n || b.at - a.at).map(({ r, at, n, tags }) => `${n}  ${[...tags].sort((a, b) => b[1] - a[1]).map(([t, k]) => (k > 1 ? `${t} x${k}` : t)).join(", ")}  ${new Date(at).toISOString().slice(0, 10)}  ${site}${pathOf(r.place)}?building=${r.on}`);
+  return [...all.values()].sort((a, b) => b.n - a.n || b.at - a.at).map(({ r, at, n, tags, notes }) => [`${n}  ${[...tags].sort((a, b) => b[1] - a[1]).map(([t, k]) => (k > 1 ? `${t} x${k}` : t)).join(", ")}  ${new Date(at).toISOString().slice(0, 10)}  ${site}${pathOf(r.place)}?building=${r.on}`, ...notes.map((x) => `     "${x}"`)].join("\n"));
 }
 
 async function main(asked) {
