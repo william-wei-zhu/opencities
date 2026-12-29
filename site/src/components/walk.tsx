@@ -615,8 +615,8 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {vrSlot && createPortal(<>
         <button onClick={turnView} onMouseDown={(e) => e.preventDefault()} aria-pressed={view === "first"} aria-label={t("walk.view.first")} title={`${t("walk.view.first")} (V)`} className={`grid size-11 touch-manipulation place-items-center ${view === "first" ? "text-[#f3c56b]" : ""}`}><Icon path={EYE} /></button>
         <button onClick={takePhoto} onMouseDown={(e) => e.preventDefault()} aria-label={t("walk.view.photo")} title={`${t("walk.view.photo")} (P)`} className="grid size-11 touch-manipulation place-items-center"><Icon path={CAMERA} /></button>
-        {/* A phone has room for seven in a row, and finds this under Public. */}
-        {LIVE && GUIDES && <button onClick={leaveGuide} onMouseDown={(e) => e.preventDefault()} aria-expanded={crowd === "guide"} aria-label={LEAVE} title={`${LEAVE} (Q)`} className={`grid size-11 touch-manipulation place-items-center max-lg:hidden ${crowd === "guide" ? "text-[#f3c56b]" : ""}`}><Icon path={PLACE} /></button>}
+        {/* The seventh, which is as many as a phone has room for in a row. */}
+        {LIVE && GUIDES && <button onClick={leaveGuide} onMouseDown={(e) => e.preventDefault()} aria-expanded={crowd === "guide"} aria-label={LEAVE} title={`${LEAVE} (Q)`} className={`grid size-11 touch-manipulation place-items-center ${crowd === "guide" ? "text-[#f3c56b]" : ""}`}><Icon path={PLACE} /></button>}
       </>, vrSlot)}
       {vr !== "none" && vrSlot && createPortal(<button onClick={() => void wear()} disabled={vr === "loading"} aria-label={t(vr === "loading" ? "walk.vr.loading" : "walk.vr")} title={t("walk.vr")} className="grid size-11 place-items-center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={vr === "loading" ? "animate-pulse" : ""} aria-hidden><path d={VR} /></svg>
