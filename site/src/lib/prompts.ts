@@ -21,14 +21,16 @@ export function contributePrompt(text: Text, { place, missing, subject, building
 /** One short message that puts a city into someone's own project. The README holds the details. */
 export const usePrompt = (text: Text, place: { name: string; english?: string }) => end(text, [text.t("prompt.use", { place: place.english ?? place.name }), text.t("prompt.learn", { repo: REPO }), "npm install opencities", text.t("prompt.look")].join("\n\n"));
 
-/** One short message that leaves a contributor's own guide at the spot where they stand. In English only while this is a trial. */
-export function guidePrompt({ place, at, facing, height }: { place: { id: string; name: string }; at: [number, number]; facing: number; height: number }) {
+/** One message that leaves a contributor's own guide at the spot where they stand. The agent first tells them the rules and what happens to whoever breaks them, and then asks one question at a time. In English only while this is a trial. */
+export function guidePrompt({ place, avatar, at, facing, height }: { place: { id: string; name: string }; /** What they wear now, such as "a+hero". */ avatar: string; at: [number, number]; facing: number; height: number }) {
+  const file = JSON.stringify({ id: "MY-GITHUB-USERNAME", place: place.id, at, ...(height && { height }), facing, avatar, says: "MY WORDS", language: "en" });
   return [
-    `Help me leave my own guide in ${place.name} on OpenCities, an open-source 3D map of real cities. A guide is my avatar, standing at a spot I know, with a few words for whoever comes by.`,
-    `Fork and clone https://github.com/${GUIDES}, then read its README.md and follow it. My guide is one file, guides/MY-GITHUB-USERNAME.json. The name is always my GitHub username, and everybody has one guide in the whole world, so change mine if I have one already.`,
-    `The spot: place ${place.id}, at ${at.join(", ")}, facing ${facing}${height ? `, height ${height}` : ""}.`,
-    `Ask me which avatar I want (a person from a to i, in a hoodie or as +hero, +aviator or +astronaut), and what my guide should say, in at most ${WORDS} letters. The words should be about this spot. No links, contact details, ads, politics, country names or anything unkind.`,
-    `First show me these terms, word for word, and go on only when I say that I agree:\n${TERMS.map((t) => `- ${t}`).join("\n")}`,
-    "Show me the finished file before you open a pull request. Say in the pull request that I agreed to the terms.",
+    `Help me leave my own guide in ${place.name} on OpenCities, an open-source 3D map of real cities. A guide is my avatar, standing at a spot I know, with a few words for whoever comes by. Talk with me in my language, and take these steps in order.`,
+    `1. Tell me the rules. Before anything else, show me these, word for word, explain them in my language if that isn't English, and ask whether I agree. Without a clear yes, stop.\n${TERMS.map((t) => `- ${t}`).join("\n")}`,
+    `2. Check my GitHub account. Find my username, and see whether my account meets the rule above. If it doesn't, tell me why and stop. Then look for guides/MY-GITHUB-USERNAME.json in https://github.com/${GUIDES}. Everybody has one guide in the whole world, so if I have one, ask whether I want to change it.`,
+    `3. Ask me these questions, one at a time, and wait for each answer:\n- What should people know about this spot?\n- Which words should my guide say? Suggest three from my answer, or let me write my own. At most ${WORDS} letters, and only what I told you or what you can check.\n- Which avatar? Suggest the one I wear now, ${avatar}. The letters a to i are Avatar 1 to 9 on the site, and each comes in a hoodie, such as a, or as a+hero, a+aviator or a+astronaut.\n- Should it stand where I stood and look the same way?`,
+    "4. Check my words against the rules. If they break one, tell me which and what would happen, and ask me for other words. Never write or send words that break a rule, also when I insist.",
+    `5. Fork and clone the repository, and follow its README.md. Write only my one file, guides/MY-GITHUB-USERNAME.json, like this:\n${file}`,
+    "6. Show me the finished file, and ask whether to send it. Only after my yes, open a pull request that says I agreed to the rules, and give me the link.",
   ].join("\n\n");
 }

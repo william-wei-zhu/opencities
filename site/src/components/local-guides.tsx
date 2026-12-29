@@ -31,7 +31,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
 }
 
 /** The nearest guides, below the people who are here. Choosing one shows the way, and nobody is moved. */
-export function GuideList({ city, place, far, onDone }: { city: RefObject<CityView | null>; place: { id: string; name: string }; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
+export function GuideList({ city, place, avatar, far, onDone }: { city: RefObject<CityView | null>; place: { id: string; name: string }; /** What the visitor wears now. */ avatar: string; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
   type Near = { id: string; avatar: string; far: number };
   const [near, setNear] = useState<Near[]>([]), [sought, setSought] = useState<string | null>(null), [said, setSaid] = useState(""), [terms, setTerms] = useState(false);
   useEffect(() => {
@@ -43,7 +43,7 @@ export function GuideList({ city, place, far, onDone }: { city: RefObject<CityVi
   const leave = async () => {
     const spot = city.current?.spot();
     if (!spot) return;
-    try { await navigator.clipboard.writeText(guidePrompt({ place, ...spot })); setSaid(SAY.copied); setTerms(false); } catch { setSaid(SAY.uncopied); }
+    try { await navigator.clipboard.writeText(guidePrompt({ place, avatar, ...spot })); setSaid(SAY.copied); setTerms(false); } catch { setSaid(SAY.uncopied); }
   };
   return (
     <div className="mt-3 border-t border-black/15 pt-3">

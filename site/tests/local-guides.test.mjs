@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MOST, noRoom, readGuide, readList, reportLink, wrongWords } from "../src/lib/local-guides.ts";
+import { MOST, noRoom, readGuide, readList, reportLink, TERMS, wrongWords } from "../src/lib/local-guides.ts";
+import { guidePrompt } from "../src/lib/prompts.ts";
 import { askAccount, block, listsOf, wrongAccount } from "../scripts/local-guides.mjs";
 
 const good = { id: "octocat", place: "us/san-francisco", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en" };
@@ -65,4 +66,12 @@ test("a new or empty account can't leave a guide, and the fork that a guide need
   for (const account of [null, { ...old, type: "Organization" }]) assert.match(says(account, [own]), /person/);
   for (const [repos, events] of [[[], []], [[fork], [push("octocat/guides")]], [[{ ...own, size: 0 }], []], [[], [push("someone/project", 31)]], [[], [{ ...push("someone/project"), type: "WatchEvent" }]]]) assert.match(says(old, repos, events), /no public project/);
   await assert.rejects(askAccount("octocat", async () => new Response("", { status: 403 })), /403/);
+});
+
+test("the prompt tells the rules before it asks anything, and its example is a guide we take", () => {
+  const prompt = guidePrompt({ place: { id: "us/san-francisco", name: "San Francisco" }, avatar: "c+hero", at: [37.7955, -122.3937], facing: 90, height: 0 });
+  for (const t of TERMS) assert.ok(prompt.includes(t), t);
+  assert.ok(prompt.indexOf(TERMS.at(-1)) < prompt.indexOf("Ask me these questions"));
+  const example = JSON.parse(prompt.split("\n").find((l) => l.startsWith("{")));
+  assert.deepEqual(readGuide({ ...example, id: "octocat" }, "octocat").guide, { id: "octocat", at: [37.7955, -122.3937], facing: 90, avatar: "c+hero", says: "MY WORDS", language: "en" });
 });
