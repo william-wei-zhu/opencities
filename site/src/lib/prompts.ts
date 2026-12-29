@@ -1,5 +1,5 @@
 import { REPO } from "./brand.ts";
-import { GUIDES, TERMS, WANDER, WORDS } from "./local-guides.ts";
+import { GUIDES, TERMS, WORDS } from "./local-guides.ts";
 import type { Text } from "./language.ts";
 
 type About = { /** A missing place someone searched for, such as "Boston". */ missing?: string; /** What an agent says its person wants to do, in English, such as "add Boston". */ subject?: string; place?: { name: string; english?: string }; building?: { id: string; name?: string; at: [number, number] }; /** What visitors reported about it, in their language. */ reported?: string[]; /** It is public and has no inside yet, so they may build one. */ inside?: boolean };
@@ -27,7 +27,7 @@ export function guidePrompt({ place, at, facing, height }: { place: { id: string
     `Help me leave my own guide in ${place.name} on OpenCities, an open-source 3D map of real cities. A guide is my avatar, standing at a spot I know, with a few words for whoever comes by.`,
     `Fork and clone https://github.com/${GUIDES}, then read its README.md and follow it. My guide is one file, guides/MY-GITHUB-USERNAME.json. The name is always my GitHub username, and everybody has one guide in the whole world, so change mine if I have one already.`,
     `The spot: place ${place.id}, at ${at.join(", ")}, facing ${facing}${height ? `, height ${height}` : ""}.`,
-    `Ask me which avatar I want (a person from a to i, in a hoodie or as +hero, +aviator or +astronaut), what my guide should say, in at most ${WORDS} letters, and whether it stands still or walks around within 0 to ${WANDER} meters. The words should be about this spot. No links, contact details, ads, politics, country names or anything unkind.`,
+    `Ask me which avatar I want (a person from a to i, in a hoodie or as +hero, +aviator or +astronaut), and what my guide should say, in at most ${WORDS} letters. The words should be about this spot. No links, contact details, ads, politics, country names or anything unkind.`,
     `First show me these terms, word for word, and go on only when I say that I agree:\n${TERMS.map((t) => `- ${t}`).join("\n")}`,
     "Show me the finished file before you open a pull request. Say in the pull request that I agreed to the terms.",
   ].join("\n\n");

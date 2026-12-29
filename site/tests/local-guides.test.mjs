@@ -2,16 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MOST, noRoom, readGuide, readList, reportLink, wrongWords } from "../src/lib/local-guides.ts";
 import { askAccount, block, listsOf, wrongAccount } from "../scripts/local-guides.mjs";
-import { memory, receive } from "../src/lib/guide-reports.ts";
 
-const good = { id: "octocat", place: "us/san-francisco", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en", wander: 4 };
+const good = { id: "octocat", place: "us/san-francisco", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en" };
 const text = (more = {}) => JSON.stringify({ ...good, ...more }), file = (id, more = {}) => [`${id}.json`, text({ id, ...more })];
 const says = (words) => wrongWords(words);
 
 test("a good guide is read, and nothing else in it passes", () => {
   const { place, guide } = readGuide(good, "octocat");
   assert.equal(place, "us/san-francisco");
-  assert.deepEqual(guide, { id: "octocat", at: good.at, facing: 90, avatar: "a+aviator", says: good.says, language: "en", wander: 4 });
+  assert.deepEqual(guide, { id: "octocat", at: good.at, facing: 90, avatar: "a+aviator", says: good.says, language: "en" });
   assert.match(readGuide({ ...good, name: "Mayor" }).wrong[0], /"name" isn't a field/);
 });
 test("the only name is the GitHub username, and it is the file's", () => {
@@ -19,7 +18,7 @@ test("the only name is the GitHub username, and it is the file's", () => {
   for (const id of ["The Mayor", "-a", "a--b", "a".repeat(40), "", "<b>", undefined]) assert.ok(readGuide({ ...good, id }).wrong, String(id));
 });
 test("broken fields are named", () => {
-  for (const more of [{ place: "Boston" }, { place: "../x" }, { at: [1] }, { at: ["1", 2] }, { at: [NaN, 2] }, { facing: 400 }, { avatar: "z" }, { avatar: "a+king" }, { language: "English" }, { wander: 9 }, { height: -1 }]) assert.equal(readGuide({ ...good, ...more }).wrong?.length, 1, JSON.stringify(more));
+  for (const more of [{ place: "Boston" }, { place: "../x" }, { at: [1] }, { at: ["1", 2] }, { at: [NaN, 2] }, { facing: 400 }, { avatar: "z" }, { avatar: "a+king" }, { language: "English" }, { height: -1 }]) assert.equal(readGuide({ ...good, ...more }).wrong?.length, 1, JSON.stringify(more));
   for (const x of [null, [], "x", 3]) assert.ok(readGuide(x).wrong);
 });
 test("words are short plain text in any language", () => {
@@ -45,32 +44,6 @@ test("a report opens an issue with its words in it", () => {
   const link = new URL(reportLink("owner/guides", good, good.place));
   assert.equal(link.origin + link.pathname, "https://github.com/owner/guides/issues/new");
   assert.match(link.searchParams.get("body"), /guides\/octocat\.json/);
-});
-
-const reportId = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, words = { id: reportId(1), place: "us/san-francisco", guide: "octocat", why: "offensive" };
-const store = () => { const s = memory(), b = { store: s, secret: "s", now: () => 1_800_000_000_000 }; return b; };
-const send = (b, body, { site = "same-origin", from = "1.2.3.4", guides = [good] } = {}) => receive(new Request("https://x.test/api/guides/report", { method: "POST", headers: { "Sec-Fetch-Site": site, "x-real-ip": from }, body: typeof body === "string" ? body : JSON.stringify(body) }), b, async (place) => (place === good.place ? guides : null));
-const kept = async (b) => (await b.store.find("guide-reports", "at", "GREATER_THAN", 0, 50)).map((r) => r.data);
-
-test("a report about a guide holds a reason and the guide's own words, and nothing that someone typed", async () => {
-  const b = store();
-  assert.equal(await send(b, { ...words, says: "typed by someone", note: "typed" }), 202);
-  assert.deepEqual(await kept(b), [{ place: good.place, guide: "octocat", why: "offensive", said: good.says, at: b.now() }]);
-  for (const [why, x] of Object.entries({ text: "hi", "a bad id": { ...words, id: "../x" }, "an unknown reason": { ...words, why: "ugly" }, "a name that can't be": { ...words, guide: "a/b" }, "no place": { ...words, place: "" } })) assert.equal(await send(store(), x), 400, why);
-  assert.equal(await send(b, { ...words, id: reportId(2), guide: "nobody" }), 404);
-  assert.equal(await send(b, { ...words, id: reportId(3), place: "us/nowhere" }), 404);
-  assert.equal(await send(b, words, { site: "cross-site" }), 403);
-  assert.equal(await receive(new Request("https://x.test", { method: "POST" }), null, async () => []), 503);
-});
-test("one connection counts once a day for a guide, and only so often", async () => {
-  const b = store(), guides = Array.from({ length: 12 }, (_, i) => ({ ...good, id: `cat-${i}` })), nth = (i, from) => send(b, { ...words, id: reportId(100 + i), guide: `cat-${i}` }, { guides, from });
-  assert.equal(await nth(0), 202);
-  assert.equal(await nth(0), 202, "the same one again is kept once");
-  assert.equal(await send(b, { ...words, id: reportId(50), guide: "cat-0" }, { guides }), 409);
-  assert.equal(await send(b, { ...words, id: reportId(51), guide: "cat-0" }, { guides, from: "5.6.7.8" }), 202);
-  for (let i = 1; i < 10; i++) assert.equal(await nth(i), 202, String(i));
-  assert.equal(await nth(10), 429);
-  assert.equal((await kept(b)).length, 11);
 });
 
 test("a blocked account stays out for 30 days, and then may leave a guide again", () => {

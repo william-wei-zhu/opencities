@@ -1,11 +1,11 @@
 "use client";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import type { CityView } from "opencities/engine";
-import { GUIDES, type Guide, reportLink, TERMS, WHY, type Why, WORDS } from "@/lib/local-guides";
+import { GUIDES, type Guide, reportLink, TERMS } from "@/lib/local-guides";
 import { guidePrompt } from "@/lib/prompts";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
-const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", by: "Guide by", report: "Report", why: "What is wrong with it?", offensive: "Offensive or hateful", ad: "An ad or spam", private: "About a private person", other: "Something else", sent: "Thank you. A maintainer looks at it, and you won't see this guide again.", failed: "The report didn't arrive, but you won't see this guide again.", github: "Report it on GitHub", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
 /** What stands below a guide's words in the city. */
 const BELOW = { report: SAY.report, by: "by @{name}" };
 const EVERY = 5 * 60_000;
@@ -21,20 +21,13 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
       const text = await fetch(`/api/guides/${place}`).then((r) => (r.ok ? r.text() : null)).catch(() => null);
       // Without an answer, whoever is there stays.
       if (gone || text === null || text === last) return;
-      try { const next = JSON.parse(text) as Guide[]; await city.current?.guide(shown(next), BELOW); if (!gone) { last = text; setList(next); } } catch { /* The next look tries again. */ }
+      try { const next = JSON.parse(text) as Guide[]; await city.current?.guide(next, BELOW); if (!gone) { last = text; setList(next); } } catch { /* The next look tries again. */ }
     };
     // After the street around them, which they came to see.
     const soon = setTimeout(look, 1500), every = setInterval(look, EVERY);
     return () => { gone = true; clearTimeout(soon); clearInterval(every); setList([]); };
   }, [city, place, on]);
-  // Someone who reports a guide stops seeing them right away.
-  const [hides, setHides] = useState(0), left = useMemo(() => (void hides, shown(list)), [list, hides]);
-  useEffect(() => {
-    const look = () => { setHides((n) => n + 1); void city.current?.guide(shown(list), BELOW); };
-    addEventListener(HIDDEN, look);
-    return () => removeEventListener(HIDDEN, look);
-  }, [city, list]);
-  return left;
+  return list;
 }
 
 /** The nearest guides, below the people who are here. Choosing one shows the way, and nobody is moved. */
@@ -78,37 +71,16 @@ export function GuideList({ city, place, far, onDone }: { city: RefObject<CityVi
 
 const Sign = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></svg>;
 
-/** Guides that this browser reported, with their words. If the words change, the guide comes back. */
-const HIDDEN = "opencities-hidden-guides", keyOf = (g: Guide) => `${g.id} ${g.says}`;
-function hidden(): string[] { try { const x: unknown = JSON.parse(localStorage.getItem(HIDDEN) ?? "[]"); return Array.isArray(x) ? x.filter((k) => typeof k === "string") : []; } catch { return []; } }
-const hide = (g: Guide) => { try { localStorage.setItem(HIDDEN, JSON.stringify([...hidden().filter((k) => k !== keyOf(g)), keyOf(g)].slice(-200))); } catch { /* They stay away until the page loads again. */ } gone.add(keyOf(g)); dispatchEvent(new Event(HIDDEN)); };
-const gone = new Set<string>();
-const shown = (list: Guide[]) => { const no = new Set([...hidden(), ...gone]); return list.filter((g) => !no.has(keyOf(g))); };
-
-/** What a guide says, who left them, and a way to report them with one tap. The words are always plain text. */
-export function GuideCard({ guide, place, reporting = false, onClose }: { guide: Guide; place: string; /** Opens with the reasons to report them. */ reporting?: boolean; onClose: () => void }) {
-  const [step, setStep] = useState<"words" | "why" | "sending" | "sent" | "failed">(reporting ? "why" : "words"), sending = useRef("");
-  const send = async (why: Why) => {
-    setStep("sending");
-    sending.current ||= crypto.randomUUID();
-    const ok = await fetch("/api/guides/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: sending.current, place, guide: guide.id, why }), signal: AbortSignal.timeout(20_000) }).then((r) => r.ok || r.status === 409).catch(() => false);
-    // Whoever reported a guide doesn't have to look at them again, also when the report got lost.
-    hide(guide);
-    setStep(ok ? "sent" : "failed");
-  };
+/** What a guide says, who left them, and a way to report them. The words are always plain text. */
+export function GuideCard({ guide, place, onClose }: { guide: Guide; place: string; onClose: () => void }) {
   return (
     <section aria-label={`${SAY.by} ${guide.id}`} className="ph-no-capture absolute top-3 right-17 z-30 w-80 max-w-[calc(100%-5rem)] rounded-lg bg-[#ecf6ff] p-4 text-[15px] text-[#0b3a5e] shadow-2xl max-lg:top-17">
       <div className="flex items-start justify-between gap-2">
-        {step === "sent" || step === "failed" ? <p role="status" className="text-[16px] leading-snug font-medium">{SAY[step]}{step === "failed" && <> <a href={reportLink(GUIDES, guide, place)} target="_blank" rel="noopener noreferrer" className="underline">{SAY.github}</a></>}</p>
-          : <p dir="auto" lang={guide.language} className="text-lg leading-snug font-medium wrap-anywhere">{guide.says.slice(0, WORDS * 2)}</p>}
+        <p dir="auto" lang={guide.language} className="text-lg leading-snug font-medium wrap-anywhere">{guide.says}</p>
         <button onClick={onClose} aria-label={SAY.close} className="-mt-2.5 -me-2.5 grid size-11 shrink-0 place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div>
-      {step === "words" && <button onClick={() => setStep("why")} className="-ms-2 min-h-11 px-2 text-[14px] underline">{SAY.report}</button>}
-      {(step === "why" || step === "sending") && <div role="group" aria-label={SAY.why} className="mt-3 border-t border-black/15 pt-3">
-        <p className="font-semibold">{SAY.why}</p>
-        <div className="mt-2 grid gap-1.5">{WHY.map((why) => <button key={why} disabled={step === "sending"} onClick={() => void send(why)} className="min-h-11 rounded-lg bg-black/6 px-3 text-start text-[15px] font-medium hover:bg-black/12 disabled:opacity-50">{SAY[why]}</button>)}</div>
-      </div>}
-      {step === "words" && <p className="flex items-center gap-1.5 text-[14px]"><Sign />{SAY.by} <a href={`https://github.com/${guide.id}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{guide.id}</a></p>}
+      <p className="mt-1 flex items-center gap-1.5 text-[14px]"><Sign />{SAY.by} <a href={`https://github.com/${guide.id}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{guide.id}</a></p>
+      <a href={reportLink(GUIDES, guide, place)} target="_blank" rel="noopener noreferrer" className="-ms-2 flex min-h-11 w-fit items-center px-2 text-[14px] underline">{SAY.report}</a>
     </section>
   );
 }

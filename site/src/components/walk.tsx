@@ -10,7 +10,7 @@ import { track } from "@/lib/analytics";
 import { type Close, goLive, type Invited, inviteLink, leaveRoom, LIVE, type Live, type Person, rememberLive, type Rides, roomNow, wantsLive } from "@/lib/live";
 import { EMOJI, OUTFITS, PEOPLE } from "opencities-live/rules";
 import { closes, picked } from "@/lib/roaming";
-import { GUIDES, type Guide } from "@/lib/local-guides";
+import { GUIDES, type Guide, reportLink } from "@/lib/local-guides";
 import { GuideCard, GuideList, useGuides } from "./local-guides";
 import type { Step } from "./guide";
 import { Hours, useOpen } from "./hours";
@@ -148,7 +148,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const [tray, setTray] = useState(false);
   const [shop, setShop] = useState<ShopCard | null>(null);
   /** The guides that contributors left in this city, and the one whose card is open. */
-  const guides = useGuides(city, areaId, step === "walk"), [guide, setGuide] = useState<{ who: Guide; report: boolean } | null>(null);
+  const guides = useGuides(city, areaId, step === "walk"), [guide, setGuide] = useState<Guide | null>(null);
   useEffect(() => setGuide(null), [areaId, step]);
   useEffect(() => { if (found) setShop(found); }, [found]);
   /** The number of the name someone chose, or null. Every language has its own list, in the same order, so others read it in theirs. */
@@ -463,9 +463,11 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   /** A shop's sign first, then the building. Anywhere else closes what was open. */
   const guideAt = (e: React.PointerEvent) => { const on = guides.length ? me.current?.guideAt(...spotOf(e)) : null, who = guides.find((g) => g.id === on?.id); return who ? { who, report: on!.report } : null; };
   const tap = (e: React.PointerEvent) => {
-    const who = guideAt(e);
-    setGuide(who);
-    if (who) { setShop(null); setTray(false); setEmoji(false); setCrowd(false); return; }
+    const on = guideAt(e);
+    // The line below their words leads straight to a report, and anything else opens their card.
+    if (on?.report) { open(reportLink(GUIDES, on.who, areaId), "_blank", "noopener"); return; }
+    setGuide(on?.who ?? null);
+    if (on) { setShop(null); setTray(false); setEmoji(false); setCrowd(false); return; }
     const found = shopAt(e); setShop(found); setTray(false); setEmoji(false); setCrowd(false); if (!found) city.current?.tap(...spotOf(e));
   };
   /** What is going on with rides, and what someone can do about it. Both people must want it, and either can end it. */
@@ -592,7 +594,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
       {door && entering === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
       {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} guides={GUIDES ? { city, place: { id: areaId, name: at ? fullName(at) : areaId } } : undefined} />}
-      {guide && !big && !crowd && <GuideCard key={`${guide.who.id} ${guide.report}`} guide={guide.who} reporting={guide.report} place={areaId} onClose={() => { setGuide(null); area.current?.focus({ preventScroll: true }); }} />}
+      {guide && !big && !crowd && <GuideCard guide={guide} place={areaId} onClose={() => { setGuide(null); area.current?.focus({ preventScroll: true }); }} />}
       {/* The key starts the animation again on every press. */}
       {shared && <div key={shared.at} role="status" className="shared absolute top-16 left-3 max-lg:top-17 z-40 flex w-[min(17rem,calc(100%-1.5rem))] items-start gap-2.5 rounded-xl bg-white py-2.5 px-3 text-start text-black shadow-2xl">
         {shared.copied && <svg width="30" height="30" viewBox="0 0 30 30" fill="none" className="shrink-0" aria-hidden><circle className="shared-ring" cx="15" cy="15" r="13" fill="#1d8a4e" /><path className="shared-tick" d="m9 15.500 4.200 4.200L21.500 11" pathLength="1" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}
