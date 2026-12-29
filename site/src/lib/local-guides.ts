@@ -80,7 +80,7 @@ export type Block = { id: string; /** The day it ends, such as "2026-12-29". */ 
 export const TERMS = [
   "Your GitHub username stands over your guide and below its words, and everybody can see it.",
   `Your GitHub account must be at least ${OLD} days old, and have a public project of its own or recent public commits. Forks don't count.`,
-  "Be kind. No insults, hate, sexual words, politics, ads, links or private people.",
+  "Be kind. No insults, hate, sexual words, politics, country names, ads, links or private people.",
   "Anyone with a GitHub account can report a guide. A maintainer looks at it, and removes what breaks these rules.",
   `If your guide insults someone, it is removed, and your GitHub account can't leave another one for ${BLOCKED} days.`,
 ];
