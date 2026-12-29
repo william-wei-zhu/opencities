@@ -157,6 +157,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `site/src/components/guide.tsx` | The hints a first-time visitor gets: the roam button, then jumping, then a building, then a short word that they can explore on their own. Shown once on each device, and never in a browser that a script steers. Roaming keeps the panel beside the city, and only the full screen button fills the screen. On a phone the header and the panel wait out of sight while someone roams, and the panel comes back when they choose a building |
 | `site/src/lib/roaming.ts` | What keeps someone in avatar mode: how they get to the next city, and what Escape closes. Only "Back to map view" ends it |
 | `site/src/lib/analytics.ts` | Counts visits to opencities.dev with PostHog, without cookies or recordings. It is off unless `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set, so forks and local copies send nothing. Never send what a visitor types: put `ph-no-capture` on anything that shows it. If you change what is sent, change the `privacy.count` lines in every language too. It also counts each browser once as a new explorer (`explorers.ts`, `privacy.count`), and the home page shows the total when `POSTHOG_READ_KEY` is set (`api/explorers`) |
+| `site/src/lib/versions.ts` | A/B tests: which ones run, and which version of one a visitor sees. With none in `RUNNING`, nothing about tests is loaded or sent. Only a maintainer starts one. See [docs/ab-tests.md](docs/ab-tests.md) |
 | `site/src/lib/mcp-count.ts` | Counts how often apps connect to the MCP server at `/api/mcp` and which tools they call, with the same two PostHog settings, so forks send nothing. Only names from our own lists go out, **never what an app asks for or the name exactly as it gives it**. If you change what is sent, change `privacy.count.connector` in every language too |
 
 ## Rules on sources
@@ -468,7 +469,7 @@ This shows two of Tokyo's five.
 
 ## No new music
 
-Don't add or suggest any music, not even as a link in a pull request. The site has its own, and a new place needs nothing.
+Don't add or suggest any music, not even as a link in a pull request. The site has none, and a new place needs none.
 
 ## Improve the look
 

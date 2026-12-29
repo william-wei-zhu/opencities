@@ -16,7 +16,7 @@ They help you decide what to add, and help us decide what to merge. The most imp
 5. **Simplicity.** The change doesn't overwhelm the screen.
 6. **Delight.** Once the first five are met, make it as delightful as the available sources allow: for developers, and for players who just want to enjoy the place, above all when they explore it as an avatar.
 
-**Please don't add any music.** The site has its own.
+**Please don't add any music.** The site has none.
 
 ## What happens to your pull request
 

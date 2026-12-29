@@ -65,7 +65,7 @@ Every stage follows these, starting with the first two cities.
 - **Waterfalls and the mountains around a park** (`falls`, `beyond`): the parks, Rio and Bariloche.
 - **Tunnels:** the Bay Bridge.
 
-**Not on the test page yet:** traffic, street lamps, weather, walking, driving, flying, tapping, search, credits, city names and music. They stay the same for visitors, and moving them over is the second half of stage 1. Positions count from where the view opens, so a trip of hundreds of kilometers also needs that point to move along (rule 2).
+**Not on the test page yet:** traffic, street lamps, weather, walking, driving, flying, tapping, search, credits and city names. They stay the same for visitors, and moving them over is the second half of stage 1. Positions count from where the view opens, so a trip of hundreds of kilometers also needs that point to move along (rule 2).
 
 **Facts about streets** (`road-facts.json`) aren't in the tiles yet either. They list a place's streets in the same order as its map, and `site/scripts/tiles.mjs` goes through that same list before it cuts a street at a tile's edge. So it can look each one up there, and write what it finds beside the piece.
 
