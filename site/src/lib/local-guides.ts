@@ -76,11 +76,11 @@ export const OLD = 30;
 /** How many days an account can't have a guide after a maintainer confirmed that its words insult someone. A report alone never does this, or anyone could shut others out. */
 export const BLOCKED = 30;
 export type Block = { id: string; /** The day it ends, such as "2026-12-29". */ until: string };
-/** What everybody agrees to before they leave a guide. The page shows it, and the prompt repeats it. */
+/** What everybody agrees to before they leave a guide. The page shows it, and docs/leave-a-guide.md has the same lines for their coding agent. */
 export const TERMS = [
   "Your GitHub username stands over your guide and below its words, and everybody can see it.",
   `Your GitHub account must be at least ${OLD} days old, and have a public project of its own or recent public commits. Forks don't count.`,
-  "Be kind. No insults, hate, sexual words, politics, country names, ads, links or private people.",
+  "Be kind. No insults, hate, stereotypes, sexual words, politics, country names, ads, links or private people. Your words are judged together with your avatar and your spot, and when in doubt they are refused.",
   "Anyone with a GitHub account can report a guide. If it breaks a rule, a maintainer removes it.",
   `If it insults someone, your GitHub account also can't leave another guide for ${BLOCKED} days.`,
 ];

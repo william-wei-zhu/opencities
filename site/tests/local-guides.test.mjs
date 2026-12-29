@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { MOST, noRoom, readGuide, readList, reportLink, TERMS, wrongWords } from "../src/lib/local-guides.ts";
+import { MOST, noRoom, readGuide, readList, reportLink, TERMS, WORDS, wrongWords } from "../src/lib/local-guides.ts";
+import { OUTFITS, PEOPLE } from "opencities-live/rules";
 import { guidePrompt } from "../src/lib/prompts.ts";
 import { askAccount, block, listsOf, wrongAccount } from "../scripts/local-guides.mjs";
 
@@ -68,10 +70,19 @@ test("a new or empty account can't leave a guide, and the fork that a guide need
   await assert.rejects(askAccount("octocat", async () => new Response("", { status: 403 })), /403/);
 });
 
-test("the prompt tells the rules before it asks anything, and its example is a guide we take", () => {
-  const prompt = guidePrompt({ place: { id: "us/san-francisco", name: "San Francisco" }, avatar: "c+hero", at: [37.7955, -122.3937], facing: 90, height: 0 });
-  for (const t of TERMS) assert.ok(prompt.includes(t), t);
-  assert.ok(prompt.indexOf(TERMS.at(-1)) < prompt.indexOf("Ask me these questions"));
-  const example = JSON.parse(prompt.split("\n").find((l) => l.startsWith("{")));
-  assert.deepEqual(readGuide({ ...example, id: "octocat" }, "octocat").guide, { id: "octocat", at: [37.7955, -122.3937], facing: 90, avatar: "c+hero", says: "MY WORDS", language: "en" });
+test("the page for coding agents has the site's own rules, three questions and every avatar", () => {
+  const page = readFileSync(new URL("../../docs/leave-a-guide.md", import.meta.url), "utf8"), part = (name) => page.split(`## ${name}\n`)[1].split("\n## ")[0];
+  assert.deepEqual(part("The rules").trim().split("\n"), TERMS.map((t) => `- ${t}`));
+  assert.equal(part("Ask only three questions").match(/^\d\. \*\*.*?\?\*\*/gm).length, 3);
+  assert.match(part("Ask only three questions"), new RegExp(`At most ${WORDS} letters`));
+  assert.deepEqual([...part("How the avatars look").matchAll(/^\| ([a-z]) \|/gm)].map((m) => m[1]), PEOPLE);
+  for (const o of OUTFITS.filter((x) => x !== "hoodie")) assert.ok(part("How the avatars look").includes(`+${o}`), o);
+});
+
+test("the prompt is short, leads to that page, and holds the guide just as the person stands", () => {
+  const prompt = guidePrompt({ place: { id: "us/san-francisco", name: "San Francisco, California" }, avatar: "c+hero", at: [37.7955, -122.3937], facing: 90, height: 4.5 });
+  assert.ok(prompt.length < 900, String(prompt.length));
+  assert.ok(prompt.includes("docs/leave-a-guide.md in https://github.com/william-wei-zhu/opencities,"));
+  const mine = JSON.parse(prompt.split("\n").find((l) => l.startsWith("{")));
+  assert.deepEqual(readGuide({ ...mine, id: "octocat" }, "octocat").guide, { id: "octocat", at: [37.7955, -122.3937], height: 4.5, facing: 90, avatar: "c+hero", says: "MY WORDS", language: "en" });
 });

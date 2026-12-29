@@ -5,7 +5,7 @@ import { GUIDES, type Guide, reportLink, TERMS } from "@/lib/local-guides";
 import { guidePrompt } from "@/lib/prompts";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
-const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", land: "Land and walk to your spot first", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
 /** The button on the bar with the weather: a speech bubble with a plus. */
 export const LEAVE = SAY.leave, PLACE = "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 7.500v6M9 10.500h6";
 /** What stands below a guide's words in the city. */
@@ -33,7 +33,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
 }
 
 /** The nearest guides, below the people who are here. Choosing one shows the way, and nobody is moved. */
-export function GuideList({ city, leaving, place, avatar, far, onDone }: { city: RefObject<CityView | null>; /** Whether it opens at the rules, as with the key Q. */ leaving: boolean; place: { id: string; name: string }; /** What the visitor wears now. */ avatar: string; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
+export function GuideList({ city, leaving, onFoot, place, avatar, far, onDone }: { city: RefObject<CityView | null>; /** Whether it opens at the rules, as with the key Q. */ leaving: boolean; /** Only someone on foot leaves a guide, because it stands just as they do. */ onFoot: boolean; place: { id: string; name: string }; /** What the visitor wears now. */ avatar: string; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
   type Near = { id: string; avatar: string; far: number };
   const [near, setNear] = useState<Near[]>([]), [sought, setSought] = useState<string | null>(null), [said, setSaid] = useState(""), [terms, setTerms] = useState(leaving);
   useEffect(() => {
@@ -44,7 +44,7 @@ export function GuideList({ city, leaving, place, avatar, far, onDone }: { city:
   }, [city]);
   const leave = async () => {
     const spot = city.current?.spot();
-    if (!spot) return;
+    if (!spot || !onFoot) return;
     try { await navigator.clipboard.writeText(guidePrompt({ place, avatar, ...spot })); setSaid(SAY.copied); setTerms(false); } catch { setSaid(SAY.uncopied); }
   };
   return (
@@ -55,7 +55,7 @@ export function GuideList({ city, leaving, place, avatar, far, onDone }: { city:
         <section aria-label={SAY.terms} className="mt-2 rounded-lg bg-[#ecf6ff] p-3 text-[#0b3a5e]">
           <h4 className="text-[15px] font-semibold">{SAY.terms}</h4>
           <ul className="mt-1.5 list-disc space-y-1 ps-4.5 text-[14px] leading-snug">{TERMS.map((t) => <li key={t}>{t}</li>)}</ul>
-          <button onClick={() => void leave()} onMouseDown={(e) => e.preventDefault()} className="mt-3 min-h-11 w-full rounded-lg bg-[#0b3a5e] px-3 text-[15px] font-semibold text-white hover:brightness-125"><span aria-live="polite">{said === SAY.uncopied ? said : SAY.agree}</span></button>
+          <button disabled={!onFoot} onClick={() => void leave()} onMouseDown={(e) => e.preventDefault()} className="mt-3 min-h-11 w-full rounded-lg bg-[#0b3a5e] px-3 text-[15px] font-semibold text-white enabled:hover:brightness-125 disabled:opacity-60"><span aria-live="polite">{!onFoot ? SAY.land : said === SAY.uncopied ? said : SAY.agree}</span></button>
           <button onClick={() => setTerms(false)} onMouseDown={(e) => e.preventDefault()} className="mt-1 min-h-11 w-full text-[14px] underline">{SAY.cancel}</button>
         </section>
       ) : <button onClick={() => { setSaid(""); setTerms(true); }} onMouseDown={(e) => e.preventDefault()} className="mt-2 min-h-11 w-full shrink-0 rounded-lg bg-black/6 px-3 text-[15px] font-medium hover:bg-black/12"><span aria-live="polite">{said || SAY.leave}</span>{!said && <kbd className="ms-2.5 rounded border border-black/40 px-1.5 text-[12px] leading-5 max-lg:hidden pointer-coarse:hidden" aria-hidden>Q</kbd>}</button>}
