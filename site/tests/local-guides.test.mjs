@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MOST, noRoom, readGuide, readList, reportLink, TERMS, WORDS, wrongWords } from "../src/lib/local-guides.ts";
 import { OUTFITS, PEOPLE } from "opencities-live/rules";
+import { GEAR, RIDES } from "../../packages/opencities/src/engine/explore/kit.ts";
 import { guidePrompt } from "../src/lib/prompts.ts";
 import { askAccount, block, listsOf, wrongAccount } from "../scripts/local-guides.mjs";
 
@@ -19,6 +20,12 @@ test("a good guide is read, and nothing else in it passes", () => {
 test("the only name is the GitHub username, and it is the file's", () => {
   assert.match(readGuide(good, "hubot").wrong[0], /same as the file/);
   for (const id of ["The Mayor", "-a", "a--b", "a".repeat(40), "", "<b>", undefined]) assert.ok(readGuide({ ...good, id }).wrong, String(id));
+});
+test("a guide only stands there, with nothing to ride, fly or carry", () => {
+  for (const way of [...RIDES, ...GEAR, "jetpack", "ski"]) {
+    assert.ok(readGuide({ ...good, avatar: `a+${way}` }).wrong, way);
+    for (const field of ["way", "ride", "vehicle", "gear"]) assert.match(readGuide({ ...good, [field]: way }).wrong[0], /isn't a field/);
+  }
 });
 test("broken fields are named", () => {
   for (const more of [{ place: "Boston" }, { place: "../x" }, { at: [1] }, { at: ["1", 2] }, { at: [NaN, 2] }, { facing: 400 }, { avatar: "z" }, { avatar: "a+king" }, { language: "English" }, { height: -1 }]) assert.equal(readGuide({ ...good, ...more }).wrong?.length, 1, JSON.stringify(more));

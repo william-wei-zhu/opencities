@@ -5,7 +5,7 @@ import { GUIDES, type Guide, reportLink, TERMS } from "@/lib/local-guides";
 import { guidePrompt } from "@/lib/prompts";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
-const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", land: "Land and walk to your spot first", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", land: "Go on foot first. A guide only stands there", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
 /** The button on the bar with the weather: a speech bubble with a plus. */
 export const LEAVE = SAY.leave, PLACE = "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 7.500v6M9 10.500h6";
 /** What stands below a guide's words in the city. */
@@ -20,7 +20,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
     let gone = false, last = "";
     const look = async () => {
       if (document.hidden) return;
-      const text = await fetch(`/api/guides/${place}`).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+      const text = await fetch(`/api/guides/${place}`, /* Not the copy that a browser kept from an earlier visit, or a new guide would show only on the second one. */ { cache: "no-cache" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
       // Without an answer, whoever is there stays.
       if (gone || text === null || text === last) return;
       try { const next = JSON.parse(text) as Guide[]; await city.current?.guide(next, BELOW); if (!gone) { last = text; setList(next); } } catch { /* The next look tries again. */ }
