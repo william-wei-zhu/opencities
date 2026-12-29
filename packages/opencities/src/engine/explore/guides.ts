@@ -216,7 +216,8 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         if (talks && show) {
           if (!o.words) { o.words = wordsOf(g.says, report); addTraveler(scene, o.words.sprite); }
           head.y += tall;
-          o.words.step(head, eye, fit);
+          // Their lines are short enough for a phone held upright, where smaller letters would be too hard to read.
+          o.words.step(head, eye, 1);
         } else if (o.words) o.words.sprite.visible = false;
       }
       const to = sought && show ? all.get(sought) : null;
