@@ -6,6 +6,8 @@ import { guidePrompt } from "@/lib/prompts";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
 const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+/** The button on the bar with the weather: a speech bubble with a plus. */
+export const LEAVE = SAY.leave, PLACE = "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 7.500v6M9 10.500h6";
 /** What stands below a guide's words in the city. */
 const BELOW = { report: SAY.report, by: "by @{name}" };
 const EVERY = 5 * 60_000;
@@ -31,9 +33,9 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
 }
 
 /** The nearest guides, below the people who are here. Choosing one shows the way, and nobody is moved. */
-export function GuideList({ city, place, avatar, far, onDone }: { city: RefObject<CityView | null>; place: { id: string; name: string }; /** What the visitor wears now. */ avatar: string; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
+export function GuideList({ city, leaving, place, avatar, far, onDone }: { city: RefObject<CityView | null>; /** Whether it opens at the rules, as with the key Q. */ leaving: boolean; place: { id: string; name: string }; /** What the visitor wears now. */ avatar: string; /** Writes a distance in the visitor's language. */ far: (meters: number) => string; onDone: () => void }) {
   type Near = { id: string; avatar: string; far: number };
-  const [near, setNear] = useState<Near[]>([]), [sought, setSought] = useState<string | null>(null), [said, setSaid] = useState(""), [terms, setTerms] = useState(false);
+  const [near, setNear] = useState<Near[]>([]), [sought, setSought] = useState<string | null>(null), [said, setSaid] = useState(""), [terms, setTerms] = useState(leaving);
   useEffect(() => {
     const look = () => { const me = city.current?.walker(); setNear(me?.guidesNear(8) ?? []); setSought(me?.sought() ?? null); };
     look();
@@ -56,7 +58,7 @@ export function GuideList({ city, place, avatar, far, onDone }: { city: RefObjec
           <button onClick={() => void leave()} onMouseDown={(e) => e.preventDefault()} className="mt-3 min-h-11 w-full rounded-lg bg-[#0b3a5e] px-3 text-[15px] font-semibold text-white hover:brightness-125"><span aria-live="polite">{said === SAY.uncopied ? said : SAY.agree}</span></button>
           <button onClick={() => setTerms(false)} onMouseDown={(e) => e.preventDefault()} className="mt-1 min-h-11 w-full text-[14px] underline">{SAY.cancel}</button>
         </section>
-      ) : <button onClick={() => { setSaid(""); setTerms(true); }} onMouseDown={(e) => e.preventDefault()} className="mt-2 min-h-11 w-full shrink-0 rounded-lg bg-black/6 px-3 text-[15px] font-medium hover:bg-black/12"><span aria-live="polite">{said || SAY.leave}</span></button>}
+      ) : <button onClick={() => { setSaid(""); setTerms(true); }} onMouseDown={(e) => e.preventDefault()} className="mt-2 min-h-11 w-full shrink-0 rounded-lg bg-black/6 px-3 text-[15px] font-medium hover:bg-black/12"><span aria-live="polite">{said || SAY.leave}</span>{!said && <kbd className="ms-2.5 rounded border border-black/40 px-1.5 text-[12px] leading-5 max-lg:hidden pointer-coarse:hidden" aria-hidden>Q</kbd>}</button>}
       {near.length > 0 && <ul className="mt-1">
         {near.map((g) => { const on = sought === g.id; return (
           <li key={g.id}><button aria-pressed={on} title={on ? SAY.stop : `${SAY.show} ${g.id}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { city.current?.walker()?.seek(on ? null : g.id); setSought(on ? null : g.id); if (!on) onDone(); }} className={`flex min-h-12 w-full touch-manipulation items-center gap-3 rounded-lg px-1 text-start ${on ? "bg-[#d6ecfd]" : "hover:bg-black/6"}`}>
