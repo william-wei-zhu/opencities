@@ -6,6 +6,8 @@ import { guidePrompt } from "@/lib/prompts";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
 const SAY = { title: "Guides", note: "Avatars that contributors left here. They aren't online now.", leave: "Leave a guide here", terms: "Before you leave a guide", agree: "I agree, copy the prompt", cancel: "Cancel", copied: "Prompt copied. Paste it to your coding agent", uncopied: "Copying didn't work", by: "Guide by", report: "Report", why: "What is wrong with it?", offensive: "Offensive or hateful", ad: "An ad or spam", private: "About a private person", other: "Something else", sent: "Thank you. A maintainer looks at it, and you won't see this guide again.", failed: "The report didn't arrive, but you won't see this guide again.", github: "Report it on GitHub", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+/** What stands below a guide's words in the city. */
+const BELOW = { report: SAY.report, by: "by @{name}" };
 const EVERY = 5 * 60_000;
 
 /** Brings a city's guides to whoever roams there, and looks again every five minutes. `place` changes when they go on to the next city. */
@@ -19,7 +21,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
       const text = await fetch(`/api/guides/${place}`).then((r) => (r.ok ? r.text() : null)).catch(() => null);
       // Without an answer, whoever is there stays.
       if (gone || text === null || text === last) return;
-      try { const next = JSON.parse(text) as Guide[]; await city.current?.guide(shown(next), SAY.report); if (!gone) { last = text; setList(next); } } catch { /* The next look tries again. */ }
+      try { const next = JSON.parse(text) as Guide[]; await city.current?.guide(shown(next), BELOW); if (!gone) { last = text; setList(next); } } catch { /* The next look tries again. */ }
     };
     // After the street around them, which they came to see.
     const soon = setTimeout(look, 1500), every = setInterval(look, EVERY);
@@ -28,7 +30,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
   // Someone who reports a guide stops seeing them right away.
   const [hides, setHides] = useState(0), left = useMemo(() => (void hides, shown(list)), [list, hides]);
   useEffect(() => {
-    const look = () => { setHides((n) => n + 1); void city.current?.guide(shown(list), SAY.report); };
+    const look = () => { setHides((n) => n + 1); void city.current?.guide(shown(list), BELOW); };
     addEventListener(HIDDEN, look);
     return () => removeEventListener(HIDDEN, look);
   }, [city, list]);

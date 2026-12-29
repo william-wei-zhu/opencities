@@ -10,6 +10,8 @@ import { edgeOf, nearestOf } from "./track.ts";
 
 /** A contributor's own avatar, left at a spot with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `high` is how far above the ground they stand, and `turn` is where they look. */
 export type Guide = { id: string; avatar: string; says: string; x: number; z: number; high: number; turn: number; wander: number };
+/** The word for reporting a guide, and who left it, with `{name}` where their username goes. */
+export type GuideSay = { report: string; by: string };
 type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
 type One = { /** Seconds since their body last moved, and on which frames it does far away. */ late: number; odd: number; guide: Guide; far: number; y: number; turn: number; body: Avatar | null; wanted: boolean; coming: boolean; tries: number; grown: number; label: ReturnType<typeof labelOf> | null; words: ReturnType<typeof wordsOf> | null; stroll: ReturnType<typeof strollOf>; /** Where they are now. */ now: THREE.Vector3 };
 
@@ -17,10 +19,10 @@ type One = { /** Seconds since their body last moved, and on which frames it doe
 export const GUIDES = 4, SEEN = 80, MEET = 5;
 /** Whoever is this close has found the guide they were looking for. */
 const FOUND = 4;
-const WIDE = 420, LINE = 46, REPORT = 52;
+const WIDE = 420, LINE = 46, BY = 40, REPORT = 52;
 
-/** What a guide says, on a light plate over their head, with a way to report it right below. It is drawn as plain letters. */
-function wordsOf(text: string, report: string) {
+/** What a guide says, on a light plate over their head, with who left it and a way to report it right below. It is drawn as plain letters. */
+function wordsOf(text: string, by: string, report: string) {
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "500 34px system-ui, sans-serif", lines: string[] = [];
   g.font = font;
   // Whole words where a language has spaces, and otherwise wherever a word ends.
@@ -35,15 +37,19 @@ function wordsOf(text: string, report: string) {
     while (g.measureText(line).width > WIDE && [...line].length > 1) { let cut = [...line]; while (cut.length > 1 && g.measureText(cut.join("")).width > WIDE) cut = cut.slice(0, -1); lines.push(cut.join("")); line = [...line].slice(cut.length).join(""); }
   }
   if (line.trim()) lines.push(line.trim());
-  const wide = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + 56, high = lines.length * LINE + 40 + REPORT;
+  const small = "500 27px system-ui, sans-serif", widest = Math.max(...lines.map((l) => g.measureText(l).width));
+  g.font = small;
+  const wide = Math.ceil(Math.max(widest, Math.min(WIDE, g.measureText(by).width))) + 56, high = lines.length * LINE + 40 + BY + REPORT;
   canvas.width = wide; canvas.height = high;
   g.font = font;
   g.fillStyle = GUIDE.plate;
   g.beginPath(); g.roundRect(0, 0, wide, high, 26); g.fill();
   g.fillStyle = GUIDE.ink; g.textAlign = "center"; g.textBaseline = "middle";
   lines.forEach((l, i) => g.fillText(l, wide / 2, 20 + LINE * (i + 0.5)));
+  g.font = small;
+  g.fillText(by, wide / 2, 20 + LINE * lines.length + BY / 2, wide - 40);
   // Small and underlined, like a link.
-  g.font = "500 27px system-ui, sans-serif"; g.globalAlpha = 0.8;
+  g.globalAlpha = 0.8;
   const y = high - REPORT / 2 - 8, half = Math.min(g.measureText(report).width, wide - 40) / 2;
   g.fillText(report, wide / 2, y, wide - 40);
   g.fillRect(wide / 2 - half, y + 16, half * 2, 2);
@@ -79,7 +85,7 @@ function dryOf(land: Pick<SceneData, "water" | "land" | "inland" | "islands">, x
 }
 
 /** The guides of a city. Only the nearest few are ever drawn, and only while real people leave room for them. */
-export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor, push, road, land, room, report }: {
+export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor, push, road, land, room, say }: {
   scene: THREE.Scene; light: ReturnType<typeof buildLight>["uniforms"]; renderer: THREE.WebGLRenderer; folder: string; shelf: ReturnType<typeof shelfOf>;
   ground: (x: number, z: number) => number;
   /** What someone at this height stands on. */
@@ -91,8 +97,8 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
   land: Pick<SceneData, "water" | "land" | "inland" | "islands">;
   /** How many more bodies may be drawn beside those of real people. */
   room: () => number;
-  /** The word for reporting a guide, in the visitor's language. */
-  report: string;
+  /** What stands below a guide's words, in the visitor's language. */
+  say: GuideSay;
 }) {
   const all = new Map<string, One>(), still = matchMedia("(prefers-reduced-motion: reduce)"), head = new THREE.Vector3(), local = new THREE.Vector3(), spot = new THREE.Vector3(), arrow = arrowOf(GUIDE.arrow);
   addTraveler(scene, arrow.sprite);
@@ -214,7 +220,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         head.set(o.now.x, o.now.y + aboveHead("walk"), o.now.z);
         const tall = o.label!.step(head, eye, show && eye.distanceTo(head) > 1.5, 0.55 * fit);
         if (talks && show) {
-          if (!o.words) { o.words = wordsOf(g.says, report); addTraveler(scene, o.words.sprite); }
+          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.id), say.report); addTraveler(scene, o.words.sprite); }
           head.y += tall;
           // Their lines are short enough for a phone held upright, where smaller letters would be too hard to read.
           o.words.step(head, eye, 1);

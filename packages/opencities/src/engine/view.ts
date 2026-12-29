@@ -1721,9 +1721,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const [e, n] = flat([lat, lon]);
       person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car, name);
     },
-    /** The guides that contributors left in this city. `facing` is a compass direction in degrees, and `report` the word below what they say. */
-    guide(list: { id: string; avatar: string; says: string; at: [lat: number, lon: number]; height?: number; facing: number; wander?: number }[], report = "Report") {
-      return person?.guide(list.map((g) => { const [e, n] = flat(g.at); return { id: g.id, avatar: g.avatar, says: g.says, x: e / 2, z: -n / 2, high: g.height ?? 0, turn: Math.PI - (g.facing * Math.PI) / 180, wander: g.wander ?? 0 }; }), report);
+    /** The guides that contributors left in this city. `facing` is a compass direction in degrees, and `say` what stands below their words. */
+    guide(list: { id: string; avatar: string; says: string; at: [lat: number, lon: number]; height?: number; facing: number; wander?: number }[], say = { report: "Report", by: "by @{name}" }) {
+      return person?.guide(list.map((g) => { const [e, n] = flat(g.at); return { id: g.id, avatar: g.avatar, says: g.says, x: e / 2, z: -n / 2, high: g.height ?? 0, turn: Math.PI - (g.facing * Math.PI) / 180, wander: g.wander ?? 0 }; }), say);
     },
     /** Takes the person to someone else who is here, a few steps in front of them. */
     async join(id: string) {

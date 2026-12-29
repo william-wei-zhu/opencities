@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MOST, noRoom, readGuide, readList, reportLink, wrongWords } from "../src/lib/local-guides.ts";
-import { block, listsOf } from "../scripts/local-guides.mjs";
+import { askAccount, block, listsOf, wrongAccount } from "../scripts/local-guides.mjs";
 import { memory, receive } from "../src/lib/guide-reports.ts";
 
 const good = { id: "octocat", place: "us/san-francisco", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en", wander: 4 };
@@ -79,4 +79,17 @@ test("a blocked account stays out for 30 days, and then may leave a guide again"
   assert.deepEqual(block(list, "octocat", now).length, 2, "blocked twice counts once");
   assert.deepEqual(on("2027-01-27"), ["octocat.json: is blocked until 2027-01-28"]);
   assert.deepEqual(on("2027-01-28"), []);
+});
+
+test("a new or empty account can't leave a guide, and the fork that a guide needs doesn't count", async () => {
+  const now = Date.parse("2026-12-29T18:00:00Z"), ago = (days) => new Date(now - days * 86_400_000).toISOString();
+  const old = { type: "User", created_at: ago(30) }, own = { full_name: "octocat/hello", fork: false, private: false, size: 3 }, fork = { ...own, full_name: "Octocat/guides", fork: true }, push = (name, days = 1) => ({ type: "PushEvent", public: true, created_at: ago(days), repo: { name } });
+  const says = (account, repos = [], events = []) => wrongAccount(account, repos, events, now);
+  assert.equal(says(old, [own]), null);
+  assert.equal(says(old, [fork], [push("someone/project")]), null, "commits to a project of others");
+  assert.match(says({ ...old, created_at: ago(29.9) }, [own]), /30 days/);
+  for (const account of [{ type: "User" }, { type: "User", created_at: "?" }]) assert.match(says(account, [own]), /30 days/);
+  for (const account of [null, { ...old, type: "Organization" }]) assert.match(says(account, [own]), /person/);
+  for (const [repos, events] of [[[], []], [[fork], [push("octocat/guides")]], [[{ ...own, size: 0 }], []], [[], [push("someone/project", 31)]], [[], [{ ...push("someone/project"), type: "WatchEvent" }]]]) assert.match(says(old, repos, events), /no public project/);
+  await assert.rejects(askAccount("octocat", async () => new Response("", { status: 403 })), /403/);
 });

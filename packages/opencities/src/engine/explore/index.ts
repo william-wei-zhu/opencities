@@ -12,7 +12,7 @@ import { loadAvatar } from "./avatar.ts";
 import { besideOf } from "./beside.ts";
 import { aboveHead, bubbleOf, fits, labelOf } from "./bubble.ts";
 import { lampOf } from "./lamp.ts";
-import type { Guide } from "./guides.ts";
+import type { Guide, GuideSay } from "./guides.ts";
 import { type Host, ME, MOST, type Other, othersOf, shelfOf } from "./others.ts";
 import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
@@ -568,13 +568,13 @@ export async function explorer({ land, mappedSidewalks, fineGround, furniture, f
     /** They left. Without an id, everybody did. */
     part(id?: string) { if (id === undefined) others?.clear(); else others?.remove(id); },
     /** The city's guides from now on. They are contributors' avatars, not people who are here, so nothing about other people ever counts them. */
-    async guide(list: Guide[], report: string) {
+    async guide(list: Guide[], say: GuideSay) {
       const turn = ++asking;
       if (closed() || (!guides && !list.length)) return;
       if (!guides) {
         const { guidesOf } = await import("./guides.ts");
         if (closed() || turn !== asking) return;
-        guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, push: (p) => world.push(p, RADIUS, TALL), road: (x, z) => net.edge(x, z), land, room: () => MOST - (others?.drawn ?? 0), report });
+        guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, push: (p) => world.push(p, RADIUS, TALL), road: (x, z) => net.edge(x, z), land, room: () => MOST - (others?.drawn ?? 0), say });
       }
       guides.set(list);
     },

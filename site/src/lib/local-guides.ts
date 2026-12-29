@@ -72,12 +72,15 @@ export function readList(x: unknown): Guide[] {
   });
 }
 
+/** How many days old a GitHub account must be before it can leave a guide. */
+export const OLD = 30;
 /** How many days an account can't have a guide after a maintainer confirmed that its words insult someone. A report alone never does this, or anyone could shut others out. */
 export const BLOCKED = 30;
 export type Block = { id: string; /** The day it ends, such as "2026-12-29". */ until: string };
 /** What everybody agrees to before they leave a guide. The page shows it, and the prompt repeats it. */
 export const TERMS = [
-  "Your GitHub username stands over your guide, and everybody can see it.",
+  "Your GitHub username stands over your guide and below its words, and everybody can see it.",
+  `Your GitHub account must be at least ${OLD} days old, and have a public project of its own or recent public commits. Forks don't count.`,
   "Be kind. No insults, hate, sexual words, politics, ads, links or private people.",
   "Anyone can report a guide. A maintainer looks at it, and removes what breaks these rules.",
   `If your guide insults someone, it is removed, and your GitHub account can't leave another one for ${BLOCKED} days.`,
