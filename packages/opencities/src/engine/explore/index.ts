@@ -4,7 +4,7 @@ import type { RoadFacts } from "../road-facts.ts";
 import type { Pit } from "../pit.ts";
 import { CLEARANCE, type Tunnel, tunnelAt, tunnelLevel, WALL_HALF } from "../tunnel.ts";
 import { addTraveler } from "../beside.ts";
-import type { buildCity } from "../build.ts";
+import type { buildCity, SceneData } from "../build.ts";
 import type { Deck, DeckPaths } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { type Body, stopsOf } from "../traffic.ts";
@@ -12,7 +12,8 @@ import { loadAvatar } from "./avatar.ts";
 import { besideOf } from "./beside.ts";
 import { aboveHead, bubbleOf, fits, labelOf } from "./bubble.ts";
 import { lampOf } from "./lamp.ts";
-import { type Host, ME, type Other, othersOf } from "./others.ts";
+import type { Guide } from "./guides.ts";
+import { type Host, ME, MOST, type Other, othersOf, shelfOf } from "./others.ts";
 import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
 import { pavedOn, worldOf } from "./collide.ts";
@@ -49,7 +50,7 @@ export type StreetLoading = {
   solids(x: number, z: number): Solid[];
   placed(): void;
 };
-type Setting = { mappedSidewalks?: Place["mappedSidewalks"]; fineGround: boolean; furniture?: Furniture; fonts: string; signs?: () => Promise<SignFile>; tunnels?: Tunnel[]; pits?: Pit[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; /** What the map says a building is for, and which are landmarks, to choose who gets a drawn row of shops. */ useOf: (id: string) => string | undefined; landmarks: ReadonlySet<string>; decks: Deck[]; floors?: Deck[]; deckPaths?: DeckPaths; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** One jump goes less high here than in nature. */ urban: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; /** Which place this is, such as `gb/london`, and what the map says about each street, for plates and sidewalks. */ id: string; roadFacts: () => Promise<{ road: (i: number) => Pick<RoadFacts, "name" | "sidewalk"> | undefined } | null>; /** The place's postboxes. */ postboxes?: Promise<BoxFile | null>; /** The place's hedges, shrubs and flower beds, when it has any. */ gardens?: Promise<GardenFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { /** Where the water is, so guides stay out of it. */ land: Pick<SceneData, "water" | "land" | "inland" | "islands">; mappedSidewalks?: Place["mappedSidewalks"]; fineGround: boolean; furniture?: Furniture; fonts: string; signs?: () => Promise<SignFile>; tunnels?: Tunnel[]; pits?: Pit[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; /** What the map says a building is for, and which are landmarks, to choose who gets a drawn row of shops. */ useOf: (id: string) => string | undefined; landmarks: ReadonlySet<string>; decks: Deck[]; floors?: Deck[]; deckPaths?: DeckPaths; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** One jump goes less high here than in nature. */ urban: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; /** Which place this is, such as `gb/london`, and what the map says about each street, for plates and sidewalks. */ id: string; roadFacts: () => Promise<{ road: (i: number) => Pick<RoadFacts, "name" | "sidewalk"> | undefined } | null>; /** The place's postboxes. */ postboxes?: Promise<BoxFile | null>; /** The place's hedges, shrubs and flower beds, when it has any. */ gardens?: Promise<GardenFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number; /** At exactly that height, where someone else was, and on the ground if that is where it is. */ hold?: boolean; /** Starts beside a person at an invitation spot. */ beside?: boolean };
 /** Where a flight to a landmark goes: first to a spot with a clear view of it, then toward its middle, `cx` and `cz`, until `left` meters are gone. `cy` is the height of its middle. `over` is the height that clears the buildings on the way, and `peak` the hills. */
@@ -64,7 +65,7 @@ export type Doing = { driving: boolean; hovering: boolean; /** On skis. */ skiin
 export type Passing = { x: number; y: number; z: number; held: string[]; way: Way; coat: PaintName; /** Which raised road they are on, counted from the lowest, and how many are there. */ deck: { level: number; of: number } | null } & Record<"yaw" | "pitch" | "turn" | "away" | "rising" | "above" | "close" | "jumps" | "from" | "speed" | "sideways" | "forward" | "pace" | "onward" | "ahead", number> & Record<"air" | "soaring" | "high" | "diving" | "pack", boolean>;
 
 /** Someone in the city, on foot or on something to ride, seen from behind, through their own eyes, or circled. */
-export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, signs, tunnels = [], pits, city, renderer, solids, useOf, landmarks, decks, floors, deckPaths, green, roads, reach, highest, shops: file, id, roadFacts, postboxes, gardens, spot, left, urban, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ land, mappedSidewalks, fineGround, furniture, fonts, signs, tunnels = [], pits, city, renderer, solids, useOf, landmarks, decks, floors, deckPaths, green, roads, reach, highest, shops: file, id, roadFacts, postboxes, gardens, spot, left, urban, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const motorDecks = deckPaths ? decks.filter((_, i) => !deckPaths[i] || deckPaths[i] === "lanes") : decks;
   let walk: number[][] | undefined;
   void file.then((f) => { walk = f?.paths?.walk; });
@@ -121,6 +122,9 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
   const still = () => view === "orbit";
   /** The light on everybody, what this person says, and the other people here, once there are any. */
   let others: ReturnType<typeof othersOf> | null = null, named = true;
+  /** The files of people, once anybody else needs them, and the city's guides, whose code loads only where there are some. */
+  let shelf: ReturnType<typeof shelfOf> | null = null, guides: ReturnType<typeof import("./guides.ts").guidesOf> | null = null, asking = 0;
+  const people = () => (shelf ??= shelfOf());
   let drive = driveOf(world);
   const say = () => tell({ driving, hovering: pack, skiing: Boolean(skis), high, diving });
   /** Skis, while someone wears them. Their code loads the first time. */
@@ -560,9 +564,33 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
     /** Tells someone each time driving or hovering starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; say(); },
     /** Another person is here, or has moved. `car` is the file of the car. */
-    meet(id: string, who: string, step: Other, car: string, name = "") { if (!closed()) (others ??= othersOf({ scene: city.scene, light: city.light, renderer, ground: world.ground, folder, car, named: () => named })).set(id, who, step, name); },
+    meet(id: string, who: string, step: Other, car: string, name = "") { if (!closed()) (others ??= othersOf({ scene: city.scene, light: city.light, renderer, ground: world.ground, folder, car, named: () => named, shelf: people() })).set(id, who, step, name); },
     /** They left. Without an id, everybody did. */
     part(id?: string) { if (id === undefined) others?.clear(); else others?.remove(id); },
+    /** The city's guides from now on. They are contributors' avatars, not people who are here, so nothing about other people ever counts them. */
+    async guide(list: Guide[], report: string) {
+      const turn = ++asking;
+      if (closed() || (!guides && !list.length)) return;
+      if (!guides) {
+        const { guidesOf } = await import("./guides.ts");
+        if (closed() || turn !== asking) return;
+        guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, push: (p) => world.push(p, RADIUS, TALL), road: (x, z) => net.edge(x, z), land, room: () => MOST - (others?.drawn ?? 0), report });
+      }
+      guides.set(list);
+    },
+    /** The nearest guides, with how far they are. */
+    guidesNear: (most: number, reach?: number) => guides?.near(at, most, reach) ?? [],
+    /** Shows the way to a guide until this person gets there, or stops with null. */
+    seek(id: string | null) { guides?.seek(id); },
+    /** Which guide the arrow points to. */
+    sought: () => guides?.sought ?? null,
+    /** The guide at a spot on the screen, from -1 to 1 each way, and whether it is the line to report them. */
+    guideAt(x: number, y: number) {
+      if (!guides || !lens) return null;
+      caster.setFromCamera(new THREE.Vector2(x, y), lens);
+      const r = caster.ray, o = r.origin, d = r.direction;
+      return guides.under(caster, (far) => { const wall = pick(r, world.between(o.x, o.z, o.x + d.x * far, o.z + d.z * far).filter((s) => !s.site)); return Boolean(wall) && distanceTo(r, wall!) < far; });
+    },
     /** Someone got on another person's ride, or on this person's with `ME`, or off with null. */
     seat(id: string, on: string | null, seat = 0) { others?.ride(id, on, seat); },
     /** Everybody else on this map, with where they are and how far that is in meters. */
@@ -829,6 +857,7 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
         trim.follow(at, contact);
         avatar.group.visible = false;
         others?.step(dt, at, camera, 1);
+        guides?.step(dt, at, camera, 1, false);
         bubble.sprite.visible = label.sprite.visible = false;
         return aim.set(at.x, at.y + 1.5, at.z);
       }
@@ -847,6 +876,7 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
         camera.updateMatrixWorld();
         trim.follow(camera, contact);
         others?.step(dt, at, camera, driving && !car!.seat ? 1.7 : 1, { x: at.x, y: at.y, z: at.z, turn, air, speed: swift, seats: driving ? car!.seats : undefined, sit: driving ? car!.along ?? car!.sit : undefined }, aboard && { body: avatar, on: aboard.id, seat: aboard.seat });
+        guides?.step(dt, at, camera, driving && !car!.seat ? 1.7 : 1, !still());
         // After the others, which place this body on another's ride. Nobody sees themselves.
         avatar.group.visible = false;
         if (car) car.group.visible = driving;
@@ -902,12 +932,13 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
       camera.updateMatrixWorld();
       trim.follow(camera, contact);
       others?.step(dt, at, camera, coupe ? 1.7 : 1, mine, guest);
+      guides?.step(dt, at, camera, coupe ? 1.7 : 1, !still());
       head.set(at.x, at.y + Math.max(aboveHead(now), skis?.ball ? skis.ball.radius * 2 + 0.4 : 0), at.z);
       head.y += label.step(head, eye, named && away > 1.5, fits(camera));
       bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); garden?.dispose(); trim.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); guides?.dispose(); shelf?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); garden?.dispose(); trim.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
   };
 }
 

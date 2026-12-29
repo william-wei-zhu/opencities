@@ -20,7 +20,8 @@ export const ME = "me";
 type One = { avatar: string; now: Other; track: ReturnType<typeof trackOf>; far: number; bubble: ReturnType<typeof bubbleOf>; label: ReturnType<typeof labelOf>; arrow: ReturnType<typeof arrowOf>; /** What they are called, or empty without a name. */ name: string; body: Avatar | null; ride: Ride | null; /** What the ride is, or is becoming. */ riding: string; wanted: boolean; coming: boolean; grown: number; air: boolean; tries: number; /** Whose ride they are on, and in which seat. */ on: string | null; seat: number; /** On skis: what they wear, their snow once they have been a snowball, the ball while they are one, and how long they still climb out of it. */ skis: import("./ski.ts").Skis | null; snow: ReturnType<Kit["snowOf"]> | null; ball: { x: number; y: number; z: number; vx: number; vz: number; air: boolean; radius: number; rolled: number } | null; climb: number };
 
 /** How many people are drawn, how far away, in meters, and how many of them in cars. */
-const MOST = 12, REACH = 400, CARS = 4;
+export const MOST = 12;
+const REACH = 400, CARS = 4;
 /** Names further away than this are drawn here, in the same direction, so the end of the view never hides them. */
 const PULL = 200;
 /** The skis and snowballs of others load only when someone near is on them. */
@@ -45,8 +46,8 @@ export function shelfOf() {
 }
 
 /** The other people who are here right now. They walk through each other and through you. */
-export function othersOf({ scene, light, renderer, ground, folder, car, named }: { scene: THREE.Scene; light: ReturnType<typeof buildLight>["uniforms"]; renderer: THREE.WebGLRenderer; ground: (x: number, z: number) => number; /** Where the avatars are, and the car's file. */ folder: string; car: string; /** Whether names show on this screen. Emoji and arrows always do. */ named: () => boolean }) {
-  const all = new Map<string, One>(), shelf = shelfOf(), head = new THREE.Vector3();
+export function othersOf({ scene, light, renderer, ground, folder, car, named, shelf }: { scene: THREE.Scene; light: ReturnType<typeof buildLight>["uniforms"]; renderer: THREE.WebGLRenderer; ground: (x: number, z: number) => number; /** Where the avatars are, and the car's file. */ folder: string; car: string; /** Whether names show on this screen. Emoji and arrows always do. */ named: () => boolean; /** The files of people, which guides share. Whoever made it closes it. */ shelf: ReturnType<typeof shelfOf> }) {
+  const all = new Map<string, One>(), head = new THREE.Vector3();
   let gone = false, since = 1;
   const strip = (o: One) => { o.wanted = false; o.body?.dispose(); o.body = null; o.ride?.dispose(); o.ride = null; o.riding = ""; o.grown = 0; o.skis = null; o.snow?.dispose(); o.snow = null; o.ball = null; o.climb = 0; };
   const here = (o: One) => !gone && o.wanted;
@@ -249,6 +250,8 @@ export function othersOf({ scene, light, renderer, ground, folder, car, named }:
       if (guest && taken) seated(guest.body, hostOf(taken, now), guest.seat, dt, high(hostOf(taken, now)));
       point(dt, camera, now);
     },
-    dispose() { gone = true; this.clear(); shelf.dispose(); },
+    /** How many of them are drawn, or soon will be. */
+    get drawn() { let n = 0; for (const o of all.values()) if (o.wanted) n++; return n; },
+    dispose() { gone = true; this.clear(); },
   };
 }

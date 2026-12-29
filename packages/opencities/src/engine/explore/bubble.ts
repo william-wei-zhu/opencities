@@ -67,9 +67,11 @@ export const NAME = 0.084;
 /** Long names would be wider than a phone held upright. */
 export const fits = (camera: THREE.PerspectiveCamera) => Math.min(1, Math.max(0.5, camera.aspect));
 
-let pointer: THREE.CanvasTexture | null = null;
+/** How a guide's name, words and arrow look: light and blue, so nobody takes them for someone who is here now. */
+export const GUIDE = { plate: "rgba(236,246,255,.94)", ink: "#0b3a5e", arrow: "#4db5ff" };
+const pointers = new Map<string, THREE.CanvasTexture>();
 /** An arrow at the edge of the screen, toward someone who is out of view. */
-export function arrowOf() {
+export function arrowOf(color = "#f3c56b") {
   const sprite = new THREE.Sprite(over());
   sprite.renderOrder = 23;
   sprite.visible = false;
@@ -77,14 +79,16 @@ export function arrowOf() {
     sprite,
     /** `turn` is where it points, in radians from the right, against the clock. */
     show(at: THREE.Vector3, high: number, turn: number) {
+      let pointer = pointers.get(color);
       if (!pointer) {
         const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!;
         canvas.width = canvas.height = 128;
         g.beginPath(); g.moveTo(112, 64); g.lineTo(28, 16); g.lineTo(48, 64); g.lineTo(28, 112); g.closePath();
         g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "rgba(10,10,10,.8)"; g.stroke();
-        g.fillStyle = "#f3c56b"; g.fill();
+        g.fillStyle = color; g.fill();
         pointer = new THREE.CanvasTexture(canvas);
         pointer.colorSpace = THREE.NoColorSpace;
+        pointers.set(color, pointer);
       }
       if (!sprite.material.map) { sprite.material.map = pointer; sprite.material.needsUpdate = true; }
       sprite.material.rotation = turn;
@@ -96,8 +100,8 @@ export function arrowOf() {
   };
 }
 
-/** A name over someone's head. */
-export function labelOf() {
+/** A name over someone's head. `look` is the light plate of a guide, with a small speech bubble before the name. */
+export function labelOf(look?: { plate: string; ink: string }) {
   const sprite = new THREE.Sprite(over());
   sprite.center.set(0.5, 0);
   sprite.renderOrder = 23;
@@ -112,13 +116,15 @@ export function labelOf() {
       if (!text) return;
       const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "600 44px system-ui, sans-serif";
       g.font = font;
-      canvas.width = Math.ceil(g.measureText(text).width) + 48; canvas.height = 72;
+      const sign = look ? 50 : 0;
+      canvas.width = Math.ceil(g.measureText(text).width) + 48 + sign; canvas.height = 72;
       // Changing the size clears what was set.
       g.font = font;
-      g.fillStyle = "rgba(10,10,10,.72)";
+      g.fillStyle = look?.plate ?? "rgba(10,10,10,.72)";
       g.beginPath(); g.roundRect(0, 0, canvas.width, 72, 20); g.fill();
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(text, canvas.width / 2, 38);
+      g.fillStyle = look?.ink ?? "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+      if (sign) { g.beginPath(); g.roundRect(22, 18, 40, 28, 9); g.moveTo(32, 45); g.lineTo(32, 57); g.lineTo(46, 45); g.fill(); }
+      g.fillText(text, (canvas.width + sign) / 2, 38);
       const t = new THREE.CanvasTexture(canvas);
       t.colorSpace = THREE.NoColorSpace;
       sprite.material.map = t; sprite.material.needsUpdate = true;

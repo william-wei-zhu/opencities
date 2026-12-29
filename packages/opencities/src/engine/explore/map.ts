@@ -2,13 +2,13 @@ import type { SceneData } from "../build.ts";
 import { sandOnIslands } from "../islets.ts";
 import type { Solid } from "../pick.ts";
 
-type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void; /** Goes to a spot on another map. */ leave?: (x: number, z: number, city?: string) => void; /** The other people here. */ others?: () => Dot[]; /** Goes to one of them. */ visit?: (id: string) => void };
+type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void; /** Goes to a spot on another map. */ leave?: (x: number, z: number, city?: string) => void; /** The other people here. */ others?: () => Dot[]; /** Goes to one of them. */ visit?: (id: string) => void; /** The city's guides, nearest first, who are drawn as small speech bubbles. */ guides?: () => { id: string; x: number; z: number }[] };
 type Dot = { id: string; name: string; x: number; z: number };
 /** A city someone can go on to, and where its middle is on this map. */
 type Next = { id: string; name: string; x: number; y: number };
 type Shape = { path: number[]; width: number; x0: number; y0: number; x1: number; y1: number };
 export type SmallMap = ReturnType<typeof smallMap>;
-const INK = { sea: "#a9cde4", land: "#efece5", green: "#c9e0b8", sand: "#f3e4b8", road: "#ffffff", edge: "#d3cec3", wall: "#d9d3c8", you: "#0b5cad", other: "#c2410c", text: "#1d2a35" };
+const INK = { sea: "#a9cde4", land: "#efece5", green: "#c9e0b8", sand: "#f3e4b8", road: "#ffffff", edge: "#d3cec3", wall: "#d9d3c8", you: "#0b5cad", other: "#c2410c", guide: "#1c86d1", text: "#1d2a35" };
 /** How many meters one point covers at most and at least, and how far past the edge the picture reaches. */
 const FAR = 40, NEAR = 0.35, MARGIN = 0.3;
 /** How often the dots of other people move, in milliseconds. Their steps come as often. */
@@ -72,7 +72,7 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     // Walking on brings the map back to the person.
     if (Math.hypot(person.at.x - px, person.at.z - pz) > 0.5) { px = person.at.x; pz = person.at.z; follow = true; }
     if (follow && !fingers.size) { cx = person.at.x; cy = person.at.z; }
-    if (person.others && now - looked > LOOK) { looked = now; dots = person.others(); moves = dots.map((d) => `${d.id} ${d.name} ${d.x.toFixed(1)} ${d.z.toFixed(1)}`).join(); }
+    if (person.others && now - looked > LOOK) { looked = now; dots = person.others(); guides = person.guides?.() ?? []; moves = [...dots.map((d) => `${d.id} ${d.name} ${d.x.toFixed(1)} ${d.z.toFixed(1)}`), ...guides.map((g) => `${g.id} ${g.x.toFixed()} ${g.z.toFixed()}`)].join(); }
     const facing = person.facing(), state = [cx, cy, per, person.at.x, person.at.z, facing, w, h, labels, moves].map((v) => (typeof v === "number" ? v.toFixed(2) : v)).join();
     const off = Math.max(Math.abs(cx - drawn.x) / per / w, Math.abs(cy - drawn.y) / per / h), resized = drawn.w !== w || drawn.h !== h;
     // While zooming, the last picture is stretched, and drawn again when it settles.
@@ -123,9 +123,15 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     }
   };
   /** Everybody else, as a dot. A click on one goes to that person. */
-  let dots: Dot[] = [], looked = -Infinity, moves = "", marks: { id: string; name: string; x: number; y: number }[] = [];
+  let guides: { id: string; x: number; z: number }[] = [], dots: Dot[] = [], looked = -Infinity, moves = "", marks: { id: string; name: string; x: number; y: number }[] = [];
   const mark = (w: number, h: number) => {
     const r = labels ? 7 : 5;
+    out.fillStyle = INK.guide; out.strokeStyle = "#fff"; out.lineWidth = 1.5;
+    for (const g of guides) {
+      const x = w / 2 + (g.x - cx) / per, y = h / 2 + (g.z - cy) / per;
+      if (x < -r || x > w + r || y < -r || y > h + r) continue;
+      out.beginPath(); out.roundRect(x - r, y - r, r * 2, r * 1.5, r * 0.45); out.moveTo(x - r * 0.4, y + r * 0.45); out.lineTo(x - r * 0.4, y + r * 1.1); out.lineTo(x + r * 0.3, y + r * 0.45); out.stroke(); out.fill();
+    }
     marks = dots.map((d) => ({ id: d.id, name: d.name, x: w / 2 + (d.x - cx) / per, y: h / 2 + (d.z - cy) / per })).filter((d) => d.x > -r && d.x < w + r && d.y > -r && d.y < h + r);
     out.fillStyle = INK.other; out.strokeStyle = "#fff"; out.lineWidth = 2;
     for (const d of marks) { out.beginPath(); out.arc(d.x, d.y, r, 0, Math.PI * 2); out.fill(); out.stroke(); }
@@ -144,6 +150,14 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
       out.strokeText(d.name, d.x, y + 4); out.fillText(d.name, d.x, y + 4);
     }
     for (const d of marks) used.push([d.x, d.y, 8]);
+    // Then guides, the nearest first, as far as there is room.
+    out.fillStyle = INK.guide;
+    for (const g of guides) {
+      const x = w / 2 + (g.x - cx) / per, y = h / 2 + (g.z - cy) / per - 17, half = g.id ? out.measureText(g.id).width / 2 : 0;
+      if (!half || y < 20 || y > h || x - half < 4 || x + half > w - 4 || used.some(([a, b, c]) => Math.abs(a - x) < c + half + 6 && Math.abs(b - y) < 18)) continue;
+      used.push([x, y, half]);
+      out.strokeText(g.id, x, y + 4); out.fillText(g.id, x, y + 4);
+    }
     const taken = used.length - 1 - chips.length;
     out.fillStyle = INK.text;
     for (const n of names) {

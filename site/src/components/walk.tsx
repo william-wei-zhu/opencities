@@ -10,6 +10,8 @@ import { track } from "@/lib/analytics";
 import { type Close, goLive, type Invited, inviteLink, leaveRoom, LIVE, type Live, type Person, rememberLive, type Rides, roomNow, wantsLive } from "@/lib/live";
 import { EMOJI, OUTFITS, PEOPLE } from "opencities-live/rules";
 import { closes, picked } from "@/lib/roaming";
+import { GUIDES, type Guide } from "@/lib/local-guides";
+import { GuideCard, GuideList, useGuides } from "./local-guides";
 import type { Step } from "./guide";
 import { Hours, useOpen } from "./hours";
 import { CAMERA, PhotoTools } from "./photo";
@@ -145,6 +147,9 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   /** The list of ways to get around is open. */
   const [tray, setTray] = useState(false);
   const [shop, setShop] = useState<ShopCard | null>(null);
+  /** The guides that contributors left in this city, and the one whose card is open. */
+  const guides = useGuides(city, areaId, step === "walk"), [guide, setGuide] = useState<{ who: Guide; report: boolean } | null>(null);
+  useEffect(() => setGuide(null), [areaId, step]);
   useEffect(() => { if (found) setShop(found); }, [found]);
   /** The number of the name someone chose, or null. Every language has its own list, in the same order, so others read it in theirs. */
   const names = useMemo(() => t("walk.names").split("|"), [t]), [title, setTitle] = useState<number | null>(null), called = useRef("");
@@ -456,7 +461,13 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const spotOf = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2] as const; };
   const shopAt = (e: React.PointerEvent) => me.current?.shop(...spotOf(e)) ?? null;
   /** A shop's sign first, then the building. Anywhere else closes what was open. */
-  const tap = (e: React.PointerEvent) => { const found = shopAt(e); setShop(found); setTray(false); setEmoji(false); setCrowd(false); if (!found) city.current?.tap(...spotOf(e)); };
+  const guideAt = (e: React.PointerEvent) => { const on = guides.length ? me.current?.guideAt(...spotOf(e)) : null, who = guides.find((g) => g.id === on?.id); return who ? { who, report: on!.report } : null; };
+  const tap = (e: React.PointerEvent) => {
+    const who = guideAt(e);
+    setGuide(who);
+    if (who) { setShop(null); setTray(false); setEmoji(false); setCrowd(false); return; }
+    const found = shopAt(e); setShop(found); setTray(false); setEmoji(false); setCrowd(false); if (!found) city.current?.tap(...spotOf(e));
+  };
   /** What is going on with rides, and what someone can do about it. Both people must want it, and either can end it. */
   const yes = () => live.current?.answer(true), no = () => live.current?.answer(false), off = () => live.current?.off();
   type Press = [label: string, press: () => void, main?: boolean];
@@ -553,7 +564,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
     <>
       <div ref={area} tabIndex={-1} role="application" aria-label={t("walk.keys")} className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
         onPointerDown={(e) => { if (from.current) return; from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; e.currentTarget.setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
+        onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = guideAt(e) || shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
         onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8 && !e.button) tap(e); }} onPointerCancel={() => { from.current = null; }} />
       <div className="absolute top-3 left-3 z-10 flex gap-2 max-lg:max-w-[calc(100%-4.75rem)] max-lg:gap-1.5">
       {/* The list of cities opens over this one, also in full screen. */}
@@ -580,7 +591,8 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {dressing && chooser}
       {door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
       {door && entering === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
-      {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} />}
+      {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} guides={GUIDES ? { city, place: { id: areaId, name: at ? fullName(at) : areaId } } : undefined} />}
+      {guide && !big && !crowd && <GuideCard key={`${guide.who.id} ${guide.report}`} guide={guide.who} reporting={guide.report} place={areaId} onClose={() => { setGuide(null); area.current?.focus({ preventScroll: true }); }} />}
       {/* The key starts the animation again on every press. */}
       {shared && <div key={shared.at} role="status" className="shared absolute top-16 left-3 max-lg:top-17 z-40 flex w-[min(17rem,calc(100%-1.5rem))] items-start gap-2.5 rounded-xl bg-white py-2.5 px-3 text-start text-black shadow-2xl">
         {shared.copied && <svg width="30" height="30" viewBox="0 0 30 30" fill="none" className="shrink-0" aria-hidden><circle className="shared-ring" cx="15" cy="15" r="13" fill="#1d8a4e" /><path className="shared-tick" d="m9 15.500 4.200 4.200L21.500 11" pathLength="1" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}
@@ -704,7 +716,7 @@ export function Shop({ shop, over = false, onClose }: { shop: ShopCard; /** Over
 }
 
 /** Who else is here, nearest first when it opens, and whether others can see you. Choosing someone goes to them. */
-function Crowd({ live, social, connected, still, named, onNamed, onSocial, onGo, onClose }: { live: RefObject<Live | null>; social: boolean; connected: boolean; /** On someone's ride, who decides where it goes. */ still: boolean; /** Whether names show on this screen. */ named: boolean; onNamed: (on: boolean) => void; onSocial: (on: boolean) => void; onGo: (id: string) => Promise<void>; onClose: () => void }) {
+function Crowd({ guides, live, social, connected, still, named, onNamed, onSocial, onGo, onClose }: { /** Where to look for guides, on a site that has them. */ guides?: { city: RefObject<CityView | null>; place: { id: string; name: string } }; live: RefObject<Live | null>; social: boolean; connected: boolean; /** On someone's ride, who decides where it goes. */ still: boolean; /** Whether names show on this screen. */ named: boolean; onNamed: (on: boolean) => void; onSocial: (on: boolean) => void; onGo: (id: string) => Promise<void>; onClose: () => void }) {
   const { t, language } = useText(), [people, setPeople] = useState<Person[]>([]), [going, setGoing] = useState("");
   useEffect(() => {
     // Everybody keeps their place in the list while it is open, so nobody moves away from under a finger.
@@ -728,7 +740,8 @@ function Crowd({ live, social, connected, still, named, onNamed, onSocial, onGo,
       </button>
       {!named && <p role="status" className="mt-1.5 text-[13px] leading-snug">{t("live.names.note", { none: t("walk.name.none"), pick: t("walk.pick") })}</p>}
       {connected && !people.length && <p role="status" className="mt-3 text-[15px]">{t("live.alone")}</p>}
-      {people.length > 0 && <ul className="-mx-1 mt-2 min-h-0 overflow-y-auto">
+      <div className="-mx-1 min-h-0 overflow-y-auto px-1">
+      {people.length > 0 && <ul className="-mx-1 mt-2">
         {people.map((p) => (
           <li key={p.id}><button disabled={still || p.mine || p.rest > 0 || going !== ""} onClick={() => { setGoing(p.id); void onGo(p.id).finally(() => setGoing("")); }} aria-label={t("live.go", { name: p.name })} title={t("live.go", { name: p.name })} className="flex min-h-13 w-full touch-manipulation items-center gap-3 rounded-lg px-1 text-start enabled:hover:bg-black/6 disabled:opacity-55">
             <img src={`${FOLDER}/looks/${p.avatar.split("+")[0]}.jpg`} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full object-cover" />
@@ -738,6 +751,8 @@ function Crowd({ live, social, connected, still, named, onNamed, onSocial, onGo,
           </button></li>
         ))}
       </ul>}
+      {guides && <GuideList {...guides} far={far} onDone={onClose} />}
+      </div>
     </section>
   );
 }

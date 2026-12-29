@@ -1586,7 +1586,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
         const high = stop && approach(stop);
-        const version = wallVersion, next = await explorer({ mappedSidewalks: place.mappedSidewalks, fineGround: !!data.hills?.fine, furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const version = wallVersion, next = await explorer({ land: data, mappedSidewalks: place.mappedSidewalks, fineGround: !!data.hills?.fine, furniture, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;
@@ -1639,6 +1639,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         at: who.at, facing: who.facing,
         // Whoever shares a ride with this person is where they are, so they need no dot.
         others: () => (person === who && !gone() ? who.everybody().filter((o) => !o.mine).map((o) => (who.named ? o : { ...o, name: "" })) : []),
+        guides: () => (person === who && !gone() ? who.guidesNear(200).map((g) => (who.named ? g : { ...g, id: "" })) : []),
         visit(id) { if (person === who && !gone()) onPerson?.(id); },
         leave(x, z, city) { if (person === who && !gone()) onLeave?.([place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))], city); },
         go(x, z) {
@@ -1680,6 +1681,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const { x, z, ...rest } = person.pass(), low = zeroOf(data.hills, place);
       return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
     },
+    /** Where the person stands, for a guide they want to leave: rounded to about 10 cm, with the compass direction they look in and how far above the ground they are. */
+    spot(): { at: [lat: number, lon: number]; facing: number; height: number } | null {
+      const p = this.pass();
+      if (!p || !person) return null;
+      const high = person.at.y - city.ground(person.at.x, person.at.z);
+      return { at: [+p.at[0].toFixed(6), +p.at[1].toFixed(6)], facing: Math.round((((180 - (p.turn * 180) / Math.PI) % 360) + 360) % 360), height: high > 1 && !p.air ? +high.toFixed(1) : 0 };
+    },
     /** The person roaming here, if there is one. */
     walker: () => person,
     /** The building the person is close to, on any side, if it can be gone into. */
@@ -1712,6 +1720,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     meet(id: string, avatar: string, { lat, lon, y, ...how }: Presence, car: string, name = "") {
       const [e, n] = flat([lat, lon]);
       person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car, name);
+    },
+    /** The guides that contributors left in this city. `facing` is a compass direction in degrees, and `report` the word below what they say. */
+    guide(list: { id: string; avatar: string; says: string; at: [lat: number, lon: number]; height?: number; facing: number; wander?: number }[], report = "Report") {
+      return person?.guide(list.map((g) => { const [e, n] = flat(g.at); return { id: g.id, avatar: g.avatar, says: g.says, x: e / 2, z: -n / 2, high: g.height ?? 0, turn: Math.PI - (g.facing * Math.PI) / 180, wander: g.wander ?? 0 }; }), report);
     },
     /** Takes the person to someone else who is here, a few steps in front of them. */
     async join(id: string) {
