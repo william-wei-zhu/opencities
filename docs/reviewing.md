@@ -318,7 +318,7 @@ Merge trains don't open the live site, so a job does. It opens https://opencitie
 
 ## When a place leaves a shared style
 
-A pull request that gives a place its own style can leave one other place alone on the old shared style. The checks on `main` would then fail for that other place, not for this one. While the repository variable `STYLE_CHECK` is `on`, the pull request's own check fails first and says what to do. Otherwise it only warns. To switch it off, delete the variable.
+A pull request that gives a place its own style can leave one other place alone on the old shared style. The checks on `main` would then fail for that other place, not for this one. So the pull request's own check fails first and says what to do. If that check is wrong, set the repository variable `STYLE_CHECK` to `off`, and it only warns. GitHub gives no variables to a pull request from a fork, so there it always fails.
 
 ## When a change breaks main
 
