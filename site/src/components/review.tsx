@@ -7,12 +7,13 @@ import { Because, Confirm, decide, First, MAIN, Name, SECOND, UndoIt, whereTo, t
 import { Swipe } from "@/components/swipe";
 import { T, useText } from "@/components/text";
 import { alone } from "@/lib/ask";
+import { ALL, boxOf, filtering, FIRST, fits, goFor, goOff, isAfter, partOf, stepped, unstepped, type Box, type Filter, type Step } from "@/lib/batch";
 import { REPO } from "@/lib/brand";
 import { aged, closedSince, doesOf, goOf, isSent, saidOf, withoutGo, type Answer, type No } from "@/lib/decide";
 import { answers, barred, cardKeyOf, clashes, copied, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
 import type { Key } from "@/lib/language";
 import { GITHUB } from "@/lib/logos";
-import { type LiveAnswer, type Merged, type Tab, TABS, type Why } from "@/lib/queue";
+import { type Claude, type Kind, type LiveAnswer, type Merged, type Tab, TABS, type Why } from "@/lib/queue";
 
 // The list of /dev/queue: what needs a person as short rows in four parts, each of which opens to its card, and everything else as rows that fold open to one. While the page is open, it asks /api/queue where each one stands now.
 // Everything a card says came from a comment on GitHub, so it is shown as plain text, never as Markdown or HTML, and in the language its agent wrote it in.
@@ -25,6 +26,7 @@ const WORD: Record<(typeof PLAIN)[number], Key> = { "Go": "dev.decisions.choice.
 const read = <V,>(key: string, or: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? or; } catch { return or; } };
 const keep = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is blocked */ } };
 type Shown = Tab | "all";
+const KINDS = ["place", "building", "site"] as const, SAYS = ["pass", "unsure", "reading", "fail", "none"] as const, MENU = "min-h-11 min-w-0 sm:max-w-52 rounded-full border border-line bg-surface px-3.5 text-start text-ink max-sm:px-2.5";
 type Now = LiveAnswer & { at: string };
 
 /** Where every pull request stands now, asked again every 30 seconds while somebody looks at the page, and at once when they come back to it or `again` is called. `down` says that the last try got no answer. */
@@ -186,22 +188,31 @@ const VOICE = { pass: "good", unsure: "unsure", fail: "bad", reading: "go", none
 const Line = ({ i }: { i: Item }) => { const says = i.section === "answered" ? "" : glanceOf(i); return says ? <span dir="auto">{says}</span> : <Asks i={i} />; };
 const Voice = ({ i }: { i: Item }) => { const { t } = useText(); return <span className={DOT[VOICE[i.claude]]}>{t("dev.claude")} {t(`dev.claude.${i.claude}`)}</span>; };
 const Chosen = ({ o }: { o: string }) => <span className="max-w-full truncate rounded-full border border-link px-2.5 font-medium text-link"><Label o={o} /></span>;
-/** One that needs a person: a short row with its picture, who made it, what Claude says and one reason, which opens to its card. */
-function Card({ i, at, c, set, open, turn, next, no }: One & { open: boolean; turn: () => void; next: () => void; no: No | null }) {
-  const { t } = useText(), picture = i.pictures[0], chosen = answers(c, i) && c.choice;
+const TAG = "inline-flex items-center rounded-full border border-line px-2 text-[13px] leading-5 whitespace-nowrap", FACE: Record<Kind, string> = { building: "🏛️", place: "🌆", site: "🛠️" };
+/** What it is, what Claude says and what to know first, each as a small tag. */
+function Tags({ i }: { i: Item }) {
+  const { t } = useText();
+  return <><span className={TAG}>{t(`dev.kind.${i.kind}`)}</span><span className={TAG}>{i.claude === "unsure" ? <span className="text-unsure">{t("dev.status.unsure")}</span> : <Voice i={i} />}</span>{!!i.card?.questions.length && <span className={TAG}>{t("dev.tag.question")}</span>}{clashes(i) && <span className={TAG}>{t("dev.why.conflicts")}</span>}</>;
+}
+/** One that needs a person: a short row with a box for its Go, its picture, its tags and one reason, which opens to its card. */
+function Card({ i, at, c, set, open, turn, next, no, box, tick }: One & { open: boolean; turn: () => void; next: () => void; no: No | null; box: Box; tick: () => void }) {
+  const { t } = useText(), picture = i.pictures[0], chosen = answers(c, i) && c.choice, can = box === "on" || box === "off";
   return (
     <li id={`pr-${i.number}`} className="scroll-mt-20 border-b border-line last:border-0">
-      <h3 className="m-0 font-normal">
+      <div className="flex items-start">
+      <label className={`-ms-3 flex h-[4.5rem] w-11 shrink-0 items-center justify-center ${can ? "cursor-pointer" : "opacity-35"}`}><input type="checkbox" className="size-5 accent-link" checked={box === "on"} disabled={!can} onChange={tick} aria-label={`${t("dev.decisions.choice.go")}: #${i.number} ${i.title}`} aria-describedby={open ? undefined : `why-${i.number}`} /></label>
+      <h3 className="m-0 min-w-0 flex-1 font-normal">
         <button type="button" aria-expanded={open} onClick={turn} className="flex min-h-11 w-full cursor-pointer items-start gap-3 py-3 text-start">
-          {picture ? <img src={picture.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-12 w-16 shrink-0 rounded-md border border-line object-cover" /> : <span aria-hidden="true" className="h-12 w-16 shrink-0 rounded-md bg-line/50" />}
+          {picture ? <img src={picture.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-12 w-16 shrink-0 rounded-md border border-line object-cover" /> : <span aria-hidden="true" className="grid h-12 w-16 shrink-0 place-items-center rounded-md bg-line/50 text-xl max-sm:hidden">{FACE[i.kind]}</span>}
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className={`text-base font-medium ${open ? "" : "line-clamp-2"}`}><span className="text-muted" dir="ltr">#{i.number}</span> <span dir="auto">{i.title || t(`dev.kind.${i.kind}`)}</span></span>
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm text-muted">{chosen && <Chosen o={chosen} />}{i.author && <span dir="ltr">{i.author}</span>}<Voice i={i} /></span>
-            {!open && <span className="truncate text-sm">{no ? <span className="text-unsure"><NoGo no={no} /></span> : <Line i={i} />}</span>}
+            <span className="flex flex-wrap items-center gap-1.5 py-0.5 text-sm text-muted">{chosen && !(box === "on" && chosen === "Go") && <Chosen o={chosen} />}<Tags i={i} />{i.author && <span className="ms-0.5" dir="ltr">{i.author}</span>}</span>
+            {!open && <span id={`why-${i.number}`} className={`text-sm ${box === "moved" || box === "which" ? "" : "sm:truncate max-sm:line-clamp-2"}`}>{box === "moved" ? <span role="status" className="text-unsure">{t(c?.card === "old" ? "dev.cannot.old" : "dev.decisions.moved")}</span> : no ? <span className="text-unsure"><NoGo no={no} /></span> : box === "which" ? <span className="text-unsure">{t("dev.batch.which")}</span> : <Line i={i} />}</span>}
           </span>
           <span aria-hidden="true" className={`mt-1 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
         </button>
       </h3>
+      </div>
       {open && (
         <div className="grid grid-cols-1 gap-3 pt-1 pb-6">
           <div className="grid gap-1.5">
@@ -214,6 +225,17 @@ function Card({ i, at, c, set, open, turn, next, no }: One & { open: boolean; tu
         </div>
       )}
     </li>
+  );
+}
+/** The box over a part, which marks every row in it that can get a Go, or takes them all back. Beside it stands how many can't. */
+function Whole({ off, on, skipped, tick }: { off: number; on: number; skipped: number; tick: () => void }) {
+  const { t, language } = useText(), box = useRef<HTMLInputElement>(null), some = off > 0 && on > 0;
+  useEffect(() => { if (box.current) box.current.indeterminate = some; }, [some]);
+  return (
+    <span className="flex flex-wrap items-center gap-x-4 text-[15px]">
+      {skipped > 0 && <span className="text-muted">{t("dev.decisions.nogo")} {number(language, skipped)}</span>}
+      {off + on > 0 && <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium"><input ref={box} type="checkbox" className="size-5 accent-link" checked={!off} onChange={tick} />{t("dev.batch.all", { n: number(language, off + on) })}</label>}
+    </span>
   );
 }
 /** One pull request in a few lines, which folds open to its card. The card is only made then, because there can be hundreds. */
@@ -288,6 +310,7 @@ export function ReviewQueue({ b }: { b: Review }) {
   const [asking, setAsking] = useState<Decided[] | null>(null), [sent, setSent] = useState<Sent[]>([]), sending = sent.some((s) => !s.answer);
   const [choices, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
   const [picked, setPicked] = useState<Shown | "">("person"), [open, setOpen] = useState(0), [stay, setStay] = useState<Record<number, Tab>>({}), [how, setHow] = useState<"" | "itself" | "asked">(""), [clock, setClock] = useState(0);
+  const [filters, setFilters] = useState<Filter>(ALL), [full, setFull] = useState<string[]>([]), [step, setStep] = useState<Step | null>(null);
   // What this browser kept. Read after the first paint, so the server's page and the browser's agree. Where storage is blocked, a new reading of the list keeps what is on the page.
   useEffect(() => { setChoices((all) => aged(restore(b.items, { ...all, ...read(KEY, {}) }), b.at)); setWho(String(read(WHO, ""))); }, [b.items]);
   // What another tab keeps or takes back is so in this one too, and never comes back from here.
@@ -351,14 +374,17 @@ export function ReviewQueue({ b }: { b: Review }) {
       if ("ok" in a) { setChoices((all) => { if (!isSent(all[a.number], s)) return all; const next = forgetOne(all, a.number); keep(KEY, next); return next; }); setStay((all) => forgetOne(all, a.number)); }
     });
     setSent((old) => [...list.map((o) => ({ ...o, answer: null, at: 0, heard: 0 })), ...old.filter((s) => !now.has(s.said.number))]);
-    setSaid(""); setText("");
+    setSaid(""); setText(""); setStep(null);
     scrollTo({ top: 0 });
     await alone(work);
     again();
   };
   const shown = items.filter((i) => !filter || theirs(i)), decided = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
-  const inTab = (x: Tab) => shown.filter((i) => home(i) === x), mine = shown.filter((i) => home(i) === "person" || answered(i)), done = mine.filter(decided).length;
-  const me = may ? account!.who!.login : null, no = (i: Item) => barred(i, me, b.full), taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
+  const me = may ? account!.who!.login : null, no = (i: Item) => barred(i, me, b.full);
+  // The menus only hide rows. What somebody has chosen stays theirs, and Submit still counts it. A link to one row shows it whatever they say.
+  const wanted = target && !fits(target, filters, no) ? ALL : filters, passing = shown.filter((i) => fits(i, wanted, no));
+  const inTab = (x: Tab) => passing.filter((i) => home(i) === x), mine = shown.filter((i) => home(i) === "person" || answered(i)), done = mine.filter(decided).length;
+  const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
   const sends = (i: Item) => { const does = doesOf(choices[i.number].choice); return does === "go" ? !no(i) : !toAuthor(choices[i.number].choice) || !!choices[i.number].note.trim() || i.author?.toLowerCase() === me?.toLowerCase(); }, stuck = may ? mine.filter((i) => decided(i) && !sends(i)) : [], ready = done - stuck.length;
   // What a Go can't land yet comes last in its part. One that somebody opened or answered doesn't move.
@@ -374,10 +400,15 @@ export function ReviewQueue({ b }: { b: Review }) {
   const stop = () => { if (location.hash === "#swipe") history.replaceState(null, "", "#person"); setSwiping(false); };
   const mark = (i: Item, choice: string) => change(i, { sha: shaOf(i), card: cardKeyOf(i), head: i.head, choice, note: may ? noteFor(i, choice, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? "" });
   const back = (n: number, before: Choice | undefined) => setChoices((all) => { const next = before ? { ...all, [n]: before } : forgetOne(all, n); keep(KEY, next); return next; });
+  // A whole part at once, and back again. Its rows all show then, so that nobody marks what they can't see.
+  const run = (s: Step) => { for (const { n } of s) { const i = items.find((x) => x.number === n); if (i) hold(i); } setStep(s); setChoices((all) => { const next = stepped(all, s); keep(KEY, next); return next; }); };
+  const whole = (x: string, { off, on }: { off: Item[]; on: Item[] }) => { setFull((all) => [...all, x]); setPicked(tab); setOpen(0); run(off.length ? goFor(off, choices, (i, o) => (may ? noteFor(i, o, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? ""), (c) => keptOf(c, b)) : goOff(on, choices)); };
+  const still = (step ?? []).filter((s) => isAfter(choices[s.n], s));
+  const unstep = () => { if (step) setChoices((all) => { const next = unstepped(all, step); keep(KEY, next); return next; }); setStep(null); };
   const ask = () => setAsking(mine.filter((i) => decided(i) && sends(i)).map(sentOf));
   const take = () => setChoices((all) => {
     const next = { ...all };
-    for (const i of mine) if (i.card?.recommendation && taken(i) && !(answers(next[i.number], i) && next[i.number].choice)) next[i.number] = { sha: shaOf(i), card: cardKeyOf(i), head: i.head, read: b.at, main: b.queue.tip ?? "", choice: i.card.recommendation, note: may ? noteFor(i, i.card.recommendation, next[i.number]?.note ?? "") : next[i.number]?.note ?? "" };
+    for (const i of mine) if (passing.includes(i) && i.card?.recommendation && taken(i) && !(answers(next[i.number], i) && next[i.number].choice)) next[i.number] = { sha: shaOf(i), card: cardKeyOf(i), head: i.head, read: b.at, main: b.queue.tip ?? "", choice: i.card.recommendation, note: may ? noteFor(i, i.card.recommendation, next[i.number]?.note ?? "") : next[i.number]?.note ?? "" };
     keep(KEY, next);
     return next;
   });
@@ -386,14 +417,17 @@ export function ReviewQueue({ b }: { b: Review }) {
     setText(json);
     try { await navigator.clipboard.writeText(json); setSaid("copied"); } catch { setSaid("manual"); }
   };
-  const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage is blocked */ } setChoices({}); setText(""); setSaid(""); };
+  const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage is blocked */ } setChoices({}); setText(""); setSaid(""); setStep(null); };
   const main = may ? "submit" : account?.on && !account.who && b.queue.tip ? "signin" : "copy";
   const people = [...new Set([...b.trusted, ...b.items.flatMap((i) => i.assigned.map((a) => a.toLowerCase()))])].sort();
   const at = live?.at ?? b.queue.at, since = clock ? new Date(Math.max(clock, Date.parse(at))).toISOString() : at;
-  const extra = landed.length - b.queue.merged.length, counts: Record<Shown, number> = { person: inTab("person").length, auto: inTab("auto").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: shown.length + b.queue.mergedCount + extra };
+  const extra = landed.length - b.queue.merged.length, counts: Record<Shown, number> = { person: inTab("person").length, auto: inTab("auto").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: passing.length + b.queue.mergedCount + extra };
   const rows = (some: Item[]) => <ul>{some.map((i) => <Row key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} stay={() => hold(i)} undone={undone} />)}</ul>;
   const landedRows = (some: Merged[]) => <ul>{some.map((m) => <Done key={m.number} m={m} at={at} live={landedLive(m, live)} />)}</ul>;
-  const nothing = <p className="rounded-xl border border-line bg-surface p-5 text-base">{t(tab === "person" ? "dev.decisions.none" : "dev.empty")}</p>;
+  const nothing = <p className="rounded-xl border border-line bg-surface p-5 text-base">{t(filtering(wanted) ? "dev.filter.none" : tab === "person" ? "dev.decisions.none" : "dev.empty")}</p>;
+  // How many a menu would leave, beside each of its lines, in the tab that is open and with the other menus as they are.
+  const choose = (more: Partial<Filter>) => { setPicked(tab); setOpen(0); setStay({}); setFilters({ ...wanted, ...more }); };
+  const fitting = (more: Partial<Filter>) => number(language, shown.filter((i) => (tab === "all" || home(i) === tab) && fits(i, { ...wanted, ...more }, no)).length);
   const box = "rounded-xl border border-line bg-surface px-5 py-2", itself = landed.filter((m) => m.how === "itself"), asked = landed.filter((m) => m.how !== "itself"), listed = how === "itself" ? itself : how === "asked" ? asked : landed;
   return (
     <div className="ph-no-capture grid grid-cols-1 gap-5">
@@ -403,15 +437,24 @@ export function ReviewQueue({ b }: { b: Review }) {
       <nav aria-label={t("dev.queue")} className="flex flex-wrap gap-2">
         {([...TABS, "all"] as const).map((x) => <a key={x} href={`#${x}`} aria-current={x === tab} className={PILL} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", `#${x}`); show(x); }}>{t(`dev.tab.${x}`)} <b className="font-normal opacity-70">{number(language, counts[x])}</b></a>)}
       </nav>
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[15px] text-muted">
-        <p className="flex items-baseline gap-2"><span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${live && !down ? "bg-good" : "bg-muted"}`} />{t(live && !down ? "dev.live" : "dev.live.old", { ago: `\u2068${ago(language, at, since)}\u2069` })}</p>
-        <label className="flex flex-wrap items-center gap-2">
-          <T k="dev.decisions.who" />
-          <select className="rounded-lg border border-line bg-surface px-2 py-1 text-ink" value={filter} onChange={(e) => { setWho(e.target.value); setPicked(tab); setOpen(0); keep(WHO, e.target.value); }}>
-            <option value="">{t("dev.decisions.everyone")}</option>
-            {people.map((p) => <option key={p} value={p}>{t("dev.decisions.mine", { who: p })}</option>)}
+      <div className="grid grid-cols-2 gap-2 text-[15px] sm:flex sm:flex-wrap sm:items-center">
+        <select className={MENU} aria-label={t("dev.decisions.who")} value={filter} onChange={(e) => { setWho(e.target.value); setPicked(tab); setOpen(0); keep(WHO, e.target.value); }}>
+          <option value="">{t("dev.decisions.who")} {t("dev.decisions.everyone")}</option>
+          {people.map((p) => <option key={p} value={p}>{t("dev.decisions.mine", { who: p })}</option>)}
+        </select>
+        {tab !== "landed" && <>
+          <select className={MENU} aria-label={t("dev.filter.kind")} value={wanted.kind} onChange={(e) => choose({ kind: e.target.value as Kind | "" })}>
+            <option value="">{t("dev.filter.kind")}</option>
+            {KINDS.map((k) => <option key={k} value={k}>{t(`dev.kind.${k}`)} ({fitting({ kind: k })})</option>)}
           </select>
-        </label>
+          <select className={MENU} aria-label={t("dev.filter.claude")} value={wanted.claude} onChange={(e) => choose({ claude: e.target.value as Claude | "" })}>
+            <option value="">{t("dev.filter.claude")}</option>
+            {SAYS.map((k) => <option key={k} value={k}>{t("dev.claude")} {t(`dev.claude.${k}`)} ({fitting({ claude: k })})</option>)}
+          </select>
+          <button type="button" aria-pressed={wanted.go} className={`${MENU} cursor-pointer aria-pressed:border-link aria-pressed:text-link`} onClick={() => choose({ go: !wanted.go })}>{wanted.go && "✓ "}{t("dev.filter.go")} <span className="opacity-70">{fitting({ go: true })}</span></button>
+          {filtering(wanted) && <button type="button" className="min-h-11 px-2 text-start text-muted underline" onClick={() => choose(ALL)}>{t("dev.filter.clear")}</button>}
+        </>}
+        <p className="flex items-baseline gap-2 text-muted max-sm:col-span-2 sm:ms-auto"><span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${live && !down ? "bg-good" : "bg-muted"}`} />{t(live && !down ? "dev.live" : "dev.live.old", { ago: `\u2068${ago(language, at, since)}\u2069` })}</p>
       </div>
       {b.cut && <p className="text-base text-muted"><T k="dev.decisions.cut" /></p>}
       {(tab === "landed" || tab === "all") && <Main q={b.queue} />}
@@ -419,12 +462,20 @@ export function ReviewQueue({ b }: { b: Review }) {
       {swiping && <Swipe order={deck} find={(n) => items.find((i) => i.number === n)} choices={choices} can={(i) => (no(i) ? "no" : goOf(i) ? "yes" : "which")} set={mark} back={back} done={ready} submit={may && !sending ? () => { stop(); ask(); } : null} close={stop}
         line={(i) => { const x = no(i); return x ? <span className="text-unsure"><NoGo no={x} /></span> : <Line i={i} />; }} word={(i) => <Voice i={i} />} mark={(i) => (decided(i) ? <Chosen o={choices[i.number].choice} /> : null)}
         sheet={(i, all, next) => <>{all && <><Facts i={i} at={at} /><Why i={i} /></>}<Body i={i} c={choices[i.number]} set={(c) => change(i, c)} no={no(i)} next={next} brief={!all} />{all && <p><a className={LINK} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a></p>}</>} />}
-      {tab === "person" && (order.length ? parts.map(({ x, some }) => (
+      {tab === "person" && (order.length ? parts.map(({ x, some }) => {
+        // Only the first rows show, and in the two parts that are ready only those that can get a Go. What somebody opened or answered always does.
+        const easy = x === "ready" || x === "go", rows = some.filter((i, n) => (n < FIRST && !(easy && no(i))) || full.includes(x) || open === i.number || !!stay[i.number] || answered(i)), part = partOf(some, choices, no);
+        return (
         <section key={x} className="grid grid-cols-1 gap-2">
-          <h2 className="text-2xl font-semibold">{t(`dev.part.${x}`)} <span className="text-muted">{number(language, some.length)}</span></h2>
-          <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{some.map((i) => <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} />)}</ul>
+          <div className="flex flex-wrap items-center justify-between gap-x-5">
+            <h2 className="text-2xl font-semibold">{t(`dev.part.${x}`)} <span className="text-muted">{number(language, some.length)}</span></h2>
+            {easy && <Whole off={part.off.length} on={part.on.length} skipped={part.skipped} tick={() => whole(x, part)} />}
+          </div>
+          {rows.length > 0 && <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{rows.map((i) => { const box = boxOf(i, choices[i.number], no(i)); return <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} box={box} tick={() => mark(i, box === "on" ? "" : goOf(i)!)} />; })}</ul>}
+          {rows.length < some.length && <button type="button" className="min-h-11 justify-self-start px-1 text-base font-medium text-link" onClick={() => setFull([...full, x])}>{t("dev.batch.more", { n: number(language, some.length - rows.length) })}</button>}
         </section>
-      )) : nothing)}
+        );
+      }) : nothing)}
       {(tab === "auto" || tab === "author") && (inTab(tab).length ? <div className={box}>{rows(inTab(tab))}</div> : nothing)}
       {tab === "landed" && (
         <>
@@ -445,18 +496,19 @@ export function ReviewQueue({ b }: { b: Review }) {
       {mine.length > 0 && (tab === "person" || done > 0) && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-3 border-t border-line bg-surface px-4 py-3 text-base max-sm:justify-between max-sm:py-1.5">
           <span className="text-muted sm:min-w-36"><span className="max-sm:sr-only">{t("dev.decisions.decided", { done: number(language, done), all: number(language, mine.length) })}</span><span className="sm:hidden" aria-hidden="true">{number(language, done)}/{number(language, mine.length)}</span></span>
-          {/* One line on a phone: the rest is behind a button. */}
-          <div className={`contents max-sm:order-last max-sm:w-full max-sm:flex-wrap max-sm:gap-x-4 ${more ? "max-sm:flex" : "max-sm:hidden"}`}>
-            {mine.some(taken) && <button type="button" className={`max-sm:min-h-11 max-sm:border-0 max-sm:px-0 ${SECOND}`} onClick={take}><T k="dev.decisions.take" /></button>}
+          {still.length > 0 && <span role="status" className="flex items-center gap-1"><span className="max-sm:sr-only">{t(still[0].after.choice ? "dev.batch.done" : "dev.submit.taken", { n: number(language, still.length) })}</span><button type="button" className="min-h-11 px-2 font-medium text-link underline" onClick={unstep}>{t("dev.swipe.undo")}</button></span>}
+          {/* One line: the rest is behind a button. */}
+          <div className={`order-last w-full flex-wrap justify-center gap-x-4 max-sm:justify-start ${more ? "flex" : "hidden"}`}>
+            {mine.some((i) => taken(i) && passing.includes(i)) && <button type="button" className={`max-sm:min-h-11 max-sm:border-0 max-sm:px-0 ${SECOND}`} onClick={take}><T k="dev.decisions.take" /></button>}
             {main !== "copy" && <button type="button" className="order-3 min-h-11 px-2 text-muted underline max-sm:px-0" onClick={copy}><T k="dev.decisions.copy" /></button>}
             {Object.keys(choices).length > 0 && <button type="button" className="order-3 min-h-11 px-2 text-muted underline max-sm:px-0" onClick={forget}><T k="dev.decisions.forget" /></button>}
           </div>
-          {stuck.length > 0 && <button type="button" className="min-h-11 px-2 text-unsure underline max-sm:px-0" onClick={() => { const [first] = stuck; hold(first); setPicked("person"); setOpen(first.number); setTimeout(() => (document.querySelector(`#pr-${first.number} textarea`) ?? document.getElementById(`pr-${first.number}`))?.scrollIntoView({ block: "center" }), 50); }}>{t("dev.submit.stuck", { n: number(language, stuck.length) })}</button>}
+          {stuck.length > 0 && <button type="button" className="min-h-11 px-2 text-unsure underline max-sm:px-0" onClick={() => { const [first] = stuck; hold(first); setFilters(ALL); setPicked("person"); setOpen(first.number); setTimeout(() => (document.querySelector(`#pr-${first.number} textarea`) ?? document.getElementById(`pr-${first.number}`))?.scrollIntoView({ block: "center" }), 50); }}>{t("dev.submit.stuck", { n: number(language, stuck.length) })}</button>}
           <div className="flex items-center gap-1">
             {main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || sending} onClick={ask}>{count("dev.submit", ready)}</button>
               : main === "signin" ? <SignIn className={`flex min-h-11 items-center gap-2 no-underline ${MAIN}`}><svg className="max-sm:hidden" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d={GITHUB} /></svg>{t("dev.submit.signin")}</SignIn>
               : <button type="button" className={`min-h-11 ${MAIN}`} onClick={copy}><T k="dev.decisions.copy" /></button>}
-            <button type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted sm:hidden" onClick={() => setMore(!more)}>⋯</button>
+            <button type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted" onClick={() => setMore(!more)}>⋯</button>
           </div>
           {said && <span role="status" className="order-last w-full text-center text-sm">{t(said === "copied" ? "dev.decisions.copied" : "dev.decisions.manual")}</span>}
         </div>
