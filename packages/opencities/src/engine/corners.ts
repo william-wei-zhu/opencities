@@ -64,17 +64,12 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
     done(packed = false) {
       const g = new THREE.BufferGeometry();
       if (packed) {
-        const position = new Float32Array(corners * 3), wall = new Float32Array(corners * 2);
-        const turn = new Int16Array(corners * 4), low = new Float32Array(corners * 2);
+        const position = new Float32Array(corners * 3), span = new Float32Array(corners * 2), face = new Uint16Array(corners * 4);
         const paint = layout.aPaint ? new Uint8Array(corners * 4) : null;
         for (let i = 0, j = 0; i < corners; i++, j += wide) {
           position[3 * i] = list[j]; position[3 * i + 1] = list[j + 1]; position[3 * i + 2] = list[j + 2];
-          wall[2 * i] = list[j + 6]; wall[2 * i + 1] = list[j + 7];
-          turn[4 * i] = Math.round(list[j + 3] * 32767);
-          turn[4 * i + 1] = Math.round(list[j + 4] * 32767);
-          turn[4 * i + 2] = Math.round(list[j + 5] * 32767);
-          turn[4 * i + 3] = list[j + 9] * 8 + list[j + 10];
-          low[2 * i] = list[j + 8]; low[2 * i + 1] = list[j + 11];
+          span[2 * i] = list[j + 6]; span[2 * i + 1] = list[j + 11];
+          packFace(face, 4 * i, list[j + 3], list[j + 4], list[j + 5], list[j + 7], list[j + 8], list[j + 9], list[j + 10]);
           if (paint && list[j + 12] >= 0) {
             paint[4 * i] = Math.round(list[j + 12] * 255);
             paint[4 * i + 1] = Math.round(list[j + 13] * 255);
@@ -83,10 +78,9 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
           }
         }
         g.setAttribute("position", new THREE.BufferAttribute(position, 3));
-        g.setAttribute("aWall", new THREE.BufferAttribute(wall, 2));
         if (paint) g.setAttribute("aPaint", new THREE.BufferAttribute(paint, 4, true));
-        g.setAttribute("aTurn", new THREE.BufferAttribute(turn, 4, true));
-        g.setAttribute("aLow", new THREE.BufferAttribute(low, 2));
+        g.setAttribute("aSpan", new THREE.BufferAttribute(span, 2));
+        g.setAttribute("aFace", new THREE.BufferAttribute(face, 4));
         return g.setIndex(new THREE.BufferAttribute(corners < 65536 ? new Uint16Array(order.subarray(0, used)) : order.slice(0, used), 1));
       }
       let at = 0;
@@ -101,22 +95,41 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
   };
 }
 
-/** The same shape in smaller numbers: 36 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. `buildingVertex` in `shaders.ts` reads it. */
+/** Heights along a wall are kept in steps of 1/32 m, from 256 m below its foot to 1,792 m above. Half meters stay exact. */
+const STEP = 32, BELOW = 256;
+
+/** Writes the four numbers of `aFace` for one corner: which way it faces, how high it is on its wall, its seed, how much is known and its facade. */
+function packFace(face: Uint16Array, to: number, x: number, y: number, z: number, up: number, own: number, known: number, facade: number) {
+  // A direction is a spot on an eight-sided ball that is folded flat, with straight up in the middle.
+  const one = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) || 1);
+  let u = x * one, v = z * one;
+  if (y < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)];
+  // Every seed is a whole number of half hundredths below 100, but for a hair where a building's number is very large. Only relations on the map have the half, which goes beside the first number of the direction.
+  const seed = Math.round(own * 200);
+  face[to] = (Math.round(u * 16383) + 16383) * 2 + (seed & 1);
+  face[to + 1] = (Math.round(v * 4095) + 4095) * 8 + facade;
+  face[to + 2] = (seed >> 1) * 4 + known;
+  face[to + 3] = Math.max(0, Math.min(65535, Math.round((up + BELOW) * STEP)));
+}
+
+/**
+ * The same shape in smaller numbers: 28 bytes a corner instead of 48, or 32 instead of 60 with paint. `buildingVertex` in `shaders.ts` reads it.
+ * Positions, and what picks a wall's colors and windows, stay exact. Which way it faces is within 0.03 degrees, and how high a spot on a wall is, within 2 cm.
+ */
 export function compact(g: THREE.BufferGeometry) {
-  if (g.attributes.aTurn) return g;
-  const count = g.attributes.position.count, normal = g.attributes.normal.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
-  // Which way a wall faces, with its kind of wall and how much is known about it in the fourth number.
-  const turn = new Int16Array(count * 4), low = new Float32Array(count * 2);
+  if (g.attributes.aFace) return g;
+  const count = g.attributes.position.count, normal = g.attributes.normal.array, wall = g.attributes.aWall.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
+  const span = new Float32Array(count * 2), face = new Uint16Array(count * 4);
   for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 3; k++) turn[i * 4 + k] = Math.round(normal[i * 3 + k] * 32767);
-    turn[i * 4 + 3] = about[i * 4 + 1] * 8 + about[i * 4 + 2];
-    low[i * 2] = about[i * 4];
-    low[i * 2 + 1] = about[i * 4 + 3];
+    span[i * 2] = wall[i * 2];
+    span[i * 2 + 1] = about[i * 4 + 3];
+    packFace(face, i * 4, normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2], wall[i * 2 + 1], about[i * 4], about[i * 4 + 1], about[i * 4 + 2]);
   }
   g.deleteAttribute("normal");
   g.deleteAttribute("aBuild");
-  g.setAttribute("aTurn", new THREE.BufferAttribute(turn, 4, true));
-  g.setAttribute("aLow", new THREE.BufferAttribute(low, 2));
+  g.deleteAttribute("aWall");
+  g.setAttribute("aSpan", new THREE.BufferAttribute(span, 2));
+  g.setAttribute("aFace", new THREE.BufferAttribute(face, 4));
   if (paint) {
     const own = new Uint8Array(count * 4);
     for (let i = 0; i < count; i++) if (paint[i * 3] >= 0) { for (let k = 0; k < 3; k++) own[i * 4 + k] = Math.round(paint[i * 3 + k] * 255); own[i * 4 + 3] = 255; }

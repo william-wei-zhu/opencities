@@ -13,7 +13,7 @@ test("packing while splitting corners matches compact, including bare paint and 
   for (const withPaint of [true, false]) {
     const all = cornersOf(withPaint ? layout : plain);
     for (let i = 0; i < (withPaint ? 6 : 65536); i++) {
-      all.put(i, 1, -2, -0.6, 0, 0.8, 0.5, -1, [1.25, 3, 4, 19], withPaint ? (i % 2 ? paint : [-1, -1, -1]) : undefined);
+      all.put(i, 1, -2, -0.6, 0, 0.8, 0.5, -1, [11.455, 3, 4, 19], withPaint ? (i % 2 ? paint : [-1, -1, -1]) : undefined);
     }
     all.again(0);
     const expected = compact(all.done()), actual = compact(all.done(true));
