@@ -648,7 +648,7 @@
   "dev.batch.all": "Mark all {n} as Go",
   "dev.batch.done": "Marked as Go: {n}",
   "dev.batch.more": "Show {n} more",
-  "dev.batch.which": "Its card has more than one Go. Open it to choose.",
+  "dev.batch.which": "Open it to choose.",
   "dev.tag.question": "Question",
   "dev.filter.kind": "Every kind",
   "dev.filter.claude": "Claude: any answer",

@@ -648,7 +648,7 @@
   "dev.batch.all": "ทำเครื่องหมายไปต่อทั้ง {n} รายการ",
   "dev.batch.done": "ทำเครื่องหมายไปต่อแล้ว: {n}",
   "dev.batch.more": "แสดงอีก {n} รายการ",
-  "dev.batch.which": "การ์ดนี้มีตัวเลือกไปต่อมากกว่าหนึ่ง เปิดเพื่อเลือก",
+  "dev.batch.which": "เปิดเพื่อเลือก",
   "dev.tag.question": "คำถาม",
   "dev.filter.kind": "ทุกประเภท",
   "dev.filter.claude": "ทุกคำตอบจาก Claude",

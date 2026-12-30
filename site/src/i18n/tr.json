@@ -648,7 +648,7 @@
   "dev.batch.all": "Tümüne Onay ver ({n})",
   "dev.batch.done": "Onay verilen: {n}",
   "dev.batch.more": "{n} tane daha göster",
-  "dev.batch.which": "Kartında birden fazla Onay var. Seçmek için aç.",
+  "dev.batch.which": "Seçmek için aç.",
   "dev.tag.question": "Soru",
   "dev.filter.kind": "Her tür",
   "dev.filter.claude": "Claude’un her yanıtı",

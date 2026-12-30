@@ -648,7 +648,7 @@
   "dev.batch.all": "सभी {n} पर हाँ लगाएँ",
   "dev.batch.done": "हाँ लगाई गई: {n}",
   "dev.batch.more": "{n} और दिखाएँ",
-  "dev.batch.which": "इसके कार्ड में एक से ज़्यादा हाँ हैं। चुनने के लिए इसे खोलें।",
+  "dev.batch.which": "चुनने के लिए इसे खोलें।",
   "dev.tag.question": "सवाल",
   "dev.filter.kind": "हर प्रकार",
   "dev.filter.claude": "Claude का कोई भी जवाब",

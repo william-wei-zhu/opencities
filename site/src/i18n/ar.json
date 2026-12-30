@@ -688,7 +688,7 @@
   "dev.batch.all": "وافِق على الكل ({n})",
   "dev.batch.done": "تمت الموافقة على: {n}",
   "dev.batch.more": "عرض {n} أخرى",
-  "dev.batch.which": "في بطاقته أكثر من موافقة. افتحه لتختار.",
+  "dev.batch.which": "افتحه لتختار.",
   "dev.tag.question": "سؤال",
   "dev.filter.kind": "كل الأنواع",
   "dev.filter.claude": "أي رد من Claude",

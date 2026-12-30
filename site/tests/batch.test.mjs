@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALL, boxOf, filtering, fits, goFor, goOff, partOf, stepped, unstepped } from "../src/lib/batch.ts";
+import { ALL, boxOf, filtering, fits, goFor, goOff, partOf, stepped, unstepped, versionOf } from "../src/lib/batch.ts";
 import { answers, barred, boardOf, keptOf, MARKER } from "../src/lib/decisions.ts";
 
 const HEAD = "a".repeat(40), NEW = "b".repeat(40), PR = "https://github.com/william-wei-zhu/opencities/pull", FULL = ["andyszy", "william-wei-zhu"], ME = "william-wei-zhu";
@@ -46,6 +46,16 @@ test("a mark is for the commit and the card on the page, and drops out when some
   const part = partOf([pushed], choices, no());
   assert.deepEqual([part.off, part.on, part.skipped], [[], [], 1], "marking the whole part again doesn't take it along: it has to be read first");
   assert.equal(boxOf(before, { ...c, card: "old" }, null), "moved", "as does a Go of long ago");
+});
+
+test("one that changed after somebody opened it can't be ticked until they open it again, also after an undo", () => {
+  const read = item(1), pushed = item(1, { head: NEW }), seen = { 1: versionOf(read) };
+  assert.equal(boxOf(read, undefined, null, seen[1]), "off");
+  assert.equal(boxOf(pushed, undefined, null, seen[1]), "moved");
+  assert.equal(partOf([pushed], {}, no(), seen).off.length, 0);
+  assert.equal(partOf([pushed], {}, no(), { 1: versionOf(pushed) }).off.length, 1, "opened again");
+  const step = mark([read]), undone = unstepped(stepped({}, step), step);
+  assert.deepEqual([undone, partOf([pushed], undone, no(), seen).off], [{}, []]);
 });
 
 test("one undo takes back the whole step, but nothing that was chosen since", () => {

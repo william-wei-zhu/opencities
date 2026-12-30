@@ -648,7 +648,7 @@
   "dev.batch.all": "{n}件すべてを「進める」にする",
   "dev.batch.done": "「進める」にした数：{n}",
   "dev.batch.more": "さらに{n}件を表示",
-  "dev.batch.which": "カードに「進める」が複数あります。開いて選んでください。",
+  "dev.batch.which": "開いて選んでください。",
   "dev.tag.question": "質問",
   "dev.filter.kind": "すべての種類",
   "dev.filter.claude": "Claudeの回答すべて",

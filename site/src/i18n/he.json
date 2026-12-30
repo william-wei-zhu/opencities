@@ -658,7 +658,7 @@
   "dev.batch.all": "סימון כולם בכן ({n})",
   "dev.batch.done": "סומנו בכן: {n}",
   "dev.batch.more": "הצגת עוד {n}",
-  "dev.batch.which": "בכרטיס יש יותר מכן אחד. פתחו אותו כדי לבחור.",
+  "dev.batch.which": "פתחו אותו כדי לבחור.",
   "dev.tag.question": "שאלה",
   "dev.filter.kind": "כל הסוגים",
   "dev.filter.claude": "כל תשובה של Claude",

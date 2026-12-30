@@ -648,7 +648,7 @@
   "dev.batch.all": "सबै {n} मा हुन्छ लगाउनुहोस्",
   "dev.batch.done": "हुन्छ लगाइएको: {n}",
   "dev.batch.more": "थप {n} देखाउनुहोस्",
-  "dev.batch.which": "यसको कार्डमा एकभन्दा बढी हुन्छ छन्। छान्न खोल्नुहोस्।",
+  "dev.batch.which": "छान्न खोल्नुहोस्।",
   "dev.tag.question": "प्रश्न",
   "dev.filter.kind": "सबै प्रकार",
   "dev.filter.claude": "Claude को जुनसुकै जवाफ",

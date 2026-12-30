@@ -7,18 +7,23 @@ import type { Claude, Kind } from "./queue.ts";
 
 type Choices = Record<number, Choice | undefined>;
 type Barred = (i: Item) => No | null;
+/** What somebody sees when they open one: its newest commit and its card. */
+export const versionOf = (i: Item) => `${i.head} ${cardKeyOf(i)}`;
+/** The version of each one that somebody opened or marked last on this page. */
+export type Seen = Record<number, string>;
 /**
  * The box beside a row. `on` and `off` can be changed with a tick. The others can't: `no` has something in the way of a Go, `which` has a card with more than one Go,
- * `other` is already sent back or closed, and `moved` was answered before it changed, so somebody has to open it and choose again.
+ * or none, `other` is already sent back or closed, and `moved` has changed since somebody answered or opened it, so they have to open it and look again.
  */
 export type Box = "on" | "off" | "no" | "which" | "other" | "moved";
-export function boxOf(i: Item, c: Choice | undefined, no: No | null): Box {
+export function boxOf(i: Item, c: Choice | undefined, no: No | null, seen?: string): Box {
   if (c?.choice) return !answers(c, i) ? "moved" : doesOf(c.choice) === "go" ? "on" : "other";
+  if (seen && seen !== versionOf(i)) return "moved";
   return no ? "no" : goOf(i) ? "off" : "which";
 }
 /** What the box over a part covers: those that a tick would mark, and those that are marked. The rest stays as it is. */
-export function partOf(items: Item[], choices: Choices, no: Barred): { off: Item[]; on: Item[]; skipped: number } {
-  const box = (x: Box) => items.filter((i) => boxOf(i, choices[i.number], no(i)) === x), off = box("off"), on = box("on");
+export function partOf(items: Item[], choices: Choices, no: Barred, seen: Seen = {}): { off: Item[]; on: Item[]; skipped: number } {
+  const box = (x: Box) => items.filter((i) => boxOf(i, choices[i.number], no(i), seen[i.number]) === x), off = box("off"), on = box("on");
   return { off, on, skipped: items.length - off.length - on.length };
 }
 

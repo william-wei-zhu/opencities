@@ -648,7 +648,7 @@
   "dev.batch.all": "Tandai semua {n} Setuju",
   "dev.batch.done": "Ditandai Setuju: {n}",
   "dev.batch.more": "Tampilkan {n} lagi",
-  "dev.batch.which": "Kartunya punya lebih dari satu Setuju. Buka untuk memilih.",
+  "dev.batch.which": "Buka untuk memilih.",
   "dev.tag.question": "Pertanyaan",
   "dev.filter.kind": "Semua jenis",
   "dev.filter.claude": "Semua jawaban Claude",

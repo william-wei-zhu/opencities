@@ -648,7 +648,7 @@
   "dev.batch.all": "Đánh dấu Đồng ý cho cả {n} mục",
   "dev.batch.done": "Đã đánh dấu Đồng ý: {n}",
   "dev.batch.more": "Hiện thêm {n} mục",
-  "dev.batch.which": "Thẻ này có nhiều lựa chọn Đồng ý. Hãy mở ra để chọn.",
+  "dev.batch.which": "Hãy mở ra để chọn.",
   "dev.tag.question": "Câu hỏi",
   "dev.filter.kind": "Mọi loại",
   "dev.filter.claude": "Mọi câu trả lời của Claude",

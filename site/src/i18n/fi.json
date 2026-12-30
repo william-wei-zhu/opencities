@@ -648,7 +648,7 @@
   "dev.batch.all": "Merkitse kaikille Kyllä ({n})",
   "dev.batch.done": "Merkitty Kyllä: {n}",
   "dev.batch.more": "Näytä lisää: {n}",
-  "dev.batch.which": "Kortissa on useampi kuin yksi Kyllä. Avaa se ja valitse.",
+  "dev.batch.which": "Avaa se ja valitse.",
   "dev.tag.question": "Kysymys",
   "dev.filter.kind": "Kaikki tyypit",
   "dev.filter.claude": "Mikä tahansa Clauden vastaus",

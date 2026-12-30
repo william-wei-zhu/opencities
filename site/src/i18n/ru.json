@@ -668,7 +668,7 @@
   "dev.batch.all": "Отметить «Да» для всех ({n})",
   "dev.batch.done": "Отмечено «Да»: {n}",
   "dev.batch.more": "Показать ещё {n}",
-  "dev.batch.which": "В карточке несколько вариантов «Да». Откройте её и выберите.",
+  "dev.batch.which": "Откройте её и выберите.",
   "dev.tag.question": "Вопрос",
   "dev.filter.kind": "Все виды",
   "dev.filter.claude": "Любой ответ Claude",

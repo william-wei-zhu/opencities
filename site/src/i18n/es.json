@@ -648,7 +648,7 @@
   "dev.batch.all": "Marcar los {n} con Adelante",
   "dev.batch.done": "Marcados con Adelante: {n}",
   "dev.batch.more": "Mostrar {n} más",
-  "dev.batch.which": "Su tarjeta tiene más de un Adelante. Ábrela para elegir.",
+  "dev.batch.which": "Ábrela para elegir.",
   "dev.tag.question": "Pregunta",
   "dev.filter.kind": "Todos los tipos",
   "dev.filter.claude": "Cualquier respuesta de Claude",

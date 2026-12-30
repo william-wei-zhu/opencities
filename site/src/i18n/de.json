@@ -648,7 +648,7 @@
   "dev.batch.all": "Alle {n} mit Ja markieren",
   "dev.batch.done": "Mit Ja markiert: {n}",
   "dev.batch.more": "{n} weitere anzeigen",
-  "dev.batch.which": "Die Karte hat mehr als ein Ja. Öffne sie, um zu wählen.",
+  "dev.batch.which": "Öffne sie, um zu wählen.",
   "dev.tag.question": "Frage",
   "dev.filter.kind": "Jede Art",
   "dev.filter.claude": "Jede Antwort von Claude",

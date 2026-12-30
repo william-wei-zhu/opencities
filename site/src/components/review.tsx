@@ -7,7 +7,7 @@ import { Because, Confirm, decide, First, MAIN, Name, SECOND, UndoIt, whereTo, t
 import { Swipe } from "@/components/swipe";
 import { T, useText } from "@/components/text";
 import { alone } from "@/lib/ask";
-import { ALL, boxOf, filtering, FIRST, fits, goFor, goOff, isAfter, partOf, stepped, unstepped, type Box, type Filter, type Step } from "@/lib/batch";
+import { ALL, boxOf, filtering, FIRST, fits, goFor, goOff, isAfter, partOf, stepped, unstepped, versionOf, type Box, type Filter, type Seen, type Step } from "@/lib/batch";
 import { REPO } from "@/lib/brand";
 import { aged, closedSince, doesOf, goOf, isSent, saidOf, withoutGo, type Answer, type No } from "@/lib/decide";
 import { answers, barred, cardKeyOf, clashes, copied, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
@@ -26,6 +26,8 @@ const WORD: Record<(typeof PLAIN)[number], Key> = { "Go": "dev.decisions.choice.
 const read = <V,>(key: string, or: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? or; } catch { return or; } };
 const keep = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is blocked */ } };
 type Shown = Tab | "all";
+/** Moves the keyboard on when the button that it was on goes away. */
+const focus = (to: string) => setTimeout(() => document.querySelector<HTMLElement>(to)?.focus(), 50);
 const KINDS = ["place", "building", "site"] as const, SAYS = ["pass", "unsure", "reading", "fail", "none"] as const, MENU = "min-h-11 min-w-0 sm:max-w-52 rounded-full border border-line bg-surface px-3.5 text-start text-ink max-sm:px-2.5";
 type Now = LiveAnswer & { at: string };
 
@@ -228,13 +230,13 @@ function Card({ i, at, c, set, open, turn, next, no, box, tick }: One & { open: 
   );
 }
 /** The box over a part, which marks every row in it that can get a Go, or takes them all back. Beside it stands how many can't. */
-function Whole({ off, on, skipped, tick }: { off: number; on: number; skipped: number; tick: () => void }) {
+function Whole({ part, off, on, skipped, tick }: { part: string; off: number; on: number; skipped: number; tick: () => void }) {
   const { t, language } = useText(), box = useRef<HTMLInputElement>(null), some = off > 0 && on > 0;
   useEffect(() => { if (box.current) box.current.indeterminate = some; }, [some]);
   return (
     <span className="flex flex-wrap items-center gap-x-4 text-[15px]">
       {skipped > 0 && <span className="text-muted">{t("dev.decisions.nogo")} {number(language, skipped)}</span>}
-      {off + on > 0 && <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium"><input ref={box} type="checkbox" className="size-5 accent-link" checked={!off} onChange={tick} />{t("dev.batch.all", { n: number(language, off + on) })}</label>}
+      {off + on > 0 && <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium"><input ref={box} type="checkbox" className="size-5 accent-link" checked={!off} onChange={tick} aria-describedby={part} />{t("dev.batch.all", { n: number(language, off + on) })}</label>}
     </span>
   );
 }
@@ -310,7 +312,7 @@ export function ReviewQueue({ b }: { b: Review }) {
   const [asking, setAsking] = useState<Decided[] | null>(null), [sent, setSent] = useState<Sent[]>([]), sending = sent.some((s) => !s.answer);
   const [choices, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
   const [picked, setPicked] = useState<Shown | "">("person"), [open, setOpen] = useState(0), [stay, setStay] = useState<Record<number, Tab>>({}), [how, setHow] = useState<"" | "itself" | "asked">(""), [clock, setClock] = useState(0);
-  const [filters, setFilters] = useState<Filter>(ALL), [full, setFull] = useState<string[]>([]), [step, setStep] = useState<Step | null>(null);
+  const [filters, setFilters] = useState<Filter>(ALL), [full, setFull] = useState<string[]>([]), [step, setStep] = useState<Step | null>(null), [seen, setSeen] = useState<Seen>({});
   // What this browser kept. Read after the first paint, so the server's page and the browser's agree. Where storage is blocked, a new reading of the list keeps what is on the page.
   useEffect(() => { setChoices((all) => aged(restore(b.items, { ...all, ...read(KEY, {}) }), b.at)); setWho(String(read(WHO, ""))); }, [b.items]);
   // What another tab keeps or takes back is so in this one too, and never comes back from here.
@@ -356,8 +358,11 @@ export function ReviewQueue({ b }: { b: Review }) {
     if (row && (top < 80 || top > innerHeight / 2)) row.scrollIntoView();
   }, [open, tab]);
 
+  // One that changes after somebody opened or marked it can't be ticked until they open it again.
+  const look = (i: Item) => setSeen((old) => ({ ...old, [i.number]: versionOf(i) })), opened = !!target;
+  useEffect(() => { if (target) look(target); }, [open, opened]);
   const hold = (i: Item) => setStay((all) => (all[i.number] ? all : { ...all, [i.number]: home(i) }));
-  const change = (i: Item, c: Choice) => { hold(i); setChoices((all) => { const next = { ...all, [i.number]: keptOf(c, b) }; keep(KEY, next); return next; }); };
+  const change = (i: Item, c: Choice) => { hold(i); if (c.choice && answers(c, i)) look(i); setChoices((all) => { const next = { ...all, [i.number]: keptOf(c, b) }; keep(KEY, next); return next; }); };
   const saidIn = (list: Decided[], a: Answer) => list.find((o) => o.said.number === a.number)!.said;
   // One that is about an older card, or a main of long ago, has to be chosen again beside what is on the page now. Its note stays.
   const told = (a: Answer, list: Decided[]) => { const s = saidIn(list, a); if ("why" in a && (a.why === "card" || a.why === "old")) setChoices((all) => { if (!isSent(all[a.number], s)) return all; const next = { ...all, [a.number]: { ...all[a.number], card: a.why === "old" ? "old" : "?" } }; keep(KEY, next); return next; }); };
@@ -382,7 +387,7 @@ export function ReviewQueue({ b }: { b: Review }) {
   const shown = items.filter((i) => !filter || theirs(i)), decided = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
   const me = may ? account!.who!.login : null, no = (i: Item) => barred(i, me, b.full);
   // The menus only hide rows. What somebody has chosen stays theirs, and Submit still counts it. A link to one row shows it whatever they say.
-  const wanted = target && !fits(target, filters, no) ? ALL : filters, passing = shown.filter((i) => fits(i, wanted, no));
+  const passing = shown.filter((i) => i.number === open || fits(i, filters, no));
   const inTab = (x: Tab) => passing.filter((i) => home(i) === x), mine = shown.filter((i) => home(i) === "person" || answered(i)), done = mine.filter(decided).length;
   const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
@@ -401,7 +406,7 @@ export function ReviewQueue({ b }: { b: Review }) {
   const mark = (i: Item, choice: string) => change(i, { sha: shaOf(i), card: cardKeyOf(i), head: i.head, choice, note: may ? noteFor(i, choice, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? "" });
   const back = (n: number, before: Choice | undefined) => setChoices((all) => { const next = before ? { ...all, [n]: before } : forgetOne(all, n); keep(KEY, next); return next; });
   // A whole part at once, and back again. Its rows all show then, so that nobody marks what they can't see.
-  const run = (s: Step) => { for (const { n } of s) { const i = items.find((x) => x.number === n); if (i) hold(i); } setStep(s); setChoices((all) => { const next = stepped(all, s); keep(KEY, next); return next; }); };
+  const run = (s: Step) => { for (const { n } of s) { const i = items.find((x) => x.number === n); if (i) { hold(i); look(i); } } setStep(s); setChoices((all) => { const next = stepped(all, s); keep(KEY, next); return next; }); };
   const whole = (x: string, { off, on }: { off: Item[]; on: Item[] }) => { setFull((all) => [...all, x]); setPicked(tab); setOpen(0); run(off.length ? goFor(off, choices, (i, o) => (may ? noteFor(i, o, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? ""), (c) => keptOf(c, b)) : goOff(on, choices)); };
   const still = (step ?? []).filter((s) => isAfter(choices[s.n], s));
   const unstep = () => { if (step) setChoices((all) => { const next = unstepped(all, step); keep(KEY, next); return next; }); setStep(null); };
@@ -424,10 +429,10 @@ export function ReviewQueue({ b }: { b: Review }) {
   const extra = landed.length - b.queue.merged.length, counts: Record<Shown, number> = { person: inTab("person").length, auto: inTab("auto").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: passing.length + b.queue.mergedCount + extra };
   const rows = (some: Item[]) => <ul>{some.map((i) => <Row key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} stay={() => hold(i)} undone={undone} />)}</ul>;
   const landedRows = (some: Merged[]) => <ul>{some.map((m) => <Done key={m.number} m={m} at={at} live={landedLive(m, live)} />)}</ul>;
-  const nothing = <p className="rounded-xl border border-line bg-surface p-5 text-base">{t(filtering(wanted) ? "dev.filter.none" : tab === "person" ? "dev.decisions.none" : "dev.empty")}</p>;
+  const nothing = <p className="rounded-xl border border-line bg-surface p-5 text-base">{t(filtering(filters) && tab !== "landed" ? "dev.filter.none" : tab === "person" ? "dev.decisions.none" : "dev.empty")}</p>;
   // How many a menu would leave, beside each of its lines, in the tab that is open and with the other menus as they are.
-  const choose = (more: Partial<Filter>) => { setPicked(tab); setOpen(0); setStay({}); setFilters({ ...wanted, ...more }); };
-  const fitting = (more: Partial<Filter>) => number(language, shown.filter((i) => (tab === "all" || home(i) === tab) && fits(i, { ...wanted, ...more }, no)).length);
+  const choose = (more: Partial<Filter>) => { setPicked(tab); setOpen(0); setStay({}); setFilters({ ...filters, ...more }); };
+  const fitting = (more: Partial<Filter>) => number(language, shown.filter((i) => (tab === "all" || home(i) === tab) && fits(i, { ...filters, ...more }, no)).length);
   const box = "rounded-xl border border-line bg-surface px-5 py-2", itself = landed.filter((m) => m.how === "itself"), asked = landed.filter((m) => m.how !== "itself"), listed = how === "itself" ? itself : how === "asked" ? asked : landed;
   return (
     <div className="ph-no-capture grid grid-cols-1 gap-5">
@@ -438,22 +443,22 @@ export function ReviewQueue({ b }: { b: Review }) {
         {([...TABS, "all"] as const).map((x) => <a key={x} href={`#${x}`} aria-current={x === tab} className={PILL} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", `#${x}`); show(x); }}>{t(`dev.tab.${x}`)} <b className="font-normal opacity-70">{number(language, counts[x])}</b></a>)}
       </nav>
       <div className="grid grid-cols-2 gap-2 text-[15px] sm:flex sm:flex-wrap sm:items-center">
-        <select className={MENU} aria-label={t("dev.decisions.who")} value={filter} onChange={(e) => { setWho(e.target.value); setPicked(tab); setOpen(0); keep(WHO, e.target.value); }}>
+        <select id="show" className={MENU} aria-label={t("dev.decisions.who")} value={filter} onChange={(e) => { setWho(e.target.value); setPicked(tab); setOpen(0); keep(WHO, e.target.value); }}>
           <option value="">{t("dev.decisions.who")} {t("dev.decisions.everyone")}</option>
           {people.map((p) => <option key={p} value={p}>{t("dev.decisions.mine", { who: p })}</option>)}
         </select>
         {tab !== "landed" && <>
-          <select className={MENU} aria-label={t("dev.filter.kind")} value={wanted.kind} onChange={(e) => choose({ kind: e.target.value as Kind | "" })}>
+          <select className={MENU} aria-label={t("dev.filter.kind")} value={filters.kind} onChange={(e) => choose({ kind: e.target.value as Kind | "" })}>
             <option value="">{t("dev.filter.kind")}</option>
             {KINDS.map((k) => <option key={k} value={k}>{t(`dev.kind.${k}`)} ({fitting({ kind: k })})</option>)}
           </select>
-          <select className={MENU} aria-label={t("dev.filter.claude")} value={wanted.claude} onChange={(e) => choose({ claude: e.target.value as Claude | "" })}>
+          <select className={MENU} aria-label={t("dev.filter.claude")} value={filters.claude} onChange={(e) => choose({ claude: e.target.value as Claude | "" })}>
             <option value="">{t("dev.filter.claude")}</option>
             {SAYS.map((k) => <option key={k} value={k}>{t("dev.claude")} {t(`dev.claude.${k}`)} ({fitting({ claude: k })})</option>)}
           </select>
-          <button type="button" aria-pressed={wanted.go} className={`${MENU} cursor-pointer aria-pressed:border-link aria-pressed:text-link`} onClick={() => choose({ go: !wanted.go })}>{wanted.go && "✓ "}{t("dev.filter.go")} <span className="opacity-70">{fitting({ go: true })}</span></button>
-          {filtering(wanted) && <button type="button" className="min-h-11 px-2 text-start text-muted underline" onClick={() => choose(ALL)}>{t("dev.filter.clear")}</button>}
+          <button type="button" aria-pressed={filters.go} className={`${MENU} cursor-pointer aria-pressed:border-link aria-pressed:text-link`} onClick={() => choose({ go: !filters.go })}>{filters.go && "✓ "}{t("dev.filter.go")} <span className="opacity-70">{fitting({ go: true })}</span></button>
         </>}
+        {filtering(filters) && <button type="button" className="min-h-11 px-2 text-start text-muted underline" onClick={() => { choose(ALL); focus("#show"); }}>{t("dev.filter.clear")}</button>}
         <p className="flex items-baseline gap-2 text-muted max-sm:col-span-2 sm:ms-auto"><span aria-hidden="true" className={`size-[9px] shrink-0 rounded-full ${live && !down ? "bg-good" : "bg-muted"}`} />{t(live && !down ? "dev.live" : "dev.live.old", { ago: `\u2068${ago(language, at, since)}\u2069` })}</p>
       </div>
       {b.cut && <p className="text-base text-muted"><T k="dev.decisions.cut" /></p>}
@@ -464,15 +469,15 @@ export function ReviewQueue({ b }: { b: Review }) {
         sheet={(i, all, next) => <>{all && <><Facts i={i} at={at} /><Why i={i} /></>}<Body i={i} c={choices[i.number]} set={(c) => change(i, c)} no={no(i)} next={next} brief={!all} />{all && <p><a className={LINK} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a></p>}</>} />}
       {tab === "person" && (order.length ? parts.map(({ x, some }) => {
         // Only the first rows show, and in the two parts that are ready only those that can get a Go. What somebody opened or answered always does.
-        const easy = x === "ready" || x === "go", rows = some.filter((i, n) => (n < FIRST && !(easy && no(i))) || full.includes(x) || open === i.number || !!stay[i.number] || answered(i)), part = partOf(some, choices, no);
+        const easy = x === "ready" || x === "go", rows = some.filter((i, n) => (n < FIRST && !(easy && no(i))) || full.includes(x) || open === i.number || !!stay[i.number] || answered(i)), part = partOf(some.filter((i) => fits(i, filters, no)), choices, no, seen);
         return (
         <section key={x} className="grid grid-cols-1 gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-5">
-            <h2 className="text-2xl font-semibold">{t(`dev.part.${x}`)} <span className="text-muted">{number(language, some.length)}</span></h2>
-            {easy && <Whole off={part.off.length} on={part.on.length} skipped={part.skipped} tick={() => whole(x, part)} />}
+            <h2 id={`part-${x}`} className="text-2xl font-semibold">{t(`dev.part.${x}`)} <span className="text-muted">{number(language, some.length)}</span></h2>
+            {easy && <Whole part={`part-${x}`} off={part.off.length} on={part.on.length} skipped={part.skipped} tick={() => whole(x, part)} />}
           </div>
-          {rows.length > 0 && <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{rows.map((i) => { const box = boxOf(i, choices[i.number], no(i)); return <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} box={box} tick={() => mark(i, box === "on" ? "" : goOf(i)!)} />; })}</ul>}
-          {rows.length < some.length && <button type="button" className="min-h-11 justify-self-start px-1 text-base font-medium text-link" onClick={() => setFull([...full, x])}>{t("dev.batch.more", { n: number(language, some.length - rows.length) })}</button>}
+          {rows.length > 0 && <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{rows.map((i) => { const box = boxOf(i, choices[i.number], no(i), seen[i.number]); return <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} box={box} tick={() => mark(i, box === "on" ? "" : goOf(i)!)} />; })}</ul>}
+          {rows.length < some.length && <button type="button" className="min-h-11 justify-self-start px-1 text-base font-medium text-link" onClick={() => { const n = some.find((i) => !rows.includes(i))!.number; setFull([...full, x]); focus(`#pr-${n} h3 button`); }}>{t("dev.batch.more", { n: number(language, some.length - rows.length) })}</button>}
         </section>
         );
       }) : nothing)}
@@ -496,7 +501,7 @@ export function ReviewQueue({ b }: { b: Review }) {
       {mine.length > 0 && (tab === "person" || done > 0) && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-3 border-t border-line bg-surface px-4 py-3 text-base max-sm:justify-between max-sm:py-1.5">
           <span className="text-muted sm:min-w-36"><span className="max-sm:sr-only">{t("dev.decisions.decided", { done: number(language, done), all: number(language, mine.length) })}</span><span className="sm:hidden" aria-hidden="true">{number(language, done)}/{number(language, mine.length)}</span></span>
-          {still.length > 0 && <span role="status" className="flex items-center gap-1"><span className="max-sm:sr-only">{t(still[0].after.choice ? "dev.batch.done" : "dev.submit.taken", { n: number(language, still.length) })}</span><button type="button" className="min-h-11 px-2 font-medium text-link underline" onClick={unstep}>{t("dev.swipe.undo")}</button></span>}
+          {still.length > 0 && <span role="status" className="flex items-center gap-1"><span className="max-sm:sr-only">{t(still[0].after.choice ? "dev.batch.done" : "dev.submit.taken", { n: number(language, still.filter((s) => !s.after.choice || items.some((i) => i.number === s.n && decided(i))).length) })}</span><button type="button" className="min-h-11 px-2 font-medium text-link underline" onClick={() => { unstep(); focus("#more"); }}>{t("dev.swipe.undo")}</button></span>}
           {/* One line: the rest is behind a button. */}
           <div className={`order-last w-full flex-wrap justify-center gap-x-4 max-sm:justify-start ${more ? "flex" : "hidden"}`}>
             {mine.some((i) => taken(i) && passing.includes(i)) && <button type="button" className={`max-sm:min-h-11 max-sm:border-0 max-sm:px-0 ${SECOND}`} onClick={take}><T k="dev.decisions.take" /></button>}
@@ -508,7 +513,7 @@ export function ReviewQueue({ b }: { b: Review }) {
             {main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || sending} onClick={ask}>{count("dev.submit", ready)}</button>
               : main === "signin" ? <SignIn className={`flex min-h-11 items-center gap-2 no-underline ${MAIN}`}><svg className="max-sm:hidden" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d={GITHUB} /></svg>{t("dev.submit.signin")}</SignIn>
               : <button type="button" className={`min-h-11 ${MAIN}`} onClick={copy}><T k="dev.decisions.copy" /></button>}
-            <button type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted" onClick={() => setMore(!more)}>⋯</button>
+            <button id="more" type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted" onClick={() => setMore(!more)}>⋯</button>
           </div>
           {said && <span role="status" className="order-last w-full text-center text-sm">{t(said === "copied" ? "dev.decisions.copied" : "dev.decisions.manual")}</span>}
         </div>
