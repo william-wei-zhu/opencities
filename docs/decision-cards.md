@@ -47,7 +47,7 @@ Pictures show only from two places: files attached to a comment or pull request 
 
 ## What the page trusts
 
-- **A maintainer's card is only one by someone in "Who can merge"** in [reviewing.md](reviewing.md), read from the copy the site was built with, as the merge trains read it. The author also needs write access to the repository, and a card that anyone else edited is ignored, so to change someone's card, post your own. The page names these people.
+- **A maintainer's card is only one by someone in "Who can merge"** in [reviewing.md](reviewing.md), read from the copy the site was built with, as the merge trains read it. The author also needs write access to the repository, and a card that anyone else edited is ignored, so to change someone's card, post your own.
 - **Every word is plain text.** Markdown, HTML and links in a card show as they are written. Marks that turn text around and control characters are taken out, and each part is cut to its most.
 - **A card is about one commit.** When the pull request has moved on, the card goes to "The card is older than the pull request", with both commits. Post a new card for the new head.
 - **The newest trusted card counts.** Run the script again to change it. A new card shows within 5 minutes.

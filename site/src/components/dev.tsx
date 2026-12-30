@@ -1,11 +1,13 @@
 "use client";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Header } from "@/components/header";
 import { T, useText } from "@/components/text";
 import { REPO } from "@/lib/brand";
-import { addressIn, localeOf, type Key, type Language } from "@/lib/language";
+import { addressIn, DEV, localeOf, type Key, type Language } from "@/lib/language";
+import type { DevPage } from "@/lib/meta";
 import { type Queue, type QueuePull, type Result, STATES, type Why } from "@/lib/queue";
 
-// The words and pictures of /dev/queue and /dev/metrics. The pages read GitHub on the server and hand over plain data, so nothing here asks GitHub.
+// The row that leads from one project page to the next, and the words and pictures of /dev, /dev/queue and /dev/metrics. The pages read GitHub on the server and hand over plain data, so nothing here asks GitHub.
 
 const LINK = "font-medium text-link underline", CARD = "grid gap-3 rounded-xl border border-line bg-surface p-5";
 const MARK: Record<Result, string> = { pass: "✓", fail: "✗", wait: "…", none: "–" };
@@ -20,6 +22,33 @@ function ago(language: Language, from: string, at: string) {
 /** A moment in UTC, so it reads the same wherever the page is made. */
 const when = (language: Language, at: string) => new Intl.DateTimeFormat(localeOf(language), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(at)) + " UTC";
 const user = (login: string) => <a className={LINK} href={`https://github.com/${login}`} target="_blank" rel="noopener noreferrer">{login}</a>;
+
+/** Every project page, by the last part of its path. The links are ordinary ones, because /dev/decisions has its own rule for pictures, and a browser keeps the rule of the page it loaded. */
+const ALL = DEV.map((path) => ({ path: `/${path}`, page: (path === "dev" ? "all" : path.slice(4)) as DevPage }));
+/** The site's header, with a row that leads to every project page. */
+export function DevHeader({ page }: { page: DevPage }) {
+  const { t, language } = useText(), row = useRef<HTMLElement>(null);
+  // On a narrow phone the row can be wider than the screen, so slide it sideways until this page's own name shows.
+  useEffect(() => {
+    const own = row.current?.querySelector("[aria-current]");
+    if (!row.current || !own) return;
+    const r = row.current.getBoundingClientRect(), o = own.getBoundingClientRect();
+    row.current.scrollLeft += Math.max(0, o.right - r.right) + Math.min(0, o.left - r.left);
+  }, [language]);
+  return (
+    <>
+      <Header github={false} />
+      <nav ref={row} aria-label={t("dev.all")} className="flex overflow-x-auto border-b border-line bg-page px-2 text-base whitespace-nowrap sm:px-3">
+        {ALL.map((d) => <a key={d.page} href={addressIn(language, d.path)} aria-current={d.page === page ? "page" : undefined} className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-2 text-muted hover:text-ink sm:px-3 aria-[current=page]:border-ink aria-[current=page]:font-medium aria-[current=page]:text-ink">{t(`dev.${d.page}`)}</a>)}
+      </nav>
+    </>
+  );
+}
+/** What /dev shows: every other project page, with what it is for. */
+export function DevPages() {
+  const { t, language } = useText();
+  return <ul className="grid gap-4">{ALL.filter((d) => d.page !== "all").map((d) => <li key={d.page} className={CARD}><h2 className="text-2xl font-semibold"><a className={LINK} href={addressIn(language, d.path)}>{t(`dev.${d.page}`)}</a></h2><p><T k={`dev.${d.page}.about`} /></p></li>)}</ul>;
+}
 
 export function Down({ k }: { k: "dev.down" | "dev.token" }) { return <p className="rounded-xl border border-line bg-surface p-5"><T k={k} /></p>; }
 
@@ -94,6 +123,5 @@ export function QueueView({ q }: { q: Queue }) {
   );
 }
 
-/** The two pages lead to each other, and say when GitHub was asked. */
-export function Other({ to }: { to: "queue" | "metrics" | "decisions" }) { const { language } = useText(); return <p><T k={`dev.see.${to}`} links={{ a: addressIn(language, `/dev/${to}`) }} /></p>; }
+/** When GitHub was asked. */
 export function Read({ at }: { at: string }) { const { t, language } = useText(); return <p className="text-base text-muted">{t("dev.read", { when: `\u2068${when(language, at)}\u2069` })}</p>; }

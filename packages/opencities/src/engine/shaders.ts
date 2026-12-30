@@ -1298,6 +1298,9 @@ export const shadowFragment = /* glsl */ `
  */
 const wet = /* glsl */ `
   uniform sampler2D uRoofs; uniform vec3 uRoofsAt; uniform float uTime;
+  #ifndef SMALL
+  uniform vec4 uNightSources[8]; uniform vec3 uNightColors[8]; uniform int uNightCount;
+  #endif
   varying vec3 vLie; varying vec3 vWay;
   /** The sky while it rains, in the same colors as skyFragment. */
   vec3 clouds(float up) { return mix(mix(uHorizon, uHorizon * 0.88, smoothstep(-0.01, 0.12, up)), uHorizon * 0.68, smoothstep(0.08, 0.4, up)); }
@@ -1350,6 +1353,42 @@ const wet = /* glsl */ `
     }
     return vec3(1.0, 0.66, 0.32) * sum;
   }
+  #ifndef SMALL
+  /** Whether no building stands between a spot on the ground and a light. The last meters don't count, because a sign hangs on a building of its own, and the picture of rooftops is too coarse to tell its wall from the street. */
+  float clearTo(vec3 at, vec3 to) {
+    float far = length(to.xz - at.xz);
+    // One step for each cell of that picture, so no building is stepped over.
+    for (int k = 1; k < 25; k++) {
+      float gone = float(k) * 4.0;
+      if (gone > far - 6.0) break;
+      vec3 p = mix(at, to, gone / far);
+      if (roofAt(p.xz) > p.y + 2.0) return 0.0;
+    }
+    return 1.0;
+  }
+  /** Signs, shop windows and headlights in the water: sharp in a puddle, and long soft streaks on damp asphalt. */
+  vec3 reflectedLights(vec3 at, vec3 r, float still, float strength) {
+    vec3 sum = vec3(0.0);
+    vec2 way = r.xz / max(length(r.xz), 0.001);
+    float climb = r.y / max(length(r.xz), 0.001);
+    for (int i = 0; i < 8; i++) {
+      if (i >= uNightCount) break;
+      vec4 source = uNightSources[i];
+      vec2 delta = source.xz - at.xz;
+      float away = dot(delta, way);
+      if (away <= 1.0 || away > 100.0) continue;
+      float beside = (delta.x * way.y - delta.y * way.x) / (source.w + away * mix(0.05, 0.025, still));
+      float rise = (climb - (source.y - at.y) / away) / mix(0.65, 0.32, still);
+      float off = beside * beside + rise * rise;
+      if (off > 5.5) continue;
+      float much = exp(-off) / (1.0 + away * 0.025) * strength;
+      // Too faint to see, so it isn't worth looking for buildings in between.
+      if (much < 0.002) continue;
+      sum += uNightColors[i] * much * clearTo(at, source.xyz);
+    }
+    return sum;
+  }
+  #endif
   /** x: how damp it is, y: how much water stands there, z: how much runs down. */
   vec3 rainOn(float across, float along, float half_, float rain) {
     float slope = length(vLie.xy), level = 1.0 - smoothstep(0.018, 0.045, slope);
@@ -1396,6 +1435,9 @@ const wet = /* glsl */ `
     if (rain.y > 0.01) seen = mix(seen, around(vPos, r), rain.y);
     c = mix(c, seen, shine);
     if (uNight > 0.05 && vWay.z > 0.0) c += uNight * lamplight(across, along, half_, r, rain.y) * mix(0.45 * damp + 0.2 * runs, 1.0, rain.y) * (0.12 + 0.88 * much);
+    #ifndef SMALL
+    if (uNight > 0.05 && uNightCount > 0) c += reflectedLights(vPos, r, rain.y, uNight * mix(0.7 * damp + 0.2 * runs, 1.0, rain.y) * (0.3 + 0.7 * much));
+    #endif
     return c;
   }
 `;

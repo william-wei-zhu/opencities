@@ -24,6 +24,8 @@ Lo más fácil es dejar que tu IA lo prepare todo. Copia un prompt de [opencitie
 
 **Puedes abrir todos los pull requests de ciudades y edificios que quieras.** De toda la aplicación revisamos como máximo 2 por persona al día, y el resto espera al día siguiente. Es de toda la aplicación si cambia el visor, el sitio u otro código que usan todas las ciudades, aunque venga con una ciudad.
 
+**Si tu cambio es de toda la aplicación, di en una línea cuál de nuestros cinco indicadores mejora:** nuevos colaboradores, colaboradores contentos que vuelven, nuevos desarrolladores, desarrolladores contentos que siguen, o velocidad, estabilidad y escalabilidad, también con grandes migraciones. Si no, di que es otro tipo de mantenimiento. Solo decide qué revisamos primero. Las ciudades, los edificios y el aspecto del mapa no lo necesitan.
+
 ## Buenas primeras contribuciones
 
 - Haz clic en un edificio que conozcas en el sitio y elige «Mejorar este edificio».

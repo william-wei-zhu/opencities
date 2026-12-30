@@ -24,6 +24,8 @@ Il modo più semplice è lasciare che la tua IA prepari tutto. Copia un prompt d
 
 **Puoi aprire tutte le pull request di città e di edifici che vuoi.** Di quelle per tutta l'app ne esaminiamo al massimo 2 al giorno per persona, e le altre aspettano il giorno dopo. Riguarda tutta l'app ciò che cambia il visualizzatore, il sito o altro codice usato da tutte le città, anche se arriva insieme a una città.
 
+**Se la modifica riguarda tutta l'app, scrivi in una riga quale dei nostri cinque indicatori migliora:** nuovi collaboratori, collaboratori soddisfatti che tornano, nuovi sviluppatori, sviluppatori soddisfatti che restano, oppure velocità, stabilità e scalabilità, anche con grandi migrazioni. Altrimenti scrivi che è altra manutenzione. Serve solo a decidere che cosa esaminiamo prima. Per città, edifici e aspetto della mappa non serve.
+
 ## Buoni primi contributi
 
 - Fai clic su un edificio che conosci sul sito, poi su «Migliora questo edificio».

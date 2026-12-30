@@ -312,10 +312,10 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
     else { yaw = start.facing; turn = yaw + Math.PI; drive.set(0, turn); }
   } else if (start.high !== undefined) aloft(start.high, start.facing);
   if (await pauseEntry()) return null;
-  const lamp = lampOf(city.light), bubble = bubbleOf(), label = labelOf(), head = new THREE.Vector3();
+  const lamp = lampOf(city.light), bubble = bubbleOf(), label = labelOf(), head = new THREE.Vector3(), gaze = new THREE.Vector3();
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets, lamp.group, bubble.sprite, label.sprite);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, pits, arms), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country, pits, arms, city.closeUp.small), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
   const fronts = frontages(city.scene, walls, city.district, city.light.uNight, things, net, streets, city.look, (id) => takesShops(id, useOf(id), landmarks));
   paving = streets;
   if (sides) void sides.then(() => { if (!closed() && sidewalk) streets.sidewalks(sidewalk); });
@@ -691,6 +691,11 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
       const safe = ready(), before = at.y, { x: wasX, z: wasZ } = at;
       if (safe) refresh(at.x, at.z);
       streets.follow(at.x, at.z, contact);
+      if (streets.shiny()) {
+        // The lights ahead count, because nobody sees what a puddle behind them mirrors.
+        camera.getWorldDirection(gaze).setY(0).normalize().multiplyScalar(20);
+        streets.lights(city.nightLights(), city.cars, () => shops?.lights() ?? [], spot, at.x + gaze.x, at.z + gaze.z);
+      }
       // Only traffic that could be reached in this step.
       things.drive(city.cars, at);
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, hovering = air && pack && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), pressed = Math.hypot(ahead, side) > 0.15, flying = air && pack, going = !flying && !driving && pressed, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;

@@ -24,6 +24,8 @@ Cách dễ nhất là để AI của bạn lo phần chuẩn bị. Sao chép câ
 
 **Bạn có thể mở bao nhiêu pull request về thành phố và tòa nhà tùy thích.** Về toàn bộ ứng dụng, chúng tôi xem xét tối đa 2 pull request mỗi người mỗi ngày, và phần còn lại chờ đến ngày hôm sau. Về toàn bộ ứng dụng nghĩa là thay đổi trình xem, trang web hoặc mã khác mà mọi thành phố đều dùng, kể cả khi đi kèm một thành phố.
 
+**Nếu thay đổi thuộc toàn bộ ứng dụng, hãy ghi trong một dòng nó cải thiện chỉ số nào trong năm chỉ số của chúng tôi:** người đóng góp mới, người đóng góp hài lòng và quay lại, nhà phát triển mới, nhà phát triển hài lòng và tiếp tục sử dụng, hoặc tốc độ, độ ổn định và khả năng mở rộng, kể cả các đợt chuyển đổi lớn. Nếu không có, hãy ghi đó là việc bảo trì khác. Điều này chỉ quyết định chúng tôi xem xét gì trước. Thành phố, tòa nhà và giao diện bản đồ không cần ghi.
+
 ## Những đóng góp đầu tiên phù hợp
 
 - Trên trang web, nhấp vào một tòa nhà bạn biết, rồi nhấp “Cải thiện tòa nhà này”.

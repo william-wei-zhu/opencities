@@ -31,3 +31,37 @@ Keep the four map IDs. The shop covers the whole block, but the first tour stop 
 Check the door from both directions in Walk. A solid building section for the steps can block the path under the canopy. Open geometry draws the treads and handrails. Three floor strips carry the walker up to the landing from the low side and along the incline from the high side. The strips have rounded ends, so check the approaches a little off center as well.
 
 After rebuilding Portland’s scene, run `node site/scripts/art/portland-powells.mjs places/us/portland` from the repository root. If either entrance outline moves, refit its local coordinates first. The script checks both rings before writing.
+
+# Pittock Mansion
+
+Fit each pair of wing planes before estimating the diagonal ridge. Isolate the returns projecting above those planes to find the dormers and stacks. Use the radius at several heights for the conical roofs. Trees near the service end also produce high returns, so check for a cap and a shaft in photographs.
+
+The carriage porch has a room over it. Keep its drive outside the solid house outline and include the supporting piers separately. Check the landing and stair toe against the triangles of the hill, since the ground height used to place a model can differ from the visible surface.
+
+Run `node site/scripts/art/portland-pittock-mansion.mjs places/us/portland modeselektr` from the repository root. An optional last argument writes the GLB for inspection. If the map center or ground changes, refit the local origin and datum first.
+
+Pass a separate plain GLB to the landmark builder. The measured hips, cones, chimneys and porch carry the silhouette across the valley. A generic reduction preserved thousands of triangles of trim that were invisible from there. Check the six pick outlines and their heights again because the builder derives their tops from the light mesh.
+
+The view when arriving from town can put one turret behind the other. The bearing of 234° for this stop looks across the lawn at both towers, a little off the 244.7° centerline to show the carriage wing.
+
+## Pittock grounds
+
+Run `node site/scripts/art/portland-pittock-grounds.mjs` from the repository root after the mansion, with Python 3, NumPy and Shapely 2.1 available. The adjacent survey JSON keeps the fitted elevations and local path lines. Retain the original 282.8 m house anchor. Refit the samples before using a different city center, grid or house datum.
+
+Cut the paving against every terrain triangle it crosses. A wide strip with only its outside edges sampled can disappear in the middle of a bend. Test the walking line through the porch opening and both ways across the fan steps. The rounded end of a high floor strip can project across the final risers. Continue each curved strip down to the toe to remove that drop.
+
+Inspect the small file from the lawn bench and at the viewing rail. Reducing a mass of flower heads and the slender steel furniture together can remove the bench legs. Thin the flowers first and retain the painted frame faces. Moving only misplaced trees within their existing slots also keeps the rest of the city's variations stable.
+
+# Pioneer Courthouse Square
+
+Fit the ground to the two actual platform lips in rails.json. The street height alone leaves a drop beside the trains. The renderer and the walking map round their vertices differently. A sliver of exposed terrain on Morrison dropped the walker over a metre in a single step. Tucking the edge 24 mm underneath the platform closed the gap. Check both directions and a little to each side of the route.
+
+Use the same triangles to set out paving and carry a person. The south landing has a different slope and radius from both banks of steps. Let each bank lose steps as it narrows. Keep the small distant click target over the entrance so the open floor leaves the café and courthouse easy to select. Rebuild with `node site/scripts/art/portland-pioneer-square.mjs places/us/portland` after regenerating Portland and check the platform coordinates before accepting a new rail map.
+
+Check the lectern and entrance separately. Some LiDAR cells at the fountain contain both the lower walk and the upper coping. A median across both can put a step in midair. Follow the stair from the west and the dry walk from the east. Keep the transverse brick courses, grate and rail feet on the drawing surface so they do not change the walking grade.
+
+A correct plan area alone missed a gap at the foot of the lectern. Split the long side of a floor triangle where another triangle ends against it before rounding to latitude and longitude. After including the rim, each plan edge should occur twice. Keep the two different elevations along a real drop. Sample the joints themselves as well as the regular grid.
+
+Inspect repeated patterns on the small model at walking height. Simplifying the individual chess squares bent their rows on the angled boards. A generated grid on one flat surface kept all eight rows straight and needed fewer triangles.
+
+Keep the full survey rim for the floor. The ground cut can skip points along a straight street if the new line stays inside that rim after rounding to map millimetres. Check the narrow strip against the actual MAX platforms. The floor search takes the first matching piece in each 8 m cell. Keep its fallback first and try pieces covering more of each cell before thin slivers. Compare heights on the joints before accepting a new order.

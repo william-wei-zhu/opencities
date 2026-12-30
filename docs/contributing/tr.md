@@ -24,6 +24,8 @@ En kolay yol, hazırlığı yapay zekâna bırakmaktır. [opencities.dev](https:
 
 **İstediğin kadar şehir ve bina pull requesti açabilirsin.** Tüm uygulamayla ilgili olanlardan kişi başına günde en fazla 2 tanesini inceliyoruz, kalanlar ertesi günü bekler. Görüntüleyiciyi, siteyi veya bütün şehirlerin kullandığı başka bir kodu değiştiren her şey, bir şehirle birlikte gelse bile tüm uygulama sayılır.
 
+**Değişiklik uygulamanın tamamıyla ilgiliyse, beş göstergemizden hangisini iyileştirdiğini tek satırda yazın:** yeni katkıcılar, memnun kalıp geri dönen katkıcılar, yeni geliştiriciler, memnun kalıp devam eden geliştiriciler ya da büyük geçişler dahil hız, kararlılık ve ölçeklenebilirlik. Hiçbiri değilse başka bir bakım olduğunu yazın. Bu yalnızca neyi önce inceleyeceğimizi belirler. Şehirler, binalar ve haritanın görünümü için gerekmez.
+
 ## İyi ilk katkılar
 
 - Sitede bildiğin bir binaya, ardından “Bu binayı geliştir” düğmesine tıkla.
