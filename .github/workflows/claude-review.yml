@@ -35,6 +35,7 @@ jobs:
           sparse-checkout: |
             site/scripts
             .github
+            docs
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { area, project } from "../../packages/opencities/src/builder/geo.mjs";
 import { LANGUAGES as OTHERS } from "../../packages/opencities/src/builder/languages.mjs";
 import { withLook } from "../../packages/opencities/src/look.mjs";
+import { guidesIn, makersIn } from "../../packages/opencities/src/guides.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
 import { prepareScenery } from "./scenery.mjs";
 import { bring, slimOf } from "./bring.mjs";
@@ -106,7 +107,7 @@ await keptOrMade(places, make, async (id, made) => {
   // `data` is there only for a saved result. A place that was made again shows its address anew.
   if (!made.data) sent.delete(id);
   const small = (name) => !sent.has(id) || !isLarge(name);
-  cpSync(folders.get(id), target, { recursive: true, filter: (f) => small(relative(folders.get(id), f).replaceAll("\\", "/")) && !/\/(buildings|businesses|bridges|models|about\.json|border\.json|sites\.json|style\.json|SOURCES\.md|LESSONS\.md)$/.test(f) });
+  cpSync(folders.get(id), target, { recursive: true, filter: (f) => small(relative(folders.get(id), f).replaceAll("\\", "/")) && !/\/(buildings|businesses|bridges|models|guides|about\.json|border\.json|sites\.json|style\.json|SOURCES\.md|LESSONS\.md)$/.test(f) });
   for (const [name, data] of made.files) if (small(name)) { mkdirSync(dirname(join(target, name)), { recursive: true }); writeFileSync(join(target, name), data); }
   facts[id] = made.facts;
 }, { keeper, before: fetchFor });
@@ -132,8 +133,12 @@ for (const [id, folder] of here) {
   for (const x of read("interiors")) credit(x.by, place.id, "buildings");
   // A landmark's 3D model counts as a building someone shaped. The most detailed one is named on their certificate.
   for (const m of read("models")) { const p = credit(m.by, place.id, "buildings"), sections = m.faces.reduce((n, f) => n + f.length, 0); if (sections > (p.best?.sections ?? 0)) p.best = { id: m.building, name: m.name, sections }; }
+  // Whoever made a building may leave a guide there, so whoever roams learns which buildings those are. It loads only when they ask.
+  const made = makersIn(folder), guides = guidesIn(folder, made);
+  writeFileSync(join(to, id, "made.json"), JSON.stringify(Object.fromEntries([...made].map(([k, { name, by }]) => [k, [name, ...by]]))));
+  if (guides.length) writeFileSync(join(to, id, "guides.json"), JSON.stringify(guides));
   known.push({ id: place.id, name: place.name, center: place.center, wikidata: place.wikidata, walk: place.walk });
-  list.push({ id: place.id, name: place.name, population: place.population, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, joined: came[place.id], blossoms: place.blossoms, buildings: place.counts?.drawn ?? null, edits: new Set(read("buildings").map((b) => b.id)).size + read("businesses").length, ...(existsSync(join(folder, "interiors")) && { insides: read("interiors").map((x) => x.id) }) });
+  list.push({ id: place.id, name: place.name, population: place.population, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, joined: came[place.id], blossoms: place.blossoms, buildings: place.counts?.drawn ?? null, edits: new Set(read("buildings").map((b) => b.id)).size + read("businesses").length, ...(existsSync(join(folder, "interiors")) && { insides: read("interiors").map((x) => x.id) }), ...(guides.length && { guides: guides.length }) });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 if (!preview) {

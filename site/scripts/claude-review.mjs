@@ -27,11 +27,18 @@ const APP = [/^packages\/opencities\/src\/engine\/(?!styles\.ts$)/, /^packages\/
 const MADE = /^places\/[^/]+\/[^/]+\/((scene|facts|street|about|road-facts|rails|sights|postboxes|christmas|signs|furniture)\.json|(models|near|interiors)\/.*)$|\.(bin|webp|jpe?g|png|glb|gif|ico|woff2?|pbf)$|(^|\/)package-lock\.json$/;
 
 export const kindOf = (paths) => (paths.some((f) => APP.some((r) => r.test(f))) ? "app" : paths.length && paths.every((f) => SMALL.test(f)) && new Set(paths.map((f) => f.split("/").slice(0, 3).join("/"))).size === 1 ? "small" : "city");
-/** The part for everyone and the part for this kind, and with `card` also the one about the card. */
-export function rulesFor(kind, page, card = false) {
+const GUIDE = /^places\/[^/]+\/[^/]+\/guides\//;
+/** What Claude also reads when a pull request leaves a guide: the parts of docs/leave-a-guide.md about its words and its avatar, which the contributor's own agent followed too. */
+export const guideRules = (paths, page) => (paths.some((f) => GUIDE.test(f)) ? ["The rules", "Check the words", "How the avatars look"].map((name) => {
+  const part = page().split(/^## /m).find((p) => p.startsWith(`${name}\n`));
+  if (!part) throw new Error(`"${name}" is missing in docs/leave-a-guide.md`);
+  return `### ${part.trim()}`;
+}).join("\n\n") : "");
+/** The part for everyone and the part for this kind, with those about guides if there are any, and with `card` also the one about the card. */
+export function rulesFor(kind, page, card = false, guides = "") {
   const parts = Object.fromEntries(page.split(/^## /m).slice(1).map((p) => [p.slice(0, p.indexOf("\n")).trim(), p.slice(p.indexOf("\n")).trim()]));
-  if (!parts.Everyone || !parts[MODELS[kind].rules] || (card && !parts["The card"])) throw new Error("A part of .github/claude-review.md is missing");
-  return `${parts.Everyone}\n\n## This pull request: ${MODELS[kind].rules}\n\n${parts[MODELS[kind].rules]}${card ? `\n\n## The card\n\n${parts["The card"]}` : ""}`;
+  if (!parts.Everyone || !parts[MODELS[kind].rules] || (card && !parts["The card"]) || (guides && !parts.Guides)) throw new Error("A part of .github/claude-review.md is missing");
+  return `${parts.Everyone}\n\n## This pull request: ${MODELS[kind].rules}\n\n${parts[MODELS[kind].rules]}${guides && `\n\n## Guides\n\n${parts.Guides}\n\n${guides}`}${card ? `\n\n## The card\n\n${parts["The card"]}` : ""}`;
 }
 /** Marks every line from a pull request with "| ", so that nothing in it can pass for a heading or a note of this script, or for the end of the pull request. */
 const theirs = (s) => s.split(/\r\n|[\n\r\v\f\x1c-\x1e\u0085\u2028\u2029]/).map((line) => `| ${line.replace(/<(?=\W*pull_request)/gi, "&lt;")}`).join("\n");
@@ -294,7 +301,7 @@ async function main(number, look, dry = false) {
   const { files, all } = await filesOf(pull, read);
   // As data only: the text is never run. A file that was deleted has nothing to read.
   for (const f of files) if (f.patch === undefined && f.changes && f.status !== "removed" && !MADE.test(f.filename)) f.whole = await readGitHub(`git/blobs/${f.sha}`, { raw: true, token }).catch(() => undefined);
-  const kind = kindOf(files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))), card = dry || process.env.DECISION_CARDS === "on", rules = rulesFor(kind, readFileSync(join(fileURLToPath(import.meta.url), "../../../.github/claude-review.md"), "utf8"), card), { text, unread } = textOf({ title: pull.title, body: pull.body, files });
+  const paths = files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean)), root = join(fileURLToPath(import.meta.url), "../../.."), kind = kindOf(paths), card = dry || process.env.DECISION_CARDS === "on", rules = rulesFor(kind, readFileSync(join(root, ".github/claude-review.md"), "utf8"), card, guideRules(paths, () => readFileSync(join(root, "docs/leave-a-guide.md"), "utf8"))), { text, unread } = textOf({ title: pull.title, body: pull.body, files });
   if (!all) unread.push("more files than GitHub lists");
   if (look) return console.log(JSON.stringify({ number: pull.number, kind, model: MODELS[kind].model, files: files.length, characters: rules.length + text.length, unread }));
   let answer;

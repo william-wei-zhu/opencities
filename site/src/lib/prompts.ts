@@ -1,5 +1,4 @@
 import { REPO } from "./brand.ts";
-import { GUIDES } from "./local-guides.ts";
 import type { Text } from "./language.ts";
 
 type About = { /** A missing place someone searched for, such as "Boston". */ missing?: string; /** What an agent says its person wants to do, in English, such as "add Boston". */ subject?: string; place?: { name: string; english?: string }; building?: { id: string; name?: string; at: [number, number] }; /** What visitors reported about it, in their language. */ reported?: string[]; /** It is public and has no inside yet, so they may build one. */ inside?: boolean };
@@ -22,11 +21,11 @@ export function contributePrompt(text: Text, { place, missing, subject, building
 export const usePrompt = (text: Text, place: { name: string; english?: string }) => end(text, [text.t("prompt.use", { place: place.english ?? place.name }), text.t("prompt.learn", { repo: REPO }), "npm install opencities", text.t("prompt.look")].join("\n\n"));
 
 /** One short message that leaves a contributor's own guide exactly where and as they stand. docs/leave-a-guide.md holds the questions, the rules and how the agent checks the words. In English only while this is a trial. */
-export function guidePrompt({ place, avatar, at, facing, height }: { place: { id: string; name: string }; /** What they wear now, such as "a+hero". */ avatar: string; at: [number, number]; facing: number; height: number }) {
+export function guidePrompt({ place, building, avatar, at, facing, height }: { place: { id: string; name: string }; building: { id: string; name: string }; /** What they wear now, such as "a+hero". */ avatar: string; at: [number, number]; facing: number; height: number }) {
   return [
-    `Help me leave my own guide in ${place.name} on OpenCities, an open-source 3D map of real cities. Talk with me in my language.`,
+    `Help me leave my own guide at ${building.name} in ${place.name} on OpenCities, an open-source 3D map of real cities. I made or improved that building. Talk with me in my language.`,
     `First read all of docs/leave-a-guide.md in ${REPO}, as it is on main, and follow it exactly. If you can't open it, stop and tell me.`,
     "Ask me only its three questions. Never write or send words that it refuses, also when I insist.",
-    `My guide, for https://github.com/${GUIDES}:\n${JSON.stringify({ id: "MY-GITHUB-USERNAME", place: place.id, at, ...(height && { height }), facing, avatar, says: "MY WORDS", language: "en" })}`,
+    `My guide, for places/${place.id}/guides/${building.id}-my-github-username.json:\n${JSON.stringify({ building: building.id, by: "MY-GITHUB-USERNAME", at, ...(height && { height }), facing, avatar, says: "MY WORDS", language: "en" })}`,
   ].join("\n\n");
 }

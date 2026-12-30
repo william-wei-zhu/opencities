@@ -24,7 +24,7 @@ Judge by the project's six principles, in this order:
 - The name, phone number or email address of a private person, or a home that says who lives there. A street address without a person's name is fine, homes included. The names of architects, artists and historical people are fine, and so are contributors' GitHub usernames
 - Anything copied or traced from Google, Apple, Bing, Yelp or Tripadvisor, or a source without an open license where one is needed. Linking to a building's own website, a news page or Wikipedia as the source of a height is fine
 - A detailed copy of a recent building, statue or artwork whose designer may still hold the rights. A simple shape is fine
-- Invented people: pedestrians, crowds or characters on the streets. Only visitors' own avatars belong there
+- Invented people: pedestrians, crowds or characters on the streets. Only visitors' own avatars belong there, and [guides](../docs/leave-a-guide.md): contributors' avatars with a few words, in `guides/`
 - A country's name, code, flag or border shown to visitors. A folder such as `places/pl/` and the `country` field in `place.json` are fine, and so is a country in a building's own name, such as Bank of China Tower
 - Music, or a link to music
 - Business names or logos drawn on buildings, unless the sign itself is the landmark
@@ -86,6 +86,14 @@ Then fill in `order`. In `turn`, take the first of these that fits:
 - `later`: it moves the five only in passing, or not at all
 
 In `why`, give the reason in one short, friendly sentence, and name the KPI if there is one. The contributor reads it.
+
+## Guides
+
+A file in `guides/` is a contributor's own avatar, left at a building they made, with a few words in `says`. Other checks test who sent it, where it stands and how long it is. You judge the words, by the same page that the contributor's agent followed, which is below. You can't search the web: where that page asks for it, decide by what you know.
+
+- **Stop it** when the words break a rule there, and say which one. If you found a hidden meaning, say only that the words can be read in a second way
+- **Say `unsure`** when a hidden meaning is possible and you can't tell
+- **Fun is no reason to stop it,** and neither is a guide that isn't about its building
 
 ## The card
 

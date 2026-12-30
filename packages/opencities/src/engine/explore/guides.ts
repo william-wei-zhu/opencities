@@ -6,8 +6,8 @@ import { aboveHead, arrowOf, fits, GUIDE, labelOf, NAME } from "./bubble.ts";
 import type { shelfOf } from "./others.ts";
 import { edgeOf, nearestOf } from "./track.ts";
 
-/** A contributor's own avatar, left at a spot with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `high` is how far above the ground they stand, and `turn` is where they look. */
-export type Guide = { id: string; avatar: string; says: string; x: number; z: number; high: number; turn: number };
+/** A contributor's own avatar, left at a building they made with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `high` is how far above the ground they stand, and `turn` is where they look. */
+export type Guide = { /** One for each guide, because a contributor can have several. */ id: string; /** Whose it is: a GitHub username. */ by: string; avatar: string; says: string; x: number; z: number; high: number; turn: number };
 /** The word for reporting a guide, and who left it, with `{name}` where their username goes. */
 export type GuideSay = { report: string; by: string };
 type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
@@ -100,7 +100,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
       if (!here(o)) return made.dispose();
       o.body = made;
       o.label = labelOf(GUIDE);
-      o.label.name(o.guide.id);
+      o.label.name(o.guide.by);
       made.group.scale.setScalar(0.01);
       made.hover(false, false, 0, 0, 0);
       addTraveler(scene, made.group, o.label.sprite);
@@ -122,7 +122,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
     },
     /** The nearest ones, with how far they are in meters. */
     near(me: { x: number; y: number; z: number }, most: number, reach = Infinity) {
-      return [...all.values()].map((o) => ({ id: o.guide.id, avatar: o.guide.avatar, x: o.at.x, z: o.at.z, far: Math.hypot(o.at.x - me.x, o.at.y - me.y, o.at.z - me.z) })).filter((o) => o.far < reach).sort((a, b) => a.far - b.far).slice(0, most);
+      return [...all.values()].map((o) => ({ id: o.guide.id, by: o.guide.by, avatar: o.guide.avatar, x: o.at.x, z: o.at.z, far: Math.hypot(o.at.x - me.x, o.at.y - me.y, o.at.z - me.z) })).filter((o) => o.far < reach).sort((a, b) => a.far - b.far).slice(0, most);
     },
     /** Shows the way to one of them until someone gets there, or to nobody with null. */
     seek(id: string | null) { sought = id && all.has(id) ? id : null; },
@@ -187,7 +187,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         head.set(o.at.x, o.at.y + aboveHead("walk"), o.at.z);
         const tall = o.label!.step(head, eye, show && eye.distanceTo(head) > 1.5, 0.55 * fit);
         if (talks && show) {
-          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.id), say.report); addTraveler(scene, o.words.sprite); }
+          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.by), say.report); addTraveler(scene, o.words.sprite); }
           head.y += tall;
           // Their lines are short enough for a phone held upright, where smaller letters would be too hard to read.
           o.words.step(head, eye, 1);

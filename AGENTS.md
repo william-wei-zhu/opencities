@@ -119,6 +119,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/interiors/<map id>.json` and `.glb` | **Contributed insides of public buildings.** See [docs/interiors.md](docs/interiors.md) |
 | `places/<country>/<place>/road-facts.json` | What OpenStreetMap says about each street in `scene.json`: its name, which way traffic goes, lanes, speed limit, sidewalks and bike lanes. Made by a command. To correct one, fix it on OpenStreetMap and run the command again. See "What the map says about a street" in `BUILDING.md` |
+| `places/<country>/<place>/guides/<map id>-<username>.json` | **Local guides:** contributors' own avatars, each at a building they made or improved, with a few words. [docs/leave-a-guide.md](docs/leave-a-guide.md) says how to leave one and which words are fine. They show only where the site's setting `GUIDES` is `on` |
 | `packages/opencities/src/plants/<id>.json` | **Contributed plants**, shared by every place. See "Add a plant" |
 | `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
 | `places/<country>/<place>/postboxes.json` | Where the place's postboxes stand, from OpenStreetMap. Made by a command, so never edit it by hand. See "Postboxes" |

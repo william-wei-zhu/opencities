@@ -148,7 +148,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const [tray, setTray] = useState(false);
   const [shop, setShop] = useState<ShopCard | null>(null);
   /** The guides that contributors left in this city, and the one whose card is open. */
-  const guides = useGuides(city, areaId, step === "walk"), [guide, setGuide] = useState<Guide | null>(null);
+  const guides = useGuides(city, areaId, GUIDES && step === "walk" && Boolean(at?.guides)), [guide, setGuide] = useState<Guide | null>(null);
   useEffect(() => setGuide(null), [areaId, step]);
   useEffect(() => { if (found) setShop(found); }, [found]);
   /** The number of the name someone chose, or null. Every language has its own list, in the same order, so others read it in theirs. */
@@ -467,7 +467,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const tap = (e: React.PointerEvent) => {
     const on = guideAt(e);
     // The line below their words leads straight to a report, and anything else opens their card.
-    if (on?.report) { open(reportLink(GUIDES, on.who, areaId), "_blank", "noopener"); return; }
+    if (on?.report) { open(reportLink(on.who, areaId), "_blank", "noopener"); return; }
     setGuide(on?.who ?? null);
     if (on) { setShop(null); setTray(false); setEmoji(false); setCrowd(false); return; }
     const found = shopAt(e); setShop(found); setTray(false); setEmoji(false); setCrowd(false); if (!found) city.current?.tap(...spotOf(e));
@@ -595,7 +595,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {dressing && chooser}
       {door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
       {door && entering === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
-      {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} guides={GUIDES ? { city, leaving: crowd === "guide", onFoot: !driving && !hovering && !high && !skiing && !indoors && !ride.aboard, avatar: nameOf(person, outfit), place: { id: areaId, name: at ? fullName(at) : areaId } } : undefined} />}
+      {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} guides={GUIDES ? { all: guides, city, leaving: crowd === "guide", onFoot: !driving && !hovering && !high && !skiing && !indoors && !ride.aboard, avatar: nameOf(person, outfit), place: { id: areaId, name: at ? fullName(at) : areaId } } : undefined} />}
       {guide && !big && !crowd && <GuideCard guide={guide} place={areaId} onClose={() => { setGuide(null); area.current?.focus({ preventScroll: true }); }} />}
       {/* The key starts the animation again on every press. */}
       {shared && <div key={shared.at} role="status" className="shared absolute top-16 left-3 max-lg:top-17 z-40 flex w-[min(17rem,calc(100%-1.5rem))] items-start gap-2.5 rounded-xl bg-white py-2.5 px-3 text-start text-black shadow-2xl">
@@ -722,7 +722,7 @@ export function Shop({ shop, over = false, onClose }: { shop: ShopCard; /** Over
 }
 
 /** Who else is here, nearest first when it opens, and whether others can see you. Choosing someone goes to them. */
-function Crowd({ guides, live, social, connected, still, named, onNamed, onSocial, onGo, onClose }: { /** Where to look for guides, on a site that has them. */ guides?: { city: RefObject<CityView | null>; leaving: boolean; onFoot: boolean; avatar: string; place: { id: string; name: string } }; live: RefObject<Live | null>; social: boolean; connected: boolean; /** On someone's ride, who decides where it goes. */ still: boolean; /** Whether names show on this screen. */ named: boolean; onNamed: (on: boolean) => void; onSocial: (on: boolean) => void; onGo: (id: string) => Promise<void>; onClose: () => void }) {
+function Crowd({ guides, live, social, connected, still, named, onNamed, onSocial, onGo, onClose }: { /** Where to look for guides, on a site that has them. */ guides?: { all: Guide[]; city: RefObject<CityView | null>; leaving: boolean; onFoot: boolean; avatar: string; place: { id: string; name: string } }; live: RefObject<Live | null>; social: boolean; connected: boolean; /** On someone's ride, who decides where it goes. */ still: boolean; /** Whether names show on this screen. */ named: boolean; onNamed: (on: boolean) => void; onSocial: (on: boolean) => void; onGo: (id: string) => Promise<void>; onClose: () => void }) {
   const { t, language } = useText(), [people, setPeople] = useState<Person[]>([]), [going, setGoing] = useState("");
   useEffect(() => {
     // Everybody keeps their place in the list while it is open, so nobody moves away from under a finger.

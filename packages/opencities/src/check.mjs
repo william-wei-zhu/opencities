@@ -21,6 +21,7 @@ import { KINDS as PLANTS, LIMITS as SIZES, unpack } from "./engine/garden-kinds.
 import { STYLES } from "./engine/styles.ts";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
 import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
+import { checkGuide, checkNewGuide, makersIn } from "./guides.mjs";
 import { CLOSED } from "./sources.mjs";
 import { adviseOn, allChangedSince, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
 
@@ -705,7 +706,7 @@ export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0;
   for (const f of readdirSync(folder)) {
-    if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === "interiors" || f === ".DS_Store") continue;
+    if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === "interiors" || f === "guides" || f === ".DS_Store") continue;
     // Written for people, and never downloaded by the site.
     if (NOTES.test(f)) { if (statSync(join(folder, f)).size > 40_000) say(f, "is over 40 KB. Keep only what the next person needs"); continue; }
     if (f === "sites.json") continue; // Count the generated models below, not the source outlines.
@@ -781,7 +782,7 @@ export function checkPlace(folder) {
     edits++;
     try { for (const m of checkInterior(read(where), f, known, { use: names[f.slice(0, -5)]?.use, homes: Array.isArray(place.private) ? place.private : [] })) say(where, m); if (!existsSync(join(inside, f.replace(/json$/, "glb")))) say(where, "has no .glb model"); } catch (e) { say(where, `can't be read: ${e.message}`); }
   }
-  for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
+  for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel], ["guides", checkGuide]]) {
     if (!existsSync(join(folder, kind))) continue;
     for (const f of readdirSync(join(folder, kind))) {
       if (f === ".DS_Store") continue;
@@ -806,6 +807,15 @@ export function checkChanges(folder, base, files, author) {
   const old = before(base, `${path}/place.json`);
   if (author && !old && ![author, ...OWNERS].some((n) => place.maintainers?.some((m) => m.toLowerCase() === n.toLowerCase()))) bad.push(`place.json: "maintainers" must list ${author}, who opened the pull request, so the contributors page credits them`);
   for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (!x) continue; const was = before(base, f); if (citesWiki(x, was)) wiki.push(x.name ?? f); for (const m of checkContribution(x, was, { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
+  const guides = mine.filter((f) => /\/guides\/[^/]+\.json$/.test(f)).map((f) => [f.slice(path.length + 1), json(f)]).filter(([f, g]) => g && !checkGuide(g, f.slice(7)).length);
+  if (guides.length) {
+    const made = makersIn(folder), outlines = outlinesOf(json(join(folder, "scene.json"))), to = project(place.center).to;
+    for (const [f, g] of guides) {
+      // The map counts in half meters.
+      const spot = to({ lat: g.at[0], lon: g.at[1] }), rings = outlines.get(g.building), meters = rings?.length ? Math.min(...rings.map((ring) => away(spot, ring))) / 2 : null;
+      for (const m of checkNewGuide(g, { made, author, owners: OWNERS, homes: place.private, meters })) bad.push(`${f}: ${m}`);
+    }
+  }
   const cited = wiki.length ? [`Wikipedia or Wikidata is a source for ${wiki.slice(0, 5).join(", ")}${wiki.length > 5 ? ` and ${wiki.length - 5} more` : ""}. That is fine, but if you know a better page, such as the building's own site, link that instead`] : [];
   if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: cited, ideas: [] };
   const scene = json(join(folder, "scene.json")), list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
