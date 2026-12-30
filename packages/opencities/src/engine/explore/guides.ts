@@ -7,10 +7,10 @@ import type { shelfOf } from "./others.ts";
 import { strollOf } from "./stroll.ts";
 import { edgeOf, nearestOf } from "./track.ts";
 
-/** The avatar of someone who built here, with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `turn` is where they look, and `strolls` is true for one who walks around beside their building. */
-export type Guide = { id: string; /** Whose it is: a GitHub username. */ by: string; avatar: string; says: string; x: number; z: number; turn: number; strolls: boolean };
-/** What stands below a guide's words: who left it, with `{name}` where their username goes, and a line to press. That line is `tour` for one who stands where people start, and `report` for one who strolls. */
-export type GuideSay = { report: string; tour: string; by: string };
+/** The avatar of someone who built here, with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `turn` is where they look. Both kinds walk slowly around that spot. The `host` built the whole place and meets whoever comes in. */
+export type Guide = { id: string; /** Whose it is: a GitHub username. */ by: string; avatar: string; says: string; x: number; z: number; /** The height of their spot, when it isn't the ground's. */ y?: number; turn: number; host: boolean };
+/** The line to press below a guide's words: `tour` for a host, and `report` for the others. */
+export type GuideSay = { report: string; tour: string };
 type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
 type One = { /** Seconds since their body last moved, and on which frames it does far away. */ late: number; odd: number; guide: Guide; far: number; turn: number; body: Avatar | null; wanted: boolean; coming: boolean; tries: number; grown: number; label: ReturnType<typeof labelOf> | null; words: ReturnType<typeof wordsOf> | null; /** Where they are now. */ at: THREE.Vector3; /** Their walk around their spot, while they are drawn. */ stroll: ReturnType<typeof strollOf> | null; /** Where they look when nobody is close. */ way: number };
 
@@ -18,27 +18,33 @@ type One = { /** Seconds since their body last moved, and on which frames it doe
 export const GUIDES = 4, SEEN = 80, MEET = 5;
 /** Whoever is this close has found the guide they were looking for. */
 const FOUND = 4;
-const WIDE = 420, LINE = 46, BY = 40, LINK = 52;
+/** How wide a few words may be, and how wide many may be where the screen has room. */
+const NARROW = 420, WIDE = 760, LINE = 46, LINK = 52, EDGE = 56;
+/** The size of one of the plate's dots, from one meter away. */
+const DOT = (NAME * 0.44) / LINE;
 
-/** What a guide says, on a light plate over their head, with who left it and a line to press right below. It is drawn as plain letters. */
-function wordsOf(text: string, by: string, link: string) {
+/** What a guide says, on a light plate over their head, with a line to press right below. It is drawn as plain letters. */
+function wordsOf(all: string, link: string, most: number) {
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "500 34px system-ui, sans-serif", lines: string[] = [];
   g.font = font;
-  // Whole words where a language has spaces, and otherwise wherever a word ends.
-  const parts: string[] = [];
-  // A comma or a full stop stays with the word before it, and a line never begins with one.
-  for (const { segment, isWordLike } of typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "word" }).segment(text) : text.split(/(?<=\s)/).map((segment) => ({ segment, isWordLike: true }))) if (parts.length && !isWordLike && !/\p{Extended_Pictographic}|\p{Ps}|\p{Pi}/u.test(segment)) parts[parts.length - 1] += segment; else parts.push(segment);
-  let line = "";
-  for (const part of parts) {
-    if (line && g.measureText((line + part).trimEnd()).width > WIDE) { lines.push(line.trim()); line = ""; }
-    line += part;
-    // One very long word goes on in the next line.
-    while (g.measureText(line).width > WIDE && [...line].length > 1) { let cut = [...line]; while (cut.length > 1 && g.measureText(cut.join("")).width > WIDE) cut = cut.slice(0, -1); lines.push(cut.join("")); line = [...line].slice(cut.length).join(""); }
+  // The welcome is a line of its own.
+  for (const text of all.split("\n")) {
+    // Whole words where a language has spaces, and otherwise wherever a word ends.
+    const parts: string[] = [];
+    // A comma or a full stop stays with the word before it, and a line never begins with one.
+    for (const { segment, isWordLike } of typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "word" }).segment(text) : text.split(/(?<=\s)/).map((segment) => ({ segment, isWordLike: true }))) if (parts.length && !isWordLike && !/\p{Extended_Pictographic}|\p{Ps}|\p{Pi}/u.test(segment)) parts[parts.length - 1] += segment; else parts.push(segment);
+    let line = "";
+    for (const part of parts) {
+      if (line && g.measureText((line + part).trimEnd()).width > most) { lines.push(line.trim()); line = ""; }
+      line += part;
+      // One very long word goes on in the next line.
+      while (g.measureText(line).width > most && [...line].length > 1) { let cut = [...line]; while (cut.length > 1 && g.measureText(cut.join("")).width > most) cut = cut.slice(0, -1); lines.push(cut.join("")); line = [...line].slice(cut.length).join(""); }
+    }
+    if (line.trim()) lines.push(line.trim());
   }
-  if (line.trim()) lines.push(line.trim());
   const small = "500 27px system-ui, sans-serif", widest = Math.max(...lines.map((l) => g.measureText(l).width));
   g.font = small;
-  const wide = Math.ceil(Math.max(widest, Math.min(WIDE, g.measureText(by).width), Math.min(WIDE, g.measureText(link).width))) + 56, high = lines.length * LINE + 40 + BY + LINK;
+  const wide = Math.ceil(Math.max(widest, Math.min(most, g.measureText(link).width))) + EDGE, high = lines.length * LINE + 40 + LINK;
   canvas.width = wide; canvas.height = high;
   g.font = font;
   g.fillStyle = GUIDE.plate;
@@ -46,7 +52,6 @@ function wordsOf(text: string, by: string, link: string) {
   g.fillStyle = GUIDE.ink; g.textAlign = "center"; g.textBaseline = "middle";
   lines.forEach((l, i) => g.fillText(l, wide / 2, 20 + LINE * (i + 0.5)));
   g.font = small;
-  g.fillText(by, wide / 2, 20 + LINE * lines.length + BY / 2, wide - 40);
   // Small and underlined, like a link.
   g.globalAlpha = 0.8;
   const y = high - LINK / 2 - 8, half = Math.min(g.measureText(link).width, wide - 40) / 2;
@@ -65,10 +70,13 @@ function wordsOf(text: string, by: string, link: string) {
       const uv = sprite.visible ? caster.intersectObject(sprite)[0]?.uv : null;
       return uv ? (uv.y < (LINK + 8) / high ? "link" : "words") : null;
     },
-    step(head: THREE.Vector3, eye: THREE.Vector3, scale: number) {
+    /** `x` is how far they stand to the right of the middle of the view, and `side` how far the view reaches there. */
+    step(head: THREE.Vector3, eye: THREE.Vector3, x: number, side: number) {
       sprite.visible = true;
-      const size = (Math.max(2.4, eye.distanceTo(head)) * NAME * 0.44 * scale) / LINE;
-      sprite.scale.set(wide * size, high * size, 1);
+      const size = Math.max(2.4, eye.distanceTo(head)) * DOT, w = wide * size;
+      sprite.scale.set(w, high * size, 1);
+      // It moves over a little rather than run off the screen, as long as it still touches them.
+      sprite.center.x = Math.max(0, Math.min(1, Math.min((x + side) / w, Math.max(0.5, (x + w - side) / w))));
       sprite.position.copy(head);
     },
     dispose() { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); },
@@ -110,7 +118,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
       await new Promise((r) => setTimeout(r, 30));
     }).catch(() => { o.tries++; }).finally(() => { o.coming = false; });
   };
-  const base = (g: Guide) => floor(g.x, ground(g.x, g.z), g.z);
+  const base = (g: Guide) => floor(g.x, g.y ?? ground(g.x, g.z), g.z);
   const make = (g: Guide): One => { const y = base(g); return { late: 0, odd: all.size % 2, guide: g, far: Infinity, turn: g.turn, body: null, wanted: false, coming: false, tries: 0, grown: 0, label: null, words: null, at: new THREE.Vector3(g.x, y, g.z), stroll: null, way: g.turn }; };
   const same = (a: Guide, b: Guide) => (Object.keys(a) as (keyof Guide)[]).every((k) => a[k] === b[k]);
   return {
@@ -161,7 +169,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         for (const o of all.values()) if (!near.has(o) && o.wanted) strip(o);
         for (const o of [...near].sort((a, b) => a.far - b.far)) {
           // What they stand on may have come in since.
-          if (!o.wanted) { const g = o.guide; o.wanted = true; o.at.set(g.x, base(g), g.z); o.way = g.turn; o.stroll = g.strolls ? strollOf(o.at.clone(), clear) : null; }
+          if (!o.wanted) { const g = o.guide; o.wanted = true; o.at.set(g.x, base(g), g.z); o.way = g.turn; o.stroll = strollOf(o.at.clone(), clear); }
           dress(o);
         }
         if (sought && all.get(sought)!.far < FOUND) sought = null;
@@ -192,11 +200,12 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         head.set(o.at.x, o.at.y + aboveHead("walk"), o.at.z);
         const tall = o.label!.step(head, eye, show && eye.distanceTo(head) > 1.5, 0.55 * fit);
         if (talks && show) {
-          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.by), g.strolls ? say.report : say.tour); addTraveler(scene, o.words.sprite); }
+          if (!o.words) { o.words = wordsOf(g.says, g.host ? say.tour : say.report, g.says.length > 120 ? Math.max(NARROW * 0.7, Math.min(WIDE, (1.9 * high * camera.aspect) / DOT - EDGE)) : NARROW); addTraveler(scene, o.words.sprite); }
           head.y += tall;
           // Their lines are short enough for a phone held upright, where smaller letters would be too hard to read.
-          o.words.step(head, eye, 1);
-        } else if (o.words) o.words.sprite.visible = false;
+          local.copy(head).applyMatrix4(camera.matrixWorldInverse);
+          o.words.step(head, eye, local.x, -local.z * high * camera.aspect * 0.97);
+        } else if (o.words) { o.words.dispose(); o.words = null; }
       }
       const to = sought && show ? all.get(sought) : null;
       if (!to) return;

@@ -58,6 +58,8 @@ export type Route = { x: number; z: number; high: number; cx: number; cz: number
 /** Where someone with a headset can put themselves down. */
 export type Landing = { x: number; y: number; z: number };
 const RADIUS = 0.35, TALL = 1.8, HAND = 1.5;
+/** How far ahead of someone who comes in the host stands: close enough to speak. */
+const AHEAD = 4.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** On skis. */ skiing: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
@@ -578,7 +580,17 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
         if (closed() || turn !== asking) return;
         guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, clear: walkway, room: () => MOST - (others?.drawn ?? 0), say });
       }
-      guides.set(list);
+      // Whoever built the place stands a few steps ahead of someone who comes in on foot, a little to the side, less so on an upright phone, and never in a wall. Everyone else finds them where people start.
+      const foot = !air && !driving && !roam && !aboard && !skis, road = (p: { x: number; z: number }) => net.edge(p.x, p.z) < 0;
+      let hosts = 0;
+      guides.set(list.map((g) => {
+        if (!g.host) return g;
+        const from = foot ? { x: at.x, y: world.floor(at.x, at.y, at.z), z: at.z } : { x: g.x, y: world.ground(g.x, g.z), z: g.z }, side = ((lens?.aspect ?? 1) > 1 ? 0.6 : 0.2) + 0.5 * (hosts >> 1), them = { ...from, turn: (foot ? yaw + Math.PI : g.turn) + (hosts++ % 2 ? -side : side), air: false };
+        const go = (street: boolean) => besideOf(them, (p) => { world.push(p, RADIUS, TALL); return !street && road(p) ? Infinity : world.floor(p.x, p.y, p.z); }, AHEAD);
+        let spot = go(false);
+        if (spot.far < 2) spot = go(true);
+        return { ...g, x: spot.x, y: spot.y, z: spot.z, turn: Math.atan2(from.x - spot.x, from.z - spot.z) };
+      }));
     },
     /** The nearest guides, with how far they are. */
     guidesNear: (most: number, reach?: number) => guides?.near(at, most, reach) ?? [],

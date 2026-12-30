@@ -5,19 +5,19 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { reportLink } from "../src/lib/local-guides.ts";
 import { OUTFITS, PEOPLE } from "opencities-live/rules";
-import { checkGuide, checkNewGuide, guidesIn, makersIn, REACH, startOf, WORDS, wrongWords } from "../../packages/opencities/src/guides.mjs";
+import { checkGuide, checkNewGuide, guidesIn, makersIn, REACH, WORDS, wrongWords } from "../../packages/opencities/src/guides.mjs";
 import { PACE, ROUND, strollOf } from "../../packages/opencities/src/engine/explore/stroll.ts";
 import { GEAR, RIDES } from "../../packages/opencities/src/engine/explore/kit.ts";
 import { contributePrompt, guidePrompt, OWN } from "../src/lib/prompts.ts";
 import { guideRules, rulesFor } from "../scripts/claude-review.mjs";
 
-const good = { building: "w1", by: "OctoCat", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en" }, FILE = "octocat.json";
+const good = { building: "w1", by: "OctoCat", at: [37.7955, -122.3937], facing: 90, avatar: "a+aviator", says: "The clock tower rings every hour.", language: "en" }, { building: _, at: __, facing: ___, ...host } = good, FILE = "octocat.json";
 const page = () => readFileSync(new URL("../../docs/leave-a-guide.md", import.meta.url), "utf8");
 
 test("a good guide passes, and nothing else in it does", () => {
   assert.deepEqual(checkGuide(good, FILE), []);
-  const { building, ...start } = good;
-  assert.deepEqual(checkGuide(start, FILE), [], "without a building, it stands at the start");
+  assert.deepEqual(checkGuide(host, FILE), [], "without a building, the map finds the spot");
+  assert.match(checkGuide({ ...host, at: good.at }, FILE)[0], /only a guide with a "building"/);
   assert.match(checkGuide({ ...good, name: "Mayor" }, FILE)[0], /"name" isn't a field/);
 });
 test("the only name is the GitHub username, and so is the file's, so everyone has one guide in a place", () => {
@@ -35,12 +35,12 @@ test("broken fields are named", () => {
   for (const x of [null, [], "x", 3]) assert.ok(checkGuide(x, FILE).length);
 });
 test("words are short plain text in any language", () => {
-  for (const ok of ["Look up!", "这座塔建于1898年。", "नमस्ते, यहाँ से दृश्य सुंदर है।", "می‌خواهم", "Family 👨‍👩‍👧 spot 🏳️‍🌈", "Built 1933-1937. Worth it.", "Mr. Smith's bench, St. Mary's", "x".repeat(100), "🌉".repeat(100)]) assert.equal(wrongWords(ok), null, ok);
-  assert.match(wrongWords("x".repeat(101)), /at most 100/);
+  for (const ok of ["Look up!", "这座塔建于1898年。", "नमस्ते, यहाँ से दृश्य सुंदर है।", "می‌خواهم", "Family 👨‍👩‍👧 spot 🏳️‍🌈", "Built 1933-1937. Worth it.", "Mr. Smith's bench, St. Mary's", "x".repeat(200), "🌉".repeat(200)]) assert.equal(wrongWords(ok), null, ok);
+  assert.match(wrongWords("x".repeat(201)), /at most 200/);
   for (const [bad, why] of [["", /few words/], [" hi", /spaces/], ["a\nb", /invisible/], ["a\u200Bb", /invisible/], ["a\u202Eb", /invisible/], ["see example.com", /link/], ["https://a", /link/], ["me@x", /email/], ["call 415-555-0134", /phone/], ["call 555-0134", /phone/], ["+1 415 555 0134", /phone/], ["a" + "\u0335".repeat(9), /marks/]]) assert.match(wrongWords(bad) ?? "fine", why, JSON.stringify(bad));
 });
 
-const made = new Map([["w1", { name: "Tower", by: ["octocat", "hubot"] }]]), place = { name: "Springfield", maintainers: ["Founder"], center: [1, 1] }, { building: _, ...atStart } = good;
+const made = new Map([["w1", { name: "Tower", by: ["octocat", "hubot"] }]]), place = { name: "Springfield", maintainers: ["Founder"], center: [1, 1] };
 const wrong = (more = {}, g = good) => checkNewGuide(g, { made, place, meters: 10, ...more });
 test("only whoever made or improved a building leaves a guide there, in their own name", () => {
   assert.deepEqual(wrong({ author: "octocat" }), [], "capital letters make no difference");
@@ -51,11 +51,9 @@ test("only whoever made or improved a building leaves a guide there, in their ow
   assert.match(wrong({}, { ...good, building: "w2" })[0], /hasn't made or improved w2/);
   assert.deepEqual(wrong({}, { ...good, by: "hubot" }), [], "everyone who had a part in it");
 });
-test("only whoever built the place stands where people start walking", () => {
-  assert.deepEqual(wrong({ author: "founder" }, { ...atStart, by: "founder" }), []);
-  assert.match(wrong({}, atStart)[0], /didn't build this place, so the guide needs a "building"/);
-  assert.match(wrong({ meters: REACH + 1 }, { ...atStart, by: "founder" })[0], /from where people start walking/);
-  assert.deepEqual([startOf(place), startOf({ ...place, view: { at: [2, 2] } }), startOf({ ...place, view: { at: [2, 2] }, walk: { at: [3, 3] } })], [[1, 1], [2, 2], [3, 3]]);
+test("only whoever built the place meets people where they start", () => {
+  assert.deepEqual(wrong({ author: "founder" }, { ...host, by: "founder" }), []);
+  assert.match(wrong({}, host)[0], /didn't build this place, so the guide needs a "building"/);
 });
 test("a guide stands beside its building, and never at a private home", () => {
   assert.deepEqual(wrong({ meters: REACH }), []);
@@ -71,7 +69,7 @@ test("the site shows what each of them built, and leaves out whoever has no part
     put("models/row.json", { id: "row", name: "Row", building: "w3", houses: [{ building: "w3" }, { building: "w4" }], by: "octocat" });
     put("interiors/w5.json", { id: "w5", name: "Dome", by: "octocat" });
     assert.deepEqual([...makersIn(folder)].map(([id, m]) => [id, m.name, ...m.by]), [["w1", "Tower", "octocat", "hubot"], ["w3", "Row", "octocat"], ["w4", "Row", "octocat"], ["w5", "Dome", "octocat"]]);
-    for (const [by, building] of [["octocat", "w5"], ["hubot", "w3"], ["founder"], ["stranger"]]) put(`guides/${by}.json`, { ...atStart, by, building });
+    for (const [by, building] of [["octocat", "w5"], ["hubot", "w3"], ["founder"], ["stranger"]]) put(`guides/${by}.json`, { ...host, by, building });
     assert.deepEqual(guidesIn(folder, place).map((g) => [g.id, g.name]), [["founder", "Springfield"], ["octocat", "Dome"]]);
   } finally { rmSync(folder, { recursive: true }); }
 });
@@ -99,7 +97,7 @@ test("the page for coding agents has the rules, three questions and every avatar
   const part = (name) => page().split(`## ${name}\n`)[1].split("\n## ")[0];
   assert.match(part("The rules"), /^- .*No insults, hate.*politics/m);
   assert.equal(part("Ask only three questions").match(/^\d\. \*\*.*?\?\*\*/gm).length, 3);
-  assert.match(part("Ask only three questions"), new RegExp(`At most ${WORDS} letters`));
+  assert.match(part("Ask only three questions"), new RegExp(`at most ${WORDS} letters`));
   assert.deepEqual([...part("How the avatars look").matchAll(/^\| ([a-z]) \|/gm)].map((m) => m[1]), PEOPLE);
   for (const o of OUTFITS.filter((x) => x !== "hoodie")) assert.ok(part("How the avatars look").includes(`+${o}`), o);
 });

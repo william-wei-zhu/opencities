@@ -441,10 +441,10 @@ export function Walk({ onTour, onPhoto, places, found, area: areaId, box, layer,
   useEffect(() => { if (guided === "free") setHelp(false); }, [guided]);
   // Phones have no key to press, so their hint goes away by itself.
   useEffect(() => {
-    if (step !== "walk" || !help || !matchMedia("(pointer: coarse)").matches) return;
+    if (step !== "walk" || !help || (!guides.length && !matchMedia("(pointer: coarse)").matches)) return;
     const fade = setTimeout(() => setHelp(false), 7000);
     return () => clearTimeout(fade);
-  }, [step, help, driving]);
+  }, [step, help, driving, guides.length]);
 
   /** The fingers on the city while the camera circles, to tell a drag from a pinch. */
   const fingers = useRef(new Map<number, [number, number]>());

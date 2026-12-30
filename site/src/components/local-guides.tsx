@@ -7,7 +7,9 @@ import { guidePrompt } from "@/lib/prompts";
 import { useText } from "./text";
 
 /** Only in English while this is a trial. They move to `site/src/i18n` in every language before it goes on the site. */
-const SAY = { title: "Guides", note: "Avatars of people who built here. They aren't online now.", leave: "Built here? Leave your avatar", how: "It greets visitors with your words. Paste the prompt to your coding agent.", looks: "It will look like this. To change it, roam around and choose another avatar.", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+const SAY = { title: "Guides", note: "Avatars of people who built here. They aren't online now.", leave: "Built here? Leave your avatar", how: "It introduces you, welcomes visitors and says your words. Paste the prompt to your coding agent.", looks: "It will look like this. To change it, roam around and choose another avatar.", by: "Guide by", report: "Report", close: "Close", show: "Show the way to", stop: "Stop showing the way" };
+/** How every guide begins, before the words of whoever left it. */
+const hello = (g: Guide) => `Hi, I'm ${g.by}. Welcome to ${g.name}!`;
 /** Brings a city's guides to whoever roams there. `place` changes when they go on to the next city, and `on` is false where nobody left one. */
 export function useGuides(city: RefObject<CityView | null>, place: string, on: boolean) {
   const [list, setList] = useState<Guide[]>([]), { t } = useText(), tour = t("tour.see.long");
@@ -15,7 +17,7 @@ export function useGuides(city: RefObject<CityView | null>, place: string, on: b
     if (!on) return;
     let gone = false;
     // After the street around them, which they came to see.
-    const soon = setTimeout(() => void fetch(`/places/${place}/guides.json`).then((r) => r.json() as Promise<Guide[]>).then(async (next) => { if (gone) return; await city.current?.guide(next, { report: SAY.report, tour, by: "by @{name}" }); if (!gone) setList(next); }).catch(() => {}), 1500);
+    const soon = setTimeout(() => void fetch(`/places/${place}/guides.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Guide[]>).then(async (next) => { if (gone) return; await city.current?.guide(next.map((g) => ({ ...g, says: `${hello(g)}\n${g.says}` })), { report: SAY.report, tour }); if (!gone) setList(next); }).catch(() => {}), 1500);
     return () => { gone = true; clearTimeout(soon); setList([]); };
   }, [city, place, on, tour]);
   return list;
@@ -67,13 +69,13 @@ export function LeaveGuide({ place }: { place: Listed }) {
 
 const Sign = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></svg>;
 
-/** What a guide says, who left them, and a way to report them. Whoever stands where people start also offers the tour. The words are always plain text. */
+/** What a guide says, who left them, and a way to report them. Whoever built the place also offers the tour. The words are always plain text. */
 export function GuideCard({ guide, place, onClose, onTour }: { guide: Guide; place: string; onClose: () => void; /** Starts the tour of the landmarks, or goes on with it. */ onTour?: () => void }) {
   const { t } = useText();
   return (
     <section aria-label={`${SAY.by} ${guide.by}`} className="ph-no-capture absolute top-3 right-17 z-30 w-80 max-w-[calc(100%-5rem)] rounded-lg bg-[#ecf6ff] p-4 text-[15px] text-[#0b3a5e] shadow-2xl max-lg:top-17">
       <div className="flex items-start justify-between gap-2">
-        <p dir="auto" lang={guide.language} className="text-lg leading-snug font-medium wrap-anywhere">{guide.says}</p>
+        <div className="grid gap-1 text-lg leading-snug font-medium wrap-anywhere"><p>{hello(guide)}</p><p dir="auto" lang={guide.language}>{guide.says}</p></div>
         <button onClick={onClose} aria-label={SAY.close} className="-mt-2.5 -me-2.5 grid size-11 shrink-0 place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div>
       <p className="mt-1 flex items-center gap-1.5 text-[14px]"><Sign />{SAY.by} <a href={`https://github.com/${guide.by}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{guide.by}</a></p>
