@@ -303,6 +303,19 @@ First `npm run review -- 31 --train` prepares everything to read, as the usual r
 - **When a version fails,** `release` stays where it is until a newer one passes. If nothing passes for an hour, the job opens an issue that names the first version that failed. Fix or revert that one on `main`, unless the job [does it by itself](#when-a-change-breaks-main). The issue closes by itself once `release` has moved. A check that somebody stopped blames no version: start it again
 - **Speed is only advice for now.** The summary says what the benchmark machine measured, and whether it would have held the version back
 
+## Watching the live site
+
+Merge trains don't open the live site, so a job does. It opens https://opencities.dev in a real browser after a new version is live, which [/api/version](https://opencities.dev/api/version) names, and a few times a day. `site/scripts/live-check.mjs` has the rules.
+
+- **It runs only while the repository variable `LIVE_CHECK` is `on` or `dry`.** With `dry` it only says in the summary of its run what it found. To switch it off, delete the variable
+- **It looks at the home page and three cities,** one of them without hills. Each page has to answer, throw no error, load the map's files and draw a picture that isn't blank. It clicks nothing and never judges speed, because GitHub's machines have no graphics card
+- **A page is broken only when two looks say so.** A crashed browser, a lost network or being turned away is GitHub's problem, not the site's, and then nothing is written. After three runs in a row that couldn't judge the site, the run fails
+- **While the site is broken there is one open issue,** "The live site is broken", with the live version, the last version that worked, what failed and how to go back. It closes by itself once the site works again. To hear of it, watch this repository's issues
+- **It never undoes, merges or deploys anything.** A person goes back, as the issue says
+- **It isn't counted as a visitor.** The browser asks only for the site's own pages and files and for the places, never `/api/` or the visitor counter
+- **It can be late or miss something.** GitHub sometimes starts scheduled jobs late or drops them, and a version that was live for only a short time may never be looked at
+- **To run it on your computer:** `node site/scripts/live-check.mjs`, with `--site http://localhost:3517` for a local copy and `CHANNEL=chrome` to use your own Chrome
+
 ## When a change breaks main
 
 When the checks of `main` fail, a job looks for the merge that broke it and takes that back, so `release` can go on. `site/scripts/take-back.mjs` has the rules. It looks after every check of `main` and twice an hour, and does one step each time.
