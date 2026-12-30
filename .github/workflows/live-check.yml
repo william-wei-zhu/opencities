@@ -3,7 +3,11 @@ name: Live check
 # The rules are in docs/reviewing.md, "Watching the live site". It never undoes, merges or deploys anything, and it has no secrets.
 # It runs only the code on main. The repository variable LIVE_CHECK turns it on: with "on" it writes the issue, with "dry" it only says what it would do, and with anything else nothing runs.
 on:
-  schedule: # Most runs only ask /api/version, and stop when that version was checked not long ago
+  workflow_run: # "Release" sends each new version to Vercel, and this waits until it is live
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  schedule: # For when nothing new goes live. GitHub often starts these hours late. Most only ask /api/version, and stop when that version was checked not long ago
     - cron: "7,37 * * * *"
   workflow_dispatch: # Looks now
 permissions:
@@ -11,9 +15,9 @@ permissions:
 concurrency: live-check
 jobs:
   live-check:
-    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main' && (vars.LIVE_CHECK == 'on' || vars.LIVE_CHECK == 'dry')
+    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main' && (vars.LIVE_CHECK == 'on' || vars.LIVE_CHECK == 'dry') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04 # It has Google Chrome
-    timeout-minutes: 60
+    timeout-minutes: 80
     env:
       STATE: ${{ github.workspace }}/.live-check/state.json
     steps:
@@ -34,7 +38,7 @@ jobs:
           key: live-check-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: live-check-
       - id: due
-        run: node site/scripts/live-check.mjs --due --state "$STATE" ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: node site/scripts/live-check.mjs --due --state "$STATE" ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }} ${{ github.event_name == 'workflow_run' && vars.SLIM_RELEASE == 'on' && '--wait' || '' }}
       - if: steps.due.outputs.due == 'true'
         run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
       - id: look

@@ -311,7 +311,8 @@ Merge trains don't open the live site, so a job does. It opens https://opencitie
 - **While the site is broken there is one open issue,** "The live site is broken", with the live version, the last version that worked, what failed and how to go back. It closes by itself once the site works again. To hear of it, watch this repository's issues
 - **It never undoes, merges or deploys anything.** A person goes back, as the issue says
 - **It isn't counted as a visitor.** The browser asks only for the site's own pages and files and for the places, never `/api/` or the visitor counter
-- **It can be late or miss something.** GitHub sometimes starts scheduled jobs late or drops them, and a version that was live for only a short time may never be looked at
+- **It starts after every "Release",** and waits up to 20 minutes for that version to go live. Without `SLIM_RELEASE` it doesn't wait
+- **It can be late or miss something.** When nothing new goes live, only its timer starts it, and GitHub often starts timers hours late. A version that was live for only a short time may never be looked at
 - **To run it on your computer:** `node site/scripts/live-check.mjs`, with `--site http://localhost:3517` for a local copy and `CHANNEL=chrome` to use your own Chrome
 
 ## When a place leaves a shared style

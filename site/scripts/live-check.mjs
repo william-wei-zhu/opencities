@@ -2,7 +2,7 @@
 // It never undoes, merges or deploys anything, never judges speed, and clicks nothing, so nothing is looked up with Exa.
 //   node site/scripts/live-check.mjs                                  says what it finds, and writes nothing
 //   node site/scripts/live-check.mjs --site http://localhost:3517     the same for a local copy
-//   --go writes the issue, and --dry says what it would write. --state FILE remembers the last run. --due only says whether it is time to look.
+//   --go writes the issue, and --dry says what it would write. --state FILE remembers the last run. --due only says whether it is time to look, and --wait first gives the version on "release" time to go live.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -18,6 +18,8 @@ export const PATHS = ["/", "/chicago", "/san-francisco", "/boston"];
 const LIMITS = { open: 90_000, draw: 180_000, still: 30_000, quiet: 120_000, blank: 30_000 };
 /** How often it looks again when no new version went live. */
 export const EVERY = 4 * 3600_000;
+/** How long it waits for the version on "release" to go live. Vercel builds it in a few minutes, or later when other builds come first. */
+export const ARRIVES = 20 * 60_000;
 /** After this many runs in a row that couldn't judge the site, the run fails, so somebody hears that nothing is watching. */
 export const UNSURE = 3;
 /** The files that a map can't do without: the places' own, wherever they are kept, and the site's code. */
@@ -119,6 +121,16 @@ export async function liveVersion(site) {
     const { commit } = await r.json();
     return /^[0-9a-f]{40}$/.test(commit) ? commit : null;
   } catch { return null; }
+}
+/** The version on the branch "release", which goes live next, or null when it can't be read. */
+const nextVersion = () => must("git", ["ls-remote", `https://github.com/${REPO}.git`, "refs/heads/release"]).then((said) => /^[0-9a-f]{40}/.exec(said)?.[0] ?? null, () => null);
+/** Waits until the version on "release" is live, and says whether it came. Both are asked each time, because "release" may move on meanwhile. */
+export async function arrive(live, next, { most = ARRIVES, every = 20_000, now = Date.now, pause = wait } = {}) {
+  for (const until = now() + most; ; await pause(every)) {
+    const [is, will] = await Promise.all([live(), next()]);
+    if (is && is === will) return true;
+    if (now() >= until) return false;
+  }
 }
 /** Whether this machine reaches the network at all, asked somewhere that isn't the site. */
 const reaches = () => fetch("https://github.com", { method: "HEAD", signal: AbortSignal.timeout(20_000) }).then(() => true, () => false);
@@ -239,11 +251,12 @@ async function lookAt(site, paths, say) {
 }
 
 async function main() {
-  const { values: o } = parseArgs({ options: { site: { type: "string", default: "https://opencities.dev" }, state: { type: "string" }, go: { type: "boolean" }, dry: { type: "boolean" }, due: { type: "boolean" }, force: { type: "boolean" } } });
+  const { values: o } = parseArgs({ options: { site: { type: "string", default: "https://opencities.dev" }, state: { type: "string" }, go: { type: "boolean" }, dry: { type: "boolean" }, due: { type: "boolean" }, force: { type: "boolean" }, wait: { type: "boolean" } } });
   const say = (line) => console.log(line);
   const out = (name, value) => process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
   let state = {};
   if (o.state) try { state = JSON.parse(readFileSync(o.state, "utf8")); } catch { /* the first run */ }
+  if (o.wait && !await arrive(() => liveVersion(o.site), nextVersion)) say('The version on "release" isn\'t live yet, so this looks at the one that is.');
   let live = await liveVersion(o.site);
   if (o.due) {
     const yes = o.force || due(state, live);
