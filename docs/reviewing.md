@@ -155,6 +155,9 @@ Contributors shouldn't wait for an answer that you can give. These rules come fr
 - **When there is a real copyright doubt about a model, it gets a simple shape,** without asking William. This goes for a recent building and for a monument that may still be protected. Ask the contributor to make it simple. If even a simple shape would copy a statue or artwork, leave it out. `BUILDING.md` says what we found for each country. Examples: the Wawel Dragon (#174), and the Elisabeth Bridge and Liberty Statue (#164).
 - **A detailed model that is already on the map isn't permission** to add more detail to it, or to make another one like it. Example: The Shard (#228).
 - **A working ship in the UK may have a detailed model,** also when its designer died less than 70 years ago, because we read UK law as treating the shape of a useful object differently from a building. We checked only UK law. Example: the Royal Yacht Britannia (#289).
+- **The outside of a place of worship goes ahead like any other building,** also while it is in use, without asking William or anybody there (William, December 30, 2026). If somebody there objects later, it becomes a plain block. Examples: Kodungallur (#1116) and Ponnani (#1117). Only [the inside](#the-inside-of-a-building) of one that may not welcome this goes to William.
+- **CC BY is fine without asking,** in any version, for photos, data and 3D models. The credit names the maker, links the license and says what was changed. Example: Buenos Aires under CC BY 2.5 AR (#1004).
+- **Photos under CC BY-SA are fine to look at and measure from,** and the model may be MIT, as long as no photo or texture is in it (William, December 30, 2026). Example: Mexicali (#1484). Data or a 3D model that is itself under CC BY-SA goes to William, Andy or Sze, because what is made from it has to keep that license.
 - **No business names or logos on buildings,** except where the signs themselves are the landmark, as "No ads or logos" in [STYLE.md](../STYLE.md) says.
 
 **When something still has to go to William,** always give him all three, in plain words and in one place:
@@ -244,7 +247,7 @@ William decided this on December 27, 2026: single buildings, and small features 
 - Nothing in it links to a closed map or site, has a phone number or an email address, or says that it is a private home
 - No reviewer has commented on it, and it has at most 100 comments, so that the job can read them all
 
-**Everything else waits for a person:** new places, detailed 3D models, a place's map and facts, and all code. To hold one back, comment on it or add the label `hold`.
+**Everything else waits for a person:** new places, detailed 3D models, a place's map and facts, and all code, unless [somebody chose otherwise for its kind](#when-to-ask-a-person). To hold one back, comment on it or add the label `hold`.
 
 **Afterwards:**
 
@@ -252,9 +255,34 @@ William decided this on December 27, 2026: single buildings, and small features 
 - **Two taken back among the last ten** stop the job, until somebody has improved the rules
 - **The job thanks everyone right after the merge,** with a link to their certificate, before the change is live. The comment says that the links work soon, usually within the hour. When posting fails, a later round does it. It never thanks twice, and never for a change that was taken back. For every other merge, `npm run finish` or `npm run thank -- NUMBER` thanks people. They say that a change is live only when the live site has it, and otherwise that it will be soon
 
+## When to ask a person
+
+While the repository variable `RULES` is `on`, more than small changes can land by themselves. Which kinds do is chosen on [When to ask a person](https://opencities.dev/dev/queue/rules), or with "Don't ask me again" beside a Go on `/dev/queue`. **Only people who have "Everything" under [Who can merge](#who-can-merge) can let more land by itself,** or give Claude a sentence. Anybody who can write to this repository on GitHub can do the opposite: make a kind ask again, use "Ask me first", or take a sentence away. GitHub takes these from anybody who can write here, also without our page, so whatever reads the choices looks at who made each one. It doesn't change whose Go counts for what.
+
+| Kind | What it changes | Until somebody chooses |
+| --- | --- | --- |
+| Small changes to one place | What the rules above allow | Lands by itself |
+| The site's words by anybody, and guides by people who can merge everything | `site/src/i18n/`, except the lines about privacy, signing in, decisions and the prompts for coding agents. `docs/`, `README.md`, `BUILDING.md` and `STYLE.md`, except the pages that always ask, such as this one | Asks a person |
+| Tests and drawing scripts, by people who can merge everything | `tests/` and `site/scripts/art/`, except the tests of whatever decides what lands | Asks a person |
+| Detailed 3D models | `models/`, `near/` and `interiors/` of one live place | Asks a person |
+| A live place's map and facts | Its other files | Asks a person |
+| Site and map code, by people who can merge everything | `site/src/` and the viewer and builder in `packages/opencities/src/`. It also needs [the second read](#the-second-read) | Asks a person |
+| New places, guides, tests and code by everyone else, and whatever always asks | Licenses, privacy, secrets, costs, new packages, sign-in, and whatever decides what lands, such as this page and `site/scripts/` | Always asks a person |
+
+- **The kind comes from the list of files,** never from the title or the description. One of several kinds needs all of them to land by themselves. One that deletes or renames a file or changes two places asks, and so does any file that `site/scripts/kinds.mjs` doesn't know
+- **Everything else stays as for small changes:** GitHub's checks, Claude's review, `hold`, and that no maintainer has written on it. Only the limit of 40 files doesn't count. `site/scripts/by-rule.mjs` also looks inside: a link to a closed map, a phone number, an email address, a private home, a name or other text that `main` doesn't have in that place, a place's `maintainers` or code that reads the computer's settings asks a person. The page doesn't read files, so such a pull request is under "Automatic" for an hour, and then under "Needs a person"
+- **Guides, tests and code land by themselves only when their author can merge everything,** because people and coding agents run them, or do what they say, on their own computers. For the same reason, a change to a line of the site's texts whose name starts with `prompt` asks, whoever made it
+- **When one is taken back,** its kinds ask again until somebody chooses again. Small changes don't, as before. Two among the last ten stop everything, as above
+- **"Ask me first"** keeps a single pull request until somebody gives it a Go
+- **"Only this question"** gives Claude one sentence, such as "A road that moves less than a meter is fine." Claude reads the newest 50 with every pull request. They never change what always asks
+- **With `RULES` on, only [merge trains](#merge-trains) land anything by itself,** so `TRAINS` has to be `land`
+- **Choices are kept as commit statuses** on the first commit of `main`, with who chose and when, because the site's app may write those and nothing else that fits. Nobody can edit or delete one. The newest counts, and one that isn't by a person, is by somebody who may not make it, or says anything unexpected means "ask". So do all of them when "Who can merge" can't be read, or when whoever chose is no longer in it
+
+**To turn it on,** set `RULES` to `on` in the repository's variables, and also in Vercel, which the page reads. Any other value turns it off: the box goes away, everything lands as it does without them, and the choices are kept. People who are signed in can still look at the page, which then says "Off for now" and lets nobody choose. `/api/rules` answers 404 to everybody else. A train that has already started keeps the value it started with, so to stop a kind at once, choose "asks" for it on the page. Trains read that again right before they land anything.
+
 ## Merge trains
 
-A merge train joins every small change that is ready and everything that a maintainer cleared, checks them together, and puts them on `main` with one push. It leaves with whatever is ready, even a single one. `site/scripts/train.mjs` holds the rules, and `site/scripts/run-train.mjs` runs them in three jobs of `.github/workflows/auto-merge.yml`:
+A merge train joins every small change that is ready, every pull request [whose kind lands by itself](#when-to-ask-a-person) and everything that a maintainer cleared, checks them together, and puts them on `main` with one push. It leaves with whatever is ready, even a single one. `site/scripts/train.mjs` holds the rules, and `site/scripts/run-train.mjs` runs them in three jobs of `.github/workflows/auto-merge.yml`:
 
 1. **Compose** joins them on the newest `main`, one merge commit each. It waits while the checks on `main` itself fail, except for the one pull request that [takes back](#when-a-change-breaks-main) what broke them
 2. **Check** builds the same train again and runs the same three checks as a pull request, except whose name is in `by`, because each pull request's own checks have said that. It is the only job that runs anything from a pull request, so it has no secrets. When a pull request or a whole train changes only guides, which are the `.md` files in the main folder, `docs` and `.agents`, the check `build` passes at once, because the site never reads those. `site/scripts/only-text.mjs` decides that. The other two checks still run, and `main` is always built in full
@@ -267,7 +295,7 @@ A merge train joins every small change that is ready and everything that a maint
 - **The next train leaves at least 2 minutes after the last one landed,** which is the owner's limit from above. Its checks then take about 10 to 15 minutes, so expect at most about four an hour. A direct merge doesn't start the wait again. The repository variable `TRAIN_MINUTES` holds the 2. Without it the wait is an hour, and `0` means no wait. Where the live site follows `release`, most landings still build the site once their checks pass, so keep the wait
 - **When a train fails,** the others go on together, and the failed one is tried again by halves. Only one that fails alone twice within a day stays out, until it has a new commit or that day is over. A check that stopped or gave no answer never counts against anyone. When `main` itself breaks twice in a day before its own checks say so, a good one can stay out by mistake until that day is over
 - **A pull request stays open until its train lands.** Then GitHub shows all of them as merged at about the same moment, and they are live a few minutes later, or once the checks on `main` pass if the live site [follows `release`](#the-release-branch). One that didn't make it stays open
-- **One that conflicts** stays out of this train, and the others go on, unless a person cleared it and [the train can solve it](#when-a-cleared-one-conflicts)
+- **One that conflicts** stays out of this train, and the others go on, unless a person cleared it and [the train can solve it](#when-a-cleared-one-conflicts). One that would land by a rule always stays out, and a person decides about it
 - **A train never changes `.github/`, and never adds a symbolic link,** also not one that a person cleared. A person merges that. The one exception is a link from `.claude/skills/NAME` to `../../.agents/skills/NAME`, which puts our own skill where Claude Code looks for it. What a cleared one changes, and so who may clear it, comes from git, which lists every file and where a renamed one was
 - **Every landed pull request gets a comment** that says a train landed it, and the label `merged-by-itself`. The rules above for changes that were taken back stay the same
 
@@ -383,6 +411,14 @@ A second, deeper reader that also runs the code is a trial, and it is off. It ch
 - **It can write a decision card too,** for pull requests that a person decides about, while the repository variable `DECISION_CARDS` is `on`. The card is marked as Claude's on `/dev/queue` and changes nothing about the check or what may merge. See [decision-cards.md](decision-cards.md#cards-by-claude)
 - **To run it again,** open "Claude review" under Actions and type the number
 - **When it can't answer,** nothing breaks: the pull request waits for a person
+
+### The second read
+
+While the repository variable `SECOND_READ` is `on`, a stronger Claude, Sonnet, reads some code again once the first read has passed, and shows its answer as the check `claude-second-read`. Site and map code [lands by itself](#when-to-ask-a-person) only when both passed the same version. Anything but a pass leaves it to a person, who can still give it a Go.
+
+- **It reads only what could land by itself:** site and map code by somebody who can merge everything, in a pull request that is open and no draft. It does so also while nobody has chosen that site and map code lands by itself, so turn it on only when you want that
+- **It costs up to about $0.72 for each version,** with at most 10 in one round. We expect about $50 to $100 a month
+- **It needs `on` in the repository's variables and in Vercel,** as `RULES` does. Without it, the page says that site and map code asks a person
 
 ## The fast lane for buildings
 
