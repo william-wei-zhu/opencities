@@ -9,6 +9,19 @@ import { cut, listed } from "../src/engine/squares.ts";
 const tower = (id, x, z, high) => ({ id, low: 0, high, ring: [[-5, -5], [5, -5], [5, 5], [-5, 5]].map(([a, b]) => new THREE.Vector2(x + a, -z + b)), box: new THREE.Box3(new THREE.Vector3(x - 5, 0, z - 5), new THREE.Vector3(x + 5, high, z + 5)) });
 const north = (up = 0) => new THREE.Ray(new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, up, -1).normalize());
 
+test("a local model keeps its own id, dimensions and colors on a walk and from above", () => {
+  const part = [23, 0, 3, 4, 0, 0, "#cab891", "#774433", 200000, "m001007129290", -8, 20, 8, 20, 8, 36, -8, 36];
+  const buildings = [["o14800", 15, -8, 60, 8, 60, 8, 76, -8, 76]];
+  const { rows } = cut({ buildings, parts: [part] }, [40.191, 29.044]);
+  for (const all of [false, true]) {
+    const solids = [...rows.values()].flatMap((row) => solidsOf(listed(row), () => 0, all));
+    assert.deepEqual(pick(north(), solids).model, part);
+    const above = new THREE.Ray(new THREE.Vector3(0, 60, -14), new THREE.Vector3(0, -1, 0));
+    assert.equal(pick(above, solids).id, part[9]);
+    assert.equal(solids.find((s) => s.id === "o14800").model, 15);
+  }
+});
+
 test("finds the building in front, also from the street", () => {
   assert.equal(pick(north(), [tower("far", 0, -100, 80), tower("near", 0, -40, 30)]).id, "near");
   assert.equal(pick(north(0.6), [tower("far", 0, -100, 80), tower("near", 0, -40, 10)]).id, "far");

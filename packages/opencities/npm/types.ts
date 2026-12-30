@@ -17,7 +17,7 @@ export type PlaceSummary = {
 export type BuildingFacts = { name?: string; height?: number; year?: string; architect?: string; use?: string; website?: string; wikidata?: string };
 /** What someone clicked: a building, a business, or a peak or waterfall in a park. */
 export type Picked =
-  | { type: "building"; /** Its OpenStreetMap id, such as "w123". */ id: string; facts: BuildingFacts; at: LatLon }
+  | { type: "building"; /** OpenStreetMap ID or a local model ID. */ id: string; model?: { height: number; roof?: number; rise?: number; wall?: string; roofColor?: string }; facts: BuildingFacts; at: LatLon }
   | { type: "business"; business: { id: string; name: string; category: string; at: LatLon; website: string } }
   | { type: "sight"; id: string; sight: { kind: string; name: string; at: LatLon } };
 export type Camera = {

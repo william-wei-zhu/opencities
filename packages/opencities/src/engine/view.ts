@@ -41,7 +41,7 @@ export type Presence = { lat: number; lon: number; y: number; turn: number; /** 
 /** How near someone roaming must come for a stop of the tour to count, in meters: from a building's walls, or from the spot itself in a park. */
 const THERE = { building: 150, peak: 900, fall: 400, camp: 400, icefall: 700 };
 
-export type Picked = { type: "building"; id: string; site?: boolean; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
+export type Picked = { type: "building"; id: string; model?: { height: number; roof?: number; rise?: number; wall?: string; roofColor?: string }; site?: boolean; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
 export type CameraPose = {
   at: [lat: number, lon: number];
   /** Degrees clockwise from north. */
@@ -553,7 +553,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         }
       }
       const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
-      onPick?.({ type: "building", id: b, ...(mine.some((s) => s.site) && { site: true }), known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] }, { tapped });
+      const row = mine[0].model;
+      const model = typeof row === "number" ? { height: row / 2 } : row && { height: row[0] / 2, roof: row[2], rise: row[3] / 2, wall: row[6], roofColor: row[7] };
+      onPick?.({ type: "building", id: b, ...(model && { model }), ...(mine.some((s) => s.site) && { site: true }), known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] }, { tapped });
     } else if (b && named) {
       const s = parkSights[b], spot = s.kind === "camp" || s.kind === "icefall", distance = s.kind === "peak" ? 2500 : spot ? 3200 : Math.min(2600, Math.max(900, (s.height ?? 0) * 3.2));
       const { x, y, z } = named.at, angle = facing(x, z, distance), drop = s.height ? s.height * 0.35 : 220;

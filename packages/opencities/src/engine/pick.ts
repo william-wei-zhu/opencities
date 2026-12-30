@@ -8,7 +8,10 @@ import type { Rows } from "./squares.ts";
 import { footing, type Ground } from "./hills.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { contributed?: boolean; id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** Original rows for street trim on ordinary buildings only. */ flat?: Rows["b"][number]; mansard?: { part: Part; group: RoofGroup }; /** A construction site, or its fence at street level. */ site?: boolean; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
+export type Solid = {
+  /** Original section or half-metre height for a building with a local map ID. */
+  model?: Part | number;
+  contributed?: boolean; id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** Original rows for street trim on ordinary buildings only. */ flat?: Rows["b"][number]; mansard?: { part: Part; group: RoofGroup }; /** A construction site, or its fence at street level. */ site?: boolean; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
 type RoofGroup = { foot: number; sum: number; count: number; height: number };
 /** A straight way through a building, in meters: from a to b, half its width, and the height of its ceiling. */
 export type Gate = { ax: number; az: number; bx: number; bz: number; half: number; top: number };
@@ -54,6 +57,7 @@ export function solidsOf(data: SceneData, ground: Ground, all = false, street?: 
   for (const [i, [id, height, ...flat]] of data.buildings.entries()) {
     const ring = pairs(flat), { foot, rise } = footing(ground, ring);
     const solid = add(id, ring, foot, foot + rise + height / 2);
+    if (solid && /^o\d{5}$/.test(solid.id)) solid.model = height;
     // listed() puts the original flat roofs first, before the ones given a pitched roof.
     const row = street?.flat[i];
     if (solid && row && row[0] < (data.joinedFrom ?? Infinity) && street.ordinary(id)) solid.flat = row;
@@ -66,6 +70,7 @@ export function solidsOf(data: SceneData, ground: Ground, all = false, street?: 
   for (const p of data.parts ?? []) {
     const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring);
     const solid = add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2, undefined, undefined, undefined, undefined, undefined, p[8] >= CONTRIBUTED);
+    if (solid && /^(m\d{12}|o\d{5})$/.test(solid.id)) solid.model = p;
     const group = groups.get(p[8]);
     if (!group) continue;
     group.foot = Math.min(group.foot, foot);

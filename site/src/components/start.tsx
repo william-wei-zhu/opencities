@@ -34,7 +34,7 @@ export function Start({ places }: { places: Listed[] }) {
     const page = MAPS.find((p) => p === path), place = page ? undefined : places.find((p) => pathOf(p.id) === `/${path}`), title = titleOf(language, { page, place }, { name: t("name"), tagline: t("tagline"), page: page && t(page) });
     if (document.title !== title) document.title = title;
   }, [path, language, spoken, places, t]);
-  const opened = building && /^[nwr]\d+$/.test(building) ? building : undefined;
+  const opened = building && (/^[nwr]\d+$/.test(building) || (id === "tr/bursa" && /^(m\d{12}|o\d{5})$/.test(building))) ? building : undefined;
   useEffect(() => { if (opened) track("building opened", { place: id, building: opened }); }, [id, opened]);
   return <Home places={places} id={id} page={page} building={opened} touring={q.get("tour") === "1"} onGo={go} />;
 }

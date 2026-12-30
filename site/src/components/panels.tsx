@@ -82,8 +82,37 @@ export function PickedPanel({ picked, place, onMakers, children }: { picked: Pic
     );
   }
   if (picked.type === "sight") return <Fragment key={picked.id}>{children}<Wild picked={picked} place={place} /></Fragment>;
+  if (place.id === "tr/bursa" && /^(m\d{12}|o\d{5})$/.test(picked.id)) return <LocalBuilding picked={picked} place={place} />;
   if (picked.site) return <Site key={picked.id} picked={picked} place={place} />;
   return <Fragment key={picked.id}>{children}<Building picked={picked} place={place} onMakers={onMakers} /></Fragment>;
+}
+
+/** Model estimates have no OSM object or external listing to look up. */
+function LocalBuilding({ picked: { id, at, model }, place }: { picked: Extract<Picked, { type: "building" }>; place: Listed }) {
+  const { t, language } = useText(), block = id.startsWith("o");
+  const roof = [t("model.flat"), t("model.hip"), t("model.dome"), t("model.gable"), t("model.slope")];
+  const meters = (m: number) => `${m.toLocaleString(localeOf(language))} ${unitsOf(language)[0]}`;
+  const swatches = [[t("model.walls"), model?.wall], [t("model.roof"), model?.roofColor]];
+  return <>
+    <H>{block ? t("model.block") : t("unnamed")}</H>
+    <p className="text-muted"><bdi dir="ltr">{at.join(", ")}</bdi> · {place.name}</p>
+    {model && <Rows rows={[
+      [t("fact.height"), "≈ " + meters(model.height)],
+      [t("model.shape"), !block && model.roofColor && model.roof !== undefined ? roof[model.roof] : undefined],
+      [t("model.rise"), model.rise ? meters(model.rise) : undefined],
+      [t("model.tile"), block ? undefined : id.slice(1, 4)],
+    ]} />}
+    <div className="grid grid-cols-2 gap-2">
+      {swatches.map(([label, color]) => color && <div key={label}>
+        <div className="h-7 rounded-md border border-line" style={{ backgroundColor: color }} />
+        <p className="mt-1 text-sm">{label} · <span className="font-mono">{color}</span></p>
+      </div>)}
+    </div>
+    <p>{t(block ? "model.grouped" : "model.estimate")}</p>
+    <p className="text-[15px]">{t("fact.source")} · {block
+      ? <Out href="https://docs.overturemaps.org/attribution/">Overture Maps · ODbL</Out>
+      : <Out href="https://github.com/UrbanVoxel/opencities/tree/1764920c7b2f7f207fdeeaaafd5efc84ebd3de14">UrbanVoxel · CC BY 4.0</Out>}</p>
+  </>;
 }
 
 type Row = { k: string; v: string; from?: { source: string; checked: string } };
