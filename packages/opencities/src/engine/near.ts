@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { aside } from "./aside.ts";
-import { prepare } from "./prepare.ts";
+import { caughtUp, handed, prepare } from "./prepare.ts";
 import type { Part } from "./parts.ts";
 import { nearFragment, nearVertex } from "./near-shaders.ts";
 import { lawn, patches, patchFor } from "./lawn.ts";
@@ -268,6 +268,14 @@ export function nearby(spots: Spot[], folder: string, host: Host, wake: () => vo
         teach?.(mesh);
         await prepare(renderer, mesh, camera, host.scene, cancelled);
         if (cancelled() || !fits()) return;
+        // Its picture goes to the graphics chip on its own, not in the middle of drawing the map.
+        if (sheet !== blank) {
+          const chip = renderer.getContext() as WebGL2RenderingContext;
+          await caughtUp(chip);
+          if (cancelled() || !fits()) return;
+          renderer.initTexture(sheet);
+          handed(chip);
+        }
         host.scene.add(mesh);
         let blades: ReturnType<typeof lawn>;
         const own: Own = { mesh, shadow, sun: new THREE.Vector3() };

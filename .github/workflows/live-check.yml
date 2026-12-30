@@ -18,6 +18,9 @@ jobs:
     if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main' && (vars.LIVE_CHECK == 'on' || vars.LIVE_CHECK == 'dry') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04 # It has Google Chrome
     timeout-minutes: 80
+    # A run that "Release" starts may not save by itself. This one may, because it runs only the code on main.
+    # It belongs to the job: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idcache-mode
+    cache-mode: write
     env:
       STATE: ${{ github.workspace }}/.live-check/state.json
     steps:

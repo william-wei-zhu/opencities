@@ -109,6 +109,8 @@ test("the job is off unless a maintainer turns it on, and can only write issues"
   const job = read("../../.github/workflows/live-check.yml");
   assert.match(job, /\n {4}if: .*&& \(vars\.LIVE_CHECK == 'on' \|\| vars\.LIVE_CHECK == 'dry'\) && \(github\.event_name != 'workflow_run' \|\| github\.event\.workflow_run\.conclusion == 'success'\)\n/);
   assert.match(job, /\n {2}workflow_run:[^\n]*\n {4}workflows: \[Release\]\n {4}types: \[completed\]\n {4}branches: \[main\]\n/);
+  // Without it, a run that "Release" starts forgets what it found.
+  assert.match(job, /\n {2}live-check:\n(?: {4}(?!steps:).*\n)* {4}cache-mode: write\n/);
   assert.match(job, /\npermissions:\n {2}issues: write[^\n]*\nconcurrency:/);
   assert.match(job, /\n {10}ref: main\n {10}persist-credentials: false\n/);
   assert.doesNotMatch(job, /secrets\.\w|pull_request|repository_dispatch|\n {2}push:/);

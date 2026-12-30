@@ -1,7 +1,7 @@
 // Lets Claude read a pull request, and writes what it found as a check named "claude-review" and as one comment. The rules are in .github/claude-review.md.
 //   node site/scripts/claude-review.mjs 663 --look   says which kind it is and what it would send, without asking Claude
 //   node site/scripts/claude-review.mjs --new --look  lists the versions that no review has read yet
-//   node site/scripts/claude-review.mjs 663 --card   asks Claude, prints its answer with the card for /dev/decisions, and writes nothing on GitHub
+//   node site/scripts/claude-review.mjs 663 --card   asks Claude, prints its answer with the card for /dev/queue, and writes nothing on GitHub
 //   node site/scripts/claude-review.mjs 663          does it, and --new does it for all of those. Only the job in .github/workflows/claude-review.yml runs this
 // Claude gets no tools and nothing from a pull request ever runs here, so a trick in a pull request can at most change this one answer.
 import { randomUUID } from "node:crypto";
@@ -112,7 +112,7 @@ const SCHEMA = {
   },
 };
 const words = (description) => ({ type: "string", description });
-/** The same answer with a few words more, for the card on /dev/decisions. They come last, so Claude has given its verdict before it writes them. */
+/** The same answer with a few words more, for the card on /dev/queue. They come last, so Claude has given its verdict before it writes them. */
 export const WITH_CARD = {
   ...SCHEMA, required: [...SCHEMA.required, "card"],
   properties: { ...SCHEMA.properties, card: { type: "object", additionalProperties: false, required: ["does", "questions", "risk", "recommend", "why", "draft"], properties: { does: words("What changes when it goes in"), questions: { type: "array", items: words("One question for the person who decides") }, risk: words("What could go wrong"), recommend: { type: "string", enum: ["Go", "Not yet", "No"] }, why: words("Why you recommend that"), draft: words("A draft of a comment to the author, or nothing") } } },
@@ -166,7 +166,7 @@ export function answerIn(text) {
 /** The start of Claude's card inside its comment. site/src/lib/decisions.ts looks for the same words. A maintainer's card has another marker, so the two can't be mistaken for each other. */
 const CARD = "<!-- opencities:claude-card v1\n";
 /**
- * Claude's card for /dev/decisions, at the end of its comment, where GitHub doesn't show it. Empty when a part is missing: a card never changes or stops a review.
+ * Claude's card for /dev/queue, at the end of its comment, where GitHub doesn't show it. Empty when a part is missing: a card never changes or stops a review.
  * It names the commit and the review it belongs to. What Claude found and couldn't read comes from the review, not from more questions.
  * Every line of Claude's starts with "Claude found", so none can pass for one that the page adds from GitHub. The draft is for a person to send: nothing here does.
  */
