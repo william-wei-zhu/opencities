@@ -202,6 +202,26 @@ test("a carriageway drawn too low beside a high one is lifted, and a lower deck 
   assert.deepEqual(scene.decks.map((d) => d[3]), [80, 80, 40]);
 });
 
+test("the roads that go on from a lifted one rise with it, and no joint opens", () => {
+  const b = { deck: 70, width: 20, towers: [], ends: [at(-500), at(500)].map((q) => [q.lat, q.lon]) };
+  const own = [20, -1000, 0, 20, 1000, 0, 20], long = [20, 1000, 0, 20, 2000, 0, 20, 9000, 0, 20], ramp = [8, 9000, 0, 20, 9400, 0, 0], short = [20, -1400, 0, 4, -1000, 0, 20], below = [10, 1000, -400, 10, 1000, 400, 10];
+  const scene = { decks: [own, long, ramp, short, below], posts: [[2000, 0, 20, 0, 20], [1000, -300, 10, 0, 10]] };
+  liftRoads(scene, b, center);
+  assert.deepEqual([own[3], own[6]], [140, 140]);
+  assert.deepEqual([long[3], long[6], long[9]], [140, 100, 20], "it sinks by 4 cm in every meter");
+  assert.deepEqual(ramp, [8, 9000, 0, 20, 9400, 0, 0], "the lift ends before it");
+  assert.deepEqual([short[3], short[6]], [4, 140], "it still reaches the ground where it did");
+  assert.deepEqual(below, [10, 1000, -400, 10, 1000, 400, 10], "a road that passes below stays");
+  assert.deepEqual(scene.posts.map((q) => q[2]), [100, 10]);
+});
+
+test("a low road goes as high as the one beside it, and a neighboring bridge leaves it there", () => {
+  const spec = (y) => ({ deck: 40, width: 30, towers: [], ends: [-300, 300].map((x) => [at(x, y).lat, at(x, y).lon]) });
+  const scene = { decks: [[12, -600, 0, 66, 600, 0, 66], [8, -600, 24, 40, 600, 24, 40], [12, -600, 80, 30, 600, 80, 30]] };
+  liftRoads(scene, spec(0), center); liftRoads(scene, spec(40), center);
+  assert.deepEqual(scene.decks.map((d) => d[3]), [66, 66, 80]);
+});
+
 test("one bridge can be drawn while the others stay as they are", () => {
   const folder = mkdtempSync(join(tmpdir(), "bridge-")), write = (f, v) => writeFileSync(join(folder, f), JSON.stringify(v));
   const spec = (x) => ({ type: "stayed", deck: 40, width: 20, color: "#999999", towers: [{ at: [at(x).lat, at(x).lon], top: 100 }], ends: [at(x - 150), at(x + 150)].map((q) => [q.lat, q.lon]) }), old = ["#999999", 0.16, -4000, 0, 80, -4100, 0, 180];
