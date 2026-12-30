@@ -123,7 +123,7 @@ The order matters: when two of them pull against each other, the higher one wins
   - **Before you merge, check that it is still assigned to you.**
 - **Shared code, copyright and names** have rules of their own, in "What you can decide yourself" below.
 - **Read every line of code before you run or merge it.** Whatever is on `main` runs when the site is built, and that build can read the site's secrets.
-- **Everything on `main` goes live by itself.** You don't need an account or a key for Vercel or Cloudflare: the build sends the map files to Cloudflare by itself. After each push to `main`, a job makes a small copy of it on the branch `slim`, and Vercel builds the site from that, so never push to `slim` by hand. [docs/shared-map.md](shared-map.md#storage-and-hosting) says how. If a merge breaks something, revert it on `main`, and the site goes back.
+- **Everything on `main` goes live by itself,** about 20 minutes after the merge while the repository variable `SLIM_RELEASE` is `on`, because the live site then waits for the [checks on `main`](#the-release-branch). For a merged fix that can't wait, use the `publish-now` skill. You don't need an account or a key for Vercel or Cloudflare: the build sends the map files to Cloudflare by itself. A job makes a small copy of the version that goes live on the branch `slim`, and Vercel builds the site from that, so never push to `slim` by hand. [docs/shared-map.md](shared-map.md#storage-and-hosting) says how. If a merge breaks something, revert it on `main`, and the site goes back.
 
 GitHub can't tell these kinds of change apart, so it lets everyone in this table push to `main`. Keeping to this is up to us.
 
@@ -205,7 +205,7 @@ The report starts with what needs a person:
 
 **A second review by a model from another family is optional** (William, December 28, 2026), such as GPT for code that Claude wrote. It can help with a large or risky change, but nobody needs one to clear or merge. If there is one, read it and answer what it found.
 
-When it is good, `npm run finish -- 31` does the rest. It merges the newest `main` in, checks again if anything changed since the review, merges with `--no-ff` and pushes. Then it waits until the live site has the merge, which the site says at `/api/version`, checks the live page and the certificate, waits for the checks on `main`, and removes the worktree, the branch and the report. If the site names a commit without the merge for 8 minutes, it stops, and you run it again later. If the site names no commit at all, it goes by the deploy and the live pages instead.
+When it is good, `npm run finish -- 31` does the rest. It merges the newest `main` in, checks again if anything changed since the review, merges with `--no-ff` and pushes. Then it waits until the live site has the merge, which the site says at `/api/version`, checks the live page and the certificate, waits for the checks on `main`, and removes the worktree, the branch and the report. If the site names a commit without the merge for 8 minutes, it stops, and you run it again later. That is normal while the live site waits for the checks on `main`: run it again about 20 minutes after the merge. If the site names no commit at all, it goes by the deploy and the live pages instead.
 
 - Put your fixes in commits in the worktree first. They go in with the merge
 - It thanks the contributor by itself once the live pages work, with links to their work and their certificate. `--thanks FILE` posts your own words instead, which is nicer when you changed something or have an idea for what they could do next
@@ -315,6 +315,10 @@ Merge trains don't open the live site, so a job does. It opens https://opencitie
 - **It isn't counted as a visitor.** The browser asks only for the site's own pages and files and for the places, never `/api/` or the visitor counter
 - **It can be late or miss something.** GitHub sometimes starts scheduled jobs late or drops them, and a version that was live for only a short time may never be looked at
 - **To run it on your computer:** `node site/scripts/live-check.mjs`, with `--site http://localhost:3517` for a local copy and `CHANNEL=chrome` to use your own Chrome
+
+## When a place leaves a shared style
+
+A pull request that gives a place its own style can leave one other place alone on the old shared style. The checks on `main` would then fail for that other place, not for this one. While the repository variable `STYLE_CHECK` is `on`, the pull request's own check fails first and says what to do. Otherwise it only warns. To switch it off, delete the variable.
 
 ## When a change breaks main
 

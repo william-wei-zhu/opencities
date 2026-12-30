@@ -19,7 +19,7 @@ Three rules come first:
 - **If you can't find a source for something, leave it out.**
 - **Never show a country.** A place is its city, and its state or province: "Boston, Massachusetts" or "Hong Kong". See "Name places without a country".
 
-**Two skills do the last part for you.** When the work is finished, follow `.agents/skills/submit-pr/SKILL.md`: it checks the work, opens the pull request and answers what comes back. A maintainer who wants to merge one follows `.agents/skills/land/SKILL.md`. In most agents they are `/submit-pr` and `/land`, and in Codex `$submit-pr` and `$land`. If yours has no skills, read the file and do what it says. Never push to `main` or merge in any other way than these pages describe. Claude Code's own `/ship` doesn't know our rules, so use `submit-pr` to open the pull request.
+**Two skills do the last part for you.** When the work is finished, follow `.agents/skills/submit-pr/SKILL.md`: it checks the work, opens the pull request and answers what comes back. A maintainer who wants to merge one follows `.agents/skills/land/SKILL.md`. A third, `.agents/skills/publish-now/SKILL.md`, is for a maintainer whose merged fix can't wait for the checks. In most agents they are `/submit-pr` and `/land`, and in Codex `$submit-pr` and `$land`. If yours has no skills, read the file and do what it says. Never push to `main` or merge in any other way than these pages describe. Claude Code's own `/ship` doesn't know our rules, so use `submit-pr` to open the pull request.
 
 ## If you are using OpenCities in another project
 
@@ -538,7 +538,7 @@ Clean up as soon as your work is in `main` and its check on GitHub has passed. D
 **If you merged someone else's pull request for a maintainer,** finish these too, without waiting to be asked:
 
 1. **Check that it is closed.** GitHub closes it when it merges.
-2. **Check the live site.** The change should be there, and https://opencities.dev/contributors should list the pull request. The one exception is William's own work on the site, which that page leaves out. That page updates itself, usually within an hour. For a single building or landmark model that affects nothing else, skip the look at the live page, but still check the contributors page.
+2. **Check the live site.** The change should be there about 20 minutes after the merge, once the checks on `main` passed, and https://opencities.dev/contributors should list the pull request. The one exception is William's own work on the site, which that page leaves out. That page updates itself, usually within an hour. For a single building or landmark model that affects nothing else, skip the look at the live page, but still check the contributors page.
 3. **Thank the contributor** in a comment on the pull request. `npm run finish` posts a short one by itself, and `npm run thank -- 31` does it after a merge by hand. To write your own, say what got better, with a link to see it live. List anything you changed while merging, and why. Link their certificate, at `/contributors/USERNAME/NUMBER`, and suggest one thing they could do next. Pull requests #17 and #18 are good examples.
 
 **Leave everything else alone.** Several people and agents may be working at once. Never remove a branch or worktree that has changes not in `main`, that a program is still using, or that someone else made. Tell the person you are helping about it instead. Never delete `main`, `.env.local` or another contributor's fork.

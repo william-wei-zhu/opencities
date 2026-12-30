@@ -117,7 +117,7 @@ To take it back, run `npm run finish -- 31 --not`.
 ## 5. After the merge
 
 1. From the worktree of step 0, after a new fetch, run `npm run finish -- 31`, without `--train`. On a merged pull request it skips the merge, waits for the deploy, checks the live pages, the certificate and the checks on `main`, thanks the contributor if nobody has, and cleans up.
-2. If it stops, solve what it says and run it again. Never delete a folder with work in it to make it pass.
+2. If it says that the change isn't live yet, the site may still be waiting for the checks on `main`, about 14 minutes. Run it again after that. If it stops for another reason, solve what it says and run it again. Never delete a folder with work in it to make it pass.
 3. Check that the contributor is on https://opencities.dev/contributors.
 4. Report in three lines: what is live, with the link, whether the thank-you is posted, and what is left.
 
@@ -129,7 +129,7 @@ To take it back, run `npm run finish -- 31 --not`.
 2. In a clean worktree from the newest `main`, revert the merge with `git revert -m 1 COMMIT`. Change nothing else.
 3. Run `npm run check` and `npm test`, unless the maintainer says that even this is too long.
 4. Push without force: `git push REMOTE HEAD:main`. `REMOTE` must be `william-wei-zhu/opencities`, so check `git remote -v` first. If `main` moved, fetch and do it again.
-5. See that the live site works again. Add the label `taken-back`, and tell the contributor kindly what happened and what to change.
+5. **Publish it.** While the live site waits for the checks on `main`, a push alone doesn't bring it live yet. Follow `.agents/skills/publish-now/SKILL.md` right away. Then see that the live site works again. Add the label `taken-back`, and tell the contributor kindly what happened and what to change.
 6. Tell William and Andy what you pushed and why.
 
 A fix that isn't a revert goes through a pull request, also when it is urgent.
