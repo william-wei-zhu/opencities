@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALL, boxOf, filtering, fits, goFor, goOff, partOf, stepped, unstepped, versionOf } from "../src/lib/batch.ts";
+import { ALL, backOf, boxOf, filtering, fits, goFor, goOff, partOf, stepped, unstepped, versionOf } from "../src/lib/batch.ts";
+import { doesOf } from "../src/lib/decide.ts";
 import { answers, barred, boardOf, keptOf, MARKER } from "../src/lib/decisions.ts";
 
 const HEAD = "a".repeat(40), NEW = "b".repeat(40), PR = "https://github.com/william-wei-zhu/opencities/pull", FULL = ["andyszy", "william-wei-zhu"], ME = "william-wei-zhu";
@@ -10,6 +11,12 @@ const cardWith = (options) => ({ nodes: [{ body: `${MARKER}\n\`\`\`json\n${JSON.
 const item = (number, more, comments = { nodes: [] }) => boardOf([{ number, isDraft: !!more?.draft, state: "OPEN", baseRefName: "main", headRefOid: more?.head ?? HEAD, body: "", comments }], [queued(number, more)], FULL, "").items[0];
 const no = (me = ME) => (i) => barred(i, me, FULL), page = { at: "2026-12-30T12:00:00Z", queue: { tip: "c".repeat(40) } }, keep = (c) => keptOf(c, page), plain = () => "";
 const mark = (items, choices = {}) => goFor(items, choices, plain, keep);
+
+test("No go sends back, also where a Go isn't possible, unless the card has choices of its own", () => {
+  assert.equal(doesOf(backOf(item(1))), "not yet");
+  assert.equal(doesOf(backOf(item(1, { state: "hold" }))), "not yet");
+  assert.equal(backOf(item(1, {}, cardWith(["Take the first", "Take the second"]))), null);
+});
 
 test("a tick marks a Go only where a Go can be sent", () => {
   const box = (more, me) => { const i = item(1, more); return boxOf(i, undefined, no(me)(i)); };

@@ -30,15 +30,15 @@ function Face({ i, line, word, mark, moved }: Shows) {
   );
 }
 
-export function Swipe({ order, find, choices, can, line, word, mark, set, back, sheet, done, submit, close }: {
+export function Swipe({ order, find, choices, can, line, word, mark, set, back, sheet, done, says, submit, close }: {
   /** What is there to go through, the easy ones first. */ order: Item[]; /** One that is open, wherever it is in the list by now. */ find: (n: number) => Item | undefined; choices: Record<number, Choice>;
   /** Whether a Go can be marked, or its card has more than one, so somebody has to read which. */ can: (i: Item) => "yes" | "which" | "no";
   line: (i: Item) => ReactNode; word: (i: Item) => ReactNode; mark: (i: Item) => ReactNode;
   set: (i: Item, choice: string) => void; /** Puts back what was chosen before. */ back: (n: number, before: Choice | undefined) => void;
   /** Everything about one, to read or to answer. `next` goes on after an answer that needs nothing more. */ sheet: (i: Item, all: boolean, next: () => void) => ReactNode;
-  done: number; /** The button that sends them, or null where nobody is signed in. */ submit: (() => void) | null; close: () => void;
+  done: number; /** What the button would send. */ says: string; /** The button that sends them, or null where nobody is signed in. */ submit: (() => void) | null; close: () => void;
 }) {
-  const { t, count } = useText(), box = useRef<HTMLDialogElement>(null), inner = useRef<HTMLDialogElement>(null), top = useRef<HTMLElement>(null), drag = useRef<{ id: number; x: number; y: number; at: number; dx: number; moved: boolean } | null>(null);
+  const { t } = useText(), box = useRef<HTMLDialogElement>(null), inner = useRef<HTMLDialogElement>(null), top = useRef<HTMLElement>(null), drag = useRef<{ id: number; x: number; y: number; at: number; dx: number; moved: boolean } | null>(null);
   const [past, setPast] = useState<{ n: number; before: Choice | undefined }[]>([]), [on, setOn] = useState<{ n: number; sha: string; card: string; before: Choice | undefined } | null>(null), [busy, setBusy] = useState(false), [more, setMore] = useState<"" | "answer" | "all">("");
   const seen = new Set(past.map((p) => p.n)), chosen = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
   // The one on the screen stays there while the list behind it changes, until somebody goes on or it has landed.
@@ -103,7 +103,7 @@ export function Swipe({ order, find, choices, can, line, word, mark, set, back, 
           <button type="button" aria-label={t("walk.close")} className="-ms-2 grid size-11 place-items-center text-2xl text-muted" onClick={() => box.current?.close()}>×</button>
           <span className="flex-1 text-base whitespace-nowrap text-muted" dir="ltr">{i ? `${past.length + 1} / ${all}` : ""}</span>
           {past.length > 0 && <button type="button" className="min-h-11 px-2 font-medium text-link" onClick={undo}><T k="dev.swipe.undo" /></button>}
-          {submit && <button type="button" className={`min-h-11 ${MAIN}`} disabled={!done} onClick={submit}>{count("dev.submit", done)}</button>}
+          {submit && <button type="button" className={`min-h-11 ${MAIN}`} disabled={!done} onClick={submit}>{says}</button>}
         </header>
         {i ? (
           <>

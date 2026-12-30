@@ -1,13 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, type Ref, useEffect, useMemo, useRef, useState } from "react";
 import { SignIn, useAccount } from "@/components/account";
 import { ago, LINK, MARK, number, TONE, user } from "@/components/dev";
 import { Because, Confirm, decide, First, MAIN, Name, SECOND, UndoIt, whereTo, type One as Decided, type Sent } from "@/components/submit";
 import { Swipe } from "@/components/swipe";
 import { T, useText } from "@/components/text";
 import { alone } from "@/lib/ask";
-import { ALL, boxOf, filtering, FIRST, fits, goFor, goOff, isAfter, partOf, stepped, unstepped, versionOf, type Box, type Filter, type Seen, type Step } from "@/lib/batch";
+import { ALL, boxOf, filtering, FIRST, fits, goFor, goOff, backOf, isAfter, partOf, stepped, unstepped, versionOf, type Box, type Filter, type Seen, type Step } from "@/lib/batch";
 import { REPO } from "@/lib/brand";
 import { aged, closedSince, doesOf, goOf, isSent, saidOf, withoutGo, type Answer, type No } from "@/lib/decide";
 import { answers, barred, cardKeyOf, clashes, copied, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
@@ -113,10 +113,28 @@ const useMine = (i: Item) => { const login = useAccount()?.who?.login; return !!
 const toAuthor = (choice = "") => ["not yet", "no"].includes(doesOf(choice) ?? "");
 /** The note that goes with a new choice. Not yet and No start with the card's own draft to the author, which goes again with a Go, unless somebody has changed it. */
 const noteFor = (i: Item, choice: string, note: string) => (toAuthor(choice) ? (note.trim() ? note : i.card?.draft ?? "") : note === i.card?.draft ? "" : note);
+/** The note that goes with a choice, and one tap for each thing that a card found or asks. */
+function Note({ i, c, set, field }: { i: Item; c: Choice | undefined; set: (c: Choice) => void; field?: Ref<HTMLTextAreaElement> }) {
+  const { t } = useText(), may = !!useAccount()?.who?.may, mine = useMine(i), note = c?.note ?? "", back = answers(c, i) && toAuthor(c.choice), tells = may && back, points = back ? pointsOf(i) : [];
+  const write = (words: string) => set({ ...(c ?? { sha: shaOf(i), card: cardKeyOf(i), head: i.head, choice: "" }), note: words });
+  return (
+    <div className="grid gap-2">
+      <textarea ref={field} className="ph-no-capture field-sizing-content max-h-[70dvh] min-h-20 w-full resize-y rounded-lg border border-line bg-page px-3 py-2 text-base" rows={Math.min(14, 2 + Math.floor(note.length / 60))} dir="auto" maxLength={4000}
+        aria-label={t("dev.decisions.note")} placeholder={t(tells && !mine ? "dev.cannot.note" : "dev.decisions.note")} value={note} onChange={(e) => write(e.target.value)} />
+      {points.length > 0 && (
+        <div className="grid gap-1.5 text-base">
+          <p className="text-sm text-muted"><T k="dev.decisions.add" /></p>
+          {points.map((p) => { const has = note.includes(p); return <button key={p} type="button" aria-pressed={has} className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-start aria-pressed:border-link" onClick={() => write(withPoint(note, p))}><span aria-hidden="true" className="w-4 shrink-0 text-center font-semibold text-link">{has ? "✓" : "+"}</span><span dir="auto">{p}</span></button>; })}
+        </div>
+      )}
+      {tells && i.author && <p className="text-sm text-muted"><T k="dev.submit.author" values={{ who: `\u2068@${i.author}\u2069` }} /></p>}
+    </div>
+  );
+}
 /** Everything a decision needs: what the card says, its pictures, and the choices. `next` is called after a choice by hand that needs nothing more, and `brief` leaves out all but the choices. */
 function Body({ i, c, set, no, next, brief }: { i: Item; c: Choice | undefined; set: (c: Choice) => void; no?: No | null; next?: () => void; brief?: boolean }) {
   const { t } = useText(), may = !!useAccount()?.who?.may, card = i.card, sha = shaOf(i), key = cardKeyOf(i), options = optionsOf(i), chosen = answers(c, i) ? c : undefined, now = `${sha} ${key}`, [saw, setSaw] = useState(now);
-  const fresh: Choice = { sha, card: key, head: i.head, choice: chosen?.choice ?? "", note: c?.note ?? "" }, tells = may && toAuthor(chosen?.choice), byHand = useRef(false), note = c?.note ?? "", field = useRef<HTMLTextAreaElement>(null);
+  const fresh: Choice = { sha, card: key, head: i.head, choice: chosen?.choice ?? "", note: c?.note ?? "" }, byHand = useRef(false), field = useRef<HTMLTextAreaElement>(null);
   // A choice is about what is on screen now. A note alone doesn't renew one that is about something older.
   const put = (more: Partial<Choice>) => { setSaw(now); set({ ...fresh, ...more }); };
   // The arrow keys choose too, on the way to another choice, so only a pointer goes on to the next one. Sending back stays for its note, and so does closing without one.
@@ -171,15 +189,7 @@ function Body({ i, c, set, no, next, brief }: { i: Item; c: Choice | undefined; 
           </label>
         ))}
       </div>
-      <textarea ref={field} className="ph-no-capture field-sizing-content max-h-[70dvh] min-h-20 w-full resize-y rounded-lg border border-line bg-transparent px-3 py-2 text-base" rows={Math.min(14, 2 + Math.floor(note.length / 60))} dir="auto" maxLength={4000}
-        aria-label={t("dev.decisions.note")} placeholder={t(tells && !mine ? "dev.cannot.note" : "dev.decisions.note")} value={note} onChange={(e) => set({ ...(c ?? fresh), note: e.target.value })} />
-      {toAuthor(chosen?.choice) && pointsOf(i).length > 0 && (
-        <div className="grid gap-1.5 text-base">
-          <p className="text-sm text-muted"><T k="dev.decisions.add" /></p>
-          {pointsOf(i).map((p) => { const has = note.includes(p); return <button key={p} type="button" aria-pressed={has} className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-start aria-pressed:border-link" onClick={() => set({ ...(c ?? fresh), note: withPoint(note, p) })}><span aria-hidden="true" className="w-4 shrink-0 text-center font-semibold text-link">{has ? "✓" : "+"}</span><span dir="auto">{p}</span></button>; })}
-        </div>
-      )}
-      {tells && i.author && <p className="text-sm text-muted"><T k="dev.submit.author" values={{ who: `\u2068@${i.author}\u2069` }} /></p>}
+      <Note i={i} c={c} set={set} field={field} />
     </>
   );
 }
@@ -196,47 +206,91 @@ function Tags({ i }: { i: Item }) {
   const { t } = useText();
   return <><span className={TAG}>{t(`dev.kind.${i.kind}`)}</span><span className={TAG}>{i.claude === "unsure" ? <span className="text-unsure">{t("dev.status.unsure")}</span> : <Voice i={i} />}</span>{!!i.card?.questions.length && <span className={TAG}>{t("dev.tag.question")}</span>}{clashes(i) && <span className={TAG}>{t("dev.why.conflicts")}</span>}</>;
 }
-/** One that needs a person: a short row with a box for its Go, its picture, its tags and one reason, which opens to its card. */
-function Card({ i, at, c, set, open, turn, next, no, box, tick }: One & { open: boolean; turn: () => void; next: () => void; no: No | null; box: Box; tick: () => void }) {
-  const { t } = useText(), picture = i.pictures[0], chosen = answers(c, i) && c.choice, can = box === "on" || box === "off";
+/** One labelled part of an opened card. */
+function Part({ k, children }: { k: Key; children: ReactNode }) {
+  const { t } = useText();
+  return <div className="grid gap-0.5"><dt className="text-sm font-semibold text-muted">{t(k).replace(/\s*[:：]\s*$/, "")}</dt><dd className="m-0">{children}</dd></div>;
+}
+/** An opened card: its picture, and beside it only what a decision needs. The rest is one tap away. */
+function Opened({ i, at }: { i: Item; at: string }) {
+  const { t } = useText(), card = i.card, [first, ...others] = i.pictures;
   return (
-    <li id={`pr-${i.number}`} className="scroll-mt-20 border-b border-line last:border-0">
-      <div className="flex items-start">
-      <label className={`-ms-3 flex h-[4.5rem] w-11 shrink-0 items-center justify-center ${can ? "cursor-pointer" : "opacity-35"}`}><input type="checkbox" className="size-5 accent-link" checked={box === "on"} disabled={!can} onChange={tick} aria-label={`${t("dev.decisions.choice.go")}: #${i.number} ${i.title}`} aria-describedby={open ? undefined : `why-${i.number}`} /></label>
-      <h3 className="m-0 min-w-0 flex-1 font-normal">
-        <button type="button" aria-expanded={open} onClick={turn} className="flex min-h-11 w-full cursor-pointer items-start gap-3 py-3 text-start">
-          {picture ? <img src={picture.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-12 w-16 shrink-0 rounded-md border border-line object-cover" /> : <span aria-hidden="true" className="grid h-12 w-16 shrink-0 place-items-center rounded-md bg-line/50 text-xl max-sm:hidden">{FACE[i.kind]}</span>}
-          <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className={`text-base font-medium ${open ? "" : "line-clamp-2"}`}><span className="text-muted" dir="ltr">#{i.number}</span> <span dir="auto">{i.title || t(`dev.kind.${i.kind}`)}</span></span>
-            <span className="flex flex-wrap items-center gap-1.5 py-0.5 text-sm text-muted">{chosen && !(box === "on" && chosen === "Go") && <Chosen o={chosen} />}<Tags i={i} />{i.author && <span className="ms-0.5" dir="ltr">{i.author}</span>}</span>
-            {!open && <span id={`why-${i.number}`} className={`text-sm ${box === "moved" || box === "which" ? "" : "sm:truncate max-sm:line-clamp-2"}`}>{box === "moved" ? <span role="status" className="text-unsure">{t(c?.card === "old" ? "dev.cannot.old" : "dev.decisions.moved")}</span> : no ? <span className="text-unsure"><NoGo no={no} /></span> : box === "which" ? <span className="text-unsure">{t("dev.batch.which")}</span> : <Line i={i} />}</span>}
-          </span>
-          <span aria-hidden="true" className={`mt-1 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
-        </button>
-      </h3>
+    <>
+      {i.group === "stale" && card && <p className="rounded-lg border border-unsure p-3 text-base"><T k="dev.decisions.stale" values={{ card: `\u2066${card.sha.slice(0, 9)}\u2069`, head: `\u2066${i.head.slice(0, 9)}\u2069` }} /> <a className={LINK} href={`${REPO}/pull/${i.number}/files/${card.sha}..${i.head}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.changed")}</a></p>}
+      <div className={`grid items-start gap-4 ${first ? "md:grid-cols-2" : ""}`}>
+        {first && <a href={first.url} target="_blank" rel="noopener noreferrer"><img src={first.url} alt={first.caption} loading="lazy" referrerPolicy="no-referrer" className="block max-h-72 w-full rounded-lg border border-line object-cover" /></a>}
+        <dl className="m-0 grid gap-3 text-base">
+          <Part k="dev.card.what">{card ? <span dir="auto">{card.summary}</span> : <T k="dev.decisions.nocard" />}</Part>
+          {card?.first && <Part k="dev.decisions.first"><span dir="auto">{card.first}</span></Part>}
+          {card && card.questions.length > 0 && <Part k="dev.decisions.questions"><ul className="list-disc ps-5">{card.questions.map((q, n) => <li key={n} dir="auto">{q}</li>)}</ul></Part>}
+          {card?.risk && <Part k="dev.decisions.risk"><span dir="auto">{card.risk}</span></Part>}
+          {card?.recommendation && <Part k={card.claude ? "dev.decisions.suggests" : "dev.decisions.recommendation"}><Label o={card.recommendation} /></Part>}
+        </dl>
       </div>
-      {open && (
-        <div className="grid grid-cols-1 gap-3 pt-1 pb-6">
-          <div className="grid gap-1.5">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className={CHIP} dir="auto">{i.card?.kind || t(`dev.kind.${i.kind}`)}</span><a className={`inline-flex items-center text-base max-sm:min-h-11 ${LINK}`} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a></p>
-            <Status i={i} />
-            <Facts i={i} at={at} />
-          </div>
+      <details className="rounded-lg border border-line px-3 text-base">
+        <summary className="min-h-11 cursor-pointer content-center font-medium"><T k="dev.swipe.all" /></summary>
+        <div className="grid gap-3 pb-3">
+          <Status i={i} />
+          <Facts i={i} at={at} />
           <Why i={i} />
-          <Body i={i} c={c} set={set} no={no} next={next} />
+          {card?.why && <p dir="auto">{card.why}</p>}
+          {card && card.evidence.length > 0 && <ul className="list-disc ps-5">{card.evidence.map((e, n) => <li key={n} dir="auto">{e}</li>)}</ul>}
+          {card?.draft && <div><p className="font-medium"><T k="dev.decisions.draft" /></p><p className="mt-1.5 select-all rounded-lg border border-line p-3" dir="auto">{card.draft}</p></div>}
+          {others.length > 0 && <div className="grid gap-3 sm:grid-cols-3">{others.map((p) => <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.url} alt={p.caption} loading="lazy" referrerPolicy="no-referrer" className="block w-full rounded-lg border border-line" /></a>)}</div>}
+          {card?.claude && <p className="text-sm text-muted"><T k="dev.decisions.claude" values={{ take: t("dev.decisions.take") }} /></p>}
         </div>
-      )}
+      </details>
+    </>
+  );
+}
+const EDGE = { "go": "border-good", "not yet": "border-unsure", "no": "border-bad", "": "border-ink/45" }, PICK = "min-h-11 w-full border-b border-ink/25 px-1 text-sm leading-tight font-medium last:border-0 enabled:cursor-pointer disabled:opacity-35 sm:min-h-9";
+/** One that needs a person: Go, No go or Review at its start, then its picture, its tags and one reason, and what it opens to. */
+function Card({ i, at, c, set, open, turn, next, no, box, pick }: One & { open: boolean; turn: () => void; next: () => void; no: No | null; box: Box; pick: (choice: string) => void }) {
+  const { t } = useText(), picture = i.pictures[0], chosen = answers(c, i) ? c.choice : "", does = doesOf(chosen), [noting, setNoting] = useState(false), field = useRef<HTMLTextAreaElement>(null);
+  // Whoever has it open sees what changed, and may choose again. Its row alone doesn't show that.
+  const shut = box === "moved" && !open, go = goOf(i), back = backOf(i), own = optionsOf(i).some((o) => !(PLAIN as readonly string[]).includes(o)), told = toAuthor(chosen) || noting || (open && !!c?.note);
+  const three = [
+    { on: does === "go", k: "dev.decisions.choice.go", tone: "bg-good text-page", off: shut || (does !== "go" && (!!no || !go)), to: () => { if (does !== "go") pick(go!); if (open) next(); } },
+    { on: does === "not yet", k: "dev.choice.nogo", tone: "bg-unsure text-page", off: shut || !back, to: () => { if (does !== "not yet") pick(back!); setTimeout(() => field.current?.focus(), 50); } },
+    { on: !chosen, k: "dev.choice.review", tone: "bg-ink text-page", off: false, to: () => pick("") },
+  ] as const;
+  return (
+    <li id={`pr-${i.number}`} className={`scroll-mt-20 flex overflow-hidden rounded-xl border-2 bg-surface ${EDGE[does ?? ""]}`}>
+      <div role="group" aria-label={`#${i.number} ${i.title}`} aria-describedby={open ? undefined : `why-${i.number}`} className="flex w-24 shrink-0 flex-col border-e border-ink/25 bg-page max-sm:w-[4.75rem]">
+        {three.map((x) => <button key={x.k} type="button" aria-pressed={x.on} disabled={x.off} onClick={x.to} className={`${PICK} ${x.on ? x.tone : "text-ink"}`}>{t(x.k)}</button>)}
+      </div>
+      <div className="min-w-0 flex-1 px-4 max-sm:px-3">
+        <h3 className="m-0 font-normal">
+          <button type="button" aria-expanded={open} onClick={turn} className="flex min-h-11 w-full cursor-pointer items-start gap-3 py-3 text-start">
+            {open ? null : picture ? <img src={picture.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-[4.5rem] w-24 shrink-0 rounded-md border border-line object-cover max-sm:hidden" /> : <span aria-hidden="true" className="grid h-[4.5rem] w-24 shrink-0 place-items-center rounded-md bg-line/50 text-2xl max-sm:hidden">{FACE[i.kind]}</span>}
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className={`text-base font-semibold ${open ? "" : "line-clamp-2"}`}><span className="font-normal text-muted" dir="ltr">#{i.number}</span> <span dir="auto">{i.title || t(`dev.kind.${i.kind}`)}</span></span>
+              <span className="flex flex-wrap items-center gap-1.5 py-0.5 text-sm text-muted">{chosen && (does === "no" || !does || own) && <Chosen o={chosen} />}<Tags i={i} />{i.author && <span className="ms-0.5" dir="ltr">{i.author}</span>}</span>
+              {(!open || box === "moved" || no) && <span id={`why-${i.number}`} className={`text-sm ${box === "moved" || box === "which" ? "" : "sm:truncate max-sm:line-clamp-2"}`}>{box === "moved" ? <span role="status" className="text-unsure">{t(c?.card === "old" ? "dev.cannot.old" : "dev.decisions.moved")}</span> : no ? <span className="text-unsure"><NoGo no={no} /></span> : box === "which" ? <span className="text-unsure">{t("dev.batch.which")}</span> : <Line i={i} />}</span>}
+            </span>
+            <span aria-hidden="true" className={`mt-1 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+          </button>
+        </h3>
+        {(open || told) && (
+          <div className="grid grid-cols-1 gap-4 pb-4">
+            {open && <Opened i={i} at={at} />}
+            {open && own ? <Body i={i} c={c} set={set} no={no} next={next} brief /> : told && <Note i={i} c={c} set={set} field={field} />}
+            {open && <p className="flex flex-wrap items-center gap-x-5 text-base *:inline-flex *:min-h-11 *:items-center"><a className={LINK} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a>{!own && !told && <button type="button" className="text-link underline" onClick={() => { setNoting(true); setTimeout(() => field.current?.focus(), 50); }}>{t("dev.note.add")}</button>}{!own && does !== "no" && <button type="button" className="text-muted underline" onClick={() => { pick("No"); setTimeout(() => field.current?.focus(), 50); }}>{t("dev.choice.close")}</button>}</p>}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
-/** The box over a part, which marks every row in it that can get a Go, or takes them all back. Beside it stands how many can't. */
-function Whole({ part, off, on, skipped, tick }: { part: string; off: number; on: number; skipped: number; tick: () => void }) {
-  const { t, language } = useText(), box = useRef<HTMLInputElement>(null), some = off > 0 && on > 0;
-  useEffect(() => { if (box.current) box.current.indeterminate = some; }, [some]);
+/** Sets every row of a part that can get a Go to Go, or back to Review. Beside it stands how many can't. */
+function Whole({ part, off, on, skipped, all }: { part: string; off: number; on: number; skipped: number; all: (go: boolean) => void }) {
+  const { t, language } = useText();
   return (
-    <span className="flex flex-wrap items-center gap-x-4 text-[15px]">
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
       {skipped > 0 && <span className="text-muted">{t("dev.decisions.nogo")} {number(language, skipped)}</span>}
-      {off + on > 0 && <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium"><input ref={box} type="checkbox" className="size-5 accent-link" checked={!off} onChange={tick} aria-describedby={part} />{t("dev.batch.all", { n: number(language, off + on) })}</label>}
+      {off + on > 0 && <span role="group" aria-describedby={part} className="flex items-center gap-2 font-medium">{t("dev.batch.all", { n: number(language, off + on) })}
+        <span className="flex overflow-hidden rounded-lg border-2 border-ink/25">{([[true, !off, "dev.decisions.choice.go", "bg-good text-page"], [false, !on, "dev.choice.review", "bg-ink text-page"]] as const).map(([go, is, k, tone]) => <button key={k} type="button" aria-pressed={is} disabled={is} className={`min-h-10 px-3 text-sm enabled:cursor-pointer ${is ? tone : "bg-page"}`} onClick={() => all(go)}>{t(k)}</button>)}</span>
+      </span>}
     </span>
   );
 }
@@ -308,7 +362,7 @@ function Happened({ sent, all, landed, live, clock, saw, undone, close }: { sent
 const landedLive = (m: Merged, live: Now | null) => !!m.commit && !!live?.waiting && !live.waiting.includes(m.commit);
 
 export function ReviewQueue({ b }: { b: Review }) {
-  const { t, count, language } = useText(), { live, down, again } = useLive(b), account = useAccount(), may = !!account?.who?.may && !!b.queue.tip;
+  const { t, language } = useText(), { live, down, again } = useLive(b), account = useAccount(), may = !!account?.who?.may && !!b.queue.tip;
   const [asking, setAsking] = useState<Decided[] | null>(null), [sent, setSent] = useState<Sent[]>([]), sending = sent.some((s) => !s.answer);
   const [choices, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
   const [picked, setPicked] = useState<Shown | "">("person"), [open, setOpen] = useState(0), [stay, setStay] = useState<Record<number, Tab>>({}), [how, setHow] = useState<"" | "itself" | "asked">(""), [clock, setClock] = useState(0);
@@ -392,6 +446,9 @@ export function ReviewQueue({ b }: { b: Review }) {
   const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
   const sends = (i: Item) => { const does = doesOf(choices[i.number].choice); return does === "go" ? !no(i) : !toAuthor(choices[i.number].choice) || !!choices[i.number].note.trim() || i.author?.toLowerCase() === me?.toLowerCase(); }, stuck = may ? mine.filter((i) => decided(i) && !sends(i)) : [], ready = done - stuck.length;
+  // The button names what it sends: "Submit: 8 Go, 1 No go".
+  const does = mine.filter((i) => decided(i) && (!may || sends(i))).map((i) => doesOf(choices[i.number].choice)), tally = ([["go", "dev.decisions.choice.go"], ["not yet", "dev.choice.nogo"], ["no", "dev.decisions.choice.no"], [null, "dev.decisions.more"]] as const).flatMap(([x, k]) => { const n = does.filter((d) => d === x).length; return n ? [`${number(language, n)} ${t(k)}`] : []; });
+  const says = tally.length ? t("dev.submit.what", { what: tally.join(" · ") }) : t("dev.submit.yes");
   // What a Go can't land yet comes last in its part. One that somebody opened or answered doesn't move.
   const last = (i: Item) => +(!stay[i.number] && !!no(i));
   const parts = SECTIONS.map((x) => ({ x, some: inTab("person").filter((i) => i.section === x).sort((a, b) => last(a) - last(b)) })).filter((p) => p.some.length), order = parts.flatMap((p) => p.some);
@@ -407,7 +464,7 @@ export function ReviewQueue({ b }: { b: Review }) {
   const back = (n: number, before: Choice | undefined) => setChoices((all) => { const next = before ? { ...all, [n]: before } : forgetOne(all, n); keep(KEY, next); return next; });
   // A whole part at once, and back again. Its rows all show then, so that nobody marks what they can't see.
   const run = (s: Step) => { for (const { n } of s) { const i = items.find((x) => x.number === n); if (i) { hold(i); look(i); } } setStep(s); setChoices((all) => { const next = stepped(all, s); keep(KEY, next); return next; }); };
-  const whole = (x: string, { off, on }: { off: Item[]; on: Item[] }) => { setFull((all) => [...all, x]); setPicked(tab); setOpen(0); run(off.length ? goFor(off, choices, (i, o) => (may ? noteFor(i, o, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? ""), (c) => keptOf(c, b)) : goOff(on, choices)); };
+  const whole = (x: string, { off, on }: { off: Item[]; on: Item[] }, go: boolean) => { setFull((all) => [...all, x]); setPicked(tab); setOpen(0); run(go ? goFor(off, choices, (i, o) => (may ? noteFor(i, o, choices[i.number]?.note ?? "") : choices[i.number]?.note ?? ""), (c) => keptOf(c, b)) : goOff(on, choices)); };
   const still = (step ?? []).filter((s) => isAfter(choices[s.n], s));
   const unstep = () => { if (step) setChoices((all) => { const next = unstepped(all, step); keep(KEY, next); return next; }); setStep(null); };
   const ask = () => setAsking(mine.filter((i) => decided(i) && sends(i)).map(sentOf));
@@ -464,7 +521,7 @@ export function ReviewQueue({ b }: { b: Review }) {
       {b.cut && <p className="text-base text-muted"><T k="dev.decisions.cut" /></p>}
       {(tab === "landed" || tab === "all") && <Main q={b.queue} />}
       {tab === "auto" && inTab("auto").length > 0 && <p className="text-base text-muted">{t("dev.auto")}</p>}
-      {swiping && <Swipe order={deck} find={(n) => items.find((i) => i.number === n)} choices={choices} can={(i) => (no(i) ? "no" : goOf(i) ? "yes" : "which")} set={mark} back={back} done={ready} submit={may && !sending ? () => { stop(); ask(); } : null} close={stop}
+      {swiping && <Swipe order={deck} find={(n) => items.find((i) => i.number === n)} choices={choices} can={(i) => (no(i) ? "no" : goOf(i) ? "yes" : "which")} set={mark} back={back} done={ready} says={says} submit={may && !sending ? () => { stop(); ask(); } : null} close={stop}
         line={(i) => { const x = no(i); return x ? <span className="text-unsure"><NoGo no={x} /></span> : <Line i={i} />; }} word={(i) => <Voice i={i} />} mark={(i) => (decided(i) ? <Chosen o={choices[i.number].choice} /> : null)}
         sheet={(i, all, next) => <>{all && <><Facts i={i} at={at} /><Why i={i} /></>}<Body i={i} c={choices[i.number]} set={(c) => change(i, c)} no={no(i)} next={next} brief={!all} />{all && <p><a className={LINK} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a></p>}</>} />}
       {tab === "person" && (order.length ? parts.map(({ x, some }) => {
@@ -474,9 +531,9 @@ export function ReviewQueue({ b }: { b: Review }) {
         <section key={x} className="grid grid-cols-1 gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-5">
             <h2 id={`part-${x}`} className="text-2xl font-semibold">{t(`dev.part.${x}`)} <span className="text-muted">{number(language, some.length)}</span></h2>
-            {easy && <Whole part={`part-${x}`} off={part.off.length} on={part.on.length} skipped={part.skipped} tick={() => whole(x, part)} />}
+            {easy && <Whole part={`part-${x}`} off={part.off.length} on={part.on.length} skipped={part.skipped} all={(go) => whole(x, part, go)} />}
           </div>
-          {rows.length > 0 && <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{rows.map((i) => { const box = boxOf(i, choices[i.number], no(i), seen[i.number]); return <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} box={box} tick={() => mark(i, box === "on" ? "" : goOf(i)!)} />; })}</ul>}
+          {rows.length > 0 && <ul className="grid grid-cols-1 gap-3">{rows.map((i) => { const box = boxOf(i, choices[i.number], no(i), seen[i.number]); return <Card key={i.number} i={i} at={at} c={choices[i.number]} set={(c) => change(i, c)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} box={box} pick={(o) => mark(i, o)} />; })}</ul>}
           {rows.length < some.length && <button type="button" className="min-h-11 justify-self-start px-1 text-base font-medium text-link" onClick={() => { const n = some.find((i) => !rows.includes(i))!.number; setFull([...full, x]); focus(`#pr-${n} h3 button`); }}>{t("dev.batch.more", { n: number(language, some.length - rows.length) })}</button>}
         </section>
         );
@@ -510,7 +567,7 @@ export function ReviewQueue({ b }: { b: Review }) {
           </div>
           {stuck.length > 0 && <button type="button" className="min-h-11 px-2 text-unsure underline max-sm:px-0" onClick={() => { const [first] = stuck; hold(first); setFilters(ALL); setPicked("person"); setOpen(first.number); setTimeout(() => (document.querySelector(`#pr-${first.number} textarea`) ?? document.getElementById(`pr-${first.number}`))?.scrollIntoView({ block: "center" }), 50); }}>{t("dev.submit.stuck", { n: number(language, stuck.length) })}</button>}
           <div className="flex items-center gap-1">
-            {main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || sending} onClick={ask}>{count("dev.submit", ready)}</button>
+            {main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || sending} onClick={ask}>{says}</button>
               : main === "signin" ? <SignIn className={`flex min-h-11 items-center gap-2 no-underline ${MAIN}`}><svg className="max-sm:hidden" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d={GITHUB} /></svg>{t("dev.submit.signin")}</SignIn>
               : <button type="button" className={`min-h-11 ${MAIN}`} onClick={copy}><T k="dev.decisions.copy" /></button>}
             <button id="more" type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted" onClick={() => setMore(!more)}>⋯</button>
