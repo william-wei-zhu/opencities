@@ -1681,13 +1681,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const { x, z, ...rest } = person.pass(), low = zeroOf(data.hills, place);
       return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
     },
-    /** Where the person stands, for a guide they want to leave: rounded to about 10 cm, with the compass direction they look in and how far above the ground they are. */
-    spot(): { at: [lat: number, lon: number]; facing: number; height: number } | null {
-      const p = this.pass();
-      if (!p || !person) return null;
-      const high = person.at.y - city.ground(person.at.x, person.at.z);
-      return { at: [+p.at[0].toFixed(6), +p.at[1].toFixed(6)], facing: Math.round((((180 - (p.turn * 180) / Math.PI) % 360) + 360) % 360), height: high > 1 && !p.air ? +high.toFixed(1) : 0 };
-    },
     /** The person roaming here, if there is one. */
     walker: () => person,
     /** The building the person is close to, on any side, if it can be gone into. */
@@ -1695,18 +1688,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (!person || inside || worn || gone()) return null;
       const { x, z } = person.at;
       return beside(place.interiors ?? [], (b) => { const [e, n] = flat(b.door); return [e / 2, n / 2]; }, () => (streaming ? streetSolids(x, z) : walls()), x, -z);
-    },
-    /** The nearest of these buildings that the person stands beside or on, within so many meters. */
-    beside(ids: ReadonlySet<string>, within: number): string | null {
-      if (!person || gone()) return null;
-      const { x, z } = person.at;
-      let best: string | null = null, near = within;
-      for (const s of solids()) {
-        if (!ids.has(s.id) || x < s.box.min.x - near || x > s.box.max.x + near || z < s.box.min.z - near || z > s.box.max.z + near) continue;
-        const far = apart(s.ring, x, -z);
-        if (far < near) [near, best] = [far, s.id];
-      }
-      return best;
     },
     /** Takes the person inside a building. It gives null when they left the street, or came out again, before it had loaded. */
     async enter(building: string, folderOfPeople: string, avatar: string) {
@@ -1733,9 +1714,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const [e, n] = flat([lat, lon]);
       person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car, name);
     },
-    /** The guides that contributors left in this city. `facing` is a compass direction in degrees, and `say` what stands below their words. */
-    guide(list: { id: string; by: string; avatar: string; says: string; at: [lat: number, lon: number]; height?: number; facing: number }[], say = { report: "Report", by: "by @{name}" }) {
-      return person?.guide(list.map((g) => { const [e, n] = flat(g.at); return { id: g.id, by: g.by, avatar: g.avatar, says: g.says, x: e / 2, z: -n / 2, high: g.height ?? 0, turn: Math.PI - (g.facing * Math.PI) / 180 }; }), say);
+    /** The guides that contributors left in this city. One with a building walks around beside it, and one without stands still. `facing` is a compass direction in degrees, and `say` what stands below their words. */
+    guide(list: { id: string; building?: string; by: string; avatar: string; says: string; at: [lat: number, lon: number]; facing: number }[], say = { report: "Report", tour: "Tour the top 5 landmarks", by: "by @{name}" }) {
+      return person?.guide(list.map((g) => { const [e, n] = flat(g.at); return { id: g.id, by: g.by, avatar: g.avatar, says: g.says, x: e / 2, z: -n / 2, turn: Math.PI - (g.facing * Math.PI) / 180, strolls: Boolean(g.building) }; }), say);
     },
     /** Takes the person to someone else who is here, a few steps in front of them. */
     async join(id: string) {

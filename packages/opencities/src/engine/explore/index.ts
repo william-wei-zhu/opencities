@@ -573,8 +573,10 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
       if (closed() || (!guides && !list.length)) return;
       if (!guides) {
         const { guidesOf } = await import("./guides.ts");
+        // Never onto a street, but someone who stands too close to one may walk away from it.
+        const walkway = (x: number, z: number, from: { x: number; y: number; z: number }) => { const up = world.floor(x, from.y, z), edge = net.edge(x, z); return (edge < 0.5 && edge < net.edge(from.x, from.z)) || Math.abs(up - from.y) > 0.4 || world.push({ x, y: up, z }, RADIUS, TALL) ? null : up; };
         if (closed() || turn !== asking) return;
-        guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, room: () => MOST - (others?.drawn ?? 0), say });
+        guides = guidesOf({ scene: city.scene, light: city.light, renderer, folder, shelf: people(), ground: world.ground, floor: world.floor, clear: walkway, room: () => MOST - (others?.drawn ?? 0), say });
       }
       guides.set(list);
     },
@@ -584,7 +586,7 @@ export async function explorer({ mappedSidewalks, fineGround, furniture, fonts, 
     seek(id: string | null) { guides?.seek(id); },
     /** Which guide the arrow points to. */
     sought: () => guides?.sought ?? null,
-    /** The guide at a spot on the screen, from -1 to 1 each way, and whether it is the line to report them. */
+    /** The guide at a spot on the screen, from -1 to 1 each way, and whether it is the line to press below their words. */
     guideAt(x: number, y: number) {
       if (!guides || !lens) return null;
       caster.setFromCamera(new THREE.Vector2(x, y), lens);

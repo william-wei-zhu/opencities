@@ -21,7 +21,7 @@ import { KINDS as PLANTS, LIMITS as SIZES, unpack } from "./engine/garden-kinds.
 import { STYLES } from "./engine/styles.ts";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
 import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
-import { checkGuide, checkNewGuide, makersIn } from "./guides.mjs";
+import { checkGuide, checkNewGuide, makersIn, startOf } from "./guides.mjs";
 import { CLOSED } from "./sources.mjs";
 import { adviseOn, allChangedSince, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
 
@@ -812,8 +812,8 @@ export function checkChanges(folder, base, files, author) {
     const made = makersIn(folder), outlines = outlinesOf(json(join(folder, "scene.json"))), to = project(place.center).to;
     for (const [f, g] of guides) {
       // The map counts in half meters.
-      const spot = to({ lat: g.at[0], lon: g.at[1] }), rings = outlines.get(g.building), meters = rings?.length ? Math.min(...rings.map((ring) => away(spot, ring))) / 2 : null;
-      for (const m of checkNewGuide(g, { made, author, owners: OWNERS, homes: place.private, meters })) bad.push(`${f}: ${m}`);
+      const spot = to({ lat: g.at[0], lon: g.at[1] }), start = to({ lat: startOf(place)[0], lon: startOf(place)[1] }), rings = outlines.get(g.building), meters = !g.building ? Math.hypot(spot[0] - start[0], spot[1] - start[1]) / 2 : rings?.length ? Math.min(...rings.map((ring) => away(spot, ring))) / 2 : null;
+      for (const m of checkNewGuide(g, { made, place, author, owners: OWNERS, meters })) bad.push(`${f}: ${m}`);
     }
   }
   const cited = wiki.length ? [`Wikipedia or Wikidata is a source for ${wiki.slice(0, 5).join(", ")}${wiki.length > 5 ? ` and ${wiki.length - 5} more` : ""}. That is fine, but if you know a better page, such as the building's own site, link that instead`] : [];

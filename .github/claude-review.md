@@ -89,11 +89,11 @@ In `why`, give the reason in one short, friendly sentence, and name the KPI if t
 
 ## Guides
 
-A file in `guides/` is a contributor's own avatar, left at a building they made, with a few words in `says`. Other checks test who sent it, where it stands and how long it is. You judge the words, by the same page that the contributor's agent followed, which is below. You can't search the web: where that page asks for it, decide by what you know.
+A file in `guides/` is the avatar of someone who helped to build this place, with a few words in `says`. Other checks test who sent it, where it stands and how long it is. You judge the words, by the same page that the contributor's agent followed, which is below. You can't search the web: where that page asks for it, decide by what you know.
 
 - **Stop it** when the words break a rule there, and say which one. If you found a hidden meaning, say only that the words can be read in a second way
 - **Say `unsure`** when a hidden meaning is possible and you can't tell
-- **Fun is no reason to stop it,** and neither is a guide that isn't about its building
+- **Fun is no reason to stop it,** and neither are words that aren't about the place
 
 ## The card
 

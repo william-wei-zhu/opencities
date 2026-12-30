@@ -4,23 +4,24 @@ import type { buildLight } from "../light.ts";
 import { loadAvatar } from "./avatar.ts";
 import { aboveHead, arrowOf, fits, GUIDE, labelOf, NAME } from "./bubble.ts";
 import type { shelfOf } from "./others.ts";
+import { strollOf } from "./stroll.ts";
 import { edgeOf, nearestOf } from "./track.ts";
 
-/** A contributor's own avatar, left at a building they made with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `high` is how far above the ground they stand, and `turn` is where they look. */
-export type Guide = { /** One for each guide, because a contributor can have several. */ id: string; /** Whose it is: a GitHub username. */ by: string; avatar: string; says: string; x: number; z: number; high: number; turn: number };
-/** The word for reporting a guide, and who left it, with `{name}` where their username goes. */
-export type GuideSay = { report: string; by: string };
+/** The avatar of someone who built here, with a few words. They aren't here now, so they never count as someone who is. `x` and `z` are in the scene's meters, `turn` is where they look, and `strolls` is true for one who walks around beside their building. */
+export type Guide = { id: string; /** Whose it is: a GitHub username. */ by: string; avatar: string; says: string; x: number; z: number; turn: number; strolls: boolean };
+/** What stands below a guide's words: who left it, with `{name}` where their username goes, and a line to press. That line is `tour` for one who stands where people start, and `report` for one who strolls. */
+export type GuideSay = { report: string; tour: string; by: string };
 type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
-type One = { /** Seconds since their body last moved, and on which frames it does far away. */ late: number; odd: number; guide: Guide; far: number; turn: number; body: Avatar | null; wanted: boolean; coming: boolean; tries: number; grown: number; label: ReturnType<typeof labelOf> | null; words: ReturnType<typeof wordsOf> | null; /** Where they stand. */ at: THREE.Vector3 };
+type One = { /** Seconds since their body last moved, and on which frames it does far away. */ late: number; odd: number; guide: Guide; far: number; turn: number; body: Avatar | null; wanted: boolean; coming: boolean; tries: number; grown: number; label: ReturnType<typeof labelOf> | null; words: ReturnType<typeof wordsOf> | null; /** Where they are now. */ at: THREE.Vector3; /** Their walk around their spot, while they are drawn. */ stroll: ReturnType<typeof strollOf> | null; /** Where they look when nobody is close. */ way: number };
 
 /** How many guides are drawn, how far away, and from where they turn to someone and speak, in meters. */
 export const GUIDES = 4, SEEN = 80, MEET = 5;
 /** Whoever is this close has found the guide they were looking for. */
 const FOUND = 4;
-const WIDE = 420, LINE = 46, BY = 40, REPORT = 52;
+const WIDE = 420, LINE = 46, BY = 40, LINK = 52;
 
-/** What a guide says, on a light plate over their head, with who left it and a way to report it right below. It is drawn as plain letters. */
-function wordsOf(text: string, by: string, report: string) {
+/** What a guide says, on a light plate over their head, with who left it and a line to press right below. It is drawn as plain letters. */
+function wordsOf(text: string, by: string, link: string) {
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "500 34px system-ui, sans-serif", lines: string[] = [];
   g.font = font;
   // Whole words where a language has spaces, and otherwise wherever a word ends.
@@ -37,7 +38,7 @@ function wordsOf(text: string, by: string, report: string) {
   if (line.trim()) lines.push(line.trim());
   const small = "500 27px system-ui, sans-serif", widest = Math.max(...lines.map((l) => g.measureText(l).width));
   g.font = small;
-  const wide = Math.ceil(Math.max(widest, Math.min(WIDE, g.measureText(by).width))) + 56, high = lines.length * LINE + 40 + BY + REPORT;
+  const wide = Math.ceil(Math.max(widest, Math.min(WIDE, g.measureText(by).width), Math.min(WIDE, g.measureText(link).width))) + 56, high = lines.length * LINE + 40 + BY + LINK;
   canvas.width = wide; canvas.height = high;
   g.font = font;
   g.fillStyle = GUIDE.plate;
@@ -48,8 +49,8 @@ function wordsOf(text: string, by: string, report: string) {
   g.fillText(by, wide / 2, 20 + LINE * lines.length + BY / 2, wide - 40);
   // Small and underlined, like a link.
   g.globalAlpha = 0.8;
-  const y = high - REPORT / 2 - 8, half = Math.min(g.measureText(report).width, wide - 40) / 2;
-  g.fillText(report, wide / 2, y, wide - 40);
+  const y = high - LINK / 2 - 8, half = Math.min(g.measureText(link).width, wide - 40) / 2;
+  g.fillText(link, wide / 2, y, wide - 40);
   g.fillRect(wide / 2 - half, y + 16, half * 2, 2);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.NoColorSpace;
@@ -59,10 +60,10 @@ function wordsOf(text: string, by: string, report: string) {
   sprite.visible = false;
   return {
     sprite,
-    /** Whether a ray meets the plate, and there the line to report it. */
-    hit(caster: THREE.Raycaster): "words" | "report" | null {
+    /** Whether a ray meets the plate, and there the line to press. */
+    hit(caster: THREE.Raycaster): "words" | "link" | null {
       const uv = sprite.visible ? caster.intersectObject(sprite)[0]?.uv : null;
-      return uv ? (uv.y < (REPORT + 8) / high ? "report" : "words") : null;
+      return uv ? (uv.y < (LINK + 8) / high ? "link" : "words") : null;
     },
     step(head: THREE.Vector3, eye: THREE.Vector3, scale: number) {
       sprite.visible = true;
@@ -75,11 +76,13 @@ function wordsOf(text: string, by: string, report: string) {
 }
 
 /** The guides of a city. Only the nearest few are ever drawn, and only while real people leave room for them. */
-export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor, room, say }: {
+export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor, clear, room, say }: {
   scene: THREE.Scene; light: ReturnType<typeof buildLight>["uniforms"]; renderer: THREE.WebGLRenderer; folder: string; shelf: ReturnType<typeof shelfOf>;
   ground: (x: number, z: number) => number;
   /** What someone at this height stands on. */
   floor: (x: number, y: number, z: number) => number;
+  /** The height of what a walking guide stands on there, or null where they may not go. */
+  clear: Parameters<typeof strollOf>[1];
   /** How many more bodies may be drawn beside those of real people. */
   room: () => number;
   /** What stands below a guide's words, in the visitor's language. */
@@ -107,9 +110,8 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
       await new Promise((r) => setTimeout(r, 30));
     }).catch(() => { o.tries++; }).finally(() => { o.coming = false; });
   };
-  /** The height of their own spot. A height that leads to nothing to stand on puts them on the ground, never in the air. */
-  const base = (g: Guide) => floor(g.x, ground(g.x, g.z) + g.high, g.z);
-  const make = (g: Guide): One => { const y = base(g); return { late: 0, odd: all.size % 2, guide: g, far: Infinity, turn: g.turn, body: null, wanted: false, coming: false, tries: 0, grown: 0, label: null, words: null, at: new THREE.Vector3(g.x, y, g.z) }; };
+  const base = (g: Guide) => floor(g.x, ground(g.x, g.z), g.z);
+  const make = (g: Guide): One => { const y = base(g); return { late: 0, odd: all.size % 2, guide: g, far: Infinity, turn: g.turn, body: null, wanted: false, coming: false, tries: 0, grown: 0, label: null, words: null, at: new THREE.Vector3(g.x, y, g.z), stroll: null, way: g.turn }; };
   const same = (a: Guide, b: Guide) => (Object.keys(a) as (keyof Guide)[]).every((k) => a[k] === b[k]);
   return {
     /** The city's guides from now on. Whoever stays the same stays as they are. */
@@ -127,11 +129,11 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
     /** Shows the way to one of them until someone gets there, or to nobody with null. */
     seek(id: string | null) { sought = id && all.has(id) ? id : null; },
     get sought() { return sought; },
-    /** Whoever is drawn under a ray, and nearer than `far` meters says is blocked. `report` is true on the line below their words. */
-    under(caster: THREE.Raycaster, blocked: (far: number) => boolean): { id: string; report: boolean } | null {
+    /** Whoever is drawn under a ray, and nearer than `far` meters says is blocked. `link` is true on the line to press below their words. */
+    under(caster: THREE.Raycaster, blocked: (far: number) => boolean): { id: string; link: boolean } | null {
       const { origin, direction } = caster.ray;
       // The words are drawn over everything, so they come first.
-      for (const o of all.values()) { const on = o.words?.hit(caster); if (on) return { id: o.guide.id, report: on === "report" }; }
+      for (const o of all.values()) { const on = o.words?.hit(caster); if (on) return { id: o.guide.id, link: on === "link" }; }
       let best: string | null = null, near = Infinity;
       for (const o of all.values()) {
         if (!o.body) continue;
@@ -142,7 +144,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         // Far away a finger needs a little more room.
         if (wide < 0.45 + t * 0.008 && y > -0.2 && y < 2.3) { best = o.guide.id; near = t; }
       }
-      return best && !blocked(near - 0.5) ? { id: best, report: false } : null;
+      return best && !blocked(near - 0.5) ? { id: best, link: false } : null;
     },
     get drawn() { let n = 0; for (const o of all.values()) if (o.body) n++; return n; },
     /** `show` says whether anything is written over their heads, as in a picture. */
@@ -159,7 +161,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         for (const o of all.values()) if (!near.has(o) && o.wanted) strip(o);
         for (const o of [...near].sort((a, b) => a.far - b.far)) {
           // What they stand on may have come in since.
-          if (!o.wanted) { o.wanted = true; o.at.y = base(o.guide); }
+          if (!o.wanted) { const g = o.guide; o.wanted = true; o.at.set(g.x, base(g), g.z); o.way = g.turn; o.stroll = g.strolls ? strollOf(o.at.clone(), clear) : null; }
           dress(o);
         }
         if (sought && all.get(sought)!.far < FOUND) sought = null;
@@ -169,13 +171,16 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
       for (const o of all.values()) {
         const { body, guide: g } = o;
         if (!body) continue;
-        const talks = met === g.id, want = talks ? Math.atan2(me.x - o.at.x, me.z - o.at.z) : g.turn;
+        const talks = met === g.id, walk = talks ? null : o.stroll?.(o.at, dt) ?? null;
+        if (walk !== null) o.way = walk;
+        // Whoever comes close is looked at, and a guide who walks stops for them.
+        const want = talks ? Math.atan2(me.x - o.at.x, me.z - o.at.z) : o.way;
         o.turn += Math.atan2(Math.sin(want - o.turn), Math.cos(want - o.turn)) * Math.min(1, dt * 5);
         o.grown = Math.min(1, o.grown + dt * 4);
         body.group.position.copy(o.at);
         body.group.rotation.set(0, o.turn, 0);
         body.group.scale.setScalar(Math.max(0.01, o.grown));
-        body.play("idle");
+        if (walk === null) body.play("idle"); else body.play("run", 0.5, -0.1);
         body.bright(boost);
         // Nobody blocks the view of someone standing in the same spot, and whoever is out of view isn't drawn.
         const away = eye.distanceTo(head.copy(o.at).setY(o.at.y + 1.2));
@@ -187,7 +192,7 @@ export function guidesOf({ scene, light, renderer, folder, shelf, ground, floor,
         head.set(o.at.x, o.at.y + aboveHead("walk"), o.at.z);
         const tall = o.label!.step(head, eye, show && eye.distanceTo(head) > 1.5, 0.55 * fit);
         if (talks && show) {
-          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.by), say.report); addTraveler(scene, o.words.sprite); }
+          if (!o.words) { o.words = wordsOf(g.says, say.by.replace("{name}", () => g.by), g.strolls ? say.report : say.tour); addTraveler(scene, o.words.sprite); }
           head.y += tall;
           // Their lines are short enough for a phone held upright, where smaller letters would be too hard to read.
           o.words.step(head, eye, 1);
