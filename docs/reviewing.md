@@ -87,8 +87,6 @@ The order matters: when two of them pull against each other, the higher one wins
 - [ ] The skyline looks right
 - [ ] The five landmarks look good, with the most famous first, and are spread over the map
 
-**No new music.** Contributors don't add any, and neither do we. Ask for it to be taken out of a pull request that brings some.
-
 ## Who can merge
 
 | Who | What they merge |
@@ -269,7 +267,7 @@ A merge train joins every small change that is ready and everything that a maint
 - **When a train fails,** the others go on together, and the failed one is tried again by halves. Only one that fails alone twice within a day stays out, until it has a new commit or that day is over. A check that stopped or gave no answer never counts against anyone. When `main` itself breaks twice in a day before its own checks say so, a good one can stay out by mistake until that day is over
 - **A pull request stays open until its train lands.** Then GitHub shows all of them as merged at about the same moment, and they are live a few minutes later, or once the checks on `main` pass if the live site [follows `release`](#the-release-branch). One that didn't make it stays open
 - **One that conflicts** stays out of this train, and the others go on
-- **A train never changes `.github/`, and never adds a symbolic link,** also not one that a person cleared. A person merges that. What a cleared one changes, and so who may clear it, comes from git, which lists every file and where a renamed one was
+- **A train never changes `.github/`, and never adds a symbolic link,** also not one that a person cleared. A person merges that. The one exception is a link from `.claude/skills/NAME` to `../../.agents/skills/NAME`, which puts our own skill where Claude Code looks for it. What a cleared one changes, and so who may clear it, comes from git, which lists every file and where a renamed one was
 - **Every landed pull request gets a comment** that says a train landed it, and the label `merged-by-itself`. The rules above for changes that were taken back stay the same
 
 ### Clear one for a train
@@ -313,12 +311,13 @@ Merge trains don't open the live site, so a job does. It opens https://opencitie
 - **While the site is broken there is one open issue,** "The live site is broken", with the live version, the last version that worked, what failed and how to go back. It closes by itself once the site works again. To hear of it, watch this repository's issues
 - **It never undoes, merges or deploys anything.** A person goes back, as the issue says
 - **It isn't counted as a visitor.** The browser asks only for the site's own pages and files and for the places, never `/api/` or the visitor counter
-- **It can be late or miss something.** GitHub sometimes starts scheduled jobs late or drops them, and a version that was live for only a short time may never be looked at
+- **It starts after every "Release",** and waits up to 20 minutes for that version to go live. Without `SLIM_RELEASE` it doesn't wait
+- **It can be late or miss something.** When nothing new goes live, only its timer starts it, and GitHub often starts timers hours late. A version that was live for only a short time may never be looked at
 - **To run it on your computer:** `node site/scripts/live-check.mjs`, with `--site http://localhost:3517` for a local copy and `CHANNEL=chrome` to use your own Chrome
 
 ## When a place leaves a shared style
 
-A pull request that gives a place its own style can leave one other place alone on the old shared style. The checks on `main` would then fail for that other place, not for this one. While the repository variable `STYLE_CHECK` is `on`, the pull request's own check fails first and says what to do. Otherwise it only warns. To switch it off, delete the variable.
+A pull request that gives a place its own style can leave one other place alone on the old shared style. The checks on `main` would then fail for that other place, not for this one. So the pull request's own check fails first and says what to do. If that check is wrong, set the repository variable `STYLE_CHECK` to `off`, and it only warns. GitHub gives no variables to a pull request from a fork, so there it always fails.
 
 ## When a change breaks main
 

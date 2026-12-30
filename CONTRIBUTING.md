@@ -16,8 +16,6 @@ They help you decide what to add, and help us decide what to merge. The most imp
 5. **Simplicity.** The change doesn't overwhelm the screen.
 6. **Delight.** Once the first five are met, make it as delightful as the available sources allow: for developers, and for players who just want to enjoy the place, above all when they explore it as an avatar.
 
-**Please don't add any music.** The site has none.
-
 ## What happens to your pull request
 
 **When your work is ready, tell your agent `/submit-pr`,** or just "submit this as a pull request". It runs the checks, writes the description, opens the pull request and tells you what happens next. If somebody asks for a change, tell it to have a look, and it fixes and answers it.

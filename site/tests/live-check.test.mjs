@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { due, EVERY, goodIn, issue, MARK, missing, overall, PATHS, quote, report, twice, verdict, wanted, words } from "../scripts/live-check.mjs";
+import { arrive, due, EVERY, goodIn, issue, MARK, missing, overall, PATHS, quote, report, twice, verdict, wanted, words } from "../scripts/live-check.mjs";
+import { largeFiles } from "../scripts/maps.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const SITE = "https://opencities.dev", A = "a".repeat(40), B = "b".repeat(40);
@@ -19,6 +22,15 @@ test("a map can't do without its files and the site's code", () => {
   assert.deepEqual([missing(`${SITE}/places/us/boston/scene.json`, 404), missing("https://maps.example.org/places/us/boston/trees.bin", 503), missing(`${SITE}/_next/static/a.js`, 500)], [true, true, true]);
   assert.deepEqual([missing(`${SITE}/places/us/boston/scene.json`, 200), missing(`${SITE}/places/us/boston/sights.json`, 404), missing(`${SITE}/avatars/a.webp`, 500)], [false, false, false]);
   assert.equal(missing(`${SITE}/places/us/boston/sights.json`, 500), true);
+});
+
+test("it knows the large files where the live site keeps them, by the names that maps.mjs gives them", () => {
+  const folder = mkdtempSync(join(tmpdir(), "live-check-"));
+  try {
+    writeFileSync(join(folder, "scene.json"), "{}");
+    const { names, made } = largeFiles(folder), url = `https://maps.opencities.dev/us/boston/${made}/${names[0]}`;
+    assert.deepEqual([wanted(url, "GET", SITE), missing(url, 404), missing(url, 200)], [true, true, false]);
+  } finally { rmSync(folder, { recursive: true }); }
 });
 
 test("the site is broken, or GitHub's machine had a problem", () => {
@@ -48,6 +60,19 @@ test("it looks at a new version, a few times a day, and while something is wrong
   const state = { at: 1000, checked: A };
   assert.deepEqual([due({}, A, 1000), due(state, B, 1001), due(state, null, 1001), due(state, A, 1001), due(state, A, 1000 + EVERY)], [true, true, true, false, true]);
   assert.deepEqual([due({ ...state, failing: true }, A, 1001), due({ ...state, unsure: 1 }, A, 1001)], [true, true]);
+});
+
+test("it waits for the version on release, also when that moves on, and not forever", async () => {
+  const run = async (live, next) => {
+    let at = 0, asked = 0;
+    const came = await arrive(async () => live[Math.min(asked, live.length - 1)], async () => next[Math.min(asked++, next.length - 1)], { most: 100, every: 20, now: () => at, pause: async (ms) => { at += ms; } });
+    return [came, asked];
+  };
+  assert.deepEqual(await run([A], [A]), [true, 1]);
+  assert.deepEqual(await run([A, A, B], [B]), [true, 3]);
+  assert.deepEqual(await run([A, B, SITE], [B, SITE, SITE]), [true, 3]);
+  assert.deepEqual(await run([A], [B]), [false, 6]);
+  assert.deepEqual(await run([null], [null]), [false, 6]);
 });
 
 test("one issue, which names both versions and the way back, and closes by itself", () => {
@@ -82,7 +107,8 @@ test("it knows the words of a map that loads or failed", () => {
 
 test("the job is off unless a maintainer turns it on, and can only write issues", () => {
   const job = read("../../.github/workflows/live-check.yml");
-  assert.match(job, /\n {4}if: .*&& \(vars\.LIVE_CHECK == 'on' \|\| vars\.LIVE_CHECK == 'dry'\)\n/);
+  assert.match(job, /\n {4}if: .*&& \(vars\.LIVE_CHECK == 'on' \|\| vars\.LIVE_CHECK == 'dry'\) && \(github\.event_name != 'workflow_run' \|\| github\.event\.workflow_run\.conclusion == 'success'\)\n/);
+  assert.match(job, /\n {2}workflow_run:[^\n]*\n {4}workflows: \[Release\]\n {4}types: \[completed\]\n {4}branches: \[main\]\n/);
   assert.match(job, /\npermissions:\n {2}issues: write[^\n]*\nconcurrency:/);
   assert.match(job, /\n {10}ref: main\n {10}persist-credentials: false\n/);
   assert.doesNotMatch(job, /secrets\.\w|pull_request|repository_dispatch|\n {2}push:/);
