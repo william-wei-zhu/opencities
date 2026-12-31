@@ -703,6 +703,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const body: THREE.BufferGeometry = new THREE.BoxGeometry(3.8, 3, 2 * MAP_CAR_HALF).translate(0, 1.6, 0);
   const traffic = new THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>(body, new THREE.ShaderMaterial({ defines: dark, vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }), cars.length);
   traffic.frustumCulled = false;
+  traffic.userData.moving = true;
   const paints = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"].map((c) => new THREE.Color(c));
   cars.forEach((_, i) => traffic.setColorAt(i, paints[i % paints.length]));
   const seat = new THREE.Object3D();

@@ -24,7 +24,7 @@ async function around(work) {
 }
 
 test("only the largest kinds of map files are left out", () => {
-  for (const f of ["places/fr/paris/scene.json", "places/fr/paris/trees.bin", "places/fr/paris/near.webp", "places/fr/paris/beyond-small.webp", "examples/bay/bridge/scene.json"]) assert.ok(isBig(f), f);
+  for (const f of ["places/es/valencia/district/index.json", "places/es/valencia/district/roof.glb.gz", "places/es/valencia/district/tiles.png", "places/fr/paris/scene.json", "places/fr/paris/trees.bin", "places/fr/paris/near.webp", "places/fr/paris/beyond-small.webp", "examples/bay/bridge/scene.json"]) assert.ok(isBig(f), f);
   for (const f of ["places/fr/paris/place.json", "places/fr/paris/preview-small.webp", "places/fr/paris/buildings/1.json", "places/fr/paris/models/a.bin", "site/public/drive/near.webp", "scene.json"]) assert.ok(!isBig(f), f);
 });
 

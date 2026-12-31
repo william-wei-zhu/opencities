@@ -41,3 +41,11 @@ These were references for shapes, levels and colors. None is a texture, and noth
 | [Hemispheric, Jan 2007](https://commons.wikimedia.org/wiki/File:Hemispheric_-_Valencia,_Spain_-_Jan_2007.jpg) | Diliff | CC BY 2.5 | The overall form and color of L'Hemisfèric |
 
 The colors of other walls come from general knowledge, not from photos.
+
+## Ciutat de les Arts i les Ciències
+
+**Draft only.** Written permission for the distinctive recent architectural designs is pending. The model author's offer covers his own work. Before release, document the rights holders' permission for anyone to share, change and sell the models here, as discussed in [#1852](https://github.com/william-wei-zhu/opencities/pull/1852#issuecomment-8256315857).
+
+[arielelkin’s original models](https://github.com/arielelkin/ciutat/tree/708bfbd77b45ae465ad1f1cb4784b9b1c52dd11f) are prepared for contribution under the [OpenCities city data license](../../../DATA-LICENSE.md). The files in `district/` split `ciutat.glb` and `ciutat-distant.glb` by site and structure, reuse identical components across views, share two procedural trencadís textures and use gzip compression. The meshes, vertex attributes and material definitions are preserved. The index records the original file hashes, the map placement and the areas where the campus replaces the ordinary map.
+
+The apron, planting beds, pool outlines and alignment use map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The artist checked orientation, proportions, candidate tree crowns and roof context against [PNOA Máxima Actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities) and roof heights against [elevation grids](https://wcs-mds.idee.es/mds?SERVICE=WCS&REQUEST=GetCapabilities) © Instituto Geográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es. The textures contain no photographs or map imagery. See the [original comparison and its limits](https://github.com/arielelkin/ciutat/blob/708bfbd77b45ae465ad1f1cb4784b9b1c52dd11f/README.md#sources-and-cross-checks).

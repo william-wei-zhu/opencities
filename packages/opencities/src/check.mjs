@@ -1,4 +1,5 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { checkDistrict } from "./check-district.mjs";
 import { SORTS } from "./engine/rail-kinds.mjs";
 import { checkWoods } from "./builder/woods.mjs";
 import { trianglesOf } from "./engine/heavy.ts";
@@ -995,16 +996,20 @@ export function checkInterior(x, file, known, { use, homes = [] } = {}) {
 const NOTES = /^(SOURCES|LESSONS)\.md$/;
 export function checkPlace(folder) {
   const bad = [], over = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
-  let place, scene, size = 0;
+  let place, scene, size = 0, district = false;
   for (const f of readdirSync(folder)) {
     if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === "interiors" || f === ".DS_Store") continue;
     // Written for people, and never downloaded by the site.
     if (NOTES.test(f)) { if (statSync(join(folder, f)).size > 40_000) say(f, "is over 40 KB. Keep only what the next person needs"); continue; }
     if (f === "sites.json") continue; // downloadOfPlace reads it.
+    if (f === "district") { district = true; continue; }
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     else if (LATER.test(f)) { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], over, edits: 0 }; }
+  if (district || place.district !== undefined) try {
+    checkDistrict(join(folder, "district"), place.district, scene.decks);
+  } catch (e) { say("district", e.message); }
   try { size = downloadOfPlace(folder); } catch (e) { say("sites.json", e.message); }
   if (size > DOWNLOAD) over.push(`size: opening this place downloads ${(size / MB).toFixed(1)} MB, over the goal of ${DOWNLOAD / MB} MB. It can go in as it is, and anyone can make it lighter later`);
   const detailed = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => read(`models/${f}`)).filter((m) => m.near).map((m) => m.id) : [], files = existsSync(join(folder, "near")) ? readdirSync(join(folder, "near")).filter((f) => f !== ".DS_Store") : [];

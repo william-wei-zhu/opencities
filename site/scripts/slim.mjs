@@ -12,7 +12,7 @@ import { LIST } from "./bring.mjs";
 import { joined } from "./joined.mjs";
 
 /** The kinds of files that are most of the download: 70% of it on December 28, 2026. */
-const BIG = /^(places|examples)\/.+\/(scene\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp)$/;
+const BIG = /^(places|examples)\/.+\/(district\/.+|scene\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp)$/;
 export const isBig = (path) => BIG.test(path);
 
 /** A new commit after `parent` that holds `sha` without its large files. `slim.json` says which ones are missing and what is in them. Null when `parent` is made from `sha` already. */

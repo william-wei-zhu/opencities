@@ -48,6 +48,23 @@ test("a new version sends only the places that changed, and the site can drop it
   assert.equal(readdirSync(join(store, "builds")).length, 2);
 }));
 
+test("a district moves with the map and changing one mesh gives it a new address", () => around(async ({ to, make, env }) => {
+  const assets = { "district/index.json": "{}", "district/tiles.png": "tiles", "district/roof.glb.gz": Buffer.from([31, 139, 8, 0]) };
+  const publish = async () => {
+    make("aa/one", { ...FILES, ...assets });
+    await sendMaps(to, ["aa/one"], { ...env, MAPS_ONLY: "1" }, () => {});
+    assert.ok(!existsSync(join(to, "aa/one/district")));
+    return read(join(to, "aa/one/place.json")).files;
+  };
+  const first = await publish();
+  for (const [file, bytes] of Object.entries(assets)) {
+    const response = await fetch(`${first}/${file}`);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from(bytes));
+  }
+  assets["district/roof.glb.gz"] = Buffer.from([31, 139, 8, 1]);
+  assert.notEqual(await publish(), first);
+}));
+
 test("a place that can't be sent stays on the site", () => around(async ({ to, make, env }) => {
   const said = []; make("aa/one"); make("aa/two");
   await sendMaps(to, ["aa/one", "aa/two"], { ...env, MAPS_ONLY: "1" }, (s) => said.push(s));

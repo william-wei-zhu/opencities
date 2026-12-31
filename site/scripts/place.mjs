@@ -33,6 +33,7 @@ import { sizeOf } from "../../packages/opencities/src/weight.mjs";
 import { shopList } from "../src/lib/shops.ts";
 import { merryOf, spotsOf } from "./parts.mjs";
 import { shareDecks } from "./shared-decks.mjs";
+import { joinApproaches } from "./approaches.mjs";
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
@@ -72,13 +73,16 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   const said = existsSync(join(folder, "road-facts.json")) ? roadFactsOf(json(join(folder, "road-facts.json")), data) : null, walks = said ? walksOf(data.roads, said.road) : [];
   if (walks.length) data.walks = walks;
   // Draw and drive on the same road in both the squares and the whole-map fallback.
+  const approaches = join(folder, "district", "approaches.json");
+  const tie = place.district && existsSync(approaches);
+  if (tie) joinApproaches(data.decks, json(approaches));
   const shared = shareDecks(id, data, flatten(place.center), spans, zeroOf(data.hills, place));
   // The files keep the heights that were measured or worked out. What people see and drive on has no lumps.
   const seam = beside.length && data.hills ? seamOf({ ...area, zero: zeroOf(data.hills, place) }, beside.map((o) => ({ ...o.area, ...(o.scene && groundBeside(json(scenes[o.area.id]), o)) }))) : undefined;
   const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models: read("models"), bridges: read("bridges"), spans, seam });
   if (id === "us/chicago") clearGreenStreet(data, place.center);
   const sites = addSites(folder, place, data, groundOf);
-  const scene = shared || smoothed || sites || calm || walks.length || buried.length || blank.length ? JSON.stringify(data) : raw;
+  const scene = tie || shared || smoothed || sites || calm || walks.length || buried.length || blank.length ? JSON.stringify(data) : raw;
   if (scene !== raw) files.set("scene.json", scene);
   if (near.length) {
     const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);

@@ -355,6 +355,7 @@ export async function vehiclesOf(scene: THREE.Scene, traffic: THREE.InstancedMes
   // Where the lamps are on each kind, in meters: head, then tail.
   const lamps = KINDS.map(({ body, across, along, long }) => { const { x, y, z, w } = file.models.get(body)!.lamps; return [x * across, y * along, long - 0.14, z * across, w * along, 0.06 - long]; });
   for (const [i, m] of meshes.entries()) m.onAfterRender = () => { ready++; m.geometry = own[i]; m.onAfterRender = THREE.Object3D.prototype.onAfterRender; };
+  for (const mesh of meshes) mesh.userData.moving = true;
   scene.add(...meshes);
 
   const levels = new Uint8Array(count).fill(3), nearest = new Uint32Array(FINE), distance = new Float64Array(count);
