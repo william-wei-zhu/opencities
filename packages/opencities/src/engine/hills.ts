@@ -337,7 +337,9 @@ export function cutPits(material: THREE.ShaderMaterial, pits: Pit[], spare = 0) 
 
 /** Cuts the ground open over the pits, and draws their floors and walls in the same colors and light. */
 function pitsOf(hills: Hills, pits: Pit[], material: THREE.ShaderMaterial) {
-  const under = new THREE.ShaderMaterial({ defines: { ...material.defines }, vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, uniforms: material.uniforms, side: THREE.DoubleSide });
+  // On a level map the picture of the slopes leaves the level ground to the flat layers. A pit lies below them, so it is always drawn.
+  const { LEVEL: _, ...defines } = material.defines;
+  const under = new THREE.ShaderMaterial({ defines, vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, uniforms: material.uniforms, side: THREE.DoubleSide });
   cutPits(material, pits);
   const { position, normal } = pitWalls(pits, plainGround(hills), (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []));
   const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)), under);

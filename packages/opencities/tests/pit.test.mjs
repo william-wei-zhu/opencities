@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { buildHills } from "../src/engine/hills.ts";
 import { pitWalls, sunk } from "../src/engine/pit.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 import { checkPits } from "../src/check.mjs";
@@ -59,4 +60,11 @@ test("two pieces that share a side at the same heights have no wall between them
   const sharp = [{ edge: [[0, 0], [60, 0], [60, 20], [0, 20]], floor: [[[0, 0, 36], [60, 0, 36], [60, 0.5, 36]], [[0, 0, 36], [60, 0.5, 36], [60, 20, 36], [0, 20, 36]]] }];
   const { position, normal } = pitWalls(sharp, street, (ring) => ring.slice(2).map((_, i) => [0, i + 1, i + 2]));
   for (let i = 0; i < position.length; i += 3) if (normal[i + 1] === 0) assert.ok([0, 60].includes(position[i]) || [0, 20].includes(position[i + 2]), `a wall inside at ${position.slice(i, i + 3)}`);
+});
+
+test("a pit in a level map is drawn, though the level ground beside it is left to the flat layers", () => {
+  const hills = { low: 0, level: true, half: 100, across: 3, steps: Array(9).fill(0), pits: [{ edge: pits[0].edge, floor: [[[0, 0, -6], [30, 0, -6], [30, 20, -6], [0, 20, -6]]] }] };
+  const built = buildHills(hills, [], {}), kinds = [];
+  built.mesh.traverse((m) => m.material && kinds.push("LEVEL" in m.material.defines));
+  assert.deepEqual(kinds, [true, false]);
 });
