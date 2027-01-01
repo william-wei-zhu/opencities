@@ -77,8 +77,9 @@ test("traffic lights stand beside a crossing, facing the drivers, and take turns
 });
 test("a lamp knows its own street", () => assert.equal(streetOf(roadsOf([[12, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), [30, 8, 6, 12]).road, 0));
 
-function signFixture(t, centers, records, upstairs) {
-  t.mock.method(performance, "now", () => 0);
+function signFixture(t, centers, records, upstairs, place) {
+  let elapsed = 0;
+  t.mock.method(performance, "now", () => elapsed);
   const pen = { measureText: (text) => ({ width: text.length * 10 }), fillRect() {}, strokeRect() {}, fillText() {} };
   const doc = globalThis.document;
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };
@@ -87,7 +88,7 @@ function signFixture(t, centers, records, upstairs) {
   const blocks = solidsOf({ buildings: centers.map((x) => [`w${x}`, 20, 2 * x - 15, -15, 2 * x + 15, -15, 2 * x + 15, 15, 2 * x - 15, 15]) }, ground, true);
   const world = worldOf([], ground, []), roads = roadsOf([[12, -100, -45, 220, -45]]);
   const file = { shops: centers.map((x, i) => ({ id: `n${x}`, kind: "cafe", name: "Cafe", ...records?.[i], at: [x, 0] })), timeZone: "UTC" };
-  const scene = new THREE.Scene(), shops = shopsOf(scene, world, roads, file, (at) => at, {}, true, undefined, upstairs);
+  const scene = new THREE.Scene(), shops = shopsOf(scene, world, roads, file, (at) => at, {}, true, undefined, upstairs, undefined, undefined, place);
   t.after(() => shops.dispose());
   const follow = (solids) => { world.setSolids(solids, noRoof); shops.follow(renderer, 0, 20, solids); };
   const lowest = (mesh = 0) => {
@@ -96,8 +97,45 @@ function signFixture(t, centers, records, upstairs) {
     for (let i = 0; i < p.count; i++) if (p.getZ(i)) y = Math.min(y, p.getY(i));
     return y;
   };
-  return { shops, blocks, follow, lowest };
+  return { shops, blocks, follow, lowest, scene, advance: () => { elapsed += 6000; } };
 }
+
+test("a fitted Insadong shutter follows the shop's hours across midnight without changing the sign", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-01T19:59Z") });
+  const { shops, blocks, follow, scene, advance } = signFixture(t, [0], [{ address: "인사동4길", hours: "20:00-01:00" }], undefined, "kr/seoul");
+  follow(blocks);
+  const sign = scene.children[0].geometry.attributes.aOpen, front = scene.children[2].geometry.attributes.aOpen;
+  const check = (open) => {
+    assert.equal(sign.getX(0), open ? 1 : 0);
+    for (let i = 0; i < 6; i++) assert.equal(front.getX(i), open ? 1 : -1);
+    assert.equal(shops.lights().length, Number(open));
+  };
+  check(false);
+  for (const [at, open] of [["20:00", true], ["00:59", true], ["01:00", false]]) {
+    t.mock.timers.setTime(Date.parse(`2027-01-0${at === "20:00" ? 1 : 2}T${at}Z`));
+    advance();
+    follow(blocks);
+    check(open);
+  }
+});
+
+test("shutters require known closed hours and a matching street in Seoul", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-01T22:00Z") });
+  const address = "3 인사동길", hours = "09:00-19:00";
+  for (const [place, record, expected] of [
+    ["kr/seoul", { address }, .5],
+    ["kr/seoul", { address, hours: "by appointment" }, .5],
+    ["kr/seoul", { address, hours: "24/7" }, 1],
+    ["kr/seoul", { address: "인사동길옆", hours }, 0],
+    ["kr/seoul", { hours }, 0],
+    ["jp/tokyo", { address, hours }, 0],
+    ["kr/seoul", { address, hours }, -1],
+  ]) {
+    const { blocks, follow, scene } = signFixture(t, [0], [record], undefined, place);
+    follow(blocks);
+    assert.equal(scene.children[2].geometry.attributes.aOpen.getX(0), expected);
+  }
+});
 
 test("a chain's shop window looks like any other shop's, and leaves with its wall", (t) => {
   const { blocks, follow, lowest } = signFixture(t, [0], [{ kind: "convenience", name: "7-Eleven" }]);

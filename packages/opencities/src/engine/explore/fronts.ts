@@ -461,10 +461,43 @@ const fragment = /* glsl */ `
     return glass;
   }
 
+  #ifdef SHUTTERS
+  // The horizontal ribs and vent slots fade before they shrink to a pixel.
+  vec3 shutter_(vec2 p, vec2 size, float y, float s) {
+    float seed = vShop.y, edge = min(p.x, size.x - p.x);
+    vec3 metal = seed < .35 ? vec3(.82,.80,.72) : seed < .75 ? vec3(.49,.66,.73) : vec3(.21,.38,.32);
+    float rib = fract(y / .084), fine = 1. - smoothstep(.013,.041,s);
+    float groove = smoothstep(.01,.19,rib) - smoothstep(.78,1.,rib);
+    float sheen = 1. - smoothstep(.01,.12,abs(rib-.23));
+    if (seed < .35 && y > 1.03 && y < 1.29)
+      metal = y < 1.11 ? vec3(.82,.63,.24) : y < 1.20 ? vec3(.22,.42,.57) : vec3(.66,.30,.24);
+    metal *= mix(.94,.62 + .39 * groove + .13 * sheen, fine);
+    float below = size.y - p.y;
+    if (below > .12 && below < .42) {
+      vec2 slot = vec2(fract((p.x-size.x*.5)/.21+.5)-.5,fract(below/.084)-.5) * vec2(.21,.084);
+      metal *= 1. - .84 * fine * slab_(slot,vec2(.067,.011),s);
+    }
+    if (y < .68) {
+      float rust = h21(floor(p * vec2(19.,75.)) + seed) * (1. - smoothstep(0.,.68,y));
+      metal = mix(metal,vec3(.35,.21,.12),smoothstep(.46,.82,rust) * fine);
+      if (y < .07) metal *= .53;
+      vec2 latch = vec2(p.x - size.x * .5,y - .23);
+      metal = mix(metal,vec3(.19,.2,.21),slab_(latch,vec2(.095,.04),s));
+      metal += .36 * slab_(latch,vec2(.075,.014),s);
+    }
+    if (edge < .075) metal = vec3(.26,.27,.26) * (edge < .06 ? 1. : .5);
+    return metal * (.65 + .35 * smoothstep(0.,.52,below));
+  }
+  #endif
+
   vec3 window_(vec2 p, vec2 size, vec3 light, float s) {
     float r = vShop.y, width = size.x, edge = min(p.x,width - p.x);
     vec3 stone = vec3(.49,.46,.41), frame = vPaint;
     if (p.y < 0.) return stone * light;
+    #ifdef SHUTTERS
+    float gap = r > .75 ? .44 : 0.;
+    if (vOpen < 0. && p.y >= gap) return shutter_(p,size,p.y - gap,s) * light;
+    #endif
     float panes = max(1.,floor((width - 1.27) / 1.4 + .5)), bay = (width - 1.27) / panes;
     float aisle = .16 + .475 + bay * floor(fract(r * 31.) * (panes + 1.));
     float dx = p.x - aisle, across = abs(dx) - .475;
@@ -557,13 +590,19 @@ function build(data: Float32Array, slot: number, sign: Sign, front: Front, color
 }
 
 /** Windows use the same slots as the signs, but wait until all nearby signs have a wall. */
-export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[]) {
+export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[], place?: string) {
+  const shutters = place === "kr/seoul";
+  // Only the fitted front uses -1 for a closed shutter. Signs and reflections keep their ordinary hours.
+  const state = (i: number) => {
+    const open = openAt(i);
+    return shutters && open === 0 && /(?:^|[\s,;])인사동\d*길(?=$|[\s,;])/.test(shown[i]?.shop.address ?? "") ? -1 : open;
+  };
   const data = new Float32Array(shown.length * SLOT), buffer = new THREE.InterleavedBuffer(data, STRIDE).setUsage(THREE.DynamicDrawUsage);
   const geometry = new THREE.BufferGeometry(), pending = new Set<number>();
   for (const [name, size, offset] of [["position", 3, 0], ["normal", 3, 3], ["aLocal", 4, 6], ["aShop", 4, 10], ["aPaint", 3, 14], ["aOpen", 1, 17]] as const) {
     geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buffer, size, offset));
   }
-  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: small ? { SMALL: 1 } : {}, side: THREE.DoubleSide });
+  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: { ...(small && { SMALL: 1 }), ...(shutters && { SHUTTERS: 1 }) }, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false; mesh.renderOrder = 11;
   scene.add(mesh);
@@ -578,7 +617,7 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
     clear, replace,
     /** Switches the light in a room on or off, when its shop opens or closes. */
     light(i: number) {
-      const on = openAt(i), from = i * SLOT;
+      const on = state(i), from = i * SLOT;
       for (let k = from + STRIDE - 1; k < from + SLOT; k += STRIDE) data[k] = on;
       update(i);
     },
@@ -601,7 +640,7 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
           if (list) neighbors.push(...list);
         }
         const front = fitFront(world, roads, s, neighbors, plates?.(s.x, s.z));
-        if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i), cloths); update(i); }
+        if (front) { build(data, i, s, front, colorOf(s.shop.kind), state(i), cloths); update(i); }
         fitted(i, front);
       }
     },

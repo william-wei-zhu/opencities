@@ -384,7 +384,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
     }
     if (!f) return;
     // Where a place paves its walking streets, they are no streets for cars, and shops face them all the same. `setts` says that it does. Any other place keeps its streets as they are.
-    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined, city.look.street?.awnings);
+    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined, city.look.street?.awnings, id);
     if (f.paths) {
       streets.paths(f.paths);
       const net = roadsOf([...f.paths.walk, ...f.paths.cycles, ...f.paths.blue]);
