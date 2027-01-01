@@ -44,9 +44,9 @@
   "counts": {
     "mapped": 1531,
     "drawn": 1531,
-    "recorded": 0,
+    "recorded": 1395,
     "floors": 5,
-    "guessed": 1526,
+    "guessed": 131,
     "sections": 63,
     "bridges": 5,
     "trees": 5696,
@@ -76,11 +76,39 @@
     "rise": -0.12
   },
   "landmarks": [
-    {"id":"n8500444881","name":"Phraya Phichai Dap Hak Monument"},
-    {"id":"w1521912982","name":"Wat Phra Borommathat Thung Yang","wikidata":"Q13020757","names":{"th":"วัดพระบรมธาตุทุ่งยั้ง"}},
-    {"id":"w1521913010","name":"Wat Phra Thaen Sila At","wikidata":"Q13020786","names":{"de":"Wat Phra Thaen Sila At","th":"วัดพระแท่นศิลาอาสน์"}},
-    {"id":"w532181974","name":"Wat Tha Thanon","wikidata":"Q13020695","names":{"th":"วัดท่าถนน"}},
-    {"id":"n9450495778","name":"Laplae City Gate"}
+    {
+      "id": "n8500444881",
+      "name": "Phraya Phichai Dap Hak Monument"
+    },
+    {
+      "id": "w1521912982",
+      "name": "Wat Phra Borommathat Thung Yang",
+      "wikidata": "Q13020757",
+      "names": {
+        "th": "วัดพระบรมธาตุทุ่งยั้ง"
+      }
+    },
+    {
+      "id": "w1521913010",
+      "name": "Wat Phra Thaen Sila At",
+      "wikidata": "Q13020786",
+      "names": {
+        "de": "Wat Phra Thaen Sila At",
+        "th": "วัดพระแท่นศิลาอาสน์"
+      }
+    },
+    {
+      "id": "w532181974",
+      "name": "Wat Tha Thanon",
+      "wikidata": "Q13020695",
+      "names": {
+        "th": "วัดท่าถนน"
+      }
+    },
+    {
+      "id": "n9450495778",
+      "name": "Laplae City Gate"
+    }
   ],
   "sources": [
     {
@@ -108,6 +136,12 @@
       "used": "Which main roads are one-way"
     },
     {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
       "name": "Contains modified Copernicus Sentinel data 2023, 2024, 2025, 2026",
       "license": "Copernicus Sentinel data terms (free, full and open)",
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
@@ -120,5 +154,7 @@
       "used": "Heights of the mountains far beyond the map"
     }
   ],
-  "private": ["w422153665"]
+  "private": [
+    "w422153665"
+  ]
 }
