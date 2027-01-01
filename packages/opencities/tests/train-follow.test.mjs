@@ -34,18 +34,38 @@ test("the ends and sides follow the drawn coach up a slope and around a turn", (
 });
 
 test("a coach is clipped only where one loaded neighbor covers the map, not in the shared seam", () => {
-  const data = new Uint8Array([0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0]);
-  assert.equal(masked(data, 3, 1, 0.5, 0.5), false);
-  assert.equal(masked(data, 3, 1, 1.02, 0.5), false);
-  assert.equal(masked(data, 3, 1, 1.04, 0.5), true);
-  assert.equal(masked(data, 3, 1, 1.4, 0.5), true);
-  assert.equal(masked(data, 3, 1, 2, 0.5), false);
-  assert.equal(masked(data, 3, 1, 3, 0.5), true);
-  assert.equal(masked(data, 3, 1, 3.1, 0.5), false);
+  const data = new Uint8Array([0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128]);
+  const mask = new THREE.DataTexture(data, 3, 2), grid = { x0: 0, z0: 0, dx: 1, dz: 1, cols: 3, rows: 1 };
+  const hidden = (u) => masked(mask, grid, 0, u, 0.5);
+  assert.equal(hidden(0.5), false);
+  assert.equal(hidden(1.02), false);
+  assert.equal(hidden(1.04), true);
+  assert.equal(hidden(1.4), true);
+  assert.equal(hidden(2), false);
+  assert.equal(hidden(3), true);
+  assert.equal(hidden(3.1), false);
   // The lower map draws a wider strip where the two grounds do not meet.
-  data[3] = data[7] = 255;
-  assert.equal(masked(data, 3, 1, 1.1, 0.5), false);
-  assert.equal(masked(data, 3, 1, 1.2, 0.5), true);
+  data[15] = data[19] = 255;
+  assert.equal(hidden(1.1), false);
+  assert.equal(hidden(1.2), true);
+});
+
+test("train picking follows whole houses on either side of a padded border mask", () => {
+  const grid = { x0: 10, z0: -4, dx: 2, dz: 4, cols: 2, rows: 2 };
+  const data = new Uint8Array(4 * 8 * 4), mask = new THREE.DataTexture(data, 4, 8);
+  const hidden = (u, v) => masked(mask, grid, 1, 10 + 2 * u, -4 + 4 * v);
+  const pixel = (x, y) => 4 * (y * 4 + x);
+  data.set([255, 0, 0, 255], pixel(1, 1));
+  data.set([1, 1, 1, 128], pixel(1, 3));
+  assert.equal(hidden(1.5, 1.5), true, "the neighbor covers the square");
+  for (const y of [6, 7]) data[pixel(3, y) + 3] = 255;
+  assert.equal(hidden(1.45, 1.5), true);
+  assert.equal(hidden(1.5, 1.5), false, "the open map draws the wall whole");
+  assert.equal(hidden(2, 2), false, "the last dot belongs to this tile");
+  data[pixel(1, 1)] = 0;
+  for (const y of [6, 7]) data[pixel(2, y) + 2] = 255;
+  assert.equal(hidden(1.25, 1.5), true, "the neighbor draws its wall over the open map");
+  assert.equal(hidden(1.5, 1.5), false, "the open map keeps a tie");
 });
 
 test("a neighboring map can hide the tapped part of a coach and end a follow", async (t) => {
