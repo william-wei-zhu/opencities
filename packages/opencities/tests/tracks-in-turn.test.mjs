@@ -42,6 +42,22 @@ test("tracks, posts, trains and lifts come one after another, each once the grap
   assert.ok(seen[0].every((o) => o.renderOrder === 7), "the beds come first");
 });
 
+test("a cutting gets its floor and both stencil passes together before the overlays", async (t) => {
+  const city = await buildCity(empty, STYLES.city, { base: "", photos: null }, async () => {});
+  t.after(city.dispose);
+  const data = tracks();
+  data.tracks[0][3] = -50;
+  let group;
+  const turns = [];
+  await city.addRails(data, null, [0, 0], async () => {}, async (g) => { group = g; }, undefined, async () => {
+    turns.push(partsOf(group).filter((o) => o.material.depthWrite || o.material.stencilWrite || o.material.colorWrite).map((o) => o.renderOrder));
+  });
+  const opening = turns.findIndex((orders) => orders.some((n) => n < 7));
+  assert.ok(opening > 0);
+  assert.deepEqual(turns[opening].filter((n) => n < 7).sort(), [6.8, 6.9, 6.92]);
+  assert.ok(turns.findIndex((orders) => orders.includes(8)) > opening);
+});
+
 test("a map that closes meanwhile gets no more parts", async () => {
   const city = await buildCity(empty, STYLES.city, { base: "", photos: null }, async () => {});
   let group, steps = 0;
@@ -75,9 +91,15 @@ test("beds and posts share one program", async (t) => {
 
 test("a tap doesn't reach a train through the tracks above it, and a train in the open doesn't hide itself", async (t) => {
   const { buildRails } = await import("../src/engine/rails.ts");
-  const made = await buildRails(tracks(), () => 0, { defines: {}, uniforms: {} }, async () => {}, "", { color: "#b8ad9c" });
+  const data = tracks();
+  data.cars.end.bilevel = true;
+  const made = await buildRails(data, () => 0, { defines: {}, uniforms: {} }, async () => {}, "", { color: "#b8ad9c" });
   t.after(() => made.dispose());
   made.group.updateMatrixWorld(true);
+  for (const mesh of made.group.children) if (mesh.renderOrder === 7) {
+    for (const a of Object.values(mesh.geometry.attributes)) a.onUploadCallback();
+    mesh.geometry.index?.onUploadCallback();
+  }
   const down = new THREE.Ray(new THREE.Vector3(500, 50, 0), new THREE.Vector3(0, -1, 0)), inView = (distance) => trainInView(down, distance, [], () => -100, made.group);
   assert.equal(inView(60), false, "a train 10 m under the tracks");
   assert.equal(inView(45), true, "a train on them");
@@ -92,4 +114,11 @@ test("Chicago's own signals, platforms and crossing lights come in turn too", as
   const later = new Set(made.inTurn.flat());
   assert.deepEqual(made.group.children.filter((o) => !later.has(o) && o.renderOrder !== 7), []);
   assert.ok(made.group.children.filter((o) => o.isGroup).length >= 4);
+  made.clock(542.51);
+  const ray = new THREE.Ray(new THREE.Vector3(-949.73, 100, 3002.44), new THREE.Vector3(0, -1, 0));
+  assert.equal(made.pickTrain(ray)?.name, "Red");
+  made.group.remove(...later);
+  assert.equal(made.pickTrain(ray), undefined);
+  for (const turn of made.inTurn) made.group.add(...turn);
+  assert.equal(made.pickTrain(ray)?.name, "Red");
 });

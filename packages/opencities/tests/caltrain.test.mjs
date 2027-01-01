@@ -14,7 +14,7 @@ const read = (town, file) => JSON.parse(readFileSync(new URL(`../../../places/us
 
 for (const [town, station, labels, calls] of [
   ["redwood-city", "Redwood City", ["Belmont", "Menlo Park", "Palo Alto", "Redwood City", "San Carlos"], [
-    ["Caltrain Local", true, 7863.1, 9], ["Caltrain Local", false, 8771.9, 9],
+    ["Caltrain Local", true, 7863.1, 9], ["Caltrain Local", false, 8870.6, 9],
   ]],
   ["stanford", "Palo Alto", ["California Avenue", "Menlo Park", "Palo Alto", "Stanford"], [
     ["Caltrain Local", true, 4111.6, 9], ["Caltrain Local", false, 3034.9, 8],
@@ -53,6 +53,7 @@ for (const [town, station, labels, calls] of [
       });
       assert.ok(i >= 0, `${service} ${north ? "northbound" : "southbound"}`);
       const [index, , departure] = data.trips[i], route = data.routes[index];
+      if (town === "redwood-city") assert.ok(!route.starts && !route.ends, "locals run through Hillsdale");
       const schedule = timeline(route, LENGTH, fleet.speed);
       let wait;
       for (let second = 0; second < schedule.total; second++) {
