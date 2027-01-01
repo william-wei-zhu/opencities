@@ -42,7 +42,7 @@ cd ../opencities-land && git status --short                   # must print nothi
    gh api "repos/william-wei-zhu/opencities/contents/docs/reviewing.md?ref=main" -H "Accept: application/vnd.github.raw"
    ```
 
-3. Check three things there: the person is in the table, the table lets them merge this kind, and it isn't their own, unless the table allows that. For a train, a row that starts with "Cities and parks" clears only pull requests that change nothing but places, with the build script, its data, the test and the drawing scripts of a place that they change.
+3. Check three things there: the person is in the table, the table lets them merge this kind, and it isn't their own, unless the table allows that. For a train, a row that starts with "Cities and parks" clears only pull requests that change nothing but places, with the build script, its data, the test and the drawing scripts of a place that they change, and the shared code for building maps that comes with it. "What you can decide yourself" lists that code. Such a place needs no yes from William, Andy or Sze.
 4. Check that it isn't assigned to somebody else. Assign it to this person if nobody has it.
 
 Point 4 stops an app-level pull request. A city or a building that is assigned to somebody else may be cleared by anybody whose row allows it, unless that person commented "keeping this". Tell the maintainer whom it is assigned to first.
@@ -52,6 +52,8 @@ The commands below find the main repository by its address, also when `origin` i
 If the person may not merge it, stop and say so plainly: "You can't land #31, because it changes the whole site. William or Andy can." Don't look for a way around it.
 
 ## 2. Is it cleared?
+
+Never add a routine `hold` for a draft, checks, review or speed. Keep unfinished work in draft. An exceptional stop needs a [public reason, owner and release condition](../../../docs/decision-cards.md#on-hold). A Go never releases a hold. Confirm the condition and take back any earlier train approval before a separately authorized release, then check the commit again.
 
 Write down the newest commit of the pull request. Everything below must be true for **that commit**.
 
@@ -112,6 +114,7 @@ To take it back, run `npm run finish -- 31 --not`.
 
 ## 4. Stay with it
 
+- [Read the queues](../../../docs/queues.md) before reporting a wait. Merge trains run on GitHub, not on the Mac mini.
 - Don't push to the pull request or comment on it while it waits. Both mean that it has to be cleared again.
 - Wait in the background if your tool can, or end your turn and say what you wait for. "Ask GitHub sparingly" says how often to look.
 - **It merged:** go to step 5.
