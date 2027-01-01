@@ -45,7 +45,7 @@ function exitPlate(ctx: CanvasRenderingContext2D, address: string, right: boolea
 }
 
 /** Both faces and all platforms with the same service share one cell. */
-function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEntry[]) {
+async function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEntry[], rest: () => Promise<void>, closed: () => boolean) {
   const cells = new Map<string, number>();
   const labels: PlatformSign[] = [];
   const slots = signs.map((sign) => {
@@ -66,13 +66,16 @@ function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEntry[])
   // Unlettered faces take their color from the vertices, sampling a plain white strip.
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, sheet.width, sheet.height);
+  const paint: (() => void)[] = [];
   const cell = (i: number, top: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): Cell => {
     const x = (i % COLUMNS) * (W + 2 * GAP) + GAP, y = top + Math.floor(i / COLUMNS) * (h + 2 * GAP) + GAP;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.beginPath(); ctx.rect(0, 0, W, h); ctx.clip();
-    draw(ctx);
-    ctx.restore();
+    paint.push(() => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath(); ctx.rect(0, 0, W, h); ctx.clip();
+      draw(ctx);
+      ctx.restore();
+    });
     return { u: x / sheet.width, v: 1 - (y + h) / sheet.height, width: W / sheet.width, height: h / sheet.height };
   };
   const faces = labels.map(({ name, lines }, i) => cell(i, 0, H, (c) => drawChicagoSign(c, { role: "platform", name, lines }, W, H)));
@@ -82,18 +85,28 @@ function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEntry[])
     drawChicagoSign(c, { role: "entrance", name, line: "Red" }, W, HEADER_H))]));
   const guide = island ? [false, true].map((reverse, i) => cell(i, guides, GUIDE_H, (c) =>
     drawChicagoSign(c, { role: "overhead", line: "Red", left: "95th/Dan Ryan", right: "Howard", reverse }, W, GUIDE_H))) : [];
+  // Cold font measurements can be slow. Budget the exit and stair signs as well as the names.
+  let since = performance.now();
+  for (const [i, draw] of paint.entries()) {
+    if (i && (i % COLUMNS === 0 || performance.now() - since > 12)) {
+      await rest();
+      if (closed()) return;
+      since = performance.now();
+    }
+    draw();
+  }
   const texture = new THREE.CanvasTexture(sheet);
   texture.anisotropy = 4;
   return { texture, slots: slots.map((i) => faces[i]), plates, entrances, guide, plain: 8 / sheet.height };
 }
 
 /** All the platform boards, mounts and tunnel signs share one draw call. */
-export function chicagoPlatforms(data: Rails, center: [number, number], exits: ExitBoard[] = [], entries: StairEntry[] = []) {
+export async function chicagoPlatforms(data: Rails, center: [number, number], rest: () => Promise<void>, closed = () => false, exits: ExitBoard[] = [], entries: StairEntry[] = []) {
   const group = new THREE.Group();
   const empty = { group, update(_clock: number) {}, dispose() { group.removeFromParent(); } };
-  if (typeof document === "undefined") return empty;
+  if (typeof document === "undefined" || closed()) return empty;
   const signs = platformSigns(data, center);
-  const sheet = signs.length || exits.length || entries.length ? atlas(signs, exits, entries) : undefined;
+  const sheet = signs.length || exits.length || entries.length ? await atlas(signs, exits, entries, rest, closed) : undefined;
   if (!sheet) return empty;
 
   const unit = new THREE.BoxGeometry(), { position, normal, uv } = unit.attributes;

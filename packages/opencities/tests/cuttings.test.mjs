@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { sunkPlatforms, treesBeside } from "../src/builder/cuttings.mjs";
 import { dug, packed, unpacked } from "../src/builder/trains.mjs";
-import { cuttings } from "../src/engine/cuttings.ts";
+import { cuttings, openGround } from "../src/engine/cuttings.ts";
 import { footingOf } from "../src/engine/footing.ts";
-import { Corners } from "../src/engine/rails.ts";
+import { worldOf } from "../src/engine/explore/collide.ts";
+import { carShape, Corners } from "../src/engine/rails.ts";
 
 const place = { center: [41, -87], reach: 1000 }, scene = { roads: [], decks: [] }, METERS = 111_320, flat = () => 0;
 const spot = (x, y) => ({ lat: 41 + y / METERS, lon: -87 + x / (METERS * Math.cos((41 * Math.PI) / 180)) });
@@ -63,13 +64,82 @@ test("a wide sunken platform opens the ground and supports walking to its outer 
   const f = footingOf(data, flat), dig = cuttings(flat, () => new Corners());
   const { ring, faces } = f.platform(0);
   assert.ok(f.below(0));
-  for (const [a, b, c] of faces) dig.platform(ring[a], ring[b], ring[c]);
+  for (const [a, b, c] of faces) dig.platform(ring[a], ring[b], ring[c], f.covered);
   assert.equal(dig.lids.length, 18);
   for (const x of [0, 20, 40]) {
     assert.equal(f.cut(x, -8).y, -5.2);
     assert.equal(f.ground(x, -8), -5.2);
     assert.equal(f.cut(x, -8.1), null);
   }
+});
+
+test("a lowered platform closes the exposed earth at the back but not the boarding edge", () => {
+  const walls = [], dig = cuttings(flat, () => ({ quad: (...points) => walls.push(points) }));
+  const edge = { wide: 1.5, up: 0, shared: false };
+  const line = [0, 10].map((x) => ({ x, y: -6, z: 0 }));
+  dig.add({ line, edges: line.map(() => [edge, edge]), sides: [[0, 1], [0, 1]], dark: [], gravel: 0 });
+  const f = footingOf(rails([1, 0, 0, -60, 100, 0, 0]), flat);
+  for (const z of [2, 8]) dig.platformWall({ x: 0, y: -5, z }, { x: 10, y: -5, z }, [0, 0, z === 2 ? -1 : 1], f);
+  assert.ok(walls.length);
+  assert.ok(walls.every(([a, b, c, d]) => a.z === 8 && a.y === -5 && b.y === -5 && c.y === 0 && d.y === 0));
+});
+
+test("a wide underground platform supports walkers without opening the street", () => {
+  const data = rails([9, 0, 0, -80, 400, 0, 0]);
+  data.platforms = [packed([[0, 2], [0, 25], [40, 25], [40, 2]].map(([x, y]) => ({ x, y, up: -7.2 })))];
+  const f = footingOf(data, flat), dig = cuttings(flat, () => new Corners());
+  const { ring, faces } = f.platform(0);
+  for (const [a, b, c] of faces) dig.platform(ring[a], ring[b], ring[c], f.covered);
+  assert.equal(dig.lids.length, 0);
+  f.clearCache();
+  const world = worldOf([], flat, [], undefined, [], [], undefined, () => f);
+  for (const z of [-2, -5, -8, -25]) {
+    assert.equal(f.cut(20, z).roofed, true);
+    assert.equal(world.floor(20, 0, z), 0);
+    assert.ok(Math.abs(world.floor(20, -7.2, z) + 7.2) < 1e-6);
+  }
+});
+
+test("a street above a shallow covered platform holds a walker on the surface", () => {
+  const data = rails([9, 0, 0, -28, 400, 0, 0]);
+  data.platforms = [packed([[0, 2], [0, 8], [40, 8], [40, 2]].map(([x, y]) => ({ x, y, up: -2 })))];
+  const f = footingOf(data, flat), world = worldOf([], flat, [], undefined, [], [], undefined, () => f);
+  assert.equal(world.floor(20, 0, -7), 0);
+  assert.equal(world.floor(20, -2, -7), -2);
+});
+
+test("a tunnel at one end does not cover the far end beside an open track", () => {
+  const data = rails([9, 0, 0, -80, 200, 0, 0], [1, 800, 300, -80, 400, 0, 0]);
+  data.platforms = [packed([[0, 2], [0, 8], [100, 8], [100, 2]].map(([x, y]) => ({ x, y, up: -7.2 })))];
+  const f = footingOf(data, flat);
+  assert.equal(f.cut(10, -7).roofed, true);
+  assert.equal(f.cut(100, -7).roofed, false);
+  assert.equal(f.covered(100, -7.2, -7), false);
+});
+
+test("an underground platform stays covered beyond the drawn tunnel lead", () => {
+  const data = rails([9, 0, 0, -80, 200, 0, 0]);
+  data.platforms = [packed([[0, 2], [0, 8], [100, 8], [100, 2]].map(([x, y]) => ({ x, y, up: -7.2 })))];
+  const f = footingOf(data, flat), dig = cuttings(flat, () => new Corners());
+  const { ring, faces } = f.platform(0);
+  for (const [a, b, c] of faces) dig.platform(ring[a], ring[b], ring[c], f.covered);
+  assert.equal(f.cut(100, -7).roofed, true);
+  assert.equal(dig.lids.length, 0);
+});
+
+test("a street across the middle of a platform stays closed only over the tunnel", () => {
+  const data = rails([1, 0, 0, -80, 160, 0, 0], [9, 160, 0, -80, 80, 0, 0], [1, 240, 0, -80, 160, 0, 0]);
+  data.platforms = [packed([[0, 2], [0, 8], [40, 8], [40, 2]].map(([x, y]) => ({ x, y, up: -7.2 })))];
+  const f = footingOf(data, flat), dig = cuttings(flat, () => new Corners());
+  const { ring, faces } = f.platform(0);
+  for (const [a, b, c] of faces) dig.platform(ring[a], ring[b], ring[c], f.covered);
+  const xs = dig.lids.filter((_, i) => i % 3 === 0);
+  assert.ok(xs.includes(0) && xs.includes(40));
+  for (let i = 0; i < xs.length; i += 3) {
+    const triangle = xs.slice(i, i + 3);
+    assert.ok(Math.max(...triangle) <= 16 || Math.min(...triangle) >= 24);
+  }
+  for (const x of [8, 20, 32]) assert.equal(f.cut(x, -8).roofed, x === 20);
 });
 
 test("a bridge that ends at a tunnel comes down to its mouth without a step", () => {
@@ -97,6 +167,53 @@ test("people walk on the floor of a cutting, and past a wall on the ground", () 
   assert.ok(feet.cut(10, 0).deep > 3);
   assert.equal(feet.cut(10, 8), null);
 });
+test("both stencil passes share an opening and release its CPU copy after upload", async () => {
+  const dig = cuttings(flat, () => new Corners()), edge = { wide: 2.3, up: 0, shared: false };
+  const line = Array.from({ length: 101 }, (_, x) => ({ x, y: -5, z: 0 }));
+  dig.add({ line, edges: line.map(() => [edge, edge]), sides: line.map(() => [0, 1]), dark: [], gravel: 20 });
+  await dig.finish(async () => {});
+  const [found, gone] = openGround(dig.lids, false), position = found.geometry.attributes.position;
+  assert.equal(found.geometry, gone.geometry);
+  assert.equal(position.count, 100 * 12);
+  assert.equal(position.getX(0), 0);
+  assert.equal(position.getX(position.count - 2), 100);
+  position.onUploadCallback();
+  assert.equal(position.array, null);
+});
+test("a shallow tunnel has continuous earth over the locomotive, including the seam and blind end", () => {
+  const faces = [], dig = cuttings(flat, () => ({ quad: (...args) => faces.push(args), add() {} }));
+  const line = [0, 5, 10].map((x) => ({ x, y: -1.3 - x * 0.05, z: 0 }));
+  const edge = { wide: 2.3, up: 0, shared: false };
+  dig.add({ line, edges: line.map(() => [edge, { ...edge, shared: true }]), sides: line.map(() => [0, 1]), mouths: [true, false], dark: [0, 0.5, 1], gravel: 20 });
+  const loco = carShape({ long: 20, look: "loco" });
+  loco.computeBoundingBox();
+  const earth = faces.filter((q) => q[7] === 19).map((q) => q.slice(0, 4));
+  for (const p of line) {
+    assert.ok(earth.some((q) => q.some((v) => v.x === p.x && v.z === 0 && v.y > p.y + 0.12 + loco.boundingBox.max.y)));
+    for (const way of [-1, 1]) assert.ok(earth.some((q) => q.some((v) => v.x === p.x && v.z * way > edge.wide && v.y < 0)));
+  }
+  assert.ok(earth.some((q) => q.some((p) => p.x > 10 && p.y < 0)));
+  loco.dispose();
+});
+test("a flat bank meets the shadow plane without a second shaded skirt or a buried end patch", () => {
+  const faces = [], dig = cuttings(flat, () => ({ quad: (...args) => faces.push(args), add() {} }), true);
+  const line = [-2, -4.9, -5.1, -5.6].map((y, i) => ({ x: i * 4, y, z: 0 }));
+  const edge = { wide: 2.3, up: 0, shared: false };
+  dig.add({ line, edges: line.map(() => [edge, edge]), sides: line.map(() => [0, 1]), mouths: [true, false], dark: [0, 0.5, 1, 1], gravel: 20 });
+  const bank = faces.filter((q) => q[7] === 19).map((q) => q.slice(0, 4));
+  assert.ok(bank.some((q) => q.some((p) => Math.abs(p.z) > 3 && Math.abs(p.y) < 0.05)));
+  assert.ok(bank.every((q) => q.every((p) => p.y >= 0) && q.some((p) => p.y > 0.05)));
+});
+test("a wide shared tunnel bank flattens out before meeting the riverside", () => {
+  const faces = [], dig = cuttings(flat, () => ({ quad: (...args) => faces.push(args), add() {} }), true);
+  const line = [0, 4, 8].map((x) => ({ x, y: -1.3, z: 0 }));
+  const edge = { wide: 7, up: 0, shared: false };
+  dig.add({ line, edges: line.map(() => [edge, edge]), sides: line.map(() => [0, 1]), mouths: [true, false], dark: [0, 0.1, 0.2], floor: [-2, -2, -2], gravel: 20 });
+  const bank = faces.filter((q) => q[7] === 19).flatMap((q) => q.slice(0, 4)).filter((p) => p.x === 4 && p.z > 7);
+  const [toe, bend, crest] = [...new Map(bank.map((p) => [p.z, p])).values()].sort((a, b) => b.z - a.z);
+  assert.ok(crest && toe.y < bend.y && bend.y < crest.y);
+  assert.ok((bend.y - toe.y) / (toe.z - bend.z) < 0.15);
+});
 test("the openings in the ground face up, so from a cutting people see the sky", () => {
   const p = (x) => ({ x, y: -5, z: 0 }), dig = cuttings(() => 0, () => ({ quad() {} })), edge = { wide: 2.3, up: 0, shared: false };
   dig.add({ line: [p(0), p(20), p(40)], edges: [0, 1, 2].map(() => [edge, edge]), sides: [0, 1, 2].map(() => [0, 1]), dark: [] });
@@ -123,4 +240,21 @@ test("no wall and no block of ground stands between two tracks in one cutting", 
   assert.deepEqual(await between(9), { inner: [], open: true });
   const far = await between(20); assert.ok(far.inner.length > 0 && !far.open, "wide ground stays, with its walls");
   const step = await between(4, 2); assert.ok(step.inner.length > 0 && step.inner.every((q) => q.tall < 2.5), "a higher track has a wall under it, no higher than itself");
+});
+
+test("a long paired cutting keeps both outer walls and no inner ones across layout batches", async () => {
+  const ends = new Set(), dig = cuttings(flat, () => ({
+    quad(a, b, c, d, normal) {
+      if (!normal[2]) return;
+      assert.ok(a.z < 0 || a.z > 4);
+      ends.add(`${a.x},${Math.sign(normal[2])}`);
+    },
+  }));
+  const edge = { wide: 2.3, up: 0, shared: false };
+  for (const z of [0, 4]) {
+    const line = Array.from({ length: 129 }, (_, i) => ({ x: i * 4, y: -5, z }));
+    dig.add({ line, edges: line.map(() => [edge, edge]), sides: line.map(() => [0, 1]), dark: [], gravel: 20 });
+  }
+  await dig.finish(async () => {});
+  for (let x = 0; x < 512; x += 4) for (const side of [-1, 1]) assert.ok(ends.has(`${x},${side}`));
 });

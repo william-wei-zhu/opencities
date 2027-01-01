@@ -6,6 +6,8 @@ These parts of the map are under other terms than the rest of the city data. See
 
 - **Empire State Building 3D model** by [sqcgl](https://github.com/sqcgl), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original procedural geometry and materials, converted to OpenCities levels of detail. Placement uses [NYC Building Footprints](https://data.cityofnewyork.us/d/5zhs-2jue), BIN 1015862. Heights follow the operator's [facts and figures](https://www.esbnyc.com/about/facts-figures) and [observation decks](https://www.esbnyc.com/blog/what-difference-between-esbs-86th-102nd-floor-observation-decks). The setbacks and facade are approximate. The model license applies only to the original artwork.
 
+- **Chrysler Building:** [Reading Tom's photograph](https://commons.wikimedia.org/wiki/File:Chrysler_Building_(2639232537).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), informed the estimated crown arches, triangular windows, colors and spire taper. The photograph is not included.
+
 ### Prince and Mercer Streets
 
 Original exterior models by [sqcgl](https://github.com/sqcgl), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the original artwork. The mapped footprints anchor the buildings. Roof heights and footprints come from [NYC Building Footprints](https://data.cityofnewyork.us/d/5zhs-2jue). Facades, glazing, parapets and rooftop equipment are approximations. Equipment can extend above the recorded roof height. [NYC 2024 orthophotos](https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services/NYC_Orthos_2024/MapServer) provided a visual reference.
@@ -54,10 +56,10 @@ OpenStreetMap contributors (ODbL), supplied membership verification, 2027-01-01:
 
 | Face and direction | Routes | Track at x=3730 / 3780 / 3850 | Rail y at x=3780 |
 | --- | --- | --- | --- |
-| South, Manhattan | 2, 6 | 2565 / 2565 / 1795 | 32.212 |
-| South, Flushing | 3, 7 | 2822 / 2825 / 2825 | 26.541 |
-| North, Manhattan | 1, 28, 30 | 1631 / 1631 / 1631 | 26.569 |
-| North, Astoria | 0, 27, 29 | 1338 / 1338 / 1338 | 25.725 |
+| South, Manhattan | 2, 6 | 2568 / 2568 / 1798 | 32.212 |
+| South, Flushing | 3, 7 | 2825 / 2828 / 2828 | 26.541 |
+| North, Manhattan | 1, 28, 30 | 1634 / 1634 / 1634 | 26.569 |
+| North, Astoria | 0, 27, 29 | 1340 / 1340 / 1340 | 25.725 |
 
 At x=3780 **both** nominal lower tracks are above their upper counterparts. Islands 79/80 have north edges at 26.570/26.570 and south edges at 27.316/27.326. Using the pilot's 0.76 ± 0.35 m step and a 3 m section gap, both islands fit the eastbound paths and neither fits westbound. Their triangulated walking surfaces at the same interior point (3780, 1013) are 26.027/24.927, not two verified landings. No ordering of the indices fixes this.
 

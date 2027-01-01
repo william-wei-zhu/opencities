@@ -74,7 +74,17 @@ export const railFragment = /* glsl */ `
   // The ground as it is drawn beside the track, so a bank belongs to it.
   vec3 land() {
     vec3 c = uLand;
-    #ifdef PAINTED
+    #ifndef PAINTED
+    // Match the flat layer's photo grain at the foot of a raised tunnel.
+    if (vAbout.z > 18.5) {
+    #ifdef PHOTO
+      vec3 real = fromAbove(vPos.xz) * (1.0 + 0.07 * (grain(vPos.xz * 2.5) - 0.5) * (1.0 - smoothstep(150.0, 420.0, vDist)));
+      float seen = uPhoto * (1.0 - smoothstep(0.89 * uWidth.z, 0.992 * uWidth.z, max(abs(vPos.x), abs(vPos.z))));
+      c = mix(c, real, seen * (c.g > c.r * 1.05 ? 1.0 : uTown));
+    #endif
+      return c;
+    }
+    #else
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5); if (plain.a > 0.5) c = plain.rgb / plain.a;
     #endif
     #ifdef PHOTO
@@ -286,6 +296,9 @@ export const wireFragment = /* glsl */ `
 /** One car of a train. uCar: half its length, the length of its nose, and 0 for a coach, 1 for a locomotive, 2 for an open wagon. */
 export const trainVertex = /* glsl */ `
   varying vec3 vAt; varying vec3 vOwn; varying vec3 vN; varying vec3 vPos; varying float vDist;
+  #ifdef TUNNEL_LIGHT
+  attribute vec2 aTunnel; varying vec2 vTunnel;
+  #endif
   #ifdef TRAIN_DOORS
   attribute vec2 aDoors; varying vec2 vDoors;
   #ifdef DOOR_PAIRS
@@ -299,6 +312,9 @@ export const trainVertex = /* glsl */ `
   void main() {
     vec4 at = instanceMatrix * vec4(position, 1.0);
     vAt = position; vOwn = normal; vN = mat3(instanceMatrix) * normal; vPos = at.xyz;
+    #ifdef TUNNEL_LIGHT
+    vTunnel = aTunnel + vec2(position.z, -position.z);
+    #endif
     #ifdef TRAIN_DOORS
     vDoors = aDoors;
     #ifdef DOOR_PAIRS
@@ -314,6 +330,9 @@ export const trainFragment = /* glsl */ `
   ${fog}
   ${sunlight}
   uniform vec3 uPaints[7]; uniform vec4 uCar; uniform float uStorm; uniform vec3 uSky;
+  #ifdef TUNNEL_LIGHT
+  varying vec2 vTunnel;
+  #endif
   #ifdef CTA
   uniform vec3 uRoute;
   #endif
@@ -427,6 +446,11 @@ export const trainFragment = /* glsl */ `
     #endif
     #ifdef TRAIN_DOORS
     lit = mix(lit, cabin, opening);
+    #endif
+    #ifdef TUNNEL_LIGHT
+    float depth = min(vTunnel.x, vTunnel.y);
+    if (depth >= TUNNEL_LIGHT) discard;
+    lit *= 1.0 - smoothstep(0.0, TUNNEL_LIGHT, depth);
     #endif
     gl_FragColor = vec4(haze(lit, vDist, vPos), 1.0);
   }
