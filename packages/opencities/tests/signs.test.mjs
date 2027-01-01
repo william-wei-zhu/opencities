@@ -126,6 +126,23 @@ test("the second line belongs to this sign, not the first available translation"
   assert.deepEqual(tokyo({ "name:en": "銀座", "name:ja-Latn": "Ginza Dori" })[1], ["銀座通り", "Ginza Dori"]);
 });
 
+test("Japanese crossing plates retain mixed names and international fallbacks", () => {
+  const kyoto = { id: "jp/kyoto", center: [35, 135.76], reach: 1000 };
+  for (const tags of [{ name: "烏丸通 (Karasuma-dori)" }, { name: "烏丸通 / Karasuma-dori" }, { name: "烏丸通", int_name: "Karasuma-dori" }]) {
+    const file = crossing(kyoto, tags, { name: "四条通" });
+    assert.equal(file.corners.length, 1);
+    assert.deepEqual(file.names.find(([name]) => name === "烏丸通"), ["烏丸通", "Karasuma-dori"]);
+  }
+});
+
+test("city plates continue past district borders but not municipal borders", () => {
+  for (const [id, center, style] of [["kr/songpa", [37.53396, 127.138556], "seoul"], ["kr/yeouido", [37.538779, 126.941323], "seoul"], ["pl/wilanow", [52.190203, 21.047139], "warsaw"]]) {
+    const place = signPlace(new URL(`../../../places/${id}/`, import.meta.url).pathname, { id, center });
+    assert.equal(signStyle(place, center), style);
+    assert.equal(signStyle(place, [0, 0]), "generic");
+  }
+});
+
 test("local plates stop at the city edge and historical examples are not defaults", () => {
   const osaka = { id: "jp/osaka", center: [34.68, 135.5], reach: 1000, contains: ([lat]) => lat < 34.685 };
   assert.equal(signStyle(osaka, osaka.center), "osaka");

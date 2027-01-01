@@ -172,7 +172,8 @@ existing fonts (including Barlow Condensed instead of Oswald), not new assets.
   council blade](https://rtl.co.nz/product/cs38-305/street-name-blades-hamilton-city-council-hcc).
 - Use the national 119-B crossing blade above for other Japanese city maps,
   not the Tenjin trial. Wilanów uses Warsaw's plates. Songpa and Yeouido use
-  Seoul lettering within their boundaries and the national lettering outside.
+  Seoul lettering within Seoul and the national lettering outside. All three
+  maps use the parent city's border, not the district's.
 - Glasgow: only Hope Street at the photographed southern crossing. Sheffield:
   only Barker's Pool. See the two cities' `SOURCES.md`. Neither changes the
   intersecting street or establishes a city-wide design.

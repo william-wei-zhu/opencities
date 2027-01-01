@@ -10,8 +10,8 @@ const streets = [...Object.keys(ROADS).filter((k) => !k.startsWith("motorway") &
 const raised = (v) => v && v !== "no";
 const districts = {
   "us/honolulu": "Waikiki", "us/new-orleans": "French Quarter",
-  "pl/wilanow": "Warsaw", "kr/songpa": "Seoul", "kr/yeouido": "Seoul",
 };
+const municipalities = { "pl/wilanow": "warsaw", "kr/songpa": "seoul", "kr/yeouido": "seoul" };
 // The standalone builder runs without TypeScript. The tests compare this with PLATED.
 export const plated = new Set(["fr/paris", "gb/london", "nl/amsterdam", "us/new-york"]);
 const crossingPlates = new Set(["japan", "osaka", "yokohama", "sapporo", "nagoya", "fukuoka"]);
@@ -31,7 +31,8 @@ const cityPlates = new Set([
 ]);
 
 export function signPlace(folder, place) {
-  const path = place.id === "au/sydney" ? new URL("./sydney-sign-border.json", import.meta.url) : join(folder, "border.json");
+  const parent = municipalities[place.id];
+  const path = place.id === "au/sydney" ? new URL("./sydney-sign-border.json", import.meta.url) : join(parent ? join(folder, "..", parent) : folder, "border.json");
   if (!existsSync(path)) return place;
   const rings = JSON.parse(readFileSync(path, "utf8")).rings.map((ring) => insideOf(ring, .002));
   return { ...place, contains: (at) => rings.reduce((hit, ring) => hit !== ring(at), false) };
@@ -41,7 +42,7 @@ export function signPlace(folder, place) {
 export function signStyle({ center, id, kind, contains }, at) {
   if (kind === "park" || plated.has(id)) return;
   const [country, city] = (id ?? "").split("/");
-  const own = styleFor({ city: districts[id] ?? city, country }) ?? styleFor({ lat: center[0], lon: center[1], country }) ?? (country === "jp" ? "japan" : undefined);
+  const own = styleFor({ city: districts[id] ?? municipalities[id] ?? city, country }) ?? styleFor({ lat: center[0], lon: center[1], country }) ?? (country === "jp" ? "japan" : undefined);
   if (own && !mapped.has(own)) {
     if (!cityPlates.has(own)) return "generic";
     if (own === "portland" && center[1] > -120) return "generic";
@@ -105,11 +106,12 @@ function lettering(style, t, country) {
   }
   if (!mapped.has(style) && style !== "seoul" && !crossingPlates.has(style)) return plainNames(t, name, country);
   if (style === "tokyo" || crossingPlates.has(style)) {
-    if (!latin(name)) for (const [rank, key] of ["en", "ja_rm", "ja-Latn"].entries()) {
+    const [local, fallback] = plainNames(t, name, country);
+    if (!latin(local)) for (const [rank, key] of ["en", "ja_rm", "ja-Latn"].entries()) {
       const other = roman(key);
-      if (other) return [name, other, rank];
+      if (other) return [local, other, rank];
     }
-    return [name];
+    return [local, fallback, 3];
   }
   const hk = style === "hong-kong", local = hk ? han : hangul;
   const native = (s) => s && local.test(s) && !/\p{Script=Latin}/u.test(s);
