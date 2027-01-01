@@ -301,6 +301,12 @@
       "used": "Shape of National Museum of Modern and Contemporary Art, Seoul"
     },
     {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/446766413",
+      "used": "Shape of Amisan Garden Terraces"
+    },
+    {
       "name": "Contains modified Copernicus Sentinel data 2023, 2024, 2025, 2026",
       "license": "Copernicus Sentinel data terms (free, full and open)",
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",

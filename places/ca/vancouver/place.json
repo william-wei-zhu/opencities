@@ -48,10 +48,12 @@
     "floors": 1800,
     "guessed": 6038,
     "sections": 4566,
-    "trees": 90980,
-    "mappedTrees": 39929,
+    "trees": 90913,
+    "mappedTrees": 39903,
     "lidar": 15818,
-    "models": 4
+    "models": 4,
+    "joined": 61763,
+    "blocks": 37699
   },
   "relief": 187,
   "view": {
@@ -111,5 +113,15 @@
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Heights of the mountains far beyond the map"
     }
+  ],
+  "blossoms": {"from": "03-25", "to": "05-10", "source": "https://www.japan-guide.com/sakura/vancouver/guide.html", "checked": "2026-12-30"},
+  "famousTrees": [
+    {"species": "Prunus serrulata", "streets": ["West 22nd Avenue"], "between": [[49.252596, -123.153044], [49.252824, -123.172897]], "rows": true, "apart": 10, "tall": 8, "source": "https://www.destinationvancouver.com/inspirations/city/20-best-places-to-see-cherry-blossoms-around-vancouver", "checked": "2026-12-30"},
+    {"species": "Prunus serrulata", "streets": ["East 10th Avenue"], "between": [[49.261533, -123.089152], [49.261436, -123.077575]], "rows": true, "apart": 10, "tall": 8, "source": "https://www.destinationvancouver.com/inspirations/city/20-best-places-to-see-cherry-blossoms-around-vancouver", "checked": "2026-12-30"},
+    {"species": "Prunus serrulata", "streets": ["West 7th Avenue"], "between": [[49.265317, -123.136053], [49.26505, -123.119877]], "rows": true, "apart": 10, "tall": 8, "source": "https://www.destinationvancouver.com/inspirations/city/20-best-places-to-see-cherry-blossoms-around-vancouver", "checked": "2026-12-30"},
+    {"species": "Prunus 'Kanzan'", "streets": ["Yew Street"], "between": [[49.272583, -123.154992], [49.263871, -123.155317]], "rows": true, "apart": 10, "tall": 8, "source": "https://japan-guide.com/sakura/vancouver/species.html", "checked": "2026-12-30"},
+    {"species": "Prunus 'Taihaku'", "streets": ["Burrard Street"], "between": [[49.270662, -123.145493], [49.272433, -123.145204]], "rows": true, "apart": 10, "tall": 8, "source": "https://japan-guide.com/sakura/vancouver/species.html", "checked": "2026-12-30"},
+    {"species": "Prunus 'Takasago'", "streets": ["Beach Avenue"], "between": [[49.28315, -123.141826], [49.282382, -123.140689]], "rows": true, "apart": 10, "tall": 8, "source": "https://japan-guide.com/sakura/vancouver/species.html", "checked": "2026-12-30"},
+    {"species": "Prunus x yedoensis 'Akebono'", "parks": [[49.2727, -123.1235]], "count": 100, "source": "https://www.destinationvancouver.com/inspirations/city/20-best-places-to-see-cherry-blossoms-around-vancouver", "checked": "2026-12-30"}
   ]
 }

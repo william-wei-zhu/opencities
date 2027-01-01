@@ -173,5 +173,8 @@
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Heights of the mountains far beyond the map"
     }
+  ],
+  "famousTrees": [
+    {"species": "Ficus microcarpa", "streets": ["Forbes Street"], "rows": true, "count": 22, "tall": 13, "source": "https://www.scmp.com/article/985239/wall-tree-protection-sets-benchmark", "checked": "2026-12-30"}
   ]
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { barred } from "../src/lib/decisions.ts";
 import { daysTo, flowsOf, groundOf, pulseOf, readPulls } from "../src/lib/metrics.ts";
 import { filesFor, isGone, isOld, kindOf, landingOf, pullOf, questionFor, readLive, readQueue, shapeQueue, tabOf } from "../src/lib/queue.ts";
 import { kindsOf } from "../scripts/kinds.mjs";
@@ -22,6 +23,14 @@ const node = (more = {}) => ({
 });
 const said = (state, login = "will", authorAssociation = "OWNER") => ({ state, authorAssociation, author: { login }, commit: { oid: "a".repeat(40) } });
 const stateOf = (more) => { const p = pullOf(node(more), live); return [p.state, p.why]; };
+
+test("Release hold and approve respects another maintainer's GitHub change request", () => {
+  const held = pullOf(node({ labels: { nodes: [{ name: "hold" }] }, reviews: { nodes: [said("CHANGES_REQUESTED")] } }), live);
+  assert.equal(held.state, "hold");
+  const released = { ...held, state: "reviewer" };
+  assert.deepEqual(barred(released, "andyszy", ["andyszy"]), { why: "changes", who: "will" });
+  assert.equal(barred(released, "will", ["will"]), null);
+});
 
 const kinds = (paths, total = paths.length) => kindOf(paths.map((p) => typeof p === "string" ? { path: p, changeType: "MODIFIED" } : p), total, live);
 const added = (path) => ({ path, changeType: "ADDED" });
@@ -56,6 +65,15 @@ test("a new place brings its own code and stays a place, as the guide asks", () 
   assert.equal(kinds(["places/ar/yerba-buena/place.json", "packages/opencities/src/builder/cities/ar-san-miguel-de-tucuman.mjs"]), "site");
   assert.equal(kinds(["places/us/boise/place.json", added("site/src/app/page.tsx")]), "site", "a new file of the site is the site's");
   assert.equal(kinds(["places/us/boise/place.json", "AGENTS.md"]), "site");
+});
+
+test("the label waits for the author, until they answer or push", () => {
+  const at = (n) => `2026-05-02T0${n}:00:00Z`, talk = (login, n, authorAssociation = "MEMBER") => ({ authorAssociation, author: { login }, createdAt: at(n) });
+  const of = (comments, pushed = 1, labels = ["waiting-on-contributor"]) => { const n = node({ comments: { nodes: comments }, labels: { nodes: labels.map((name) => ({ name })) } }); n.commits.nodes[0].commit.committedDate = at(pushed); const p = pullOf(n, live); return [p.state, p.why]; };
+  assert.deepEqual(of([talk("will", 2)]), ["author", [{ k: "changes", who: "will", at: at(2) }]]);
+  assert.equal(of([talk("will", 2), talk("ana", 3, "CONTRIBUTOR")])[0], "reviewer", "they answered");
+  assert.equal(of([talk("will", 2)], 3)[0], "reviewer", "they pushed");
+  assert.equal(of([talk("will", 2)], 1, [])[0], "reviewer", "a comment alone is only an answer");
 });
 
 test("each pull request waits for whoever has to act next", () => {
@@ -371,7 +389,7 @@ test("the queue says when a maintainer spoke last about the newest commit, until
 
 test("the queue says how far a change reaches, and who holds it", () => {
   const p = (paths, more = {}) => pullOf(node({ files: { totalCount: paths.length, nodes: paths.map((path) => ({ path })) }, ...more }), live);
-  assert.deepEqual([p(["places/us/boston/scene.json"]), p(["places/us/boston/scene.json", "BUILDING.md"]), p(["BUILDING.md", ".github/workflows/check.yml"])].map((x) => x.reach), ["places", "site", "github"]);
+  assert.deepEqual([p(["places/us/boston/scene.json"]), p(["places/us/boston/scene.json", "BUILDING.md"]), p(["places/us/boston/scene.json", "AGENTS.md"]), p(["BUILDING.md"]), p(["BUILDING.md", ".github/workflows/check.yml"])].map((x) => x.reach), ["places", "places", "site", "site", "github"]);
   const own = (paths) => pullOf(node({ files: { totalCount: paths.length, nodes: paths.map((path) => ({ path })) } }), live, ["boston", "bath"].map((name) => ({ id: `us/${name}`, name, region: null, country: "US", names: {} }))).reach;
   assert.equal(own(["places/us/boston/scene.json", "site/scripts/art/boston.mjs", "packages/opencities/src/builder/cities/us-boston.mjs"]), "places", "with its own scripts"); assert.equal(own(["places/us/boston/scene.json", "site/scripts/art/bath.mjs"]), "site");
   assert.equal(p(["places/us/boston/scene.json"], { files: { totalCount: 200, nodes: [{ path: "places/us/boston/scene.json" }] } }).reach, "site", "a list GitHub cut short");

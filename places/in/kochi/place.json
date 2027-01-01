@@ -226,5 +226,8 @@
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Heights of the mountains far beyond the map"
     }
+  ],
+  "famousTrees": [
+    {"species": "Samanea saman", "streets": ["Parade Road", "Ridsdale Road"], "rows": true, "apart": 20, "tall": 20, "source": "https://dreamofacity.com/2017/12/11/a-stroll-through-fort-cochin/", "checked": "2026-12-30"}
   ]
 }

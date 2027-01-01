@@ -176,5 +176,8 @@
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Heights of the mountains far beyond the map"
     }
+  ],
+  "famousTrees": [
+    {"species": "Ginkgo biloba", "walks": [{"line": [[43.076696, 141.349082], [43.076237, 141.344323]], "wide": 9}], "rows": true, "count": 70, "tall": 17, "source": "https://www.arukikata.co.jp/tokuhain/240005/", "checked": "2026-12-30"}
   ]
 }
