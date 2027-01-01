@@ -5,7 +5,7 @@ export type Sign = {
     name4?: string;
     green?: boolean;
     block?: string | number;
-    arrow?: 'left' | 'right' | 'both';
+    arrow?: 'left' | 'right' | 'both' | 'pedestrian';
     outer?: 'left' | 'right';
     suffixDirection?: string;
     district?: string | number;
@@ -166,7 +166,7 @@ declare const cities: {
     'cape-town': string[];
 };
 type LocalStyle = keyof typeof cities;
-export type StyleId = LocalStyle | 'generic' | 'presidio' | 'seattle-olmsted' | 'new-york-historic' | 'new-york-downtown' | 'portland-historic' | 'portland-chinatown';
+export type StyleId = LocalStyle | 'buenos-aires-casa' | 'buenos-aires-blue' | 'generic' | 'presidio' | 'seattle-olmsted' | 'new-york-historic' | 'new-york-downtown' | 'portland-historic' | 'portland-chinatown';
 export type Location = {
     city?: string;
     country?: string;

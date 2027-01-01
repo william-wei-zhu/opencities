@@ -298,30 +298,35 @@ function havana({ name }) {
     runs.forEach((run, i) => put(d, run, w / 2 - 4, 80 + 45 * i, black, 'center'));
     return d;
 }
-function buenosAires({ name, block, range: addressRange, arrow: direction, district }) {
-    const main = label(name, 'Overpass', 37);
-    const address = addressRange
-        ? `${addressRange.from} - ${addressRange.to}`
-        : block !== undefined && String(block).trim() ? String(block).trim() : '';
-    const range = label(address, 'Overpass', 25);
-    const area = String(district ?? '').trim();
-    const comuna = label(/^\d+$/.test(area) ? `Comuna ${area}` : area, 'Overpass', 17);
-    const arrowSpace = direction ? 142 : 0;
-    const w = Math.max(300, main.width + 44 + arrowSpace, range.width + 44 + arrowSpace);
-    const h = 178;
-    const d = blade(w, h, .38, '#151617', 1);
-    put(d, main, 20, 58, white);
-    if (range.width)
-        put(d, range, 20, 111, white);
-    put(d, comuna, 20, range.width ? 151 : 100, white);
-    const x = w - 126, y = 88;
-    if (direction === 'left' || direction === 'right') {
-        arrow(d, x, y, direction === 'right', white, 3);
+function buenosAiresArrows(d, x, y, direction) {
+    const shaft = 'M-51 0L-11 -40H23L-6 -11H51V11H-6L23 40H-11Z';
+    if (direction === 'both') {
+        path(d, shaft, white, 0, x - 6, y - 32, .71);
+        path(d, shaft, white, 0, x + 6, y + 32, -.71);
     }
-    else if (direction === 'both') {
-        arrow(d, x, y + 20, true, white, 3);
-        arrow(d, x, y - 20, false, white, 3);
+    else
+        path(d, shaft, white, 0, x, y, direction === 'left' ? 1 : -1);
+}
+function buenosAires({ name, block, range, arrow: direction, district, outer = 'right' }, blue = false) {
+    const main = label(name.trim(), 'Roboto', 31, -.014);
+    const address = label(range ? `${range.from} - ${range.to}` : String(block ?? '').trim(), 'Roboto', 31, -.025);
+    const area = blue ? '' : String(district ?? '').trim();
+    const comuna = label(/^\d+$/.test(area) ? `Comuna ${area}` : area, 'Roboto', 21);
+    const w = Math.max(528, Math.max(main.width, address.width, comuna.width) + (direction ? 181 : 44));
+    const d = blade(w, 211, .38, blue ? '#294681' : '#1e1e1e', 0);
+    for (const y of [58, 105, 152])
+        rect(d, 0, y, w, 1, 0, '#ffffff24');
+    const x = outer === 'right' ? w - 22 : 22;
+    put(d, main, x, address.width || comuna.width ? 49 : 115, white, outer);
+    put(d, address, x, 145, white, outer);
+    put(d, comuna, x, 190, white, outer);
+    const offset = outer === 'right' ? 0 : w - 153;
+    if (direction === 'pedestrian') {
+        rect(d, offset + 61, 22, 18, 18, 9, white);
+        path(d, 'M68 48Q71 39 80 41L110 54V85H104L101 60L93 59L98 80L113 139L105 144L86 99L77 113L69 144L58 141L67 104L81 81L73 66L67 77L46 85L43 79L61 69Z', white, 0, offset);
     }
+    else if (direction)
+        buenosAiresArrows(d, offset + (direction === 'both' ? 69 : 84), direction === 'both' ? 83 : 105, direction);
     return d;
 }
 function santiago({ name }) {
@@ -458,7 +463,8 @@ export const americas = {
     boston, philadelphia, santiago, 'washington-dc': washington, seattle, portland,
     'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
     toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign, true), havana,
-    'san-juan': sign => ceramic(sign, false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
+    'san-juan': sign => ceramic(sign, false), 'buenos-aires': buenosAires, 'buenos-aires-casa': buenosAires,
+    'buenos-aires-blue': sign => buenosAires(sign, true), 'rio-de-janeiro': rio,
     'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
     sydney, wellington, 'cape-town': capeTown,
 };

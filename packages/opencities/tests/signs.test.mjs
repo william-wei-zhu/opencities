@@ -280,6 +280,39 @@ test("Gdańsk only prints a district strip for a known colour", () => {
   assert.ok(fontsFor("gdansk", { name }).some(f => f.file === "archivo-narrow-latin-ext-400-normal.woff2"));
 });
 
+test("Buenos Aires selects black Casa Estudio, with a Comuna only when supplied", () => {
+  const style = styleFor({ city: "Buenos Aires", country: "AR" });
+  assert.equal(style, "buenos-aires");
+  assert.equal(styleFor({ city: "Buenos Aires Blue", country: "AR" }), undefined);
+  const sign = { name: "Av. Córdoba", range: { from: 4100, to: 4200 } };
+  assert.doesNotMatch(toSVG(style, sign), /Comuna|<path /);
+  const numbered = toSVG(style, { ...sign, district: 14 });
+  assert.match(numbered, /#1e1e1e.*>Av. Córdoba<.*>4100 - 4200<.*>Comuna 14</);
+  assert.equal(numbered, toSVG(style, { ...sign, district: "Comuna 14" }));
+  assert.doesNotMatch(toSVG("buenos-aires-blue", { ...sign, district: 14 }), /Comuna/);
+  assert.deepEqual(fontsFor(style, { name: "Córdoba Ł" }).map(f => f.file), ["roboto-latin-800-normal.woff2", "roboto-latin-ext-800-normal.woff2"]);
+});
+
+test("Buenos Aires panel placement is independent of traffic and blue is opt-in", () => {
+  for (const arrow of ["left", "right", "both", "pedestrian", undefined]) {
+    const sign = { name: "Corrientes", block: 900, arrow };
+    const black = toSVG("buenos-aires", sign);
+    assert.equal(black, toSVG("buenos-aires", { ...sign, outer: "right" }));
+    assert.equal(black, toSVG("buenos-aires-casa", sign));
+    assert.equal(black, toSVG("buenos-aires-blue", sign).replace("#294681", "#1e1e1e"));
+    const swapped = toSVG("buenos-aires", { ...sign, outer: "left" });
+    assert.notEqual(black, swapped);
+    if (arrow === "left" || arrow === "right") {
+      const panel = svg => svg.match(/<g transform="translate\(([\d.]+) [\d.]+\) scale\((-?1)\)"/).slice(1).map(Number);
+      const [left, scale] = panel(black);
+      const [right, swappedScale] = panel(swapped);
+      assert.ok(left < right);
+      assert.equal(scale, arrow === "left" ? 1 : -1);
+      assert.equal(swappedScale, scale);
+    }
+  }
+});
+
 test("Seoul uses its own local face, with the same bundled fallback as other Korean streets", () => {
   const sign = { name: "삼일대로", name2: "Samil-daero" };
   const seoul = signStyle({ id: "kr/seoul", center: [37.57, 126.98] });

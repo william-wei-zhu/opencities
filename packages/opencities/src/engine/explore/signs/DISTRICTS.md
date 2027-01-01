@@ -95,6 +95,16 @@ Its notice is kept unchanged in [LICENSE](LICENSE).
 - **Drawings only:** Buenos Aires (`americas.ts`), Istanbul (`turkiye.ts`)
   and Bengaluru (`indianMetros.ts`). No new places or city emblems.
 
+### Buenos Aires
+
+Checked 2026-12-31 against [SheetMetalSigns 958caf3](https://github.com/andyszy/sheetmetalsigns/blob/958caf3ef0d05a58d8ef1d5bf0f9f13d19dbcb05/src/americas.ts)
+and its [design credits](https://github.com/andyszy/sheetmetalsigns/blob/958caf3ef0d05a58d8ef1d5bf0f9f13d19dbcb05/README.md#L135-L136).
+`buenos-aires` and `buenos-aires-casa` draw the black Casa Estudio plate.
+`outer` selects the text side (right by default), not the traffic direction.
+The opposite panel shows only a supplied arrow or pedestrian symbol. The
+address and Comuna are optional, never inferred. `buenos-aires-blue` is an
+explicit proposal only and omits the Comuna. The map uses the black plate.
+
 ### Reader corrections
 
 Checked **2026-12-31** against [SheetMetalSigns a417e9d and its references](https://github.com/andyszy/sheetmetalsigns/blob/a417e9d3f06838e6413065e252e8978a198160bf/README.md#L127-L141).
