@@ -1,0 +1,66 @@
+{
+  "id": "w586439190",
+  "name": "One Residency - Swimming Pool",
+  "by": "chengboonrong",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/586439190",
+    "https://pab.com.my/1-nagasari/",
+    "https://www.panpacific.com/en/serviced-suites/pr-ss-kuala-lumpur/enjoy.html"
+  ],
+  "notes": "OpenStreetMap gives the pool the 16 levels of the tower beside it. The architect says that the towers share a podium with the pools on it, and the hotel that this pool is on level one. The outline and the pool's length of 30 m are from OpenStreetMap. The podium's height of 9 m above the average ground, the pool's width and place on it, and the colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [
+          3.1493667,
+          101.7087044
+        ],
+        [
+          3.1493932,
+          101.7086365
+        ],
+        [
+          3.1492832,
+          101.7085936
+        ],
+        [
+          3.1491517,
+          101.7089314
+        ],
+        [
+          3.1492616,
+          101.7089744
+        ]
+      ],
+      "top": 9,
+      "wall": "#c9c3b8",
+      "roofColor": "#b9ab98",
+      "windows": "auto"
+    },
+    {
+      "outline": [
+        [
+          3.1493623,
+          101.7086742
+        ],
+        [
+          3.1492804,
+          101.7086423
+        ],
+        [
+          3.1491826,
+          101.7088937
+        ],
+        [
+          3.1492644,
+          101.7089257
+        ]
+      ],
+      "base": 9,
+      "top": 9.2,
+      "wall": "#d9d6cf",
+      "roofColor": "#4fb0c0",
+      "windows": "none"
+    }
+  ]
+}

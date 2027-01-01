@@ -27,3 +27,13 @@ The mapped [main complex](https://www.openstreetmap.org/way/585264338) and [mina
 The roof follows the 16 folds described by [Warisan KL](https://www.warisankl.my/bm/mercu-tanda/masjid-negara). The [conservation study](https://irep.iium.edu.my/64456/) describes a 144 ft span and 16 round supports. I used that span as the support circle diameter (43.89 m), an approximation. I rebuilt the overhang without the previously cited drawing. I chose a roof diameter of four thirds of the support circle diameter, guided by the apparent width of the canopy relative to the hall in [Pangalau's oblique view](https://commons.wikimedia.org/wiki/File:Masjid_Negara_view_from_Kuala_Lumpur_Tower_2023.jpg) (CC BY-SA 4.0). This gives a 29.26 m outer radius. The alternate radius is 90% of that. The two rim heights and apex above the terrace are artistic estimates of 37%, 28% and 60% of the span. The photograph is oblique, so these proportions are approximate.
 
 The [entrance](https://commons.wikimedia.org/wiki/File:20190822_National_Mosque_of_Malaysia_entrance-1.jpg), [screens](https://commons.wikimedia.org/wiki/File:Masjid_Negara_and_its_73-meter_high_minaret._Islamic_patterns_adornate_its_fa%C3%A7ade_%2818951379926%29.jpg) and [minaret](https://commons.wikimedia.org/wiki/File:20190822_National_Mosque_of_Malaysia_minaret-1.jpg) informed the exterior. The tiling, grilles, lights, planting and fountain details are procedural approximations. The terraces and stairs fit the local terrain. The neighboring assembly hall and mausoleum keep their mapped shapes.
+
+## Bangsar junction
+
+OpenStreetMap maps both roadways of Pintasan Bangsar - Petaling Jaya, ways [52808452](https://www.openstreetmap.org/way/52808452), [1474103596](https://www.openstreetmap.org/way/1474103596) and [52808463](https://www.openstreetmap.org/way/52808463), as bridges for their whole length. The world's ground heights hold the towers beside them, so this map has a hill there, and the middle of both roads lies on it. I lowered the hill's top, by up to 47.5 m, and laid the ramps on it. The slope and the ramps' heights are estimates, not surveyed. [LESSONS.md](LESSONS.md) says how to do it again.
+
+## Two swimming pools
+
+The [One Residency pool](https://www.openstreetmap.org/way/586439190) lies on the podium that the [architect](https://pab.com.my/1-nagasari/) describes, on [level one](https://www.panpacific.com/en/serviced-suites/pr-ss-kuala-lumpur/enjoy.html). Its outline and length are from OpenStreetMap. The podium's height is an estimate.
+
+The [building of three levels](https://www.openstreetmap.org/way/600496174) at Hotel Seri Pacific wraps around its [pool](https://www.openstreetmap.org/way/600496173) and meets it only along their shared edge, so it keeps its mapped shape.

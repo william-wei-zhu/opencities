@@ -103,7 +103,7 @@
       "name": "Terrain Tiles (Mapzen, hosted by AWS)",
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-      "used": "Ground heights"
+      "used": "Ground heights, with the top of a false hill at Bangsar lowered"
     },
     {
       "name": "chengboonrong and OpenStreetMap contributors",
