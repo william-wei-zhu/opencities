@@ -8,10 +8,14 @@ import { stationQuery, stationsFrom, systemsIn } from "./stations.mjs";
 
 const streets = [...Object.keys(ROADS).filter((k) => !k.startsWith("motorway") && k !== "access"), "service", "road"];
 const raised = (v) => v && v !== "no";
-const districts = { "us/honolulu": "Waikiki", "us/new-orleans": "French Quarter" };
+const districts = {
+  "us/honolulu": "Waikiki", "us/new-orleans": "French Quarter",
+  "pl/wilanow": "Warsaw", "kr/songpa": "Seoul", "kr/yeouido": "Seoul",
+};
 // The standalone builder runs without TypeScript. The tests compare this with PLATED.
 export const plated = new Set(["fr/paris", "gb/london", "nl/amsterdam", "us/new-york"]);
-export const twoLines = (style) => ["generic", "new-orleans", "hong-kong", "korea", "seoul", "tokyo", "osaka", "dublin", "helsinki", "kuala-lumpur", "brussels", "wellington", "athens", "bangkok", "mumbai", "jerusalem", "dubai", "taipei", "macau", "beijing", "shanghai"].includes(style);
+const crossingPlates = new Set(["japan", "osaka", "yokohama", "sapporo", "nagoya", "fukuoka"]);
+export const twoLines = (style) => crossingPlates.has(style) || ["generic", "new-orleans", "hong-kong", "korea", "seoul", "tokyo", "dublin", "helsinki", "kuala-lumpur", "brussels", "wellington", "athens", "bangkok", "mumbai", "jerusalem", "dubai", "taipei", "macau", "beijing", "shanghai", "chengdu", "chongqing", "guangzhou", "amman", "tehran", "addis-ababa"].includes(style);
 const mapped = new Set(["san-francisco", "los-angeles", "new-orleans", "korea", "berlin", "tokyo", "hong-kong", "waikiki", "chicago"]);
 // A library example isn't evidence for a city-wide design. See signs/DISTRICTS.md.
 const cityPlates = new Set([
@@ -20,7 +24,9 @@ const cityPlates = new Set([
   "athens", "istanbul", "zurich", "boston", "philadelphia", "washington-dc", "seattle", "portland", "miami-beach",
   "beverly-hills", "santa-fe", "savannah", "toronto", "montreal", "vancouver", "mexico-city", "havana", "san-juan",
   "singapore", "bangkok", "taipei", "shanghai", "beijing", "macau", "mumbai", "jerusalem", "buenos-aires", "rio-de-janeiro",
-  "sydney", "wellington", "cape-town", "warsaw", "osaka", "seoul", "sao-paulo", "ottawa", "calgary", "brasilia",
+  "sydney", "wellington", "cape-town", "warsaw", ...crossingPlates, "seoul", "sao-paulo", "ottawa", "calgary", "brasilia",
+  "chengdu", "chongqing", "guangzhou", "amman", "tehran", "addis-ababa", "lagos", "johannesburg", "ankara",
+  "berkeley", "stanford", "edmonton", "auckland", "hamilton-nz", "melbourne",
   "oakland", "redwood-city", "bandung", "kuala-lumpur", "krakow", "gdansk",
 ]);
 
@@ -35,7 +41,7 @@ export function signPlace(folder, place) {
 export function signStyle({ center, id, kind, contains }, at) {
   if (kind === "park" || plated.has(id)) return;
   const [country, city] = (id ?? "").split("/");
-  const own = styleFor({ city: districts[id] ?? city, country }) ?? styleFor({ lat: center[0], lon: center[1], country });
+  const own = styleFor({ city: districts[id] ?? city, country }) ?? styleFor({ lat: center[0], lon: center[1], country }) ?? (country === "jp" ? "japan" : undefined);
   if (own && !mapped.has(own)) {
     if (!cityPlates.has(own)) return "generic";
     if (own === "portland" && center[1] > -120) return "generic";
@@ -97,8 +103,8 @@ function lettering(style, t, country) {
     const [marathi] = plainNames(t, tag("mr"), country);
     return streetName(marathi, style, country) ? [marathi, english] : [english];
   }
-  if (!mapped.has(style) && style !== "seoul" && style !== "osaka") return plainNames(t, name, country);
-  if (style === "tokyo" || style === "osaka") {
+  if (!mapped.has(style) && style !== "seoul" && !crossingPlates.has(style)) return plainNames(t, name, country);
+  if (style === "tokyo" || crossingPlates.has(style)) {
     if (!latin(name)) for (const [rank, key] of ["en", "ja_rm", "ja-Latn"].entries()) {
       const other = roman(key);
       if (other) return [name, other, rank];

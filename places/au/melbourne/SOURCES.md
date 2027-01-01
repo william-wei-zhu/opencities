@@ -1,5 +1,7 @@
 # Sources for Melbourne
 
+Street plate: [AC/DC Lane](https://commons.wikimedia.org/wiki/File:ACDC_Lane.jpg), Canley, CC BY-SA 3.0, checked 2027-01-01. The special decoration isn't used for other lanes.
+
 These parts of the map are under other terms than the rest of the city data. See [DATA-LICENSE.md](../../../DATA-LICENSE.md).
 
 - **From the City of Melbourne**, all under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed by OpenCities:

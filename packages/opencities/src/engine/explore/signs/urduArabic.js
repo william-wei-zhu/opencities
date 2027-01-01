@@ -62,4 +62,31 @@ function cairo(sign) {
     }
     return d;
 }
-export const urduArabic = { karachi, lahore, cairo };
+function tehran(sign) {
+    const [name, roman] = names(sign);
+    const main = label(name, 'Barlow', 30);
+    const sub = label(roman, 'Barlow Condensed', 19);
+    const d = plate(Math.max(258, main.width + 36, sub.width + 36), 106, .35, '#173888', 8);
+    frame(d, 4, '#fff', 2, 5);
+    line(d, main, d.width / 2, roman ? 34 : 53, roman ? 46 : 78);
+    if (roman) {
+        rect(d, 16, 61, d.width - 32, 1, 0, '#fff');
+        line(d, sub, d.width / 2, 81, 28);
+    }
+    return d;
+}
+function amman(sign) {
+    const [name, english] = names(sign);
+    const main = label(name, 'Overpass', 19, 0, true);
+    const sub = label(english.toUpperCase(), 'Tinos', 11);
+    const w = Math.max(270, main.width + 30, sub.width + 30);
+    const d = plate(w, 154, .38, '#101d32', 1);
+    const ink = '#f1f1e9';
+    frame(d, 8, ink, 1);
+    if (english)
+        rect(d, 8, 82, w - 16, 6, 0, ink);
+    line(d, main, w / 2, english ? 45 : 77, 53, ink);
+    line(d, sub, w / 2, 117, 32, ink);
+    return d;
+}
+export const urduArabic = { karachi, lahore, cairo, tehran, amman };

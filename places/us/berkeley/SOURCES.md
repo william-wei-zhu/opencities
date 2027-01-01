@@ -1,5 +1,7 @@
 # Sources for Berkeley
 
+Street plate: [Telegraph at Durant](https://commons.wikimedia.org/wiki/File:IMAG4103-berkeley-telegraph-and-durant.jpg), Alfred Twu, CC0, checked 2027-01-01.
+
 The landmarks are drawn in code, in `site/scripts/art/berkeley-*.mjs`. Plans and heights come from the public domain [USGS laser scan of 2021](https://www.usgs.gov/3d-elevation-program). What a scan can't show follows these pages, checked on December 30, 2026. The photos were looked at, not copied.
 
 | Landmark | Records |

@@ -83,19 +83,33 @@ function beijing(sign) {
     const main = local(name, pinyin ? 34 : 39, .16);
     const sub = label(pinyin.toUpperCase(), 'Archivo Narrow', 16, .08);
     const w = Math.max(300, main.width + 130, sub.width + 130);
-    const d = plate(w, 96, .4, '#087653', 3);
+    const horizontal = /^[EW]$/i.test(sign.suffixDirection ?? '');
+    const ends = horizontal ? ['西W', '东E'] : ['南S', '北N'];
+    if (/^[WS]$/i.test(sign.suffixDirection ?? ''))
+        ends.reverse();
+    const d = plate(w, 96, .4, horizontal ? '#1555ab' : '#087653', 3);
     frame(d, 3, white, 2, 1);
     for (const right of [false, true]) {
         const x = right ? w - 27 : 27;
-        const direction = right ? '北N' : '南S';
+        const direction = ends[right ? 1 : 0];
         center(d, local(direction[0], 17), 39, white, x);
         center(d, label(direction[1], 'Overpass', 17), 71, white, x);
         const dx = right ? 1 : -1;
         polygon(d, [[x + dx * 13, 48], [x - dx * 11, 44], [x - dx * 11, 52]], white);
-        rect(d, x + dx * 22 - 1, 12, 2, 72, 0, white);
+        rect(d, x - dx * 22 - 1, 12, 2, 72, 0, white);
     }
     center(d, main, pinyin ? 49 : 65);
     center(d, sub, 81);
+    return d;
+}
+function chengdu(sign) {
+    const [name, pinyin] = names(sign);
+    const main = local(name, 36, /^\p{Script=Han}{2,5}$/u.test(name) ? .9 : 0);
+    const sub = label(pinyin.toUpperCase(), 'Barlow', 16, .16);
+    const d = plate(Math.max(312, main.width + 60, sub.width + 40), 100, .4, '#083d85', 6);
+    frame(d, 3, '#19202b', 6, 4);
+    center(d, main, 55);
+    center(d, sub, 83);
     return d;
 }
 function macau(sign) {
@@ -252,6 +266,6 @@ function jerusalem(sign) {
     return d;
 }
 export const asia = {
-    singapore, bangkok, taipei, shanghai, beijing, macau,
+    singapore, bangkok, taipei, shanghai, beijing, chongqing: beijing, chengdu, macau,
     mumbai, dhaka, dubai, 'dubai-zaabeel': zaabeel, jerusalem,
 };

@@ -1,5 +1,6 @@
 import { frame, plate, put, rect } from './drawing.js';
 import { label } from './fonts.js';
+import { gothic } from './gothic.js';
 const white = '#f9faf6';
 const types = [
     ['Street', 'St', 'rue'], ['Avenue', 'Ave', 'av.'], ['Road', 'Rd', 'ch.'],
@@ -96,4 +97,26 @@ function edmonton(sign) {
     put(d, quadrant, x, type.width ? 60 : 45, ink, 'center');
     return d;
 }
-export const northAmerica = { houston, phoenix, calgary, ottawa, edmonton };
+function stanford({ name }) {
+    const { base, suffix } = street(name);
+    const main = gothic(base.toUpperCase(), 53, .94, .09, .14);
+    const type = gothic(suffix.toUpperCase(), 23, .95, .1, .16);
+    const span = main.width + (type.width ? type.width + 31 : 0);
+    const d = plate(Math.max(224, span + 42), 82, .23, '#222124', 4);
+    const x = (d.width - span) / 2;
+    put(d, main, x, 67, '#f5eed9');
+    put(d, type, x + span - type.width, 34, '#f5eed9');
+    return d;
+}
+function berkeley({ name }) {
+    const { base, suffix } = street(name);
+    const main = label(base, 'Overpass', 44);
+    const type = label(suffix && `${suffix}.`, 'Overpass', 17);
+    const end = type.width ? type.width + 12 : 0;
+    const d = plate(Math.max(222, 36 + main.width + end), 88, .23, white, 3);
+    rect(d, 0, 4, d.width, 80, 0, '#12559b');
+    put(d, main, (d.width - end) / 2, 62, white, 'center');
+    put(d, type, d.width - 18, 70, white, 'right');
+    return d;
+}
+export const northAmerica = { houston, phoenix, calgary, ottawa, edmonton, stanford, berkeley };

@@ -16,6 +16,16 @@ export type Sign = {
 };
 export declare function outerRight(sign: Sign): boolean;
 declare const cities: {
+    chengdu: string[];
+    chongqing: string[];
+    'addis-ababa': string[];
+    amman: string[];
+    lagos: string[];
+    tehran: string[];
+    ankara: never[];
+    johannesburg: string[];
+    berkeley: string[];
+    stanford: string[];
     krakow: string[];
     gdansk: string[];
     kielce: never[];
