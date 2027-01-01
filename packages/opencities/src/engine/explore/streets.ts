@@ -33,6 +33,8 @@ type Laid = { geometry: THREE.BufferGeometry; at: THREE.Vector3; scale: THREE.Ve
 
 /** Added to how far a crossing is, which is at most 99 m, so that one number also says that the street is cobbled. `streetFragment` in `shaders.ts` tells the two apart. */
 const COBBLED = 150;
+/** Sidewalk vertices carry their tile kind instead of the crossing distance, which the sidewalk shader never reads: -1 is a corner, and -10 minus a tenth of the kind index is a documented tile, so corners interpolate to generic instead of through other kinds. `streetFragment` tells them apart. */
+const PANOT = -10;
 
 type Sidewalk = Sides & { quay?: boolean };
 // The older, coarse grid blends both levels into one slope. Clipping the
@@ -113,6 +115,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   const freeways = new Map(walks.map(([i, left, right]) => [roads[i], { left: !!left, right: !!right }]));
   const beside = (road: Road): Sidewalk | undefined => sidesOf(road[0], sidewalks?.get(road) ?? freeways.get(road));
   let cobbled: Set<Road> | undefined, walked: ((road: Road) => boolean) | undefined;
+  let panots: Map<Road, number> | undefined;
   // Where the paving on the screen was laid around, and the next one while it is being laid. After a change of the streets it is laid again.
   let cx = Infinity, cz = Infinity, next: { x: number; z: number; work: Generator<void, void> } | undefined, changed = false, mirrored: Solid[] | undefined;
   const again = () => { changed = true; next = undefined; };
@@ -393,7 +396,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
               into.lie.push(east, south, sunken);
               into.way.push(side.y / turn, side.x / turn, long);
               if (layer === 1 && !curb) into.mark.push(next?.[2] ?? 0, next && next[0] < at ? -1 : 1, Number(oneWay));
-              if(layer<=2)into.road.push(at,u*half,w/2,lawns?.[k<=3?0:1]?-2-lawns[k<=3?0:1]/2:stone??(curb?own?Math.max(free,-1):free:cobbled?.has(id)?free+COBBLED:free))
+              if(layer<=2)into.road.push(at,u*half,w/2,lawns?.[k<=3?0:1]?-2-lawns[k<=3?0:1]/2:stone??(curb&&panots?.has(id)?PANOT-panots.get(id)!/10:curb?own?Math.max(free,-1):free:cobbled?.has(id)?free+COBBLED:free))
               else into.road.push(at,u*half,w/2)
              }
             // A street isn't draped down the walls of a pit, whose own floor is drawn.
@@ -573,6 +576,12 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
         const sides = read(i);
         if (sides) sidewalks.set(road, sides);
       }
+      again();
+    },
+    /** Draws these streets' sidewalks in their documented tiles, by kind index in panot-kinds.mjs. */
+    panots(kind: (i: number) => number) {
+      panots = new Map();
+      for (const [i, road] of roads.entries()) { const k = kind(i); if (k > 0) panots.set(road, k); }
       again();
     },
     /** Draws these streets in cobbles instead of asphalt, all with the same look. */

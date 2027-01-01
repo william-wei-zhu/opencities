@@ -450,6 +450,10 @@ Every street gets the generic lamp, a pole with an arm over the road. A street k
 - **The street registry says what a lamp looks like, never where lamps stand or how many there are.** Spots still come from the street layout, so an entry cannot invent a position or a count. Where sources disagree on a count, record neither.
 - **A lamp that is itself a monument** — Gaudí's candelabra in Plaça Reial, a mapped pair flanking a fountain, where no street layout would ever put a lamp — goes in `PLACED` in the same file instead: one entry per real lamp, with its OpenStreetMap node id, its mapped spot, the way its shield faces, and the source. It is never filled in, moved, or copied to another street. Correct its spot on OpenStreetMap first.
 
+## Pavement tiles
+
+A place known for its sidewalk tiles, such as Barcelona and its panots, lists them in `engine/panot-kinds.mjs`: each kind, the street it is documented on, the stretch, and the source. The tiles are drawn in the sidewalk shader when someone roams. A street with no source keeps the generic pavers, because no open dataset says which design each street has, and we never make a local design up or spread one over a whole city.
+
 ## Stairs
 
 People who roam can climb the real stairs of a city: long flights up a hill, and sidewalks that are steps. Where they are comes from OpenStreetMap, by way of Overture Maps, and `npm run new` writes them into `stairs.json`. A place without any on the map has no file. To add or correct one, change it on OpenStreetMap. Overture takes it over in its next monthly release, and then `npm run stairs -- places/us/boston` reads it.

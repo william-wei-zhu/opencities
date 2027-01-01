@@ -2009,6 +2009,36 @@ export const streetFragment = /* glsl */ `
     float stone = mix(0.5, hash(floor(sett)), fine) * 0.7 + 0.3 * soft(vec2(across, along) * 1.3);
     return mix(uSettDark, uSettLight, stone) * (1.0 + 0.12 * grain + 0.10 * (head - 0.45) - 0.42 * gap);
   }
+  // Barcelona's panots: 20 cm cement tiles whose relief is a groove, drawn from the documented
+  // designs in panot-kinds.mjs. Kind 1 is the four-petal flor, 2 the quatre pastilles cross, and
+  // 3 the Diagonal leaf, which four tiles make together. The groove fades before it can shimmer.
+  vec3 panot(float edge, float along, float kind, float grain, float close) {
+    vec2 tile = vec2((edge - 0.36) / 0.2, along / 0.2);
+    vec2 p = fract(tile) - 0.5;
+    float groove;
+    vec3 base = vec3(0.60, 0.595, 0.575);
+    if (kind < 1.5) {
+      groove = min(min(abs(length(p - vec2(0.0, 0.24)) - 0.235), abs(length(p + vec2(0.0, 0.24)) - 0.235)),
+                   min(abs(length(p - vec2(0.24, 0.0)) - 0.235), abs(length(p + vec2(0.24, 0.0)) - 0.235)));
+      groove = min(groove, abs(length(p) - 0.13));
+    } else if (kind < 2.5) {
+      groove = min(abs(p.x), abs(p.y));
+    } else {
+      vec2 q = (fract(tile / 2.0) - 0.5) * 0.4;
+      float a = atan(q.y, q.x);
+      float leaf = 0.155 * (0.82 + 0.20 * cos(5.0 * (a + 1.5708)));
+      groove = abs(length(q) - leaf);
+      groove = min(groove, abs(sin(2.5 * (a + 1.5708))) * length(q) * 0.6 + 0.012);
+      groove = min(groove, abs(q.x) * 0.8);
+      base = vec3(0.62, 0.65, 0.60);
+    }
+    vec2 joint = abs(p);
+    float seam = 0.5 - max(joint.x, joint.y);
+    float stone = hash(floor(tile));
+    float cut = (1.0 - smoothstep(0.012, 0.05, groove)) * close;
+    float jointCut = (1.0 - smoothstep(0.004, 0.03, seam)) * close;
+    return base * (0.92 + 0.16 * stone) * (1.0 + 0.17 * grain - 0.34 * cut - 0.42 * jointCut);
+  }
   void main() {
     #ifdef PITS
     cutPits(vPos.xz);
@@ -2047,6 +2077,10 @@ export const streetFragment = /* glsl */ `
     } else if (uWalk > 0.5) {
 
       float edge = off - half_;
+      // -10 minus a tenth of the kind index is a documented tile; -1 is a corner and the rest is a crossing distance.
+      if (free < -10.05 && edge >= 0.36) {
+        c = panot(edge, along, floor((-free - 10.0) * 10.0 + 0.5), grain, close);
+      } else {
       vec2 paver = vec2((edge-0.36)/1.08, along/0.78);
       paver.y += 0.5*mod(floor(paver.x),2.0);
       if(edge<0.36) paver = vec2(.5,along/1.32);
@@ -2070,6 +2104,7 @@ export const streetFragment = /* glsl */ `
         vec3 face=normalize(cross(dFdx(vPos),dFdy(vPos)));
         float upright=1.0-smoothstep(.1,.6,abs(face.y));
         c*=1.0-upright*(.31-.09*face.x);
+      }
       }
     } else if (free > 110.0) {
       // COBBLED in explore/streets.ts. No lines are painted on cobbles.

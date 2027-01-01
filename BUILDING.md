@@ -452,6 +452,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **To show cobbled streets**, add `"cobbles": {}` to `place.json`, then run `npm run road-facts`. When someone roams, every street with cars that OpenStreetMap gives the `surface` `sett`, `cobblestone` or `unhewn_cobblestone` is drawn in stones from curb to curb, without painted lines. `paving_stones` and `bricks` stay asphalt.
   - **Every city shares one drawing,** `setts` in `engine/shaders.ts`, also with the walking streets of `paved: true`. Never make a texture for one city. What differs goes in `cobbles`: `size` is the length and width of a stone in meters, and `colors` its darkest and lightest color, such as `{ "size": [0.2, 0.1], "colors": ["#666667", "#9e9991"] }`. Without them a stone is 14 cm and gray.
   - A place without `cobbles` stays as it is and downloads nothing more.
+- **Pavement tiles of a place's own** go in `engine/panot-kinds.mjs`, as Barcelona's panots do: the kind, the street name exactly as the map gives it, the documented stretch, and the city source that names it. No open dataset records the design street by street, so a street without a source keeps the generic pavers, and a famous design is never spread over a whole city or avenue on a guess. The drawing is procedural in `panot` in `engine/shaders.ts`, at the real tile size, and fades with distance like the setts.
 - **A speed without a unit is in km/h,** except where signs show miles. There it may be a mistake, so it is left out.
 
 ### Trains
