@@ -1,0 +1,14 @@
+{
+  "about": "Plastered houses in cream, ocher and white under clay tiles around the monastery, brick and cream apartment blocks with balconies, and houses among pines toward Collserola.",
+  "front": { "bay": 3.1, "inset": 0.22, "sill": 0.2, "frame": 0.16, "brick": 1.0, "balconies": true },
+  "walls": ["#e6dcc6", "#dcc7a2", "#ece6da", "#cfa27e", "#b67b5c", "#d6bf9c", "#ddd3c2"],
+  "roofs": ["#b99c82", "#a5876e", "#b0a392"],
+  "ground": "#aba79d",
+  "road": "#636467",
+  "green": "#64784a",
+  "tiles": ["#b06d4e", "#a4634a", "#b97c5c", "#98604a", "#a8755c"],
+  "wild": "#6c7650",
+  "glass": 0.22,
+  "close": 1500,
+  "clear": 26000
+}
