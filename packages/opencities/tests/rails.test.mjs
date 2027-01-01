@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Ray, Vector3 } from "three";
 import { buildRails, carShape, Corners, FINE, lineOf } from "../src/engine/rails.ts";
 import { supportsOf } from "../src/engine/gondolas.ts";
 import { timeline } from "../src/engine/timetable.ts";
@@ -117,6 +118,33 @@ test("a car has its length, and its nose is in front", () => {
   const p = carShape({ long: 26, nose: 6, paint: [] }).attributes.position.array; let front = 0, back = 0, wide = 0;
   for (let i = 0; i < p.length; i += 3) { front = Math.max(front, p[i + 2]); back = Math.min(back, p[i + 2]); if (p[i + 2] > 12.99) wide = Math.max(wide, p[i]); }
   near(front, 13); near(back, -13); assert.ok(wide < 1);
+});
+test("bilevel cabs share a taller hull for drawing, standing and picking, but open their own lower doors", async (t) => {
+  const data = small();
+  data.cars.end = { ...data.cars.end, long: 26, nose: 3.4 };
+  data.cars.cab = { ...data.cars.end, bilevel: true, front: "#ce2535" };
+  data.cars.other = { ...data.cars.cab, front: "#225599" };
+  data.trains.short.cars = ["cab", "end", "-other"];
+  const rails = await build(data);
+  t.after(() => rails.dispose());
+  rails.clock(40);
+  const [front, rear] = rails.group.children.filter((m) => m.material?.defines?.BILEVEL).map((m) => m.geometry.attributes);
+  assert.equal(front.position, rear.position);
+  assert.deepEqual([...front.aDoors.array], [1, 1]);
+  assert.deepEqual([...rear.aDoors.array], [-1, -1]);
+  const [cab, ordinary] = rails.movers;
+  const down = (car, ahead, side) => rails.pickTrain(new Ray(new Vector3(car.x + ahead, car.y + 10, car.z - side), new Vector3(0, -1, 0)));
+  near(10 - down(ordinary, 0, 0).distance, 3.9);
+  near(10 - down(cab, 0, 0).distance, 4.84);
+  for (const [ahead, side] of [[0, 0], [0, 1.47], [11.3, 0]]) {
+    const hit = down(cab, ahead, side);
+    assert.equal(hit.mover, cab);
+    near(10 - hit.distance, cab.top(ahead, side));
+  }
+  assert.equal(down(cab, 0, 1.51), null);
+  assert.equal(cab.top(0, 1.51), null);
+  rails.clock(70);
+  assert.deepEqual([...front.aDoors.array], [0, 0]);
 });
 test("matching CTA bodies share their vertices but open their doors at different times", async () => {
   const data = small();

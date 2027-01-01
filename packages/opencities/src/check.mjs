@@ -700,7 +700,10 @@ export function checkRails(rails) {
   }
   if (!trips.length) return out;
   if (!(period >= 60 && period <= 3600)) say("period must be 60 to 3600 seconds");
-  for (const [name, c] of Object.entries(cars ?? {})) if (!(c.long >= 5 && c.long <= 40) || !(Array.isArray(c.paint) && c.paint.length === 4 && [...c.paint, ...[c.low, c.doors, c.front].filter(Boolean)].every(color)) || (c.look && !["loco", "wagon"].includes(c.look)) || (c.nose ?? 0) > c.long / 2) say(`car ${name} needs a length of 5 to 40 meters and colors such as #1f4f9e`);
+  for (const [name, c] of Object.entries(cars ?? {})) {
+    if (!(c.long >= 5 && c.long <= 40) || !(Array.isArray(c.paint) && c.paint.length === 4 && [...c.paint, ...[c.low, c.doors, c.front].filter(Boolean)].every(color)) || (c.look && !["loco", "wagon"].includes(c.look)) || (c.nose ?? 0) > c.long / 2) say(`car ${name} needs a length of 5 to 40 meters and colors such as #1f4f9e`);
+    if (c.bilevel !== undefined && (c.bilevel !== true || c.look)) say(`car ${name} can only have "bilevel": true on a passenger coach`);
+  }
   for (const [name, t] of Object.entries(trains ?? {})) if (!t.cars?.length || !t.cars.every((c) => cars?.[c.replace(/^-/, "")]) || !(t.speed > 0 && t.speed <= 90)) say(`train ${name} needs cars from the list, and a speed up to 90 meters a second`);
   routes.forEach(({ name, long, speed, stops, line: path }) => { if (!line(path, 2) || !(long > 0) || (speed !== undefined && !(speed > 0)) || !Array.isArray(stops) || !stops.every(([at, wait], i) => at >= 0 && at <= long + 1 && wait >= 0 && (!i || at >= stops[i - 1][0]))) say(`route ${name} needs a line, a length, a speed and its stops in order`); });
   for (const [route, train, start] of trips) if (!routes[route] || !trains?.[train] || !(start >= 0)) say(`a trip needs a route and a train from the lists, not ${route} and ${train}`);

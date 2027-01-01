@@ -72,6 +72,44 @@ test("trains run on the line's tracks in its color, and no two are ever in one p
     here.forEach((a, i) => here.slice(i + 1).forEach((b) => { if (a.track === b.track) assert.ok(a.front < b.front ? b.front - b.long > a.front : a.front - a.long > b.front, `two trains meet at ${t} s`); }));
   }
 });
+test("Caltrain shares one seven-car electric fleet across Peninsula services, not the Gilroy diesel or other operators", () => {
+  const route = { network: "Caltrain", from: "San Francisco", to: "Tamien", name: "Local", ref: "1XX" };
+  const build = (tags) => lay([way(1, rail, [[-1700, 0], [1700, 0]])], [line(tags, [1], [])]);
+  for (const tags of [route, { ...route, from: "San Jose Diridon", to: "San Francisco", name: "Express", ref: "5XX" }, { ...route, via: "Stanford", ref: undefined, name: "Weekend Pre-Game" }]) {
+    const data = build(tags), train = data.trains[data.trips[0][1]], cars = train.cars.map((c) => data.cars[c.replace(/^-/, "")]);
+    assert.deepEqual(checkRails(data), []);
+    assert.equal(data.routes[0].name, `Caltrain ${tags.name}`);
+    assert.equal(cars.length, 7);
+    assert.ok(cars.every((c) => c.bilevel) && cars[0].nose && train.cars.at(-1).startsWith("-"));
+    assert.ok(Math.abs(cars.reduce((s, c) => s + c.long + 0.6, -0.6) - 182.56) < 0.01);
+    cars[1].look = "wagon";
+    assert.ok(checkRails(data).some((m) => m.includes("bilevel")));
+  }
+  for (const tags of [{ ...route, ref: "8XX" }, { ...route, network: "Amtrak" }, { ...route, to: undefined }, { ...route, ref: undefined }]) {
+    assert.ok(Object.values(build(tags).cars).every((c) => !c.bilevel));
+  }
+});
+test("transposed Caltrain ways neither create a mid-track terminus nor move a call near the map edge", () => {
+  const tags = { network: "Caltrain", from: "San Francisco", to: "Tamien", name: "Local", ref: "1XX" };
+  for (const [gap, call] of [[-300, -700], [-1450, -1420]]) {
+    const points = [-1700, gap, gap + 40, gap + 170, 1700].map((x, i) => [x, 0, i + 1]);
+    const tracks = points.slice(1).map((p, i) => way(i + 1, rail, [points[i], p]));
+    const routes = (ids) => lay(tracks, [line(tags, ids, [11])], [stop(11, call)]).routes;
+    const through = routes([1, 3, 2, 4]);
+    assert.deepEqual(through, routes([1, 2, 3, 4]));
+    assert.equal(through.length, 1);
+    assert.equal(through[0].stops.length, 1);
+    assert.ok(!through[0].starts && !through[0].ends);
+  }
+});
+test("the South County Connector uses a locomotive both ways even under Diridon's wires", () => {
+  for (const [from, to] of [["San Jose Diridon", "Gilroy"], ["Gilroy", "San Jose Diridon"]]) {
+    const data = lay([way(1, rail, [[-1700, 0], [1700, 0]])], [line({ network: "Caltrain", ref: "8XX", from, to }, [1], [])]);
+    const cars = data.trains[data.trips[0][1]].cars.map((c) => data.cars[c.replace(/^-/, "")]);
+    assert.equal(cars.filter((c) => c.look === "loco").length, 1);
+    assert.ok(cars.every((c) => !c.bilevel));
+  }
+});
 test("a railway without a line on the map gets a train each way, for passengers where there is a station", () => {
   const track = [way(1, { railway: "rail" }, [[-1700, 0], [1700, 0]])], looks = (rails) => { assert.deepEqual(checkRails(rails), []); assert.equal(rails.trips.length, 2); return [...new Set(Object.values(rails.cars).map((c) => c.look))]; };
   assert.ok(looks(lay(track)).includes("wagon"));

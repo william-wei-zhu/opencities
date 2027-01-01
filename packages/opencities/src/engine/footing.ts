@@ -20,9 +20,29 @@ export type Footing = ReturnType<typeof footingOf>;
 
 /** The top of a platform, as triangles between its corners. */
 export const platformOf = (flat: number[]) => topped(lineOf(flat));
+// A platform widened from a line has two edges 3 m apart, in opposite order.
+// Join each pair across the track grade: a long diagonal can cut through a crest.
+function stripFaces(points: Vector2[]) {
+  const n = points.length;
+  if (n < 6 || n % 2) return;
+  const faces: number[][] = [];
+  for (let i = 0, j = n - 1; i < j; i++, j--) {
+    // Each coordinate is rounded to a decimeter.
+    if (Math.abs(points[i].distanceTo(points[j]) - 3) > 0.15) return;
+    if (i + 1 < j) faces.push([i, i + 1, j], [j, i + 1, j - 1]);
+  }
+  const clockwise = ShapeUtils.isClockWise(points);
+  for (const face of faces) {
+    if (clockwise) face.reverse();
+    if (ShapeUtils.area(face.map((i) => points[i])) <= 0) return;
+  }
+  return faces;
+}
 function topped(ring: Point[]): Platform {
   const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
-  return { ring, faces: ShapeUtils.triangulateShape(ring.map((p) => new Vector2(p.x, p.z)), []), box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  const points = ring.map((p) => new Vector2(p.x, p.z));
+  const faces = stripFaces(points) ?? ShapeUtils.triangulateShape(points, []);
+  return { ring, faces, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
 }
 /** How high a platform is at a spot, or null beside it. */
 function topOf({ ring, faces, box }: Platform, x: number, z: number) {

@@ -3,6 +3,7 @@ import type { SceneData } from "./build.ts";
 import { letGo } from "./corners.ts";
 import { APART, BASIN, cuttings, darkness, dim, type Edge, LIGHT, openGround, sunken } from "./cuttings.ts";
 import type { Deck, Ground } from "./hills.ts";
+import { pickTrain } from "./train-follow.ts";
 import { overheadOf } from "./overhead.ts";
 import { type Look, type System, trackLook } from "./rail-kinds.mjs";
 import { railFragment, railVertex, trainFragment, trainVertex, wireFragment, wireVertex } from "./rail-shaders.ts";
@@ -13,8 +14,8 @@ import { type Crossing, gatesOf } from "./gates.ts";
 import { timeline, type Way } from "./timetable.ts";
 import { drawViaducts, type Viaduct } from "./viaducts.ts";
 
-/** One car of a train. `long` is its length in meters. `paint` is the color of its sides, of the band over its windows, of its lowest part and of its roof. Its `doors` can have a color of their own, and a line of the color `low` can run along its bottom. The front of a car with a `nose` narrows over that many meters, and can have a color of its own, `front`. */
-export type Coach = { long: number; paint: [string, string, string, string]; low?: string; doors?: string; front?: string; nose?: number; look?: "loco" | "wagon" };
+/** One car of a train. `long` is its length in meters. `paint` is the color of its sides, of the band over its windows, of its lowest part and of its roof. Its `doors` can have a color of their own, and a line of the color `low` can run along its bottom. A `bilevel` coach has two rows of windows and doors on the lower deck. The front of a car with a `nose` narrows over that many meters, and can have a color of its own, `front`. */
+export type Coach = { long: number; paint: [string, string, string, string]; low?: string; doors?: string; bilevel?: true; front?: string; nose?: number; look?: "loco" | "wagon" };
 /** The railways of a place, in `rails.json`. Lines are [east, north, up] for each point, in decimeters from the place's center and its zero height, each written as the change from the point before. */
 export type Rails = {
   /** Aerial lifts: the OpenStreetMap way, and its supports as [east, north, 1 for a station] in meters. A fourth number is how high the rope is over the ground there. A station with one is inside a building that the map has, and gets no hall of its own. On a `shuttle`, so many cabins on each rope go back and forth. On the others, cabins go around, `group` of them in a row. `holds` is how many people fit in a cabin, and `speed` is in meters a second. */
@@ -36,6 +37,7 @@ export type Rails = {
   /** Viaducts that carry several tracks, with their columns and stations. */
   viaducts?: Viaduct[];
   platforms: number[][];
+  platformNames?: [index: number, id: string, name: string][];
   /** Flat roofs over platforms. */
   roofs?: number[][];
   /** Posts that hold the wires: [east, north, up] like a line, then which way the track goes, in degrees from the east. */
@@ -173,6 +175,8 @@ function paving(ring: Point[]) {
 
 /** The outline of a car from below one side, over the roof, to below the other: half its width, and meters above the rails. */
 const SHELL: [number, number][] = [[1.28, 0.35], [1.38, 0.7], [1.43, 1.3], [1.43, 2.7], [1.36, 3.15], [1.17, 3.53], [0.85, 3.78], [0.4, 3.9]];
+const BILEVEL: [number, number][] = [[1.3, 0.35], [1.45, 0.65], [1.5, 1.1], [1.5, 3.05], [1.42, 4.16], [1.3, 4.58], [1.08, 4.78], [0.55, 4.84]];
+const shellOf = (car: Coach) => car.bilevel ? BILEVEL : SHELL;
 /** Rounds the light over faces that meet at less than 35 degrees, and keeps the sharper edges. */
 function soften(g: THREE.BufferGeometry) {
   g.computeVertexNormals();
@@ -187,16 +191,16 @@ function soften(g: THREE.BufferGeometry) {
   g.setAttribute("normal", new THREE.BufferAttribute(out, 3));
 }
 /** How much narrower and lower a car is so many meters behind its front. The nose gets smaller toward its tip, slowly at first. */
-function narrowed(nose: number, behind: number) {
-  const left = Math.max(0, Math.min(1, behind / (nose || 1))), t = nose ? 1 - (1 - left) ** 2.2 : 1, deep = nose > 3 ? 0.34 : 0.72, wide = nose > 3 ? 0.42 : 0.86;
+function narrowed({ nose = 0, bilevel }: Coach, behind: number) {
+  const left = Math.max(0, Math.min(1, behind / (nose || 1))), t = nose ? 1 - (1 - left) ** 2.2 : 1, bullet = nose > 3 && !bilevel, deep = bullet ? 0.34 : 0.72, wide = bullet ? 0.42 : 0.86;
   return { wide: wide + (1 - wide) * t, deep: deep + (1 - deep) * t };
 }
 /** A car that faces +z, with its middle at 0 and the top of the rails at height 0. */
-export function carShape({ long, nose = 0, look }: Coach) {
-  const half = long / 2, position: number[] = [];
+export function carShape(car: Coach) {
+  const { long, nose = 0, look } = car, shell = shellOf(car), half = long / 2, position: number[] = [];
   const cut = (z: number): [number, number, number][] => {
-    const { wide, deep } = narrowed(nose, half - z);
-    const side = SHELL.map(([w, y]): [number, number, number] => [w * wide, look === "wagon" ? Math.min(y, 3.3) : 0.35 + (y - 0.35) * deep, z]);
+    const { wide, deep } = narrowed(car, half - z);
+    const side = shell.map(([w, y]): [number, number, number] => [w * wide, look === "wagon" ? Math.min(y, 3.3) : 0.35 + (y - 0.35) * deep, z]);
     return [...side, ...side.map(([x, y, q]): [number, number, number] => [-x, y, q]).reverse()];
   };
   const at = [-half, ...(nose ? [0, 0.16, 0.32, 0.5, 0.68, 0.84, 0.94, 1].map((t) => half - nose * (1 - t)) : [half])], rings = at.map(cut), n = rings[0].length;
@@ -213,17 +217,17 @@ export function carShape({ long, nose = 0, look }: Coach) {
 }
 
 /** How high the roof of a car is over the rails, by the meters ahead of its middle and to its side. Null beside the roof. It is the top of `carShape`, and goes halfway over the gap to the next car. */
-export function carTop({ long, nose = 0, look }: Coach, ahead: number, side: number) {
-  const half = long / 2, off = Math.abs(side);
+export function carTop(car: Coach, ahead: number, side: number) {
+  const half = car.long / 2, off = Math.abs(side);
   if (Math.abs(ahead) > half + GAP / 2 + 0.05) return null;
-  const { wide, deep } = narrowed(nose, half - ahead), up = (y: number) => (look === "wagon" ? Math.min(y, 3.3) : 0.35 + (y - 0.35) * deep);
-  if (off > SHELL[3][0] * wide) return null;
-  for (let i = SHELL.length - 1; i > 3; i--) {
-    const [w, y] = SHELL[i], [v, low] = SHELL[i - 1];
+  const shell = shellOf(car), { wide, deep } = narrowed(car, half - ahead), up = (y: number) => (car.look === "wagon" ? Math.min(y, 3.3) : 0.35 + (y - 0.35) * deep);
+  if (off > shell[3][0] * wide) return null;
+  for (let i = shell.length - 1; i > 3; i--) {
+    const [w, y] = shell[i], [v, low] = shell[i - 1];
     if (off <= w * wide) return up(y);
     if (off <= v * wide) { const t = (off / wide - w) / (v - w); return up(y) + (up(low) - up(y)) * t; }
   }
-  return up(SHELL[3][1]);
+  return up(shell[3][1]);
 }
 
 /** How high the wire hangs over the rails, and how high its posts are, with the thickness of a road above them. */
@@ -679,11 +683,12 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   const overs: THREE.Object3D[] = [], inTurn = [overs];
   // A bed is drawn as posts are, though there is only one of each, so the graphics chip needs one program for both.
   const once = (g: THREE.BufferGeometry, paint: THREE.Material) => { const mesh = new THREE.InstancedMesh(g, paint, 1); disposable.push(mesh); return mesh; };
+  const bilevel = Object.values(data.cars).some((car) => car.bilevel), followable = chicago || bilevel;
   for (const [key, { bed, over, walls }] of squares) {
     for (const [c, paint, order] of [[bed, bedPaint, 7], [walls, wallPaint, 7], [over, overPaint, 8]] as const) {
       if (c.empty) continue;
       // Picking a train needs the opaque surfaces between it and the camera.
-      const g = chicago && c !== over ? c.done() : letGo(c.done()), mesh = c === over ? new THREE.Mesh(g, paint) : once(g, paint);
+      const g = followable && c !== over ? c.done() : letGo(c.done()), mesh = c === over ? new THREE.Mesh(g, paint) : once(g, paint);
       mesh.renderOrder = order; disposable.push(g); group.add(mesh);
       if (c === over) overs.push(mesh);
     }
@@ -739,15 +744,16 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   await rest();
   type Running = { index: number; way: (typeof ways)[number]; cars: { kind: string; behind: number; long: number; back: boolean; mover: Mover }[]; time: ReturnType<typeof timeline>; start: number; round: number };
   /** Every car, for people who stand on it. One that is out of sight lies far below the map. */
-  const movers: Mover[] = [], moverOf = (car: Coach) => { const m: Mover = { x: 0, y: -1e4, z: 0, sin: 0, cos: 1, pitch: 0, long: car.long / 2, wide: SHELL[3][0], top: (ahead, side) => carTop(car, ahead, side) }; movers.push(m); return m; };
+  const movers: Mover[] = [], moverOf = (car: Coach) => { const m: Mover = { x: 0, y: -1e4, z: 0, sin: 0, cos: 1, pitch: 0, long: car.long / 2, wide: shellOf(car)[3][0], top: (ahead, side) => carTop(car, ahead, side) }; movers.push(m); return m; };
   const running: Running[] = [], many: Record<string, number> = {};
   for (const [route, name, start] of data.trips) {
     let behind = 0;
     const cars = data.trains[name].cars.map((c) => { const back = c.startsWith("-"), kind = back ? c.slice(1) : c, long = data.cars[kind].long, middle = behind + long / 2; behind += long + GAP; return { kind, behind: middle, long, back }; });
-    const time = timeline(data.routes[route], behind, data.trains[name].speed), rounds = Math.ceil(time.total / data.period);
+    const time = timeline(data.routes[route], behind - (cars.some((c) => data.cars[c.kind].bilevel) ? GAP : 0), data.trains[name].speed), rounds = Math.ceil(time.total / data.period);
     for (let k = 0; k < rounds; k++) { running.push({ index: route, way: ways[route], cars: cars.map((c) => ({ ...c, mover: moverOf(data.cars[c.kind]) })), time, start: start + k * data.period, round: rounds * data.period }); for (const c of cars) many[c.kind] = (many[c.kind] ?? 0) + 1; }
   }
   await rest();
+  const doors = chicago?.doors ?? (bilevel ? (await import("./train-doors.ts")).trainDoors(data.platforms.map((flat) => lineOf(flat))) : null);
   const meshes: Record<string, THREE.InstancedMesh> = {}, LOOKS = { coach: 0, loco: 1, wagon: 2 };
   const tunnels: Record<string, THREE.InstancedBufferAttribute> = {};
   for (const { way, cars } of running) if (way.hidden.length) for (const { kind } of cars) {
@@ -759,12 +765,14 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   for (const [kind, n] of Object.entries(many)) {
     if (performance.now() - since > 12) { await rest(); since = performance.now(); }
     const original = data.cars[kind], car = chicago?.coach(kind, original) ?? original;
-    const key = `${car.long}/${car.nose ?? 0}/${car.look ?? "coach"}`, body = bodies.get(key);
+    const key = `${car.long}/${car.nose ?? 0}/${car.bilevel ? "bilevel" : car.look ?? "coach"}`, body = bodies.get(key);
     const shape = body ? new THREE.BufferGeometry().setAttribute("position", body.attributes.position).setAttribute("normal", body.attributes.normal) : carShape(car);
     if (!body) bodies.set(key, shape);
-    const cta = car !== original;
-    if (cta) chicago?.doors.add(kind, shape, n, car.long);
-    const paint = new THREE.ShaderMaterial({ defines: cta ? { ...skin.defines, TRAIN_DOORS: 1, CTA: 1 } : skin.defines, vertexShader: trainVertex, fragmentShader: trainFragment, uniforms: { ...skin.uniforms, ...(cta && { uRoute: { value: new THREE.Color(original.paint[1]) } }), uPaints: { value: [...car.paint, car.low ?? car.paint[2], car.front ?? car.paint[0], car.doors ?? car.paint[1]].map((c) => new THREE.Color(c)) }, uCar: { value: new THREE.Vector4(car.long / 2, car.nose ?? 0, LOOKS[car.look ?? "coach"], (car.low ? 1 : 0) + (car.front ? 2 : 0)) } }, side: THREE.DoubleSide });
+    // The outer doors are 26% of the length from the center. Keep both jambs off the tapered nose.
+    const cta = car !== original, sliding = doors && (cta || car.bilevel) && car.long * 0.24 >= Math.max(1.2, car.nose ?? 0) + 0.72;
+    if (sliding) doors.add(kind, shape, n, car.long);
+    const defines = { ...skin.defines, ...(sliding && { TRAIN_DOORS: 1 }), ...(car.bilevel && { BILEVEL: 1 }), ...(cta && { CTA: 1 }) };
+    const paint = new THREE.ShaderMaterial({ defines, vertexShader: trainVertex, fragmentShader: trainFragment, uniforms: { ...skin.uniforms, ...(cta && { uRoute: { value: new THREE.Color(original.paint[1]) } }), uPaints: { value: [...car.paint, car.low ?? car.paint[2], car.front ?? car.paint[0], car.doors ?? car.paint[1]].map((c) => new THREE.Color(c)) }, uCar: { value: new THREE.Vector4(car.long / 2, car.nose ?? 0, LOOKS[car.look ?? "coach"], (car.low ? 1 : 0) + (car.front ? 2 : 0)) } }, side: THREE.DoubleSide });
     if (tunnels[kind]) {
       shape.setAttribute("aTunnel", tunnels[kind]);
       paint.defines = { ...paint.defines, TUNNEL_LIGHT: LIGHT.toFixed(1) };
@@ -785,8 +793,12 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   const lifts = data.gondolas?.length ? (await import("./gondolas.ts")).gondolas(data.gondolas, ground, skin) : null;
   const coaches = Object.values(meshes);
   inTurn.push(coaches);
+  if (bilevel && data.platformNames?.length) {
+    const signs = (await import("./platform-signs.ts")).mappedPlatforms(data);
+    group.add(signs.group); disposable.push(signs); inTurn.push([signs.group]);
+  }
   if (chicago) inTurn.push([chicago.buffers.group], [chicago.signals.group], [chicago.platforms.group]);
-  const pickable = chicago ? running.flatMap((r) => r.cars.map(({ kind, mover }) => ({ name: r.way.name, mover, shape: meshes[kind].geometry.attributes.position }))) : [];
+  const pickable = followable ? running.flatMap((r) => r.cars.map(({ kind, mover }) => ({ name: r.way.name, mover, shape: meshes[kind].geometry.attributes.position }))) : [];
   if (lifts) { group.add(lifts.group); disposable.push(lifts); inTurn.push([lifts.group]); }
   let clock = 0, liftClock = 0, crossings: Crossing[] = [];
   /** The stretch of each way that trains take up now, with the 90 m in front of them, in meters along its line. */
@@ -799,7 +811,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     for (const b of busy) b.length = 0;
     for (const r of running) {
       const t = (((clock - r.start) % r.round) + r.round) % r.round, away = t > r.time.total, front = away ? 0 : r.time.at(t);
-      const wait = chicago && !away ? r.time.waitAt(t) : undefined;
+      const wait = doors && !away ? r.time.waitAt(t) : undefined;
       if (!away) { const last = r.cars[r.cars.length - 1]; busy[r.index].push([(front - last.behind - last.long / 2 - 4) * r.way.scale, (front + 90) * r.way.scale]); }
       r.cars.forEach((car, i) => {
         const mesh = meshes[car.kind], n = (next[car.kind] = (next[car.kind] ?? -1) + 1), s = front - car.behind, reach = car.long * 0.34;
@@ -817,7 +829,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
         x.crossVectors(up, z).normalize(); y.crossVectors(z, x);
         fore.add(aft).multiplyScalar(0.5);
         mesh.setMatrixAt(n, matrix.makeBasis(x, y, z).setPosition(fore));
-        chicago?.doors.set(car.kind, n, matrix, t, wait);
+        doors?.set(car.kind, n, matrix, t, wait);
         const { mover } = car, flat = Math.hypot(z.x, z.z) || 1;
         mover.x = fore.x; mover.y = fore.y; mover.z = fore.z; mover.sin = z.x / flat; mover.cos = z.z / flat; mover.pitch = Math.atan2(z.y, flat);
         if (i === r.cars.length >> 1) seen.push({ name: r.way.name, x: fore.x, y: fore.y, z: fore.z, heading: Math.atan2(z.x, -z.z) });
@@ -837,7 +849,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     /** Everything but the beds, in the groups that can come one after another. Ask once the crossings are known, because their lights are one of them. */
     get inTurn() { return [...inTurn, ...(lights ? [[lights.group]] : [])].filter((parts) => parts.length); },
     trains: seen,
-    pickTrain: (ray: THREE.Ray) => coaches[0]?.parent === group ? chicago?.pickTrain(ray, pickable) : undefined,
+    pickTrain: (ray: THREE.Ray) => pickable.length && coaches[0]?.parent === group ? pickTrain(ray, pickable) : undefined,
     /** What people can stand on. */
     footing,
     /** What moves under people who stand on it: the cars of trains, and the cabins of aerial lifts. */

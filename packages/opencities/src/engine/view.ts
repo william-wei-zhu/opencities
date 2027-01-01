@@ -1220,7 +1220,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   const turnBy = (dx: number, dy: number) => { goal.angle -= dx * 0.006; goal.rise += dy * 0.005; };
   const watchTrain = (ray: THREE.Ray) => {
-    if (place.id !== "us/chicago" || person || enteringStreet || vehicle || loadingVehicle || bare || resting) return false;
+    if (person || enteringStreet || vehicle || loadingVehicle || bare || resting) return false;
     const rails = city.rails();
     if (!rails) return false;
     const car = rails.pickTrain(ray);
@@ -1233,7 +1233,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     train = { follow: followTrain(car.mover, cam.angle), tag: car.name ? tagAt(car.name, new THREE.Vector3(), "#ffffff") : null };
     return true;
   };
-  if (place.id === "us/chicago") window.addEventListener("keydown", (e) => {
+  window.addEventListener("keydown", (e) => {
     if (train && e.key === "Escape") { stopTrain(); Object.assign(goal, cam); }
   }, { signal: life.signal });
   /** A finger that stays down after a tilt doesn't drag the map. */
