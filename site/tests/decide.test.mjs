@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { alone, ask, decide } from "../src/lib/ask.ts";
-import { aged, BATCH, batchOf, closedSince, doesOf, isSent, LATEST, saidOf, SPARE, submit, undo, undoOf, withoutGo } from "../src/lib/decide.ts";
+import { aged, BATCH, batchOf, closedSince, doesOf, doneGo, isSent, LATEST, saidOf, SPARE, submit, undo, undoOf, withoutGo } from "../src/lib/decide.ts";
 import { leave } from "../src/lib/one.ts";
 import { release, releaseOf } from "../src/lib/decide.ts";
 import { lastHold } from "../src/lib/queue.ts";
@@ -648,6 +648,14 @@ test("reading many marks never uses up the time for the last look", async () => 
   assert.equal((await send(slow, numbers.map((n) => said(n))))[1].ok, "train"); assert.equal(after, 1);
 });
 
+test("William's Go on his own pull request needs no review by Claude, and nobody else's Go on it, nor his on another, does without", async () => {
+  const unread = { claude: ["PENDING", "William's own, so Claude doesn't read it and a person decides"] }, go = async (author, me, more = {}) => (await send(hub([{ number: 1, author, ...unread, ...more }], { me }), [said(1)]))[1];
+  assert.equal((await go("william-wei-zhu", "william-wei-zhu")).ok, "train");
+  assert.equal((await go("william-wei-zhu", "andyszy")).why, "waiting");
+  assert.equal((await go("andyszy", "andyszy")).why, "waiting");
+  assert.equal((await go("ana", "william-wei-zhu")).why, "waiting");
+  assert.equal((await go("william-wei-zhu", "william-wei-zhu", { checks: checks("FAILURE") })).why, "checks");
+});
 test("a pull request that changed since is never closed, and Claude's new answer never makes a note go out twice", async () => {
   const h = hub([{ number: 1 }], { refuse: (_, path) => { if (path.endsWith("/comments")) h.state.get(1).head = "b".repeat(40); return 0; } });
   assert.equal((await send(h, [said(1, "No", { note: "We have one." })]))[1].why, "moved"); assert.equal(h.state.get(1).state, "OPEN");
@@ -762,4 +770,15 @@ test("nobody is signed in again by a renewal that answers after they left", asyn
   const renewal = ask({}, async () => { await new Promise((r) => { answer = r; }); did.push("renewed"); return new Response(""); }, locks), left = leave(async (path) => { did.push(path); return new Response(""); }, locks);
   await new Promise(setImmediate); answer(); await Promise.all([renewal, left]);
   assert.deepEqual(did, ["renewed", "/api/auth/sign-out"]); assert.equal(await leave(async () => { throw new Error("offline"); }, locks), null);
+});
+
+test("a Go kept for a commit that is cleared already is forgotten, not sent again", () => {
+  const head = headOf(1664), go = { sha: head, card: "", choice: "Go", note: "", head }, on = { head, state: "train", tab: "auto" };
+  assert.equal(doneGo(go, on), true);
+  assert.equal(doneGo(go, { ...on, tab: "person" }), false, "one that needs a person again, as after two hours or a change on main, keeps its Go");
+  assert.equal(doneGo(go, { ...on, state: "ready" }), false, "one that isn't cleared keeps it");
+  assert.equal(doneGo(go, { ...on, head: headOf(1665) }), false, "and so does a Go for an older commit");
+  assert.equal(doneGo({ ...go, note: "only after #1090" }, on), false, "words somebody wrote are never lost");
+  assert.equal(doneGo({ ...go, choice: "Not yet" }, on), false, "Not yet still takes it off the train");
+  assert.equal(doneGo(undefined, on), false);
 });

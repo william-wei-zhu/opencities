@@ -1,7 +1,8 @@
-import { clearedBy, clearWords, heldBy, keepersOf, MARK, forPlaces, mayClear, mergersOf, objection, openHeads, pullUrl, RELEASED, same, twinsOf, UNLISTED, UNSURE } from "../../scripts/clearing.mjs";
+import { clearedBy, clearWords, heldBy, keepersOf, MARK, forPlaces, mayClear, mergersOf, objection, openHeads, pullUrl, RELEASED, REPO, same, twinsOf, UNLISTED, UNSURE } from "../../scripts/clearing.mjs";
 import { SITE } from "./brand.ts";
 import { cardKeyOf, claudeCardOf, newestCard, optionsOf, recordOf, shaOf, type Choice, type Comment, type Item, type RawPull } from "./decisions.ts";
 import { lastHold, MOVING, PROJECT, REQUIRED, standing, type Moving } from "./queue.ts";
+const OWNER = REPO.split("/")[0];
 
 // What Submit on /dev/approvals-queue does with somebody's decisions. Everything is written on GitHub in that person's own name, and nothing is kept here.
 // A Go is the same `train` mark that `npm run finish -- 31 --train` writes, on the very commit that the person saw. The next merge train then asks everything again, and lands it. The site itself never merges.
@@ -83,6 +84,8 @@ export function undoOf(body: unknown): Undo | null {
 }
 /** What a choice does here, or null for a choice in a card's own words that only a person or an agent can carry out. */
 export const doesOf = (choice: string) => (/^(go|not yet|no)(?=:|$)/i.exec(choice.trim())?.[1].toLowerCase() ?? null) as "go" | "not yet" | "no" | null;
+/** A Go without a note that this browser kept for a commit that is cleared already, here, by an agent or in another browser, and that needs nobody now. Sent again, it would only set the same mark twice, so the page leaves it out. */
+export const doneGo = (c: Choice | undefined, i: Item) => !!c && doesOf(c.choice) === "go" && !c.note.trim() && (c.head ?? c.sha) === i.head && i.state === "train" && i.tab !== "person";
 /** The Go of a card, or null when it has more than one, so that somebody has to read which. */
 export function goOf(i: Item): string | null { const all = optionsOf(i).filter((o) => doesOf(o) === "go"); return all.length === 1 ? all[0] : null; }
 /** What is written for a choice: what its card says beyond the plain word, then the note. */
@@ -211,7 +214,8 @@ export function whyNot(d: Said, p: Pull | undefined, l: Pick<Look, "main" | "peo
   if (p.tags.nodes.some((t) => t.name === "hold")) return { why: "hold" };
   if (REQUIRED.some((name) => stands.checks.find((c) => c.name === name)?.result !== "pass")) return { why: "checks" };
   if (stands.claude === "fail") return { why: "claude" };
-  if (stands.claude !== "pass" && !unsure(p)) return { why: "waiting" };
+  // As in auto-merge.mjs: William's own, cleared by himself, doesn't wait for Claude.
+  if (stands.claude !== "pass" && !unsure(p) && !(same(p.author.login, me) && same(me, OWNER))) return { why: "waiting" };
   const blocked = objections(p, me, read);
   if (blocked) return blocked;
   const held = heldBy((p.assignees?.nodes ?? []).map((a) => a.login), me, forPlaces(files, l.places), keepersOf(p.said.nodes));
