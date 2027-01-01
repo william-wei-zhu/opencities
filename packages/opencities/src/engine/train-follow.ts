@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Mover } from "./explore/carry.ts";
+import type { Footing } from "./footing.ts";
 import type { Ground } from "./hills.ts";
 import { pick, type Solid } from "./pick.ts";
 
@@ -50,15 +51,20 @@ export function railOccluder(source: THREE.BufferGeometry, paint: THREE.Material
 }
 
 /** Use the usual building picker so that gates and gaps in landmarks stay open. */
-export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], ground: Ground, covers: readonly THREE.Mesh[]) {
+export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], ground: Ground, covers: readonly THREE.Mesh[], cut?: Footing["cut"]) {
+  const surface: Ground = (x, z) => {
+    const opening = cut?.(x, z);
+    if (!opening) return ground(x, z);
+    return opening.roofed ? Math.max(ground(x, z), opening.roof) : opening.y;
+  };
   // Mark the point on the coach, not its whole bounding box, in the list of possible taps.
   const point = ray.at(distance, new THREE.Vector3());
   // The building picker allows a foundation to sit in a slope. A coach has no such allowance.
-  if (point.y < ground(point.x, point.z)) return false;
+  if (point.y < surface(point.x, point.z)) return false;
   const box = new THREE.Box3().setFromCenterAndSize(point, new THREE.Vector3(0.01, 0.01, 0.01));
   const ring = [box.min.x, box.max.x].flatMap((x, i) => (i ? [box.max.z, box.min.z] : [box.min.z, box.max.z]).map((z) => new THREE.Vector2(x, -z)));
   const car: Solid = { id: "", ring, box, low: box.min.y, high: box.max.y };
-  if (pick(ray, [...solids, car], ground) !== car) return false;
+  if (pick(ray, [...solids, car], surface) !== car) return false;
   // Railway bridges, station roofs and platforms keep their triangles.
   const caster = new THREE.Raycaster(ray.origin, ray.direction, 0, distance);
   return !covers.some((o) => caster.intersectObject(o, false).length);

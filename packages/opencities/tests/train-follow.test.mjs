@@ -69,6 +69,17 @@ test("a coach still drawn at a tunnel mouth can only be tapped above the ground"
   assert.equal(visible(-3), true);
 });
 
+test("a tap reaches a coach below street level only in an open cutting", async (t) => {
+  const ground = () => 0;
+  const data = { tracks: [[1, -400, 0, -60, 400, 0, 0], [9, 0, 0, -60, 400, 0, 0]], platforms: [], cars: {}, trains: {}, trips: [], routes: [], period: 120 };
+  const rails = await buildRails(data, ground, { defines: {}, uniforms: {} }, async () => {}, "", { flat: true, color: "#aaaaaa" });
+  t.after(() => rails.dispose());
+  const visible = (x, y) => trainInView(ray([x, 30, 0], [0, -1, 0]), 30 - y, [], ground, rails.occluders, rails.footing.cut);
+  assert.equal(visible(-20, -2), true);
+  assert.equal(visible(-20, -7), false);
+  assert.equal(visible(20, -2), false);
+});
+
 test("taps don't pass through buildings or platform roofs, even after the rendering buffers are released", () => {
   const down = ray([0, 50, 0], [0, -1, 0]), covers = [];
   const inView = (distance, walls) => trainInView(down, distance, walls, () => 0, covers);
