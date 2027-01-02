@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { clearRaised } from "../../packages/opencities/src/builder/blocked.mjs";
 import { boatsOf } from "../../packages/opencities/src/builder/boats.mjs";
+import { bluePlatforms } from "../../packages/opencities/src/builder/chicago-stations.mjs";
 import { clearTrees } from "../../packages/opencities/src/builder/curbs.mjs";
 import { airportPaving } from "../../packages/opencities/src/builder/pavement.mjs";
 import { seamOf } from "../../packages/opencities/src/builder/meet.mjs";
@@ -91,7 +92,10 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   // A house on the line between two maps that only one of them has is drawn whole.
   const onLine = beside.length ? wholeOf([area, ...beside.map((o) => o.area)], [data, ...others].map((s) => (s ? outlinesOf(s) : []))) : {};
   if (Object.keys(onLine).length) files.set("whole.json", JSON.stringify(onLine));
-  const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models: read("models"), bridges: read("bridges"), spans, seam });
+  const rails = existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json"));
+  const stations = id === "us/chicago" && rails && bluePlatforms(data, rails, place.center);
+  if (stations) files.set("rails.json", JSON.stringify(rails));
+  const smoothed = smoothPlace(data, place, { groundOf, rails, models: read("models"), bridges: read("bridges"), spans, seam });
   // No house stands up through a raised road, wherever the two heights come from.
   const cleared = clearRaised(data, new Set(Object.values(edits.buildings).map((b) => b.id)));
   if (id === "us/chicago") clearGreenStreet(data, place.center);
@@ -110,7 +114,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   if (trees && !trees.equals(forest)) files.set("trees.bin", trees);
   if (unpaved !== forest) place.counts.trees = trees.length / 6;
   const sites = addSites(folder, place, data, groundOf);
-  const scene = shared || smoothed || cleared || sites || calm || walks.length || buried.length || blank.length || data.airfield ? JSON.stringify(data) : raw;
+  const scene = stations || shared || smoothed || cleared || sites || calm || walks.length || buried.length || blank.length || data.airfield ? JSON.stringify(data) : raw;
   if (scene !== raw) files.set("scene.json", scene);
   if (near.length) {
     const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);

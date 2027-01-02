@@ -41,7 +41,7 @@ export const only = (rows: Rows, ids: Set<string>): Rows => {
 };
 
 /** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
-export function solidsOf(data: SceneData, ground: Ground, all = false, street?: { flat: Rows["b"]; ordinary: (id: string | 0) => boolean; /** Whether the place dresses its small houses, joined blocks included. */ houses?: boolean }): Solid[] {
+export function solidsOf(data: Pick<SceneData, "buildings" | "parts" | "models" | "joinedFrom">, ground: Ground, all = false, street?: { flat: Rows["b"]; ordinary: (id: string | 0) => boolean; /** Whether the place dresses its small houses, joined blocks included. */ houses?: boolean }): Solid[] {
   const out: Solid[] = [];
   const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean, gates?: Gate[], shape?: Float32Array, front?: boolean, site?: boolean, contributed = false) => {
     if ((!id && !all) || ring.length < 3) return;

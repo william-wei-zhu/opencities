@@ -6,6 +6,12 @@ import { speciesShape } from "../plants.mjs";
 // Honolulu climbs from the beach into the Koʻolau Range, which goes on past the map's edge. The map lacks most houses in neighborhoods such as Kaimukī.
 export default {
   box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
+  // Hitachi's 78.2 m includes the three gaps. See places/us/honolulu/SOURCES.md.
+  rollingStock: ({ route, wikidata }) => route === "subway" && wikidata === "Q113001571" ? {
+    name: "Skyline", cars: ["cab", "mid", "mid", "-cab"], long: [19.1, 19.1], nose: 2.1,
+    coach: { paint: ["#292e34", "#e6e8eb", "#338166", "#c5cbd0"], low: "#e7e9eb", doors: "#e6e8eb", middleDoor: true },
+    front: "#edf0f2",
+  } : null,
   source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
   // The survey names trees that a laser scan already placed. Don't plant them a second time.
   survey: {

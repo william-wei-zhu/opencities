@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { bufferStops } from "./rail-furniture.ts";
 import { lineOf, type Point, type Rails } from "./rails.ts";
 
 // OpenStreetMap railway=buffer_stop nodes, checked 2026-12-31.
@@ -22,8 +22,8 @@ const STOPS: [id: number, lat: number, lon: number][] = [
 type End = { at: Point; back: Point; track: number; segment: number };
 
 /** Chicago's mapped terminal buffers. A line or route ending at the edge, a switch or a platform is not evidence of a buffer. */
-export function chicagoBuffers(data: Rails, [lat, lon]: [number, number]): { group: THREE.Group; dispose(): void } {
-  const group = new THREE.Group(), wide = 111320 * Math.cos((lat * Math.PI) / 180);
+export function chicagoBuffers(data: Rails, [lat, lon]: [number, number]) {
+  const wide = 111320 * Math.cos((lat * Math.PI) / 180);
   const stops = STOPS.map(([, stopLat, stopLon]) => ({
     x: (stopLon - lon) * wide, z: -(stopLat - lat) * 111320,
     ends: [] as End[], segments: [] as { track: number; segment: number; y: number }[],
@@ -65,33 +65,5 @@ export function chicagoBuffers(data: Rails, [lat, lon]: [number, number]): { gro
     // not a place to put a barrier. An overpass at another height does not count.
     if (!segments.some((s) => (s.track !== track || s.segment !== segment) && Math.abs(at.y - s.y) < 1.5)) placed.push({ at, heading: Math.atan2(dx, dz) });
   }
-  if (!placed.length) return { group, dispose() { group.removeFromParent(); } };
-
-  const geometry = new THREE.BoxGeometry(1, 1, 1);
-  const steelPaint = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.33, 0.36, 0.38) });
-  const padPaint = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.13, 0.14, 0.15) });
-  const steel = new THREE.InstancedMesh(geometry, steelPaint, placed.length * 5);
-  const pads = new THREE.InstancedMesh(geometry, padPaint, placed.length * 2);
-  const frame = new THREE.Matrix4(), part = new THREE.Matrix4(), matrix = new THREE.Matrix4(), point = new THREE.Vector3();
-  const turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 4), straight = new THREE.Quaternion(), scale = new THREE.Vector3();
-  const set = (mesh: THREE.InstancedMesh, index: number, x: number, y: number, z: number, w: number, h: number, d: number, rotation = straight) => {
-    part.compose(point.set(x, y, z), rotation, scale.set(w, h, d));
-    mesh.setMatrixAt(index, matrix.multiplyMatrices(frame, part));
-  };
-  placed.forEach(({ at, heading }, i) => {
-    frame.compose(point.set(at.x, at.y, at.z), turn.setFromAxisAngle(up, heading), scale.set(1, 1, 1));
-    set(steel, i * 5, 0, 1.06, 0.91, 2.8, 0.25, 0.25);
-    for (const [j, side] of [-1, 1].entries()) {
-      set(steel, i * 5 + 1 + j, side * 1.16, 0.54, 0.85, 0.14, 1.08, 0.14);
-      set(steel, i * 5 + 3 + j, side * 1.16, 0.50, 0.45, 0.14, 1.3, 0.14, tilt);
-      set(pads, i * 2 + j, side * 0.84, 1.06, 0.69, 0.32, 0.34, 0.22);
-    }
-  });
-  steel.instanceMatrix.needsUpdate = pads.instanceMatrix.needsUpdate = true;
-  steel.computeBoundingSphere(); pads.computeBoundingSphere();
-  group.add(steel, pads);
-  return {
-    group,
-    dispose() { group.removeFromParent(); steel.dispose(); pads.dispose(); geometry.dispose(); steelPaint.dispose(); padPaint.dispose(); },
-  };
+  return bufferStops(placed);
 }

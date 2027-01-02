@@ -4,6 +4,7 @@ import type { Hour } from "./light.ts";
 /** The color of the air in each direction, for the haze and for the sky where they meet. Needs uHorizon, uGlare and uDisc. */
 export const horizon = /* glsl */ `
   uniform sampler2D uDome;
+  vec4 domeAt(vec3 d) { return textureLod(uDome, vec2(atan(d.z, d.x) * 0.15915494 + 0.5, sqrt(asin(clamp(d.y, 0.0, 1.0)) * 0.63661977)), 0.0); }
   /** How far the drawn sky shows: 0 before it has loaded, and in a storm. */
   uniform float uAir;
   vec3 film(vec3 x) {

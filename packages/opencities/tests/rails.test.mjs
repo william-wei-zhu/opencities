@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Ray, Vector3 } from "three";
 import { buildRails, carShape, Corners, FINE, lineOf } from "../src/engine/rails.ts";
 import { supportsOf } from "../src/engine/gondolas.ts";
 import { timeline } from "../src/engine/timetable.ts";
@@ -118,6 +119,33 @@ test("a car has its length, and its nose is in front", () => {
   for (let i = 0; i < p.length; i += 3) { front = Math.max(front, p[i + 2]); back = Math.min(back, p[i + 2]); if (p[i + 2] > 12.99) wide = Math.max(wide, p[i]); }
   near(front, 13); near(back, -13); assert.ok(wide < 1);
 });
+test("bilevel cabs share a taller hull for drawing, standing and picking, but open their own lower doors", async (t) => {
+  const data = small();
+  data.cars.end = { ...data.cars.end, long: 26, nose: 3.4 };
+  data.cars.cab = { ...data.cars.end, bilevel: true, front: "#ce2535" };
+  data.cars.other = { ...data.cars.cab, front: "#225599" };
+  data.trains.short.cars = ["cab", "end", "-other"];
+  const rails = await build(data);
+  t.after(() => rails.dispose());
+  rails.clock(40);
+  const [front, rear] = rails.group.children.filter((m) => m.material?.defines?.BILEVEL).map((m) => m.geometry.attributes);
+  assert.equal(front.position, rear.position);
+  assert.deepEqual([...front.aDoors.array], [1, 1]);
+  assert.deepEqual([...rear.aDoors.array], [-1, -1]);
+  const [cab, ordinary] = rails.movers;
+  const down = (car, ahead, side) => rails.pickTrain(new Ray(new Vector3(car.x + ahead, car.y + 10, car.z - side), new Vector3(0, -1, 0)));
+  near(10 - down(ordinary, 0, 0).distance, 3.9);
+  near(10 - down(cab, 0, 0).distance, 4.84);
+  for (const [ahead, side] of [[0, 0], [0, 1.47], [11.3, 0]]) {
+    const hit = down(cab, ahead, side);
+    assert.equal(hit.mover, cab);
+    near(10 - hit.distance, cab.top(ahead, side));
+  }
+  assert.equal(down(cab, 0, 1.51), null);
+  assert.equal(cab.top(0, 1.51), null);
+  rails.clock(70);
+  assert.deepEqual([...front.aDoors.array], [0, 0]);
+});
 test("matching CTA bodies share their vertices but open their doors at different times", async () => {
   const data = small();
   for (const [name, color, start] of [["Green", "#009b3a", 0], ["Pink", "#e27ea6", 25]]) {
@@ -141,8 +169,36 @@ test("matching CTA bodies share their vertices but open their doors at different
     rails.dispose();
   }
 });
-test("trains move with the clock, and nothing shows deep in a tunnel", async () => {
-  const rails = await build(small()), where = (t) => { rails.clock(t); return rails.trains.map((q) => q.x); }, { at } = timeline(small().routes[0], 41.2, 20);
+test("on an existing map only passenger cars with space for the doors open toward the platform", async (t) => {
+  const data = small();
+  data.cars.loco = { ...data.cars.end, look: "loco" };
+  data.cars.tapered = { ...data.cars.end, nose: 6 };
+  data.cars.short = { ...data.cars.end, long: 12, nose: 6 };
+  data.trains.short.cars = ["loco", "end", "-end", "tapered", "short"];
+  const rails = await build(data);
+  t.after(() => rails.dispose());
+  const cars = rails.group.children.filter((m) => m.material?.uniforms?.uCar);
+  assert.equal(cars.length, 4);
+  const opening = cars.filter((m) => m.geometry.hasAttribute("aDoors"));
+  assert.equal(opening.length, 2);
+  const doors = opening[0].geometry.getAttribute("aDoors");
+  rails.clock(40);
+  assert.equal(Math.abs(doors.getX(0)), 1);
+  assert.equal(doors.getX(1), -doors.getX(0));
+  const cab = rails.movers[3];
+  assert.deepEqual(cab.doors.map((d) => d.ahead), [0], "the usual front doorway would cut into the nose");
+  const p = new Vector3().copy(cab.doors[0].landing);
+  const ride = rails.boarding.board(p, 1000, () => true);
+  ride.walk(Math.atan2(cab.sin, cab.cos), -1, 0, 10);
+  assert.ok(p.x > cab.x && p.x + ride.behind(Math.PI / 2, 0) < cab.x + 4, "rider and camera stay behind the cab");
+  ride.leave();
+  rails.update(30, 0);
+  assert.equal(Math.abs(doors.getX(0)), 1);
+  rails.update(15, 2);
+  assert.ok(doors.array.every((value) => value === 0));
+});
+test("trains move with the clock, and nothing shows inside a tunnel", async () => {
+  const rails = await build(small()), where = (t) => { rails.clock(t); return rails.trains.map((q) => q.x); }, { at } = timeline(small().routes[0], 40.6, 20);
   near(where(30)[0], at(30) - 30.6);
   for (let t = 0; t < 120; t += 1) for (const x of where(t)) assert.ok(x < 546.5 || x > 653.5, `a car shows at ${x} m`);
   assert.deepEqual(where(10), where(10 + 120));
@@ -153,7 +209,7 @@ test("a coach stays while either end is in the lit lead, with depths measured fr
   const data = small();
   data.cars.end.long = 26;
   data.trains.short.cars = ["-end"];
-  const rails = await build(data), time = timeline(data.routes[0], 26.6, 20);
+  const rails = await build(data), time = timeline(data.routes[0], 26, 20);
   for (const front of [540, 559, 667, 680, 740]) {
     let lo = 0, hi = time.total;
     for (let i = 0; i < 20; i++) {
@@ -172,6 +228,34 @@ test("a coach stays while either end is in the lit lead, with depths measured fr
     }
   }
   rails.dispose();
+});
+test("a visible subway loses sky reflections pane by pane, but the line above keeps them", async (t) => {
+  const data = small();
+  data.routes[0].hidden = [];
+  // The simplified route has no vertex at either portal. The second track
+  // runs beneath the exposed approach, and the third crosses at right angles.
+  data.tracks = [[9, 3500, 0, 0, -500, 0, 0, -500, 0, 0], [9, 0, 0, -80, 2500, 0, 0], [9, 1500, -100, 0, 0, 200, 0]];
+  const rails = await build(data);
+  t.after(() => rails.dispose());
+  const mesh = rails.group.children.find((m) => m.material?.uniforms?.uCar);
+  const depth = mesh.geometry.attributes.aTunnel;
+  let split = false, covered = false, outside = false;
+  for (let tick = 7; tick < 90; tick++) {
+    rails.clock(tick);
+    for (const [i, car] of rails.movers.entries()) {
+      if (car.y < -1000) continue;
+      const under = (z) => Math.min(depth.getZ(i) + z, depth.getW(i) - z) > 0;
+      for (const z of [-8, 8]) {
+        const x = car.x + car.sin * z;
+        assert.equal(under(z), x > 250 && x < 350, `car ${i} at ${x}`);
+        assert.ok(Math.min(depth.getX(i) + z, depth.getY(i) - z) <= 0);
+      }
+      split ||= under(-8) !== under(8);
+      covered ||= under(-8) && under(8);
+      outside ||= !under(-8) && !under(8);
+    }
+  }
+  assert.ok(split && covered && outside);
 });
 test("Warsaw's railways pass the check, and mistakes are named", () => {
   const warsaw = JSON.parse(readFileSync(new URL("../../../places/pl/warsaw/rails.json", import.meta.url), "utf8"));
@@ -194,7 +278,15 @@ test("a viaduct carries its tracks on columns, follows the ground, and stays the
   assert.deepEqual(laid.tracks.map((t) => t[0]), [6, 0], "a track that only crosses under it stays on the ground");
   near(lineOf(laid.routes[0].line).at(-1).y, 7, 0.3);
   const [v] = laid.viaducts, kinds = v.posts.filter((_, i) => i % 3 === 2); assert.ok(kinds.includes(0) && kinds.includes(3)); assert.equal(v.halls.length, 1);
-  const drawn = await build(laid); drawn.dispose();
+  const drawn = await build(laid);
+  try {
+    assert.equal(laid.platforms.length, 0);
+    drawn.clock(35);
+    const coach = drawn.group.children.find((m) => m.material?.uniforms?.uCar);
+    assert.equal(Math.abs(coach.geometry.getAttribute("aDoors")?.getX(0)), 1, "open at the viaduct's own platform");
+  } finally {
+    drawn.dispose();
+  }
   assert.match(checkRails({ ...laid, viaducts: [] })[0], /needs a viaduct/);
   assert.deepEqual(clearBlocks({ ...flat(), buildings: [["w1", 40, 0, 0], ["w2", 40, 0, 0]] }, ["w1"], { w2: 3 }).buildings, [["w2", 6, 0, 0]]);
 });

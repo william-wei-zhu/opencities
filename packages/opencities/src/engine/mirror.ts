@@ -8,14 +8,17 @@ const DEEP = 2000;
  * The idea and the marching over heights come from Jetpack City's src/scene/mirror.ts (MIT, see DATA-LICENSE.md).
  * Comes after `fog`, and needs uSky, uMid, uShade, uBeam, uSun, uGround and uStorm.
  */
-export const mirror = /* glsl */ `
+export const skyReflection = /* glsl */ `
   vec3 skyIn(vec3 d) {
     vec3 c = mix(mix(uHorizon, uMid, smoothstep(0.0, 0.3, d.y)), uSky, smoothstep(0.25, 0.8, d.y) * (1.0 - uStorm));
-    if (uAir > 0.0) c = mix(c, film(textureLod(uDome, vec2(atan(d.z, d.x) * 0.15915494 + 0.5, sqrt(asin(clamp(d.y, 0.0, 1.0)) * 0.63661977)), 0.0).rgb * 0.74), 0.84 * uAir);
+    if (uAir > 0.0) c = mix(c, film(domeAt(d).rgb * 0.74), 0.84 * uAir);
     return c;
   }
   // A street or a wall too far or too low to trace.
   vec3 streetIn(vec3 d) { return mix(uHorizon, uShade * vec3(0.34, 0.35, 0.37), smoothstep(0.0, 0.22, -d.y)); }
+`;
+export const mirror = /* glsl */ `
+  ${skyReflection}
   #ifdef MIRROR
   /** The roofs from straight above, as depth, and the square they cover: x, z, half its width, and the height of its top. */
   uniform sampler2D uTops; uniform vec4 uTopsAt;
