@@ -9,7 +9,7 @@ import { roadsOf, type Roads } from "./roads.ts";
 import { COLORS, LONG, OUT, sortOf } from "../open.ts";
 import { WINDOW } from "./puddles.ts";
 
-export type Shop = { id: string; name: string; signName?: string; kind: string; at: [lat: number, lon: number]; address?: string; website?: string; hours?: string; level?: string; checked?: string };
+export type Shop = { id: string; name: string; signName?: string; kind: string; at: [lat: number, lon: number]; /** What a restaurant cooks, as OpenStreetMap writes it, such as `sushi;ramen`. */ cuisine?: string; address?: string; website?: string; hours?: string; level?: string; checked?: string };
 /** `street.json`, which the builder writes for every place. */
 export type ShopFile = { paths?: Paths; timeZone: string; shops: Shop[] };
 /** What a shop takes of its wall: how far it reaches to each side of `x` and `z`, and how high. `low` is the lower edge of its sign where it has no window of its own. */

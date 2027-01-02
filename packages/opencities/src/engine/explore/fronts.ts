@@ -4,40 +4,77 @@ import type { Solid } from "../pick.ts";
 import type { World } from "./collide.ts";
 import type { Plate } from "./plates.ts";
 import type { Roads } from "./roads.ts";
+import { ROOMS } from "./rooms.ts";
 import type { Shop, Sign } from "./shops.ts";
 
 export const TALL = 0.75, SEEN = 95;
 const OUT = 1.1, DROP = 0.45, HEM = 0.26, INSET = 0.15;
 const CLOTHS = [0x1f4a38, 0x2a3a5e, 0x8a2a22, 0x33363a, 0xa9702a, 0x1f5f66, 0x6d1f33];
-export const WARES = { any: 0, table: 1, goods: 2, dress: 3, desk: 4, cafe: 5, bar: 6, books: 7, salon: 8, gallery: 9, market: 10, bicycle: 11 } as const;
+export const WARES = { any: 0, table: 1, goods: 2, dress: 3, desk: 4, cafe: 5, bar: 6, books: 7, salon: 8, gallery: 9, market: 10, bicycle: 11, convenience: 12, fastfood: 13, sushi: 14, noodles: 15, bakery: 16, pharmacy: 17, florist: 18, butcher: 19, laundromat: 20, phones: 21, toys: 22, drugstore: 24 } as const;
 const trades = new Map<string, number>();
 function sells(room: number, names: string) { for (const key of names.split(" ")) trades.set(key, room); }
-sells(WARES.table, "restaurant fast_food deli food_court sushi");
-sells(WARES.cafe, "cafe bakery ice_cream coffee tea confectionery pastry chocolate dessert");
+sells(WARES.table, "restaurant deli");
+sells(WARES.cafe, "cafe ice_cream coffee tea confectionery chocolate dessert");
 sells(WARES.bar, "bar pub beer biergarten nightclub");
 sells(WARES.books, "books stationery newsagent sheet_music");
 sells(WARES.salon, "hairdresser beauty nail_salon nails barber salon");
-sells(WARES.gallery, "art_gallery art gallery gift jewelry watches furniture interior_decoration antiques florist kitchen bed carpet lighting frame framing pottery bathroom_furnishing flooring fireplace souvenir");
+sells(WARES.gallery, "art_gallery art gallery gift jewelry watches furniture interior_decoration antiques kitchen bed carpet lighting frame framing pottery bathroom_furnishing flooring fireplace souvenir");
 sells(WARES.dress, "clothing_store clothes shoes boutique fashion fashion_accessories bag leather fabric cosmetics perfumery second_hand wedding baby_goods household_linen curtain wigs accessories");
-sells(WARES.desk, "lodging hotel bank cinema theatre massage spa yoga tattoo piercing laundry dry_cleaning travel_agency estate_agent insurance optician copyshop car car_repair motorcycle motorcycle_repair storage_rental tailor funeral_directors ticket telecommunication mobile_phone locksmith hearing_aids pawnbroker repair shoe_repair money_lender gold_buyer rental printing photo_studio");
+sells(WARES.desk, "lodging hotel bank cinema theatre massage spa yoga tattoo piercing dry_cleaning travel_agency estate_agent insurance optician copyshop car car_repair motorcycle motorcycle_repair storage_rental tailor funeral_directors ticket locksmith hearing_aids pawnbroker repair shoe_repair money_lender gold_buyer rental printing photo_studio");
 sells(WARES.market, "grocery supermarket greengrocer market farm");
-sells(WARES.goods, "convenience alcohol_shop alcohol wine beverages butcher seafood frozen_food kiosk paint photo camera hifi garden_centre wholesale toys hardware doityourself pharmacy chemist drugstore electronics computer sports outdoor pet variety_store department_store music video_games tobacco cannabis variety general houseware cheese e-cigarette musical_instrument craft health_food nutrition_supplements spices pasta video anime hobby sewing trade medical_supply mall car_parts games rice food spice dairy honey kitchenware hairdresser_supply herbalist appliance electrical collector wool household tableware art_supplies retail mobile_phone_accessories");
+sells(WARES.goods, "alcohol_shop alcohol wine beverages seafood frozen_food kiosk paint photo camera hifi garden_centre wholesale hardware doityourself electronics computer sports outdoor pet variety_store department_store music video_games tobacco cannabis variety general houseware cheese e-cigarette musical_instrument craft health_food nutrition_supplements spices pasta video anime hobby sewing trade medical_supply mall car_parts games rice food spice dairy honey kitchenware hairdresser_supply herbalist appliance electrical collector wool household tableware art_supplies retail");
 sells(WARES.bicycle, "bicycle bicycle_rental");
+sells(WARES.convenience, "convenience");
+sells(WARES.fastfood, "fast_food food_court");
+sells(WARES.sushi, "sushi");
+sells(WARES.bakery, "bakery pastry");
+sells(WARES.pharmacy, "pharmacy");
+sells(WARES.drugstore, "chemist drugstore");
+sells(WARES.florist, "florist");
+sells(WARES.butcher, "butcher");
+sells(WARES.laundromat, "laundry");
+sells(WARES.phones, "mobile_phone telecommunication mobile_phone_accessories");
+sells(WARES.toys, "toys");
+/** What a kitchen cooks says more than that it is a restaurant. The first one that the map lists and we have a room for decides. */
+const COOKS: [number, RegExp][] = [
+  [WARES.sushi, /^sushi$/],
+  [WARES.noodles, /^(ramen|noodles?|udon|soba|pho|beef_noodle)$/],
+];
+/** Places to eat that the map calls fast food, though they sell from a café's counter. */
+const SWEET = /^(coffee(_shop)?|donut|bagel|ice_cream|frozen_yogurt|dessert|cake|bubble_tea|tea|juice|crepe)$/;
+const DISHES: [number, RegExp][] = [
+  [WARES.sushi, /\b(sushi|kaiten)\b|寿司|鮨|すし|스시|초밥/iu],
+  [WARES.noodles, /\b(ramen|noodles?|udon|soba|pho)(?!\p{L})|ラーメン|らーめん|うどん|そば|拉[面麵麺]|라멘|국수|냉면/iu],
+];
+function kitchenOf(kind: string, name: string, cuisine = "") {
+  const cooks = cuisine.toLowerCase().split(/[;,]/).map((c) => c.trim());
+  for (const c of cooks) { const room = COOKS.find(([, r]) => r.test(c)); if (room) return room[0]; }
+  const dish = DISHES.find(([, r]) => r.test(name));
+  return dish ? dish[0] : kind === "fast_food" && SWEET.test(cooks[0]) ? WARES.cafe : undefined;
+}
 const NAMED: [number, RegExp][] = [
-  [WARES.cafe, /\b(coffee|caf[eéè]|espresso|bagels?|tea|donuts?|pastry|bakery|creamery|gelato|chocolates?|juice)(?!\p{L})/iu],
+  ...DISHES,
+  [WARES.bakery, /\b(bakery|boulangerie|patisserie|pâtisserie)\b/iu],
+  [WARES.pharmacy, /\b(pharmacy|pharmacie|farmacia)\b/i],
+  [WARES.florist, /\b(flowers?|florists?)\b/i],
+  [WARES.butcher, /\b(butchers?|meats)\b/i],
+  [WARES.laundromat, /\b(laundromat|launderette|coin laundry)\b/i],
+  [WARES.toys, /\btoys?\b/i],
+  [WARES.cafe, /\b(coffee|caf[eéè]|espresso|bagels?|tea|donuts?|pastry|creamery|gelato|chocolates?|juice)(?!\p{L})/iu],
   [WARES.salon, /\b(nails?|salon|hair|barber(shop)?)\b/i],
   [WARES.bar, /\b(bar|pub|tavern|taproom|brewery|brewing)\b/i],
   [WARES.table, /\b(restaurant|diner|taverna|pizza|pizzeria|grill|kitchen|sushi|pho|burgers?|tacos?|taqueria|bistro)\b/i],
   [WARES.books, /\b(books?|bookstore|bookshop|stationery)\b/i],
-  [WARES.desk, /\b(spa|clinic|dental|bank|credit union|tattoo|optical|vision|massage|cleaners|laundromat|cinema|theat(re|er)|law offices?|lawyers?|architects?|architecture|title company|repair|insurance|realty|studio|hotel)\b/i],
+  [WARES.desk, /\b(spa|clinic|dental|bank|credit union|tattoo|optical|vision|massage|cleaners|cinema|theat(re|er)|law offices?|lawyers?|architects?|architecture|title company|repair|insurance|realty|studio|hotel)\b/i],
   [WARES.dress, /\b(boutique|vintage|consignment|shoes?|leathers?|apparel|clothing|fashion)\b/i],
-  [WARES.gallery, /\b(jewel(l?ery|ers?)|gifts?|flowers?|florist|antiques?|furniture|mattress(es)?|interiors|gallery)\b/i],
+  [WARES.gallery, /\b(jewel(l?ery|ers?)|gifts?|antiques?|furniture|mattress(es)?|interiors|gallery)\b/i],
   [WARES.market, /\b(market|grocery|foods?)\b/i],
   [WARES.bicycle, /\b(bikes?|bicycles?)\b/i],
-  [WARES.goods, /\b(hardware|pharmacy|remedies|trading company|drugs?|toys?|liquor|wines?|music|games?|sports?|mart|supply|store)\b/i],
+  [WARES.goods, /\b(hardware|remedies|trading company|drugs?|liquor|wines?|music|games?|sports?|mart|supply|store)\b/i],
 ];
-export function waresOf({ kind, name }: Pick<Shop, "kind" | "name">) {
-  return trades.get(kind.split(";")[0]) ?? NAMED.find(([, r]) => r.test(name))?.[0] ?? WARES.any;
+export function waresOf({ kind, name, cuisine }: Pick<Shop, "kind" | "name" | "cuisine">) {
+  const first = kind.split(";")[0];
+  return (/^(restaurant|fast_food)$/.test(first) ? kitchenOf(first, name, cuisine) : undefined) ?? trades.get(first) ?? NAMED.find(([, r]) => r.test(name))?.[0] ?? WARES.any;
 }
 function seedOf(id: string) {
   let h = 2166136261;
@@ -61,11 +98,13 @@ export function reach(solids: Solid[], x: number, y: number, z: number, dx: numb
   return ground !== undefined && hit && (!solidWall(hit) || hit.low > ground) ? Infinity : near;
 }
 
+/** Rooms that need a wide window. */
+const BIG: ReadonlySet<number> = new Set([WARES.market, WARES.table, WARES.bicycle, WARES.fastfood, WARES.sushi, WARES.noodles]);
 export type Front = { left: number; right: number; sill: number; floor: number; top: number; awning: boolean };
 // Reserve the full possible span before the async fitting pass trims it to the wall.
 export function frontReach(shop: Shop, wide: number, seed = seedOf(shop.id)) {
   const kind = waresOf(shop);
-  const big = kind === WARES.market || kind === WARES.table || kind === WARES.bicycle;
+  const big = BIG.has(kind);
   return Math.max(wide + 0.3, (big ? 5.7 : 4.2) + 1.8 * (seed * 17 % 1)) / 2 + 0.6;
 }
 
@@ -178,6 +217,12 @@ const vertex = /* glsl */ `
     vAway = distance(cameraPosition, position);
     vec4 mv = modelViewMatrix * vec4(position, 1.);
     vDist = -mv.z; gl_Position = projectionMatrix * mv;
+    // The older rooms and each trade of rooms.ts share these corners, and every shader draws only its own shops.
+    #ifdef KIND
+    if (aShop.x != float(KIND) && !(KIND == 17 && aShop.x == 24.)) gl_Position = vec4(2.,2.,2.,1.);
+    #else
+    if (aShop.x > 11.5) gl_Position = vec4(2.,2.,2.,1.);
+    #endif
   }`;
 
 const fragment = /* glsl */ `
@@ -220,6 +265,12 @@ const fragment = /* glsl */ `
     vec3 c = mix(back, stock, on) * (.68 + .4 * y - .31 * x);
     return mix(y < .075 ? vec3(.25,.15,.085) : c, average, fade);
   }
+
+  #ifdef KIND
+  #undef PUT
+  ${ROOMS}
+  #else
+  #define cool_(kind) false
 
   // Two rows, with a passage from the door to the counter.
   vec4 stands_(float kind, vec2 p, bool rear, float r, float s, float aisle, float span, vec3 wood) {
@@ -285,7 +336,15 @@ const fragment = /* glsl */ `
       PUT(wood, slab_(vec2(abs(dx) - .17,y - .19), vec2(.021,.25 + rise), s));
       PUT(vec3(.026), slab_(vec2(tableX,y - .32), vec2(.036,.4 + rise), s));
       PUT(wood * 1.6, slab_(vec2(tableX,y - .74), vec2(solo ? .26 : seat - .16,.029), s));
-      PUT(vec3(.76,.69,.55), slab_(vec2(tableX + .2 * j - .1,y - .823), vec2(.042,.055), s));
+      if (kind == 1. && b < .62) {
+        // Laid for dinner: a white cloth, a plate, a glass and a candle.
+        float half_ = (solo ? .27 : seat - .13);
+        PUT(vec3(1.02,.98,.9) * (.78 + .22 * sin(tableX * 34.)), slab_(vec2(tableX,y - .62), vec2(half_ + .05 * (.77 - y),.15), s));
+        PUT(vec3(1.25,1.2,1.1), slab_(vec2(tableX,y - .775), vec2(half_,.012), s));
+        PUT(vec3(.86,.9,.92), max(oval_(vec2(tableX - half_ * .5,y - .91), vec2(.034,.05), s), slab_(vec2(tableX - half_ * .5,y - .83), vec2(.006,.045), s)));
+        PUT(vec3(.9,.85,.72), slab_(vec2(tableX + .02,y - .835), vec2(.014,.05), s));
+        PUT(vec3(4.4,2.5,.8), oval_(vec2(tableX + .02,y - .91), vec2(.013,.028), s));
+      } else PUT(vec3(.76,.69,.55), slab_(vec2(tableX + .2 * j - .1,y - .823), vec2(.042,.055), s));
     } else if (kind == 2. || books || kind == 10.) {
       float halfW = min(w * .45, .51 + .38 * j), h = rear ? 1.41 + .79 * k : .5 + .42 * k;
       if (ax > halfW + s || y > h + .47 + s) return o;
@@ -400,6 +459,8 @@ const fragment = /* glsl */ `
     return wall * (.53 + 1.23 / (1. + 2.7 * dot(spot,spot)));
   }
 
+  #endif
+
   // Stop the ray at the first wall, floor or ceiling. Furniture can only be closer.
   vec3 store_(vec2 q, vec2 size, vec3 d, float kind, float r, float s, float aisle) {
     float a = fract(r * 7.3), b = fract(r * 19.3), deep = 4.85 + 2.25 * a, dz = max(-d.z,.0001);
@@ -409,7 +470,8 @@ const fragment = /* glsl */ `
     vec3 wood = mix(vec3(.32,.155,.073),vec3(.055,.042,.038),b);
     vec4 seen = vec4(0.);
     #ifdef SMALL
-    bool rear = kind == 0. || kind == 4.;
+    // Phones draw one row: the one that says most about the trade.
+    bool rear = kind == 0. || kind == 4. || kind == 13. || kind == 14. || kind == 15. || kind == 17. || kind == 24.;
     float to = (rear ? 2.72 : 1.1) / dz;
     if (to < t) {
     #else
@@ -419,13 +481,27 @@ const fragment = /* glsl */ `
       if (to >= t) break;
     #endif
       vec2 at = q + d.xy * to;
+      #ifdef KIND
+      vec4 o = trade_(kind, at, rear, r, s, aisle, size.x, wood);
+      #else
       vec4 o = stands_(kind, at, rear, r, s, aisle, size.x, wood);
+      #endif
       o.rgb *= (rear ? .82 : 1.17) * (.59 + .41 * smoothstep(.0,1.2,at.y));
       seen += o * (1. - seen.a);
       if (seen.a > .995) return seen.rgb;
     }
     vec3 p = vec3(q,0.) + d * t, c;
-    if (t == t2.y) {
+    bool cool = cool_(kind);
+    if (cool && t == t2.y) {
+      if (e.y > 0.) {
+        // White tubes in a pale ceiling.
+        vec2 g = abs(fract(vec2(p.x / 1.5,p.z / 1.9) + .5) - .5);
+        c = vec3(.86,.88,.88) + vec3(4.2,4.5,4.6) * step(g.x,.055) * step(g.y,.4);
+      } else {
+        vec2 g = abs(fract(p.xz / .6) - .5);
+        c = vec3(.62,.63,.62) * (1. - .16 * step(.475,max(g.x,g.y))) * (.62 + .38 * smoothstep(.0,.64,min(min(p.x,size.x - p.x),deep + p.z)));
+      }
+    } else if (t == t2.y) {
       if (e.y > 0.) {
         vec2 g = abs(fract(p.xz / vec2(1.65 + a,1.6 + b)) - .5);
         c = wood + .085 + vec3(3.2,2.7,2.) * (1. - smoothstep(.055 - s,.055 + s,length(g)));
@@ -434,10 +510,15 @@ const fragment = /* glsl */ `
         c *= .55 + .45 * smoothstep(.0,.64,min(min(p.x,size.x - p.x),deep + p.z));
       }
     } else {
-      c = panel_(t == tb ? p.xy : vec2(e.x < 0. ? -deep - p.z : size.x + deep + p.z,p.y), kind, r, s, wood);
+      vec2 on = t == tb ? p.xy : vec2(e.x < 0. ? -deep - p.z : size.x + deep + p.z,p.y);
+      #ifdef KIND
+      c = backs_(on, kind, r, s, wood);
+      #else
+      c = panel_(on, kind, r, s, wood);
+      #endif
       c *= (t == tb ? 1. : .8) * (.57 + .43 * smoothstep(0.,.6,min(size.y - p.y,p.y)));
     }
-    return seen.rgb + (1. - seen.a) * c * (.36 + .64 * exp(-t * .21));
+    return seen.rgb + (1. - seen.a) * c * (cool ? .55 + .45 * exp(-t * .21) : .36 + .64 * exp(-t * .21));
   }
 
   vec3 pane_(vec2 p, vec2 size, vec3 d, vec3 eye, float aisle, float s) {
@@ -445,10 +526,10 @@ const fragment = /* glsl */ `
     vec3 room = store_(p, size, d, vShop.x, r, s, aisle);
     // Compress the brightest lamps before converting the room to display colors.
     room = pow(max(room,vec3(0.)) / (1. + room), vec3(1. / 2.2));
-    vec3 day = (.54 + .21 * uShade) * (1. - .12 * uStorm);
+    vec3 day = (.54 + .21 * uShade) * (cool_(vShop.x) ? 1.12 : 1.) * (1. - .12 * uStorm);
     // Lit while the shop is open and dark while it is closed. Where nobody knows the hours, which rooms are lit is made up.
     float on = vOpen > .75 ? 1. : vOpen < .25 ? .07 : light < .14 ? .25 : .55 + light * .2;
-    vec3 night = vec3(1.,.83,.65) * on * (vOpen > .75 ? .88 + light * .32 : 1.);
+    vec3 night = (cool_(vShop.x) ? vec3(.94,.98,1.) : vec3(1.,.83,.65)) * on * (vOpen > .75 ? .88 + light * .32 : 1.);
     room *= mix(day,night,uNight);
     vec3 reflected = reflect(-eye, vN);
     float rise = reflected.y;
@@ -556,6 +637,9 @@ function build(data: Float32Array, slot: number, sign: Sign, front: Front, color
   face(4, east, [b, low, OUT], [b, low, 0.06], [b, high, 0.06]);
 }
 
+/** The shader that draws a shop's room. A drugstore is a pharmacy without its cross. */
+const programOf = (shop: Shop) => { const kind = waresOf(shop); return kind === WARES.drugstore ? WARES.pharmacy : kind; };
+
 /** Windows use the same slots as the signs, but wait until all nearby signs have a wall. */
 export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[]) {
   const data = new Float32Array(shown.length * SLOT), buffer = new THREE.InterleavedBuffer(data, STRIDE).setUsage(THREE.DynamicDrawUsage);
@@ -563,13 +647,28 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
   for (const [name, size, offset] of [["position", 3, 0], ["normal", 3, 3], ["aLocal", 4, 6], ["aShop", 4, 10], ["aPaint", 3, 14], ["aOpen", 1, 17]] as const) {
     geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buffer, size, offset));
   }
-  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: small ? { SMALL: 1 } : {}, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false; mesh.renderOrder = 11;
-  scene.add(mesh);
+  const meshOf = (defines: Record<string, number>) => {
+    const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: { ...defines, ...(small && { SMALL: 1 }) }, side: THREE.DoubleSide }));
+    mesh.frustumCulled = false; mesh.renderOrder = 11;
+    scene.add(mesh);
+    return mesh;
+  };
+  // The older rooms share a shader. Every trade has one of its own, which the graphics chip gets only once such a shop is near, and one at a time. So no picture has to wait for many.
+  const older = meshOf({}), trades = new Map<number, ReturnType<typeof meshOf>>(), kinds: number[] = Array(shown.length).fill(-1);
+  let asked: ReturnType<typeof meshOf> | null = null;
+  /** Whether a shop's room can be drawn. If not, it asks for it. A mesh is in the scene itself once the chip is ready for it, and waits in a group until then. */
+  const drawable = (kind: number) => {
+    if (kind < 12) return true;
+    const mesh = trades.get(kind);
+    if (mesh) return mesh.parent === scene;
+    if (!asked) trades.set(kind, (asked = meshOf({ KIND: kind })));
+    return false;
+  };
+  const show = () => { for (const [kind, mesh] of trades) mesh.visible = mesh.parent !== scene || kinds.includes(kind); };
   const update = (i: number) => { buffer.addUpdateRange(i * SLOT, SLOT); buffer.needsUpdate = true; };
   const clear = (i: number) => {
     pending.delete(i);
+    kinds[i] = -1;
     data.fill(0, i * SLOT, (i + 1) * SLOT);
     update(i);
   };
@@ -588,23 +687,29 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
       });
     },
     follow(ready: boolean) {
-      if (!ready || !pending.size) return;
+      // The first picture with a new room still takes a moment, so the next one is asked for after it.
+      if (asked?.parent === scene) asked = null;
+      if (!ready || !pending.size) { show(); return; }
       const until = performance.now() + 1.5;
       let count = 0;
       for (const i of pending) {
-        if (count++ >= 3 || performance.now() >= until) break;
+        if (count >= 3 || performance.now() >= until) break;
+        const s = shown[i]!, kind = programOf(s.shop);
+        if (!drawable(kind)) continue;
+        count++;
+        const neighbors: Sign[] = [];
         pending.delete(i);
-        const s = shown[i]!, neighbors: Sign[] = [];
         const cx = Math.floor(s.x / 12), cz = Math.floor(s.z / 12);
         for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) {
           const list = taken.get(`${a},${b}`);
           if (list) neighbors.push(...list);
         }
         const front = fitFront(world, roads, s, neighbors, plates?.(s.x, s.z));
-        if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i), cloths); update(i); }
+        if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i), cloths); kinds[i] = kind; update(i); }
         fitted(i, front);
       }
+      show();
     },
-    dispose() { mesh.removeFromParent(); geometry.dispose(); material.dispose(); },
+    dispose() { for (const mesh of [older, ...trades.values()]) { mesh.removeFromParent(); mesh.material.dispose(); } geometry.dispose(); },
   };
 }

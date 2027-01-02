@@ -127,22 +127,54 @@ test("an awning needs headroom and open sidewalk at both ends and in the middle"
 
 test("mapped trades come first, then the name, then a plain counter and shelves", () => {
   for (const [room, kinds] of [
-    ["desk", "cinema theatre mobile_phone car_repair storage_rental estate_agent motorcycle"],
-    ["table", "restaurant deli"], ["cafe", "tea pastry"], ["books", "stationery books"], ["bar", "pub"],
-    ["goods", "convenience houseware cheese medical_supply anime craft spices musical_instrument mall"],
+    ["desk", "hotel lodging cinema theatre bank car_repair storage_rental estate_agent motorcycle"],
+    ["table", "restaurant deli"], ["cafe", "tea ice_cream"], ["books", "stationery books"], ["bar", "pub"],
+    ["goods", "electronics houseware cheese medical_supply anime craft spices musical_instrument mall"],
     ["gallery", "bed carpet lighting frame kitchen"], ["dress", "clothes household_linen"],
     ["salon", "hairdresser"], ["market", "supermarket"], ["bicycle", "bicycle"],
+    ["convenience", "convenience"], ["fastfood", "fast_food food_court"], ["bakery", "bakery pastry"], ["pharmacy", "pharmacy"], ["drugstore", "chemist"], ["florist", "florist"],
+    ["butcher", "butcher"], ["laundromat", "laundry"], ["phones", "mobile_phone telecommunication"], ["toys", "toys"],
   ]) for (const kind of kinds.split(" ")) assert.equal(waresOf(shop("n1", kind, "Coffee")), WARES[room], kind);
   assert.equal(waresOf(shop("n2", "yes", "Café Rose")), WARES.cafe);
   assert.equal(waresOf(shop("n3", "unlisted", "Corner Books")), WARES.books);
   for (const kind of ["unlisted", "yes"]) assert.equal(waresOf(shop("n4", kind, "Smith & Co.")), WARES.any);
 });
 
-test("the single front mesh waits for the signs and refits when a neighboring sign arrives or leaves", (t) => {
+test("a restaurant's room follows what it cooks, then its name", () => {
+  const room = (kind, cuisine, name = "Smith's") => waresOf({ ...shop("n1", kind, name), cuisine });
+  assert.equal(room("restaurant"), WARES.table);
+  assert.equal(room("restaurant", "italian;pizza"), WARES.table);
+  assert.equal(room("restaurant", "japanese;sushi;ramen"), WARES.sushi);
+  assert.equal(room("restaurant", "Ramen; sushi"), WARES.noodles);
+  assert.equal(room("fast_food", "noodle"), WARES.noodles);
+  assert.equal(room("restaurant", "vietnamese", "Pho 79"), WARES.noodles);
+  assert.equal(room("restaurant", undefined, "Phoenix"), WARES.table);
+  assert.equal(room("restaurant", undefined, "스시 하루"), WARES.sushi);
+  assert.equal(room("fast_food", "burger"), WARES.fastfood);
+  assert.equal(room("fast_food", "donut;coffee_shop"), WARES.cafe);
+  assert.equal(room("cafe", "sushi"), WARES.cafe);
+});
+
+test("every room that a shop can get is drawn, in the shader of its trade", () => {
+  const source = readFileSync(new URL("../src/engine/explore/rooms.ts", import.meta.url), "utf8");
+  for (const [name, room] of Object.entries(WARES)) if (room > 11) for (const part of ["trade_", "backs_"]) {
+    const body = source.slice(source.indexOf(`${part}(`), part === "trade_" ? source.indexOf("backs_(vec2") : undefined);
+    assert.match(body, new RegExp(`#if [^\\n]*KIND == ${room === WARES.drugstore ? WARES.pharmacy : room}\\b`), `${name} in ${part}`);
+  }
+});
+
+test("the rooms use nothing that a graphics chip may answer with a black spot", () => {
+  const source = readFileSync(new URL("../src/engine/explore/rooms.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /\bpow\(/, "pow of a negative number has no answer");
+  for (const [all, a, b] of source.matchAll(/smoothstep\((-?[\d.]+),(-?[\d.]+),/g)) assert.ok(Number(a) < Number(b), `${all} runs backward`);
+});
+
+test("the windows wait for the signs and refits when a neighboring sign arrives or leaves", (t) => {
   t.mock.method(performance, "now", () => 0);
   const scene = new THREE.Scene(), a = sign(), b = sign(3, "n3"), shown = [a], taken = new Map([["0,0", [a]]]);
   const fronts = frontsOf(scene, world, roads, {}, false, shown, taken, () => "#6b4128");
   t.after(() => fronts.dispose());
+  // No shop here has a room of its own trade, so there is only the shader of the older rooms.
   assert.equal(scene.children.length, 1);
   const mesh = scene.children[0], p = mesh.geometry.attributes.position;
   fronts.replace(0);
@@ -164,6 +196,37 @@ test("the single front mesh waits for the signs and refits when a neighboring si
   close(p.getX(1), end);
   fronts.clear(0);
   assert.ok(p.array.every((x) => x === 0));
+});
+
+test("each trade's shader is asked for only when such a shop is near, one at a time, and its shop waits for it", (t) => {
+  t.mock.method(performance, "now", () => 0);
+  // Like the stage, this keeps a mesh in a group until the graphics chip is ready.
+  const scene = new THREE.Scene(), waits = [], add = scene.add.bind(scene);
+  scene.add = (mesh) => { const group = new THREE.Group(); group.add(mesh); add(group); waits.push(mesh); return scene; };
+  const ready = (mesh) => { const group = mesh.parent; add(mesh); group.removeFromParent(); };
+  const at = (x, id, kind) => { const s = sign(x, id); return { ...s, shop: { ...s.shop, kind } }; };
+  const shown = [at(0, "n1", "bakery"), at(8, "n2", "chemist"), at(16, "n3", "pharmacy")], taken = new Map([["0,0", shown]]);
+  const fronts = frontsOf(scene, worldOf([block(-6, 30)], level, []), roads, {}, false, shown, taken, () => "#6b4128");
+  t.after(() => fronts.dispose());
+  shown.forEach((_, i) => fronts.replace(i));
+  const drawn = (i) => { const p = waits[0].geometry.attributes.position, n = p.count / shown.length; return Array.from({ length: n }, (_, k) => p.getX(i * n + k)).some(Boolean); };
+  for (let i = 0; i < 5; i++) fronts.follow(true);
+  assert.deepEqual(waits.map((m) => m.material.defines.KIND), [undefined, WARES.bakery]);
+  assert.ok(!drawn(0));
+  ready(waits[1]);
+  fronts.follow(true);
+  assert.ok(drawn(0) && !drawn(1));
+  assert.ok(waits[1].visible);
+  fronts.follow(true);
+  assert.deepEqual(waits.map((m) => m.material.defines.KIND), [undefined, WARES.bakery, WARES.pharmacy]);
+  ready(waits[2]);
+  fronts.follow(true); fronts.follow(true);
+  // A drugstore and a pharmacy share theirs.
+  assert.ok(drawn(1) && drawn(2));
+  assert.equal(waits.length, 3);
+  // Nobody pays for a room that is out of sight.
+  fronts.clear(0); fronts.follow(true);
+  assert.ok(!waits[1].visible && waits[2].visible);
 });
 
 test("every San Francisco window has an outside wall and misses the other windows", () => {
