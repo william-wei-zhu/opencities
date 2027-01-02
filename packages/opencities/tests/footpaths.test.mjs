@@ -6,9 +6,9 @@ import test from "node:test";
 import { addFootpaths, kindOf, pathsFrom, squaresFrom } from "../src/builder/footpaths.mjs";
 import { project } from "../src/builder/geo.mjs";
 import { checkFootpaths } from "../src/check.mjs";
-import { cellsOf, layCell, walkingIn } from "../src/engine/footpaths.ts";
+import { buildFootpaths, cellsOf, layCell, walkingIn } from "../src/engine/footpaths.ts";
 import { FROM } from "../src/engine/footpath-kinds.mjs";
-import { unpack } from "../src/engine/garden-kinds.mjs";
+import { pack, unpack } from "../src/engine/garden-kinds.mjs";
 
 const place = { center: [37.87, -122.26], reach: 1000 }, { from, exact } = project(place.center);
 const spot = ([x, y]) => { const p = from([x * 2, y * 2]); return [p.lon, p.lat]; };
@@ -42,6 +42,17 @@ test("a street for walking is a path itself, and is no street for cars", () => {
 });
 test("a path is made of what the map says, or of what is usual", () => {
   assert.deepEqual([["footway"], ["path"], ["cycleway"], ["track"], ["steps", "paved"], ["footway", "gravel"], ["path", "paved"], ["pedestrian", "paving_stones"], ["footway", "unpaved"]].map((a) => kindOf(...a)), ["concrete", "dirt", "asphalt", "gravel", "steps", "gravel", "concrete", "stone", "dirt"]);
+});
+test("a line across a square is made of what the square is, and the rounded ends beside it stay out", () => {
+  const ring = [[-20.5, -20.5], [20.5, -20.5], [20.5, 20.5], [-20.5, 20.5], [-20.5, -20.5]], squares = squaresFrom([{ class: "pedestrian", sources: [{ dataset: "OpenStreetMap", record_id: "w9@1" }], surface: "brick", geometry: { type: "Polygon", coordinates: [ring.map(spot)] } }], place);
+  const cut = (rows) => pathsFrom(rows, place, [], new Set(), squares).map((p) => [p[0], p[1], ...meters(p[2])]);
+  assert.deepEqual(cut([row("w1", [[-60, 0], [60, 0]])]), [["w1", "concrete", [-60, 0], [-22, 0]], ["w1-2", "stone", [-20, 0], [21, 0]], ["w1-3", "concrete", [22, 0], [60, 0]]]);
+  assert.deepEqual(cut([row("w1", [[-60, 0], [60, 0]], { class: "steps" })]).map((p) => p[1]), ["steps"]);
+});
+test("a square whose paving the map doesn't say is stone when the paths across it are", () => {
+  const ring = [[-20.5, -20.5], [20.5, -20.5], [20.5, 20.5], [-20.5, 20.5], [-20.5, -20.5]], area = (more) => [{ class: "pedestrian", sources: [{ dataset: "OpenStreetMap", record_id: "w9@1" }], geometry: { type: "Polygon", coordinates: [ring.map(spot)] }, ...more }];
+  const brick = row("w1", [[-60, 0], [60, 0]], { road_surface: [{ value: "paving_stones" }] }), plain = row("w2", [[0, -60], [0, 60]]), kind = (more, lines) => squaresFrom(area(more), place, new Set(), lines)[0][1];
+  assert.deepEqual([kind({}, [brick, plain]), kind({}, [plain]), kind({ surface: "asphalt" }, [brick]), kind({}, [row("w1", [[-60, 40], [60, 40]], { road_surface: [{ value: "paving_stones" }] })]), kind({}, [row("w1", [[-60, 0], [60, 0]], { road_surface: [{ value: "asphalt" }] })])], ["stone", "concrete", "asphalt", "concrete", "concrete"]);
 });
 test("a path lies on the ground with its full width, in every cell it crosses", () => {
   const ground = (x, z) => 0.1 * x + 0.02 * z, file = fileOf(pathsFrom([row("w1", [[-300, 20], [300, 20]], { width_rules: [{ value: 4 }] })], place));
@@ -95,4 +106,14 @@ test("the outline of a square is no street for cars, and a path that only people
   assert.equal(walkingIn(run(cellsOf(fileOf([], squares), place.center)))([5, -60, -60, 60, -60]), true);
   const closed = { access_type: "denied", when: null, between: null }, foot = (recognized) => ({ access_restrictions: [closed, { access_type: "allowed", when: { mode: ["foot"], recognized } }] });
   assert.deepEqual([foot(null), foot(["as_private"]), { access_restrictions: [closed] }].map((a) => pathsFrom([row("w1", [[0, 0], [50, 0]], a)], place).length), [1, 0, 0]);
+});
+
+test("the graphics chip gets ready with the paint of the paths before the first one is drawn", async () => {
+  const file = { paths: [["w1", "stone", pack([[0, 0], [0, 0.001]]), 2]], squares: [] }, asked = [];
+  const ready = async (what) => what.traverse((o) => { if (o.isMesh && o.geometry.getAttribute("position").count > 0) asked.push(o.material); });
+  const made = await buildFootpaths(file, [0, 0], () => 0, { defines: {}, uniforms: {} }, false, [], async () => {}, ready);
+  while (made.follow(0, 0, 100)) ;
+  assert.ok(made.group.children.length > 0);
+  for (const mesh of made.group.children) assert.ok(asked.includes(mesh.material));
+  made.dispose();
 });

@@ -78,7 +78,7 @@ export const ROOMS = /* glsl */ `
     if (plain) kind = 17.;
     if (y > 2.95) return o;
     // A counter runs across the back of these rooms.
-    bool counter = rear && (kind == 13. || kind == 14. || kind == 15. || kind == 16. || kind == 17. || kind == 19. || kind == 23.);
+    bool counter = rear && (kind == 13. || kind == 14. || kind == 15. || kind == 16. || kind == 17. || kind == 19.);
     float x = p.x - span * .5, halfW = span * .5 - .35, k, j, w, ax;
     if (counter) {
       if (abs(x) > halfW + s && y < 1.6) return o;
@@ -227,25 +227,7 @@ export const ROOMS = /* glsl */ `
         return o;
       }
     #endif
-      #if KIND == 23
-      // The reception desk of a hotel, with a line of light under its top.
-      vec3 stone = a < .5 ? vec3(.52,.47,.4) : vec3(.12,.105,.1);
-      if (y < 1.12) {
-        float vein = (1. - smoothstep(0.,.06,abs(fract(x * .55 + sin(y * 5. + x * 2.) * .16 + r) - .5) - .01));
-        return vec4(y > 1.05 ? wood * 1.5 : y > .99 ? vec3(3.,2.1,1.15) : (stone + .12 * vein) * (.45 + .75 * y), 1.);
-      }
-      vec2 q = vec2(abs(x) - halfW * .72,y - 1.12);
-      PUT(wood, slab_(q - vec2(0.,.13),vec2(.022,.13),s));
-      PUT(vec3(2.9,2.05,1.15), slab_(q - vec2(0.,.37),vec2(.15 - .22 * (q.y - .37),.12),s));
-      q = vec2(x + halfW * .2,y - 1.12);
-      PUT(INK, max(slab_(q - vec2(0.,.27),vec2(.24,.15),s),slab_(q - vec2(0.,.06),vec2(.03,.08),s)));
-      q = vec2(x - halfW * .26,y - 1.12);
-      PUT(WHITE, slab_(q - vec2(0.,.1),vec2(.05 + .12 * q.y,.1),s));
-      vec4 f = bunch_(q - vec2(0.,.42),vec2(.24,.25),fract(r * 5.),s);
-      return mix(o,f,f.a);
-      #else
       return o;
-      #endif
     }
     #if KIND == 14 || KIND == 15
     if (!rear && (kind == 14. || kind == 15.)) {
@@ -276,7 +258,7 @@ export const ROOMS = /* glsl */ `
     float gap = rear ? .58 : .76, run = (p.x < aisle ? aisle : span - aisle) - gap, fromDoor = abs(p.x - aisle) - gap;
     if (rear && span < 3.85) { run = span; fromDoor = p.x; }
     if (fromDoor < 0. || run < .5) return o;
-    float pitch = kind == 18. ? .52 : kind == 22. && !rear ? .58 : kind == 13. ? 1.75 : kind == 23. ? 1.6 : kind == 16. ? 1.15 : 1.75;
+    float pitch = kind == 18. ? .52 : kind == 22. && !rear ? .58 : kind == 13. ? 1.75 : kind == 16. ? 1.15 : 1.75;
     w = run / max(1.,floor(run / pitch + .24));
     float u = fromDoor / w;
     k = h21(vec2(floor(u) + (p.x < aisle && run < span ? 7. : 0.) + (rear ? 13. : 0.),r * 57.)); j = fract(k * 21.);
@@ -446,26 +428,6 @@ export const ROOMS = /* glsl */ `
       return o;
     }
     #endif
-    #if KIND == 23
-    // Armchairs by a low table, or a plant in a tall pot.
-    if (j < .3) {
-      PUT(a < .5 ? WHITE * .8 : INK * 3., slab_(vec2(x,y - .27),vec2(.13 + .12 * y,.27),s));
-      vec2 q = vec2(x,y - 1.05);
-      float leaf = abs(sin(atan(q.x,q.y + .62) * 11. + k * 9.)), size = length(q * vec2(1.35,.95));
-      PUT(vec3(.05,.2,.05) * (.6 + 1.5 * leaf), 1. - smoothstep(.54,.58,size + .24 * (1. - leaf)));
-      return o;
-    }
-    vec3 cloth = a < .3 ? vec3(.07,.17,.16) : a < .6 ? vec3(.42,.2,.09) : a < .8 ? vec3(.5,.43,.33) : vec3(.09,.11,.2);
-    float dx = x + min(.22,w * .13);
-    PUT(INK, slab_(vec2(abs(dx) - .28,y - .08),vec2(.018,.08),s));
-    PUT(cloth, slab_(vec2(dx,y - .62),vec2(.31 - .12 * max(0.,y - .75),.36),s));
-    PUT(cloth * 1.4, slab_(vec2(dx,y - .43),vec2(.25,.07),s));
-    PUT(cloth * .72, slab_(vec2(abs(dx) - .32,y - .37),vec2(.055,.24),s));
-    dx = x - min(.55,w * .33);
-    PUT(wood * 1.7, max(slab_(vec2(dx,y - .47),vec2(.2,.018),s),slab_(vec2(dx,y - .24),vec2(.018,.24),s)));
-    PUT(wood, slab_(vec2(dx,y - .58),vec2(.016,.1),s));
-    PUT(vec3(2.7,1.9,1.05), slab_(vec2(dx,y - .77),vec2(.13 - .2 * (y - .77),.1),s));
-    #endif
     return o;
   }
   #undef PUT
@@ -589,19 +551,6 @@ export const ROOMS = /* glsl */ `
       return y > 2.3 || y < .3 ? wall : packs_(p,.4,.235,r,s,wall);
     }
     #endif
-    #if KIND == 23
-    // Hotel: wooden panels with slits of light between them, and a picture here and there.
-    float u = p.x / 1.3, k = h21(vec2(floor(u),r * 19.));
-    vec2 q = vec2((fract(u) - .5) * 1.3,y - 1.7);
-    vec3 c = wood * (1.15 + .22 * sin(q.x * 40. + sin(y * 3.) * 2.));
-    if (abs(q.x) > .625) return vec3(2.6,1.7,.85);
-    if (k > .62) {
-      vec2 e = abs(q) - vec2(.36,.46);
-      if (max(e.x,e.y) < 0.) c = max(e.x,e.y) > -.03 ? vec3(.62,.42,.16) : mix(cloth_(fract(k * 7.)) * 1.6,vec3(.85,.75,.58),step(.0,sin(q.x * 6. + k * 9.) * .3 - q.y));
-    }
-    return c;
-    #else
     return WHITE;
-    #endif
   }
 `;

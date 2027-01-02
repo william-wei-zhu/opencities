@@ -10,7 +10,7 @@ export const MARK = "<!-- release-stuck ";
 export const FULL = "full-check.yml";
 /** It asks for the full check this many minutes before it may move, because that takes about 20. */
 export const LEAD = 25;
-const STUCK = 60, TIMING = "OpenCities / butter";
+const STUCK = 60;
 export const link = (sha) => `[${sha.slice(0, 9)}](https://github.com/${REPO}/commit/${sha})`;
 
 /** What to do. `runs` are the checks of versions of main that `release` doesn't have yet, newest first, each with a `sha`, `passed`, `failed`, `at` (when it landed) and `url`. A check that was stopped, or that hasn't finished, is neither.
@@ -31,10 +31,27 @@ export function plan({ from, tip, list, due = 0, tries = 0 }, now = Date.now()) 
   if (!own?.failed && tries < 2) return "ask";
   return to ? go : "stay";
 }
-/** When it may move again, from GitHub's list of when `release` moved. Where Vercel builds `release`, every move costs the owner money. When GitHub's list doesn't say yet when it moved to `tip`, where it is now, it waits a whole round. */
-export function dueAt(moves, tip, every, now = Date.now()) {
+/** When it moved to `tip`, or null when GitHub's list doesn't say. */
+function lastMove(moves, tip) {
   const last = Math.max(...moves.filter((m) => m.after === tip).map((m) => Date.parse(m.timestamp)));
-  return (Number.isFinite(last) ? last : now) + every * 60_000;
+  return Number.isFinite(last) ? last : null;
+}
+/** When it may move again, from GitHub's list of when `release` moved. Where Vercel builds `release`, every move costs the owner money. When GitHub's list doesn't say yet when it moved to `tip`, where it is now, it waits a whole round. */
+export const dueAt = (moves, tip, every, now = Date.now()) => (lastMove(moves, tip) ?? now) + every * 60_000;
+/** The times of day in `said`, such as "07:00,19:00", or null when nothing is set. They are times in New York, in summer and in winter. Anything that isn't a time stops the job, so a typing mistake can't publish too often. */
+export function times(said) {
+  if (!said?.trim()) return null;
+  const all = said.split(",").map((t) => t.trim());
+  if (!all.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new Error(`RELEASE_TIMES is "${said}", and should look like 07:00,19:00`);
+  return all;
+}
+const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** The first of those times after `release` last moved. When GitHub's list doesn't say yet when that was, it is the next one from now. */
+export function dueNext(moves, tip, at, now = Date.now()) {
+  const last = lastMove(moves, tip) ?? now;
+  // Two days of minutes, because a time that the clocks skip in spring comes only the next day.
+  for (let t = (Math.floor(last / 60_000) + 1) * 60_000, i = 0; i < 2880; i++, t += 60_000) if (at.includes(clock.format(t))) return t;
+  throw new Error("No time for the next release was found");
 }
 /** The minutes until then. */
 export const minutesLeft = (due, now = Date.now()) => Math.max(0, Math.ceil((due - now) / 60_000));
@@ -42,13 +59,6 @@ export const minutesLeft = (due, now = Date.now()) => Math.max(0, Math.ceil((due
 export const soon = (left) => left > 0 && left <= 8;
 /** How long it waits between two moves: not at all, unless a maintainer sets it. A setting that isn't a whole number counts as an hour. */
 export const minutes = (said) => !said ? 0 : /^\d{1,4}$/.test(said) ? Number(said) : 60;
-/** What the benchmark machine said about a version. It is only advice for now, so this never holds anything back, but it says when it would have. */
-export function timing(statuses) {
-  const s = statuses.find((x) => x.context === TIMING);
-  if (!s) return "The timing says nothing about it yet.";
-  const said = String(s.description ?? "").replace(/[^\w .,:%+-]/g, " ").slice(0, 140);
-  return `The timing says ${s.state}: ${said}. ${s.state === "success" ? "It wouldn't have held this back." : s.state === "failure" ? "**It would have held this back.** For now it is only advice." : "That isn't a clear answer, so it would have waited."}`;
-}
 /** The newest checks of main, newest first, that count for `release`: a version has to be on main and come after what `release` has now. A pull request can't add one, because only a push to main starts these. */
 export async function ahead(cwd, runs, from) {
   const out = [], seen = new Set(), on = async (a, b) => {
@@ -96,13 +106,6 @@ async function tell(found, now) {
   if (what?.close) await must("gh", ["issue", "close", String(what.close), "-R", REPO, "--comment", "It moves again."]);
   if (what?.create) console.log(await must("gh", ["issue", "create", "-R", REPO, "--title", "The release branch is stuck", "--body", what.create]));
 }
-/** The timing is only advice, so no answer from GitHub within 20 seconds holds nothing back. */
-export async function advice(read) {
-  let timer;
-  try { return timing(await Promise.race([read(), new Promise((_, no) => { timer = setTimeout(() => no(new Error("no answer")), 20_000); })])); }
-  catch { return "The timing couldn't be read."; } finally { clearTimeout(timer); }
-}
-
 /** Whether a run says something about main: "Check" for a push, or "Full check" started on main. A pull request from a fork can have a branch of that name, but not such an event. */
 export const isMain = (r) => r.head_branch === "main" && (r.event === "push" || (r.event === "workflow_dispatch" && r.path === `.github/workflows/${FULL}`));
 export const newestFirst = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
@@ -135,7 +138,8 @@ async function main(go, waited = false) {
   if (!whole) say("GitHub doesn't list the checks back to where `release` is, so an older failure can be missing below.");
   const since = from && list.length && !list.some((r) => r.passed) ? behind(await api("activity?ref=refs/heads/main&per_page=100"), from) : undefined;
   const found = decide(list, Date.now(), since), { to, blocked } = found;
-  const every = minutes(process.env.RELEASE_MINUTES), due = from && every ? dueAt(await api("activity?ref=refs/heads/release&per_page=100"), from, every) : 0;
+  const at = times(process.env.RELEASE_TIMES), every = minutes(process.env.RELEASE_MINUTES), moves = from && (at || every) ? await api("activity?ref=refs/heads/release&per_page=100") : null;
+  const due = !moves ? 0 : at ? dueNext(moves, from, at) : dueAt(moves, from, every);
   const left = minutesLeft(due), step = plan({ from, tip, list, tries, due });
   if (go && !waited && step === "later" && soon(left)) {
     say(`${link(to.sha)} is ready, and \`release\` may move again in ${left} minutes. This job waits for that and then looks again.`);
@@ -152,7 +156,6 @@ async function main(go, waited = false) {
       if (!still(await api(`actions/runs/${to.id}`), to.sha)) throw new Error("Somebody started its checks again, so it waits for them");
       await move(cwd, to.sha);
     }
-    say(await advice(() => api(`commits/${to.sha}/statuses?per_page=100`)));
   } else if (step === "ask") {
     say(`${go ? "Asks" : "Would ask"} for the full check of ${link(tip)}, the newest version. \`release\` stays at ${from ? link(from) : "nothing yet"} until that passes.`);
     if (go) await must("gh", ["api", "-X", "POST", `repos/${REPO}/actions/workflows/${FULL}/dispatches`, "-f", "ref=main"]);

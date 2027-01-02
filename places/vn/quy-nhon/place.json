@@ -100,9 +100,9 @@
   "counts": {
     "mapped": 566,
     "drawn": 566,
-    "recorded": 1,
+    "recorded": 519,
     "floors": 18,
-    "guessed": 547,
+    "guessed": 29,
     "sections": 7,
     "bridges": 73,
     "trees": 46002,
@@ -137,6 +137,12 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/quy-nhon.mjs",
       "used": "Shapes of Tháp Đôi, Nhà thờ Nhọn and Chùa Long Khánh"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
     }
   ],
   "view": {
@@ -159,7 +165,7 @@
   "landmarks": [
     {"id":"n1534828632","name":"Tháp Đôi","wikidata":"Q10825860","names":{"vi":"Tháp Đôi"}},
     {"id":"n1527934275","name":"Nhà thờ Nhọn","wikidata":"Q16480544","names":{"zh":"圣母升天主教座堂","id":"Katedral Quy Nhơn","vi":"Nhà thờ chính tòa Qui Nhơn"}},
-    {"id":"n1636134720","name":"Bãi tắm Hoàng Hậu","wikidata":"Q109429761","shape":[{"ends":[[13.7424542,109.2154789],[13.7426158,109.2152791]],"width":12,"low":-2,"high":8}],"names":{"vi":"Bãi tắm Hoàng Hậu"}},
+    {"id":"n1636134720","name":"Bãi tắm Hoàng Hậu","wikidata":"Q109429761","shape":[{"ends":[[13.7424542,109.2154789],[13.7426158,109.2152791]],"width":12,"low":22,"high":32}],"names":{"vi":"Bãi tắm Hoàng Hậu"}},
     {"id":"w300672242","name":"Chùa Long Khánh"},
     {"id":"n1532359114","name":"Tượng đài Quang Trung","shape":[{"ends":[[13.7772024,109.2262401],[13.7771304,109.2262401]],"width":8,"low":0,"high":16}]}
   ]

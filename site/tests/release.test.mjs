@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { advice, ahead, behind, checkOf, decide, dueAt, farEnough, FULL, issue, LEAD, mainChecks, minutes, minutesLeft, move, pages, plan, soon, still, timing } from "../scripts/release.mjs";
+import { ahead, behind, checkOf, decide, dueAt, dueNext, farEnough, FULL, issue, LEAD, mainChecks, minutes, minutesLeft, move, pages, plan, soon, still, times } from "../scripts/release.mjs";
 
 const HOUR = 3_600_000;
 const r = (sha, state, ago) => ({ sha, passed: state === "pass", failed: state === "fail", at: 10 * HOUR - ago * HOUR });
@@ -59,17 +59,6 @@ test("one issue says it is stuck, and closes only when release has moved", () =>
   // Deleting the branch is no move.
   assert.equal(issue(open, null, waits), null);
   assert.equal(issue(undefined, "a", waits), null); assert.equal(issue(undefined, "c", moves), null);
-});
-
-test("the timing is told and holds nothing back", () => {
-  assert.match(timing([]), /nothing/);
-  const say = (state) => timing([{ context: "other", state: "failure" }, { context: "OpenCities / butter", state, description: "3% slower [x](http://y)" }]);
-  assert.match(say("failure"), /would have held this back/); assert.match(say("success"), /wouldn't have held/); assert.match(say("pending"), /isn't a clear answer/);
-  assert.doesNotMatch(say("failure"), /\]\(/);
-});
-test("a timing that can't be read holds nothing back", async () => {
-  assert.match(await advice(async () => { throw new Error("busy"); }), /couldn't be read/);
-  assert.match(await advice(async () => []), /nothing/);
 });
 
 test("release only ever goes forward on main", async () => {
@@ -138,6 +127,23 @@ test("the full check does what the checks on main do, under names that let no pu
   assert.deepEqual(runs(full), runs(check)); assert.deepEqual(limits(full), limits(check));
   assert.deepEqual(jobs(full), jobs(check).map((j) => `full-${j}`));
   assert.doesNotMatch(full, /secrets\.|cache:|: write|MAPS_URL|ONLY/);
-  for (const f of ["release.yml", "take-back.yml", "auto-merge.yml"]) assert.match(read(f), /workflows: \[Check, Full check/, f);
+  for (const f of ["release.yml", "take-back.yml", "auto-merge.yml", "fast-lane.yml", "slow-lane.yml"]) assert.match(read(f), /workflows: \[Check, Full check/, f);
   assert.match(read("release.yml"), /^  actions: write/m);
+});
+
+test("release can go out at fixed times in New York", () => {
+  const at = times("07:00, 19:00"), z = (t) => Date.parse(t), moved = (t) => [{ after: "a", timestamp: t }, { after: "old", timestamp: "2027-01-01T00:00:00Z" }];
+  assert.deepEqual(at, ["07:00", "19:00"]);
+  const next = (t) => new Date(dueNext(moved(t), "a", at, z("2027-01-05T00:00:00Z"))).toISOString();
+  // In winter, New York is 5 hours behind: 7 AM is 12:00 and 7 PM is 00:00.
+  assert.equal(next("2027-01-02T12:00:20Z"), "2027-01-03T00:00:00.000Z");
+  assert.equal(next("2027-01-03T00:04:00Z"), "2027-01-03T12:00:00.000Z");
+  // In summer it is 4, also right after the clocks change on March 14, 2027.
+  assert.equal(next("2027-03-14T00:01:00Z"), "2027-03-14T11:00:00.000Z");
+  // A release that was missed is due at once, and GitHub's list may not have the last move yet.
+  assert.equal(minutesLeft(z(next("2027-01-02T12:00:20Z")), z("2027-01-03T03:00:00Z")), 0);
+  assert.equal(new Date(dueNext([], "a", at, z("2027-01-05T01:00:00Z"))).toISOString(), "2027-01-05T12:00:00.000Z");
+  assert.equal(times(undefined), null);
+  assert.equal(times(""), null);
+  for (const bad of ["7:00", "07:00;19:00", "24:00", "07:00,"]) assert.throws(() => times(bad), /RELEASE_TIMES/);
 });

@@ -8,7 +8,7 @@ import { holds, solidsOf } from "../src/engine/pick.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 import { fitFront, frontsOf, WARES, waresOf } from "../src/engine/explore/fronts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { hang, hotelsIn } from "../src/engine/explore/shops.ts";
+import { hang } from "../src/engine/explore/shops.ts";
 
 const level = () => 0, roads = roadsOf([[8, -100, -22, 100, -22]]);
 const block = (a, b, ground = level) => solidsOf({ buildings: [["w1", 20, a * 2, 0, b * 2, 0, b * 2, 16, a * 2, 16]] }, ground, true)[0];
@@ -127,13 +127,13 @@ test("an awning needs headroom and open sidewalk at both ends and in the middle"
 
 test("mapped trades come first, then the name, then a plain counter and shelves", () => {
   for (const [room, kinds] of [
-    ["desk", "cinema theatre bank car_repair storage_rental estate_agent motorcycle"],
+    ["desk", "hotel lodging cinema theatre bank car_repair storage_rental estate_agent motorcycle"],
     ["table", "restaurant deli"], ["cafe", "tea ice_cream"], ["books", "stationery books"], ["bar", "pub"],
     ["goods", "electronics houseware cheese medical_supply anime craft spices musical_instrument mall"],
     ["gallery", "bed carpet lighting frame kitchen"], ["dress", "clothes household_linen"],
     ["salon", "hairdresser"], ["market", "supermarket"], ["bicycle", "bicycle"],
     ["convenience", "convenience"], ["fastfood", "fast_food food_court"], ["bakery", "bakery pastry"], ["pharmacy", "pharmacy"], ["drugstore", "chemist"], ["florist", "florist"],
-    ["butcher", "butcher"], ["laundromat", "laundry"], ["phones", "mobile_phone telecommunication"], ["toys", "toys"], ["lobby", "hotel"],
+    ["butcher", "butcher"], ["laundromat", "laundry"], ["phones", "mobile_phone telecommunication"], ["toys", "toys"],
   ]) for (const kind of kinds.split(" ")) assert.equal(waresOf(shop("n1", kind, "Coffee")), WARES[room], kind);
   assert.equal(waresOf(shop("n2", "yes", "Café Rose")), WARES.cafe);
   assert.equal(waresOf(shop("n3", "unlisted", "Corner Books")), WARES.books);
@@ -167,20 +167,6 @@ test("the rooms use nothing that a graphics chip may answer with a black spot", 
   const source = readFileSync(new URL("../src/engine/explore/rooms.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /\bpow\(/, "pow of a negative number has no answer");
   for (const [all, a, b] of source.matchAll(/smoothstep\((-?[\d.]+),(-?[\d.]+),/g)) assert.ok(Number(a) < Number(b), `${all} runs backward`);
-});
-
-test("a hotel's building gets one sign, on its own street wall, and never a contributed or rough shape", () => {
-  const known = new Map(), of = (id) => id === "w1" || id === "w2" ? { name: "Grand Hotel" } : null;
-  const one = hotelsIn([wall, { ...block(-3, 3), id: "w2" }, { ...block(-3, 3), id: "w3" }], of, known);
-  assert.equal(one.length, 1);
-  assert.deepEqual([one[0].shop.id, one[0].shop.kind, one[0].x, one[0].z], ["w1", "hotel", 0, -4]);
-  const s = hang(world, roads, one[0].shop, [one[0].x, one[0].z], new Map());
-  close(s.z, 0);
-  assert.equal(s.nz, 1);
-  assert.equal(waresOf(s.shop), WARES.lobby);
-  assert.deepEqual(hotelsIn([wall], of, known), []);
-  for (const change of [{ contributed: true }, { rough: true }, { open: true }, { id: "" }]) assert.deepEqual(hotelsIn([{ ...wall, ...change }], of, new Map()), []);
-  assert.equal(hotelsIn([wall, { ...block(400, 420), id: "w2" }], of, new Map()).length, 2);
 });
 
 test("the windows wait for the signs and refits when a neighboring sign arrives or leaves", (t) => {
@@ -241,13 +227,6 @@ test("each trade's shader is asked for only when such a shop is near, one at a t
   // Nobody pays for a room that is out of sight.
   fronts.clear(0); fronts.follow(true);
   assert.ok(!waits[1].visible && waits[2].visible);
-});
-
-test("hotels are looked for a few walls at a time, and none is missed", () => {
-  const many = Array.from({ length: 200 }, (_, i) => ({ ...block(i * 300, i * 300 + 6), id: `w${i}` })), of = (id) => ({ name: id }), known = new Map(), walls = many[Symbol.iterator](), rest = { [Symbol.iterator]: () => ({ next: () => walls.next() }) };
-  const counts = [];
-  for (let i = 0; i < 8; i++) counts.push(hotelsIn(rest, of, known, () => true).length);
-  assert.deepEqual(counts, [32, 32, 32, 32, 32, 32, 8, 0]);
 });
 
 test("every San Francisco window has an outside wall and misses the other windows", () => {

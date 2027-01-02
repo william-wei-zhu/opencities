@@ -10,7 +10,7 @@ import type { Shop, Sign } from "./shops.ts";
 export const TALL = 0.75, SEEN = 95;
 const OUT = 1.1, DROP = 0.45, HEM = 0.26, INSET = 0.15;
 const CLOTHS = [0x1f4a38, 0x2a3a5e, 0x8a2a22, 0x33363a, 0xa9702a, 0x1f5f66, 0x6d1f33];
-export const WARES = { any: 0, table: 1, goods: 2, dress: 3, desk: 4, cafe: 5, bar: 6, books: 7, salon: 8, gallery: 9, market: 10, bicycle: 11, convenience: 12, fastfood: 13, sushi: 14, noodles: 15, bakery: 16, pharmacy: 17, florist: 18, butcher: 19, laundromat: 20, phones: 21, toys: 22, lobby: 23, drugstore: 24 } as const;
+export const WARES = { any: 0, table: 1, goods: 2, dress: 3, desk: 4, cafe: 5, bar: 6, books: 7, salon: 8, gallery: 9, market: 10, bicycle: 11, convenience: 12, fastfood: 13, sushi: 14, noodles: 15, bakery: 16, pharmacy: 17, florist: 18, butcher: 19, laundromat: 20, phones: 21, toys: 22, drugstore: 24 } as const;
 const trades = new Map<string, number>();
 function sells(room: number, names: string) { for (const key of names.split(" ")) trades.set(key, room); }
 sells(WARES.table, "restaurant deli");
@@ -20,7 +20,7 @@ sells(WARES.books, "books stationery newsagent sheet_music");
 sells(WARES.salon, "hairdresser beauty nail_salon nails barber salon");
 sells(WARES.gallery, "art_gallery art gallery gift jewelry watches furniture interior_decoration antiques kitchen bed carpet lighting frame framing pottery bathroom_furnishing flooring fireplace souvenir");
 sells(WARES.dress, "clothing_store clothes shoes boutique fashion fashion_accessories bag leather fabric cosmetics perfumery second_hand wedding baby_goods household_linen curtain wigs accessories");
-sells(WARES.desk, "bank cinema theatre massage spa yoga tattoo piercing dry_cleaning travel_agency estate_agent insurance optician copyshop car car_repair motorcycle motorcycle_repair storage_rental tailor funeral_directors ticket locksmith hearing_aids pawnbroker repair shoe_repair money_lender gold_buyer rental printing photo_studio");
+sells(WARES.desk, "lodging hotel bank cinema theatre massage spa yoga tattoo piercing dry_cleaning travel_agency estate_agent insurance optician copyshop car car_repair motorcycle motorcycle_repair storage_rental tailor funeral_directors ticket locksmith hearing_aids pawnbroker repair shoe_repair money_lender gold_buyer rental printing photo_studio");
 sells(WARES.market, "grocery supermarket greengrocer market farm");
 sells(WARES.goods, "alcohol_shop alcohol wine beverages seafood frozen_food kiosk paint photo camera hifi garden_centre wholesale hardware doityourself electronics computer sports outdoor pet variety_store department_store music video_games tobacco cannabis variety general houseware cheese e-cigarette musical_instrument craft health_food nutrition_supplements spices pasta video anime hobby sewing trade medical_supply mall car_parts games rice food spice dairy honey kitchenware hairdresser_supply herbalist appliance electrical collector wool household tableware art_supplies retail");
 sells(WARES.bicycle, "bicycle bicycle_rental");
@@ -35,7 +35,6 @@ sells(WARES.butcher, "butcher");
 sells(WARES.laundromat, "laundry");
 sells(WARES.phones, "mobile_phone telecommunication mobile_phone_accessories");
 sells(WARES.toys, "toys");
-sells(WARES.lobby, "hotel lodging");
 /** What a kitchen cooks says more than that it is a restaurant. The first one that the map lists and we have a room for decides. */
 const COOKS: [number, RegExp][] = [
   [WARES.sushi, /^sushi$/],
@@ -61,13 +60,12 @@ const NAMED: [number, RegExp][] = [
   [WARES.butcher, /\b(butchers?|meats)\b/i],
   [WARES.laundromat, /\b(laundromat|launderette|coin laundry)\b/i],
   [WARES.toys, /\btoys?\b/i],
-  [WARES.lobby, /\bhotel\b/i],
   [WARES.cafe, /\b(coffee|caf[eéè]|espresso|bagels?|tea|donuts?|pastry|creamery|gelato|chocolates?|juice)(?!\p{L})/iu],
   [WARES.salon, /\b(nails?|salon|hair|barber(shop)?)\b/i],
   [WARES.bar, /\b(bar|pub|tavern|taproom|brewery|brewing)\b/i],
   [WARES.table, /\b(restaurant|diner|taverna|pizza|pizzeria|grill|kitchen|sushi|pho|burgers?|tacos?|taqueria|bistro)\b/i],
   [WARES.books, /\b(books?|bookstore|bookshop|stationery)\b/i],
-  [WARES.desk, /\b(spa|clinic|dental|bank|credit union|tattoo|optical|vision|massage|cleaners|cinema|theat(re|er)|law offices?|lawyers?|architects?|architecture|title company|repair|insurance|realty|studio)\b/i],
+  [WARES.desk, /\b(spa|clinic|dental|bank|credit union|tattoo|optical|vision|massage|cleaners|cinema|theat(re|er)|law offices?|lawyers?|architects?|architecture|title company|repair|insurance|realty|studio|hotel)\b/i],
   [WARES.dress, /\b(boutique|vintage|consignment|shoes?|leathers?|apparel|clothing|fashion)\b/i],
   [WARES.gallery, /\b(jewel(l?ery|ers?)|gifts?|antiques?|furniture|mattress(es)?|interiors|gallery)\b/i],
   [WARES.market, /\b(market|grocery|foods?)\b/i],
@@ -101,7 +99,7 @@ export function reach(solids: Solid[], x: number, y: number, z: number, dx: numb
 }
 
 /** Rooms that need a wide window. */
-const BIG: ReadonlySet<number> = new Set([WARES.market, WARES.table, WARES.bicycle, WARES.fastfood, WARES.sushi, WARES.noodles, WARES.lobby]);
+const BIG: ReadonlySet<number> = new Set([WARES.market, WARES.table, WARES.bicycle, WARES.fastfood, WARES.sushi, WARES.noodles]);
 export type Front = { left: number; right: number; sill: number; floor: number; top: number; awning: boolean };
 // Reserve the full possible span before the async fitting pass trims it to the wall.
 export function frontReach(shop: Shop, wide: number, seed = seedOf(shop.id)) {
@@ -473,7 +471,7 @@ const fragment = /* glsl */ `
     vec4 seen = vec4(0.);
     #ifdef SMALL
     // Phones draw one row: the one that says most about the trade.
-    bool rear = kind == 0. || kind == 4. || kind == 13. || kind == 14. || kind == 15. || kind == 17. || kind == 23. || kind == 24.;
+    bool rear = kind == 0. || kind == 4. || kind == 13. || kind == 14. || kind == 15. || kind == 17. || kind == 24.;
     float to = (rear ? 2.72 : 1.1) / dz;
     if (to < t) {
     #else
@@ -606,12 +604,12 @@ const fragment = /* glsl */ `
 // Four faces for the shop. Both sides of the cloth share a face.
 const STRIDE = 18, SLOT = (4 * 6 + 2 * 6 + 2 * 3) * STRIDE;
 type Point = [along: number, high: number, out: number];
-function build(data: Float32Array, slot: number, sign: Sign, front: Front, color: string, open: number) {
+function build(data: Float32Array, slot: number, sign: Sign, front: Front, color: string, open: number, cloths?: string[]) {
   const { x, z, nx, nz, shop } = sign, { left, right, sill, floor, top, awning } = front;
   const width = right - left, bottom = sill - 0.05, seed = seedOf(shop.id), kind = waresOf(shop);
   const rgb = (c: string | number) => new THREE.Color(c);
   const tint = seed * 41 % 1, frame = tint < 0.16 ? rgb(0x24262a) : tint < 0.32 ? rgb(0x492f24) : rgb(color).multiplyScalar(0.45);
-  const cloth = rgb(CLOTHS[Math.floor(seed * 103 % 1 * CLOTHS.length)]);
+  const colors = cloths ?? CLOTHS, cloth = rgb(colors[Math.floor(seed * 103 % 1 * colors.length)]);
   let i = slot * SLOT;
   const face = (part: number, normal: THREE.Vector3, a: Point, b: Point, c: Point, d?: Point) => {
     const paint = part >= 2 ? cloth : frame;
@@ -643,7 +641,7 @@ function build(data: Float32Array, slot: number, sign: Sign, front: Front, color
 const programOf = (shop: Shop) => { const kind = waresOf(shop); return kind === WARES.drugstore ? WARES.pharmacy : kind; };
 
 /** Windows use the same slots as the signs, but wait until all nearby signs have a wall. */
-export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}) {
+export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniforms: Record<string, THREE.IUniform>, small: boolean, shown: (Sign | null)[], taken: Map<string, Sign[]>, colorOf: (kind: string) => string, plates?: (x: number, z: number) => Plate[], /** 1 while a shop is open, 0 while it is closed, and a half when nobody knows. */ openAt: (i: number) => number = () => 0.5, /** Told which window fits, once that is known. */ fitted: (i: number, front: Front | null) => void = () => {}, /** The place's own colors for awnings. */ cloths?: string[]) {
   const data = new Float32Array(shown.length * SLOT), buffer = new THREE.InterleavedBuffer(data, STRIDE).setUsage(THREE.DynamicDrawUsage);
   const geometry = new THREE.BufferGeometry(), pending = new Set<number>();
   for (const [name, size, offset] of [["position", 3, 0], ["normal", 3, 3], ["aLocal", 4, 6], ["aShop", 4, 10], ["aPaint", 3, 14], ["aOpen", 1, 17]] as const) {
@@ -691,14 +689,15 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
     follow(ready: boolean) {
       // The first picture with a new room still takes a moment, so the next one is asked for after it.
       if (asked?.parent === scene) asked = null;
-      show();
-      if (!ready || !pending.size) return;
+      if (!ready || !pending.size) { show(); return; }
       const until = performance.now() + 1.5;
       let count = 0;
       for (const i of pending) {
-        const s = shown[i]!, kind = programOf(s.shop), neighbors: Sign[] = [];
+        if (count >= 3 || performance.now() >= until) break;
+        const s = shown[i]!, kind = programOf(s.shop);
         if (!drawable(kind)) continue;
-        if (count++ >= 3 || performance.now() >= until) break;
+        count++;
+        const neighbors: Sign[] = [];
         pending.delete(i);
         const cx = Math.floor(s.x / 12), cz = Math.floor(s.z / 12);
         for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) {
@@ -706,7 +705,7 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
           if (list) neighbors.push(...list);
         }
         const front = fitFront(world, roads, s, neighbors, plates?.(s.x, s.z));
-        if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i)); kinds[i] = kind; update(i); }
+        if (front) { build(data, i, s, front, colorOf(s.shop.kind), openAt(i), cloths); kinds[i] = kind; update(i); }
         fitted(i, front);
       }
       show();

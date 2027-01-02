@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildScene, hidePrivate } from "../src/builder/scene.mjs";
+import { buildScene, hidePrivate, keepShaped } from "../src/builder/scene.mjs";
 import { fromMap } from "../src/builder/about.mjs";
 import { shopsFrom } from "../src/builder/street.mjs";
 import { checkAbout, checkPrivate, checkStreet } from "../src/check.mjs";
@@ -47,6 +47,28 @@ test("broken files are left to their own checks", () => {
   assert.equal(checkPrivate(["w1"], { facts: { w1: { website: "x", wikidata: "Q1" } }, about: { w1: { website: "x" } } }).length, 3);
 });
 
+test("a building that someone shaped stays itself on a crowded map", () => {
+  const plain = Array.from({ length: 200 }, (_, i) => ({ type: "way", id: i + 10, tags: { building: "yes" }, geometry: box(0.0005 * (i % 15) - 0.003, 0.0005 * Math.floor(i / 15) - 0.003, 0.0003) }));
+  const small = { type: "way", id: 1, tags: { building: "yes" }, geometry: box(0.0065, 0.0065, 0.00008) }, ids = (shaped) => {
+    const map = { buildings: [small, ...plain].map((b) => ({ ...b, tags: { ...b.tags } })), parts: [], ground: [], trees: [] };
+    keepShaped(map, shaped);
+    return buildScene({ center: [0, 0], reach: 1000, kind: "city", map, most: 20 }).scene.buildings.map((b) => b[0]);
+  };
+  assert.ok(ids(["w1"]).includes("w1"));
+  assert.ok(!ids([]).includes("w1"));
+});
+
+test("a building that someone shaped also stays when a city's own houses bring its map just over the limit", () => {
+  const plain = Array.from({ length: 19 }, (_, i) => ({ type: "way", id: i + 10, tags: { building: "yes" }, geometry: box(0.0008 * (i % 5) - 0.003, 0.0008 * Math.floor(i / 5) - 0.003, 0.0003) }));
+  const small = { type: "way", id: 1, tags: { building: "yes" }, geometry: box(0.005, 0.005, 0.00008) }, more = [{ ring: box(0.004, 0, 0.0003).map(({ lon, lat }) => [lon, lat]) }], ids = (shaped) => {
+    const map = { buildings: [small, ...plain].map((b) => ({ ...b, tags: { ...b.tags } })), parts: [], ground: [], trees: [] };
+    keepShaped(map, shaped);
+    return buildScene({ center: [0, 0], reach: 1000, kind: "city", map, most: 20, more }).scene.buildings.map((b) => b[0]);
+  };
+  assert.ok(ids(["w1"]).includes("w1"));
+  assert.ok(!ids([]).includes("w1"));
+});
+
 test("a phone number where the house number belongs is left out, in every alphabet", () => {
   for (const v of ["07701234567", "+971 50 123 4567", "04-1234567", "075-123-4567", "۰۹۱۲۳۴۵۶۷۸۹", "०९८७६५४३२१", "me@example.com"]) assert.equal(houseNumber(v), undefined, v);
   for (const v of ["10", "10-14", "10001-1234", "1001, 1003, 1005", "05-123 1002", "12/3", "99-01 23", "۱۲", undefined]) assert.equal(houseNumber(v), v);
@@ -75,4 +97,10 @@ test("the names to read are new ones on homes and shops, without chains and well
   const before = { facts: { w4: { name: "Old Cottage" } }, shops: [{ id: "n3", name: "Older Shop" }] };
   assert.deepEqual(namesToRead({ facts, shops }, before), { homes: [{ id: "w1", kind: "detached", name: "Example Home" }], shops: [{ id: "n1", kind: "bakery", name: "Example's home" }, { id: "n3", kind: "gift", name: "Old Shop" }] });
   assert.deepEqual(namesToRead({}), { homes: [], shops: [] });
+});
+
+test("new storefront names are listed for privacy review even when the English names are unchanged", () => {
+  const old = { id: "n1", kind: "bakery", name: "Example Bakery" }, shop = { ...old, signName: "Local Bakery" };
+  assert.deepEqual(namesToRead({ shops: [shop] }, { shops: [old] }).shops, [{ id: "n1", kind: "bakery", name: "Local Bakery" }]);
+  assert.deepEqual(namesToRead({ shops: [shop] }, { shops: [shop] }).shops, []);
 });

@@ -21,7 +21,7 @@ import { ontoDock, pavedOn, worldOf } from "./collide.ts";
 import { roofsNear } from "./roofs.ts";
 import { frontageBays, takesShops, type WallSign } from "./frontage.ts";
 import { driveOf } from "./drive.ts";
-import { ceilingOf, CITY, diveOf, FALL, HIGH, hoverOf, launch, liftOf, RUN, steerOf, WALK } from "./jump.ts";
+import { ceilingOf, CITY, diveOf, HIGH, hoverOf, launch, liftOf, pullOf, RUN, steerOf, WALK } from "./jump.ts";
 import { clearSight } from "./sight.ts";
 import { PLATED } from "./plate-styles.ts";
 import type { platesOf } from "./plates.ts";
@@ -31,15 +31,19 @@ import { TALL as TALL_GRASS } from "../garden-kinds.mjs";
 import { type Mosaic, type StairFile, stairsOf } from "./stairs.ts";
 import { type FenceFile, fenceline, readFences, yardOf } from "./fences.ts";
 import { type BoxFile, postboxesOf } from "./postboxes.ts";
+import type { PowerFile, powerOf } from "./power.ts";
+import { LAMPED, kindOf as lampKindOf, placedOf } from "../lamp-kinds.mjs";
 import { junctionsNear } from "./boxes.ts";
 import { postsOf } from "./posts.ts";
 import { FLYING, heldFor, ON_FOOT, rushOf, gearOf } from "./rush.ts";
 import { roadsOf } from "./roads.ts";
-import { type HotelOf, type ShopFile, shopsOf, shopStreets, sortShops } from "./shops.ts";
+import { type ShopFile, shopsOf, shopStreets, sortShops } from "./shops.ts";
 import type { Look } from "../shaders.ts";
 import { thingsOf } from "./things.ts";
 import { streetNear } from "./street-near.ts";
 import type { Furniture, streetFurniture } from "./street-furniture.ts";
+import type { Land } from "./bird-seats.ts";
+import type { wildlifeOf } from "./wildlife.ts";
 import type { SignFile, streetSigns } from "./street-signs.ts";
 import { deckPaint } from "./deck-paint.ts";
 import { leavesOf } from "./leaves.ts";
@@ -51,8 +55,9 @@ import { FOUR_LANES } from "../traffic.ts";
 import { armsOf, mappedSidewalk, streetsOf } from "./streets.ts";
 import type { MapData, walkers } from "./walkers.ts";
 import { takesTrim, trimOf } from "./trim.ts";
+import type { homesOf } from "./homes.ts";
 import { PACE, type Roam, strideOf } from "./headset.ts";
-import { backOf, EYES, pulled, type Spin, spinFrom, tilted, turned, type View } from "./views.ts";
+import { backOf, EYES, pulled, roomy, type Spin, spinFrom, tilted, turned, type View } from "./views.ts";
 
 export type StreetLoading = {
   /** Prepare the whole neighborhood at a snapped destination before moving there. */
@@ -61,7 +66,7 @@ export type StreetLoading = {
   solids(x: number, z: number): Solid[];
   placed(): void;
 };
-type Setting = { mappedSidewalks?: Place["mappedSidewalks"]; cobbles?: Place["cobbles"]; fineGround: boolean; furniture?: Furniture; fonts: string; signs?: () => Promise<SignFile>; tunnels?: Tunnel[]; pits?: Pit[]; street?: StreetLoading; /** Gets the graphics chip ready for something new. */ prepare: (what: THREE.Object3D) => Promise<unknown>; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; /** What the map says a building is for, and which are landmarks, to choose who gets a drawn row of shops. */ /** Which buildings are hotels, once the facts are here. */ hotels?: Promise<HotelOf>; useOf: (id: string) => string | undefined; landmarks: ReadonlySet<string>; decks: Deck[]; floors?: Deck[]; deckPaths?: DeckPaths; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; /** Which of them are one-way, by their number. */ oneWay?: number[]; /** The same for the raised roads. */ oneWayDecks?: number[]; ownLines?: Box[]; walks?: Walks; reach: number; /** Its water, land and parks, which say where simulated people can walk. */ lie: MapData; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** One jump goes less high here than in nature. */ urban: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; /** Which place this is, such as `gb/london`, and what the map says about each street, for plates and sidewalks. */ id: string; roadFacts: () => Promise<{ road: (i: number) => Pick<RoadFacts, "name" | "sidewalk" | "surface"> | undefined } | null>; /** The place's postboxes. */ postboxes?: Promise<BoxFile | null>; /** The place's hedges, shrubs and flower beds, when it has any. */ gardens?: Promise<GardenFile | null>; /** Its outdoor stairs, when it has any, and which of them are tiled. */ stairs?: Promise<StairFile | null>; mosaics?: Mosaic[]; /** The place's fences and walls, when it has any, and its state or province, which says what they are usually made of. */ fences?: Promise<FenceFile | null>; region?: string; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { /** The height that people see at a spot, which near a border can be the other map's. */ under?: (x: number, z: number, own: number) => number; mappedSidewalks?: Place["mappedSidewalks"]; cobbles?: Place["cobbles"]; fineGround: boolean; furniture?: Furniture; /** The parks and the water where birds live, in a place that has any. */ wildlife?: Land; fonts: string; signs?: () => Promise<SignFile>; tunnels?: Tunnel[]; pits?: Pit[]; street?: StreetLoading; /** Gets the graphics chip ready for something new. */ prepare: (what: THREE.Object3D) => Promise<unknown>; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; /** What the map says a building is for, and which are landmarks, to choose who gets a drawn row of shops. */ useOf: (id: string) => string | undefined; landmarks: ReadonlySet<string>; decks: Deck[]; floors?: Deck[]; deckPaths?: DeckPaths; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; /** Which of them are one-way, by their number. */ oneWay?: number[]; /** The same for the raised roads. */ oneWayDecks?: number[]; ownLines?: Box[]; walks?: Walks; reach: number; /** Its water, land and parks, which say where simulated people can walk. */ lie: MapData; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** One jump goes less high here than in nature. */ urban: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; /** Which place this is, such as `gb/london`, and what the map says about each street, for plates and sidewalks. */ id: string; roadFacts: () => Promise<{ road: (i: number) => Pick<RoadFacts, "name" | "sidewalk" | "surface"> | undefined } | null>; power?: () => Promise<PowerFile>; /** The place's postboxes. */ postboxes?: Promise<BoxFile | null>; /** The place's hedges, shrubs and flower beds, when it has any. */ gardens?: Promise<GardenFile | null>; /** Its outdoor stairs, when it has any, and which of them are tiled. */ stairs?: Promise<StairFile | null>; mosaics?: Mosaic[]; /** The place's fences and walls, when it has any, and its state or province, which says what they are usually made of. */ fences?: Promise<FenceFile | null>; region?: string; /** The middle of the place, as latitude and longitude. */ center?: [lat: number, lon: number]; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number; /** At exactly that height, where someone else was, and on the ground if that is where it is. */ hold?: boolean; /** Starts beside a person at an invitation spot. */ beside?: boolean };
 /** Where a flight to a landmark goes: first to a spot with a clear view of it, then toward its middle, `cx` and `cz`, until `left` meters are gone. `cy` is the height of its middle. `over` is the height that clears the buildings on the way, and `peak` the hills. */
@@ -76,7 +81,7 @@ export type Doing = { driving: boolean; hovering: boolean; /** On skis. */ skiin
 export type Passing = { x: number; y: number; z: number; held: string[]; way: Way; coat: PaintName; /** Which raised road they are on, counted from the lowest, and how many are there. */ deck: { level: number; of: number } | null } & Record<"yaw" | "pitch" | "turn" | "away" | "rising" | "above" | "close" | "jumps" | "from" | "speed" | "sideways" | "forward" | "pace" | "onward" | "ahead", number> & Record<"air" | "soaring" | "high" | "diving" | "pack", boolean>;
 
 /** Someone in the city, on foot or on something to ride, seen from behind, through their own eyes, or circled. */
-export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture, fonts, signs, tunnels = [], pits, city, renderer, solids, hotels, useOf, landmarks, prepare, decks, floors, deckPaths, green, roads, oneWay, walks, oneWayDecks, ownLines, reach, lie, highest, shops: file, id, roadFacts, postboxes, gardens, stairs, mosaics, fences, region, spot, left, urban, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ under, mappedSidewalks, cobbles, fineGround, furniture, wildlife, fonts, signs, tunnels = [], pits, city, renderer, solids, useOf, landmarks, prepare, decks, floors, deckPaths, green, roads, oneWay, walks, oneWayDecks, ownLines, reach, lie, highest, shops: file, id, roadFacts, power, postboxes, gardens, stairs, mosaics, fences, region, center, spot, left, urban, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const motorDecks = deckPaths ? decks.filter((_, i) => !deckPaths[i] || deckPaths[i] === "lanes") : decks;
   let walk: number[][] | undefined;
   void file.then((f) => { walk = f?.paths?.walk; });
@@ -88,7 +93,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   });
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const ground = pavedOn(city.ground, floors), laid = pavedOn(() => -Infinity, floors), walls = worldOf(solids, ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, deckPaths, () => city.rails()?.footing ?? null, () => city.afloat());
+  const ground = pavedOn(under ? (x, z) => under(x, z, city.ground(x, z)) : city.ground, floors), laid = pavedOn(() => -Infinity, floors), walls = worldOf(solids, ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits, deckPaths, () => city.rails()?.footing ?? null, () => city.afloat(), () => city.cargo());
   const pauseEntry = async () => {
     await streetFrame();
     if (!cancelled()) return false;
@@ -111,7 +116,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       return roam || skis ? paved : atop.floor(x, y, z, paved);
     },
     /** On top of a train or a car, people pass through whatever it passes through. */
-    push(p: { x: number; y: number; z: number }, radius: number, tall: number) { if (atop.riding) return false; const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
+    push(p: { x: number; y: number; z: number }, radius: number, tall: number) { if (atop.riding) return false; const a = things.push(p, radius, tall), b = walls.push(p, radius, tall), c = climbs?.push(p, radius) ?? false; return a || b || c; } };
   if (await pauseEntry()) return null;
   // Prepare traffic and sidewalk crossings before adding anything to the scene.
   const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
@@ -125,10 +130,12 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   let high = false, diving = false;
   /** The speed while hovering. It starts from how fast someone was already going, and changes gently. */
   let pace = 0;
-  /** How long someone has been going forward, which builds up speed. */
+  /** How long someone has been going, which builds up speed: any way on foot, and forward on a ride. */
   let onward = 0;
   /** How fast they really get ahead, in meters per second, so the map can load far enough in front of them. */
   let swift = 0;
+  /** Which way they really get ahead, counted as `yaw` is. */
+  let heading = start.facing;
   let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", now: Way = "walk", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   /** Someone with a headset, who sees through the person's own eyes. */
   let roam: Roam | null = null;
@@ -171,13 +178,20 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
     const list = city.trees();
     if (list !== planted) { things.plant(list, city.streamTrees); planted = list; }
   };
+  /** How far the camera can move back from the person before it meets a wall, up to 4.6 m. */
+  const roomBehind = (facing: number) => {
+    aim.set(at.x, at.y + 1.5, at.z);
+    const back = new THREE.Vector3(...backOf(facing, 0.12)), sight = new THREE.Ray(aim, back);
+    const wall = pick(sight, world.between(at.x, at.z, at.x + back.x * 5, at.z + back.z * 5).filter((s) => !s.site && !s.rough));
+    return Math.min(4.6, Math.max(0, Math.min(wall ? distanceTo(sight, wall) : Infinity, world.reach(aim, back, 5)) - 0.4));
+  };
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const placeAt = (px: number, pz: number, side: ReturnType<typeof streetNear>) => {
     refresh(side?.x ?? px, side?.z ?? pz);
     const facing = yaw;
     if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
     else at.set(px, world.ground(px, pz), pz);
-    if (!driving) world.push(at, RADIUS, TALL);
+    if (!driving) { world.push(at, RADIUS, TALL); yaw = roomy(yaw, roomBehind, 4.6); }
     if (skis) { skis.run = skis.kit.start(at.x, at.y, at.z, yaw + Math.PI); skis.ball = null; skis.climb = 0; skis.snow.hide(); }
     // Looking down the street, whichever way is closer to where they looked before.
     pitch = 0.12; turn = yaw + Math.PI; away = driving ? 8 : 4.6; rising = 0; above = 0; air = false;
@@ -339,7 +353,13 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   const cars = city.readyClose();
   addTraveler(stage, avatar.group, avatar.jets, bubble.sprite, label.sprite);
   const marks = marksOf(id, left), raised = city.country ? undefined : deckPaint(stage, decks, city.skin, marks, { single: oneWayDecks && new Set(oneWayDecks), paths: deckPaths, ownLines });
-  const streets = streetsOf(stage, roads, green, city.ground, city.skin, city.country, pits, arms, city.closeUp.small, junctions, marks, new Set(oneWay ? oneWay.map((i) => roads[i]) : roads.filter(([w]) => w >= FOUR_LANES)), walks, Boolean(city.look.concrete)), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(stage, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, junctions);
+  const streets = streetsOf(stage, roads, green, city.ground, city.skin, city.country, pits, arms, city.closeUp.small, junctions, marks, new Set(oneWay ? oneWay.map((i) => roads[i]) : roads.filter(([w]) => w >= FOUR_LANES)), walks, Boolean(city.look.concrete), city.look.street), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(stage, net, walls, surface, city.spots, city.dim, left, things.stand, city.country, junctions, city.look.street?.twinLamps, LAMPED[id] ? roadsOf(roads) : undefined,
+    // Placed monument lamps, at their mapped spots. `facing` is degrees clockwise from north;
+    // a lamp's shield faces +z, and scene z runs south, so the turn is pi minus the bearing.
+    placedOf(id).map((lamp) => { const [x, z] = spot(lamp.at); return { kind: lamp.kind, x, z, turn: Math.PI - (lamp.facing * Math.PI) / 180 }; }));
+  // A place known for its lamps gets them once the street names arrive; until then, and if they
+  // never do, its lamps are generic. Only such a place asks for the names for this.
+  if (LAMPED[id]) void roadFacts().then((facts) => { if (facts && !closed()) posts.lampKinds((i) => lampKindOf(id, facts.road(i)?.name)); }).catch(() => {});
   const glints = glintsOf(stage, city.light, city.skin.uniforms.uSnow, city.scale, city.closeUp.small), signsLit = () => streets.signs(city.nightLights(), () => shops?.lights() ?? [], spot);
   /** The person's own car, as its headlights see it. */
   const own: Headlights = { x: 0, y: 0, z: 0, sin: 0, cos: 1, pitch: 0, long: 2.25 };
@@ -373,8 +393,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
     }
     if (!f) return;
     // Where a place paves its walking streets, they are no streets for cars, and shops face them all the same. `setts` says that it does. Any other place keeps its streets as they are.
-    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined);
-    void hotels?.then((of) => { if (!closed()) shops?.hotels(of, contact); });
+    shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined, city.look.street?.awnings);
     if (f.paths) {
       streets.paths(f.paths);
       const net = roadsOf([...f.paths.walk, ...f.paths.cycles, ...f.paths.blue]);
@@ -384,6 +403,16 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   });
   let mail: ReturnType<typeof postboxesOf> | null = null;
   void postboxes?.then((f) => { if (f && !closed()) mail = postboxesOf(stage, net, walls, surface, id, f, spot, things.box); });
+  let lines: ReturnType<typeof powerOf> | undefined;
+  if (power) void Promise.all([import("./power.ts"), power(), paths, sides]).then(([{ powerOf }, file, lanes]) => {
+    if (closed()) return;
+    // Side-specific tags refer to the original roads, not the joined traffic routes.
+    const streetsHere = sidewalk || walks?.length ? roads : streetsNow;
+    lines = powerOf(stage, streetsHere === streetsNow ? net : roadsOf(roads), walls, surface, file, spot, (list) => {
+      things.power(list);
+      posts.avoidPoles(things.nearPole);
+    }, lanes, (i, side) => streets.hasSidewalk(streetsHere[i], side));
+  }).catch((e) => { if (!closed()) console.warn("Overhead lines:", e); });
   let garden: ReturnType<typeof gardenOf> | null = null;
   // The slopes beside tiled stairs are planted, so the stairs come first.
   void Promise.all([gardens, stairs]).then(([g, f]) => {
@@ -396,17 +425,25 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   void gardens?.then(async (f) => {
     if (!f?.plants.some(([, kind]) => TALL_GRASS.includes(kind))) return;
     const { meadowOf } = await import("./meadow.ts");
-    if (!closed()) meadow = meadowOf(stage, net, walls, { defines: city.skin.defines, uniforms: surface }, f, spot, city.closeUp.small);
+    if (!closed()) meadow = meadowOf(stage, net, walls, { defines: city.skin.defines, uniforms: surface }, f, spot, city.closeUp.small, (x, z) => streets.paved(x, z, 0.35));
   }).catch((e) => console.warn("The tall grass is missing:", e));
   let fenced: ReturnType<typeof fenceline> | null = null;
   // Building sites have fences also where the map has no others.
-  void (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf())).then((yard) => { if (!closed()) fenced = fenceline(stage, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
+  const yard = (fences ?? Promise.resolve(null)).then((f) => (f ? readFences(f, spot, id, region, closed) : yardOf()));
+  void yard.then((yard) => { if (!closed()) fenced = fenceline(stage, net, walls, surface, yard, city.closeUp.small, things.fence, !city.country); });
+  let homes: ReturnType<typeof homesOf> = null;
+  // Only a place whose style asks for them loads the code.
+  if (city.look.homes || city.look.street?.awnings) void Promise.all([import("./homes.ts"), yard]).then(([{ homesOf }, yard]) => {
+    if (!closed()) homes = homesOf(stage, walls, net, city.look, surface, city.closeUp.small, city.look.homes?.town ? spot(city.look.homes.town.at) : null, yard);
+  }).catch((e) => { if (!closed()) console.warn("Small houses:", e); });
   let items: ReturnType<typeof streetFurniture> | undefined;
   if (furniture) void Promise.all([import("./street-furniture.ts"), furniture.read(), file]).then(([{ streetFurniture }, f, street]) => {
     // Walking streets come first, because `walks` counts them.
     const p = street?.paths, paths = p && { net: roadsOf([...p.walk, ...p.cycles, ...p.blue]), walks: p.walk.length };
     if (!closed()) items = streetFurniture(stage, walls, net, things, f, spot, surface, city.closeUp.small, furniture, city.country, street?.shops ?? [], paths);
   }).catch((e) => { if (!closed()) console.warn("Street furniture:", e); });
+  let animals: ReturnType<typeof wildlifeOf> | undefined, wild = true;
+  if (wildlife) void import("./wildlife.ts").then(({ animalsOf, wildlifeOf }) => { const here = animalsOf(id); if (here && !closed()) animals = wildlifeOf(stage, world, net, things, surface, wildlife, city.closeUp.small, here, { tall: (x, z) => meadow?.tall(x, z) ?? 0, stem: (x, z, far) => meadow?.stem(x, z, far) ?? null }, (x, z) => { let up = 0; for (const tall of city.closeUp.turf) up = Math.max(up, tall(x, z)); return up; }, { where: center && { country: id.split("/")[0], region, lat: center[0], lon: center[1] }, day: city.day }, power ? (x, z, far) => lines?.wires(x, z, far) ?? [] : undefined); }).catch((e) => { if (!closed()) console.warn("Wildlife:", e); });
   let names: ReturnType<typeof streetSigns> | undefined;
   if (signs) void Promise.all([import("./street-signs.ts"), signs(), paths]).then(([{ streetSigns }, f, paths]) => {
     if (!closed() && ((!plated && f.corners.length) || f.stations?.length)) names = streetSigns(stage, walls, net, things, plated ? { ...f, corners: [] } : f, spot, surface, city.closeUp.small, fonts, paths,
@@ -530,6 +567,8 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
     facing: () => yaw,
     /** How fast they really move over the ground, in meters per second. */
     speed: () => swift,
+    /** Which way they move over the ground, counted as `facing` is. Someone who stands goes where they look. */
+    heading: () => (swift > 3 ? heading : yaw),
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
     /** Again and again without landing, on the way up, falling or hovering. The first one turns hovering on. */
@@ -548,7 +587,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       if (aboard) { if (!isRide(way)) { now = way; carry = isGear(way); } return; }
       if (isRide(way)) {
         if (way !== ride || paint !== coat) {
-          const made = await loadRide(way, paint, url, renderer, city.light).catch((e) => { if (request === asked && !closed()) throw e; });
+          const made = await loadRide(way, paint, url, renderer, city.light, city.scene, () => request !== asked || closed()).catch((e) => { if (request === asked && !closed()) throw e; });
           // Something else was chosen while it loaded, or the city was left.
           if (!made) return;
           if (request !== asked || closed()) return made.dispose();
@@ -664,9 +703,13 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
     names(show: boolean) { named = show; },
     /** Puts simulated people on the streets, from the file at this address, or takes them away with null. They are scenery, and nobody else sees them. */
     people,
+    /** Shows the birds and squirrels, as from the start, or takes them away. */
+    animals(on: boolean) { wild = on; if (!on) animals?.clear(); },
     get named() { return named; },
     /** An emoji over someone's head, or over this person's own. */
     say(emoji: string, id?: string) { if (id === undefined) bubble.say(emoji); else others?.say(id, emoji); },
+    /** The lights, signs, benches and other things that stand in the street around them. */
+    posts: () => [...things.standing, ...things.furniture.flatMap((f) => f.posts)],
     /** The wall that the shops nearby take. */
     shopSpaces: () => shops?.spaces(),
     /** The shop whose sign is at a spot on the screen, from -1 to 1 each way. */
@@ -741,6 +784,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       const safe = ready(), before = at.y;
       if (safe) refresh(at.x, at.z);
       streets.follow(at.x, at.z, contact, 3);
+      streets.plant(at.x, at.z, things.planting, net, things.treesNear);
       raised?.follow(at.x, at.z);
       if (streets.shiny()) {
         // The lights ahead count, because nobody sees what a puddle behind them mirrors.
@@ -843,7 +887,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
         who.push({ x: at.x, y: at.y, z: at.z, r: s.ball?.radius ?? RADIUS });
       } else if (safe && dt > 0) {
         // A ride that a wall has stopped builds up its speed again.
-        onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, ahead > 0.5, dt);
+        onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, (driving ? ahead : Math.hypot(ahead, side)) > 0.5, dt);
         const rush = rushOf(onward), gear = gearOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush) * gear;
         if (going) {
           const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
@@ -884,7 +928,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
         floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
         // Small drops, such as a slope, are walked down instead of fallen.
         if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }
-        if (air) { if (diving) rising = diveOf(rising, dt, ceilingOf(highest, from)); else if (!hovering) rising -= FALL * dt; at.y = liftOf(at.y, rising, floor, dt); if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!pressed) avatar.land(); if (pack) { pack = false; say(); } } } else at.y = floor;
+        if (air) { if (diving) rising = diveOf(rising, dt, ceilingOf(highest, from)); else if (!hovering) rising -= pullOf(rising) * dt; at.y = liftOf(at.y, rising, floor, dt); if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!pressed) avatar.land(); if (pack) { pack = false; say(); } } } else at.y = floor;
         if (!air) { rising = 0; drift.x = drift.z = 0; }
         // Under a hill, the roof of the tunnel stops them.
         const bore = tunnels.length ? tunnelLevel(tunnels, at.x, before, at.z, 0) : null;
@@ -914,11 +958,14 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
         poseAvatar(0);
       }
       if (dt > 0) swift += (Math.min(1000, Math.hypot(at.x - wasX, at.z - wasZ) / dt) - swift) * Math.min(1, dt * 4);
+      if (dt > 0 && Math.hypot(at.x - wasX, at.z - wasZ) > 0.01) heading = Math.atan2(wasX - at.x, wasZ - at.z);
       leaves.follow(at, dt);
+      lines?.follow(at.x, at.z, contact);
       posts.follow(at.x, at.z, dt);
       plates?.follow(renderer, at.x, at.z, street ? contact : undefined);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
       fronts.follow(at.x, at.z, contact, yaw, planted, plates, shops);
+      homes?.follow(at.x, at.z, contact, shops);
       mail?.follow(at.x, at.z, street ? contact : undefined);
       garden?.follow(at.x, at.z, contact);
       city.pools()?.wade([{ id: ME, x: at.x, y: at.y, z: at.z, r: driving ? drive.radius : RADIUS, tall: TALL, air }, ...(others?.everybody() ?? []).map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, r: RADIUS, tall: TALL, air: o.air }))], dt);
@@ -927,6 +974,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       fenced?.follow(at.x, at.z, contact);
       names?.follow(renderer, at.x, at.z, contact);
       items?.follow(at.x, at.z, contact);
+      if (wild && ready()) animals?.follow(dt, at, swift, camera, others?.around(130));
       lens = camera;
       const coupe = driving && !car!.seat;
       if (!driving) city.tunnels.own = null;
@@ -978,8 +1026,10 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       const far = ((driving && drive.cycling ? 6.2 : sitting ? 7.4 + (driving ? Math.max(0, drive.along(turn)) * 0.022 : 0) : 4.6 + (!skis ? 0 : skis.ball ? 1.5 + skis.ball.radius * 2 + skis.kit.pace(skis.ball) * 0.09 : 0.8 + skis.run.speed * 0.09)) + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12 + steep * 0.8);
       const back = new THREE.Vector3(...(still() ? backOf(spin.yaw, spin.pitch) : backOf(yaw, down))), want = still() ? spin.far : far;
       ray.set(aim, back);
-      const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (want + 0.5), at.z + back.z * (want + 0.5)).filter((s) => !s.site && !world.open(s, aim, back, want + 0.5))), hit = new THREE.Vector3();
+      const around = world.between(at.x, at.z, at.x + back.x * (want + 0.5), at.z + back.z * (want + 0.5)).filter((s) => !s.site), wall = pick(ray, around.filter((s) => !s.rough)), hit = new THREE.Vector3();
       let room = want;
+      // A 3D model stops the camera only where it draws something, so people can be seen under an arch or a porch.
+      if (around.some((s) => s.rough && pick(ray, [s]))) room = Math.max(0.15, Math.min(room, world.reach(aim, back, want + 0.4) - 0.4));
       if (wall) { const d = distanceTo(ray, wall); if (d < room + 0.4) room = Math.max(0.15, d - 0.4); }
       // The camera stops at the inside of a tunnel wall unless the ray goes out a portal.
       const tunnel = tunnels.length ? tunnelAt(tunnels, aim.x, aim.y, aim.z, 0) : null;
@@ -1025,7 +1075,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; void people(null); city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.off(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); raised?.dispose(); garden?.dispose(); meadow?.dispose(); climbs?.dispose(); fenced?.dispose(); trim.dispose(); posts.dispose(); glints.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); stage.removeFromParent(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; void people(null); city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.off(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); raised?.dispose(); garden?.dispose(); meadow?.dispose(); climbs?.dispose(); fenced?.dispose(); trim.dispose(); homes?.dispose(); posts.dispose(); glints.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); lines?.dispose(); names?.dispose(); items?.dispose(); animals?.dispose(); stage.removeFromParent(); },
   };
   await Promise.all([stage.settled(), cars]);
   // The first picture had to lay all of this at once, which froze the page. So it lies there before, one part at a time.
