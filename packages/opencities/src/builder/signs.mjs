@@ -25,7 +25,7 @@ const cityPlates = new Set([
   "beverly-hills", "santa-fe", "savannah", "toronto", "montreal", "vancouver", "mexico-city", "havana", "san-juan",
   "singapore", "bangkok", "taipei", "shanghai", "beijing", "macau", "mumbai", "jerusalem", "buenos-aires", "rio-de-janeiro",
   "sydney", "wellington", "cape-town", "warsaw", ...crossingPlates, "seoul", "sao-paulo", "ottawa", "calgary", "brasilia",
-  "chengdu", "chongqing", "guangzhou", "amman", "tehran", "addis-ababa", "lagos", "johannesburg", "ankara",
+  "chengdu", "chongqing", "guangzhou", "amman", "tehran", "addis-ababa", "lagos", "accra", "johannesburg", "ankara",
   "berkeley", "stanford", "edmonton", "auckland", "hamilton-nz", "melbourne",
   "oakland", "redwood-city", "bandung", "kuala-lumpur", "krakow", "gdansk",
 ]);

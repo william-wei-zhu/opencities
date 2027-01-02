@@ -26,12 +26,18 @@ faces, only the files needed by the lettering on a visible plate load.
 
 Buenos Aires uses Roboto ExtraBold as an open approximation for Casa Estudio's lettering.
 
+[SheetMetalSigns 880d1f6](https://github.com/andyszy/sheetmetalsigns/tree/880d1f60b288b4cd9d01cff4e1df47ba37d61a13/src)
+uses Arimo Bold for Accra, Archivo Narrow Regular for Chengdu's Pinyin,
+Archivo Narrow Bold for Addis Ababa, Roboto ExtraBold for Lagos and Roboto
+Slab Black for Amman. The Han, Ethiopic and Arabic letters use device fonts.
+
 | Family / weight | Version | Source | License | Reserved font name | Changes | Size |
 | --- | --- | --- | --- | --- | --- | ---: |
 | Archivo Narrow 400 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin, unchanged | 11,796 |
 | Archivo Narrow 400 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,756 |
 | Arimo 400 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin, unchanged | 11,456 |
 | Arimo 700 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin, unchanged | 11,484 |
+| Arimo 700 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin-ext, unchanged | 51,840 |
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin, unchanged | 11,776 |
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,852 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | latin, unchanged | 22,772 |
@@ -56,6 +62,8 @@ Buenos Aires uses Roboto ExtraBold as an open approximation for Casa Estudio's l
 | Roboto 800 | Version 3.015 | [@fontsource/roboto 5.3.1](https://www.npmjs.com/package/@fontsource/roboto/v/5.3.1) | [OFL 1.1](fonts/roboto-OFL.txt) | None | latin-ext, unchanged | 15,216 |
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin, unchanged | 14,352 |
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin-ext, unchanged | 9,400 |
+| Roboto Slab 900 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin, unchanged | 14,340 |
+| Roboto Slab 900 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin-ext, unchanged | 9,368 |
 | Stardos Stencil 400 | Version 1.001 | [@fontsource/stardos-stencil 5.3.1](https://www.npmjs.com/package/@fontsource/stardos-stencil/v/5.3.1) | [OFL 1.1](fonts/stardos-stencil-OFL.txt) | Stardos | latin, unchanged | 14,840 |
 | Tinos 400 | Version 1.340 | [@fontsource/tinos 5.3.1](https://www.npmjs.com/package/@fontsource/tinos/v/5.3.1) | [OFL 1.1](fonts/tinos-OFL.txt) | None | latin, unchanged | 17,848 |
 | Tinos 400 | Version 1.340 | [@fontsource/tinos 5.3.1](https://www.npmjs.com/package/@fontsource/tinos/v/5.3.1) | [OFL 1.1](fonts/tinos-OFL.txt) | None | latin-ext, unchanged | 76,348 |

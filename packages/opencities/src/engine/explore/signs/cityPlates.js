@@ -5,19 +5,30 @@ import { label } from './fonts.js';
 
 const white = '#f9faf6';
 
-// SheetMetalSigns 28b52d0, with the existing condensed face in place of Oswald.
+// SheetMetalSigns 880d1f6: Lagos, Accra and Addis Ababa.
 export function lagos({ name }) {
-    const street = label(name.trim().toUpperCase(), 'Barlow Condensed', 33);
+    const street = label(name.trim().toUpperCase(), 'Roboto', 35, -.025);
     const yellow = '#ffec22';
     const d = plate(Math.max(218, street.width + 22), 66, .2, yellow, 0);
     rect(d, 0, 7, d.width, 52, 0, '#854533');
-    center(d, street, 49, yellow);
+    center(d, street, 50.5, yellow);
+    return d;
+}
+
+export function accra({ name }) {
+    const street = label(name.trim(), 'Arimo Bold', 30);
+    const d = plate(400, 100, .25, '#fff', 0);
+    street.scale = Math.min(1, 372 / street.width);
+    center(d, street, 50 + 15 * street.scale, '#111');
+    for (const x of [6, 200, 394])
+        for (const y of [6, 94])
+            rect(d, x - 2, y - 2, 4, 4, 2, '#888');
     return d;
 }
 
 export function addisAbaba({ name, name2 }) {
     const local = label(name.trim(), 'Overpass', 24, 0, true);
-    const latin = label(name2?.trim() ?? '', 'Barlow Condensed', 23, .02);
+    const latin = label(name2?.trim() ?? '', 'Archivo Narrow', 23, .02);
     const h = local.ascent + local.descent + 30 + (latin.width ? 34 : 0);
     const d = plate(Math.max(252, local.width + 34, latin.width + 34), h, .3, '#fafafa', 0);
     frame(d, 2, '#90a8c4', 4);

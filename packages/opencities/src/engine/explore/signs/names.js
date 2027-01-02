@@ -3,7 +3,7 @@ export function outerRight(sign) {
 }
 const cities = {
     chengdu: ['成都', '成都市'], chongqing: ['重庆', '重庆市', '重慶', '重慶市', 'chungking'],
-    'addis-ababa': ['አዲስ አበባ', 'addis abeba'], amman: ['عمّان'], lagos: ['èkó'],
+    'addis-ababa': ['አዲስ አበባ', 'addis abeba'], amman: ['عمّان'], lagos: ['èkó'], accra: [],
     tehran: ['تهران', 'teheran'], ankara: [], johannesburg: ['joburg', 'jozi', 'jo’burg', "jo'burg"],
     berkeley: ['berkeley ca'], stanford: ['stanford university', 'stanford ca'],
     krakow: ['cracow'], gdansk: ['danzig'], kielce: [], izmir: [],
@@ -62,7 +62,7 @@ const cities = {
     'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: ['city of sydney', 'city of sydney council'], wellington: [], 'cape-town': ['kaapstad'],
 };
 const countries = {
-    chengdu: 'cn', chongqing: 'cn', 'addis-ababa': 'et', amman: 'jo', lagos: 'ng',
+    chengdu: 'cn', chongqing: 'cn', 'addis-ababa': 'et', amman: 'jo', lagos: 'ng', accra: 'gh',
     tehran: 'ir', ankara: 'tr', johannesburg: 'za', berkeley: 'us', stanford: 'us',
     krakow: 'pl', gdansk: 'pl', kielce: 'pl', izmir: 'tr', santiago: 'cl', 'kuala-lumpur': 'my',
     'santiago-centro': 'cl', talca: 'cl', temuco: 'cl', 'las-condes-el-golf': 'cl',

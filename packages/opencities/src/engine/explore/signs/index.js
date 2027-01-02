@@ -16,14 +16,14 @@ import { neighbourhoods } from './neighbourhoods.js';
 import { districts } from './historic.js';
 import { dimensions, needed, paint, svg } from './drawing.js';
 import { load } from './fonts.js';
-import { addisAbaba, bandung, kualaLumpur, lagos, oakland, redwoodCity } from './cityPlates.js';
+import { accra, addisAbaba, bandung, kualaLumpur, lagos, oakland, redwoodCity } from './cityPlates.js';
 import { poland } from './poland.js';
 import { ankara, istanbul, izmir } from './turkiye.js';
 import { chile } from './chile.js';
 export { abbreviate, styleFor } from './names.js';
 export { transitFont, loadTransitFonts } from './transit.js';
 const styles = {
-    'addis-ababa': addisAbaba, lagos, ankara, johannesburg: americas['cape-town'],
+    'addis-ababa': addisAbaba, accra, lagos, ankara, johannesburg: americas['cape-town'],
     bandung, oakland, 'redwood-city': redwoodCity, 'kuala-lumpur': kualaLumpur, ...poland, istanbul, izmir, ...chile,
     'san-francisco': sanFrancisco, 'new-york': newYork, 'los-angeles': losAngeles,
     london, 'new-orleans': newOrleans, korea, paris, berlin, tokyo, 'hong-kong': hongKong,
