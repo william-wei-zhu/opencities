@@ -4,6 +4,23 @@ English | [简体中文](docs/contributing/zh.md) | [Español](docs/contributing
 
 The easiest way is to let your AI do the setup. Copy a prompt from [opencities.dev](https://opencities.dev), or tell your coding agent to read [AGENTS.md](AGENTS.md). For a new city, it starts with [seven steps](AGENTS.md#add-a-city-in-seven-steps), and `npm run ready` checks the result before you send it.
 
+## Start with a slim checkout
+
+You don't need to download every map to contribute. With Git and Node 22 or later:
+
+```sh
+git clone --filter=blob:none --sparse --single-branch --branch main https://github.com/william-wei-zhu/opencities.git
+cd opencities
+git sparse-checkout add site/scripts packages/opencities/src
+npm run slim -- us/boston
+```
+
+Use the IDs of the places you're working on, or run `npm run slim` for code or a new place. This changes only your checkout, not the deployment branch named `slim`. It refuses to switch when you have local changes or ignored files under `places/`. Commit or stash your work (including untracked files), and move any ignored place files somewhere safe first.
+
+- To stage a new file in a hidden place, use `git add --sparse -- <path>`.
+- To read another place without switching, run `git fetch origin`, then `git show origin/main:places/us/boston/facts.json` with the path you want. Don't use your main checkout's copy; it may be thousands of commits behind.
+- Run focused checks locally. Whole-map tests and builds need every place; leave them to GitHub. See [the agent guide](AGENTS.md#work-in-a-slim-checkout) for examples.
+
 ## Our six principles
 
 They help you decide what to add, and help us decide what to merge. The most important comes first.

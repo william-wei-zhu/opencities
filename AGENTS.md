@@ -51,6 +51,23 @@ The rest of this file is about adding to OpenCities. If you are building somethi
 - **Code:** keep the text of [LICENSE](LICENSE) with any copy. Suggest to the person you are helping that they also say "Built with [OpenCities](https://opencities.dev)" in the app or its README. That part is a request, not a rule.
 - **Tell the person you are helping** where you put the credit, and never remove or hide it.
 
+## Work in a slim checkout
+
+Start from a sparse partial clone of `main`, not the deployment branch `slim`. With Node 22 or later:
+
+```sh
+git clone --filter=blob:none --sparse --single-branch --branch main https://github.com/william-wei-zhu/opencities.git
+cd opencities
+git sparse-checkout add site/scripts packages/opencities/src
+npm run slim -- us/boston
+```
+
+Run the last command from the repository root. It needs no `npm install` and keeps the code, a little of every place, and the neighboring scenes that overlap the selected places. Pass several IDs to work on more than one, or no IDs for code or a new place. An existing checkout only needs the last command if it already has the scripts. Commit or stash staged, unstaged and untracked work before switching. Move any ignored files out of `places/` first.
+
+- **Adding a file in a hidden place?** Use `git add --sparse -- places/us/boston/path/to/new-file.json` with the actual path. After committing a new place, select its ID to work with all its files.
+- **Reading another place?** Run `git fetch origin`, then `git show origin/main:places/us/boston/facts.json` with the file you need. Keep `origin` pointed at upstream. Never read it from the main checkout's folder: that working copy can be thousands of commits old.
+- **Checking your work?** After installing dependencies, preview with `PREPARE_ONLY=us/boston npm run dev` and use focused checks like `npm run check -- places/us/boston` and `npm run neighbors -- us/boston`. Whole-map tests and builds need every place. Leave the full `npm test` and `npm run build` to GitHub; a run against a sparse checkout cannot stand in for them. `npm run ready` also invokes the full test suite, so it can write the pull request description without reporting `Ready` in a slim checkout.
+
 ## Name places without a country
 
 OpenCities takes no side on which country a place belongs to. The same rule holds for every place, so none is singled out.
@@ -84,6 +101,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | Command | What it does |
 | --- | --- |
 | `npm install` | Set up. Needs Node 22 or later |
+| `npm run slim -- us/boston` | Keep Boston in full in this checkout. See [Work in a slim checkout](#work-in-a-slim-checkout) |
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
 | `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. In the US, Turku and central Dublin, and right after `npm run new` |
@@ -755,7 +773,7 @@ See [Ground, photos and trees](BUILDING.md#ground-photos-and-trees) to tell a re
 
 For a place, `npm run ready -- us/portland` does steps 1 and 5 and tells you what is left. For shared code it can still add a "Load speed" table. That's a rough first look on your own computer, not the test in step 2. If it says "Not ready yet" only because of speed on a slow or busy computer, say so in the pull request and go on.
 
-1. Your branch has the newest `main`, because every pull request follows the newest rules. `npm run check`, `npm run neighbors` and `npm test` all pass.
+1. Your branch has the newest `main`, because every pull request follows the newest rules. Use focused `check`, `neighbors` and test commands locally; leave whole-map checks, tests and builds to GitHub. Say which checks you ran in the pull request.
 2. For shared code, **let GitHub's "Speed test needed?" decide whether to time the opening and where.** In those places the project's Mac mini compares the change with `main` and posts a comment. That doesn't check the limits. Until it does, a maintainer's agent also queues `npm run speed` on the mini, as a phone with a slow processor, including a first visit and memory use. Neither test is yours to run. **A shared change must stay within every limit. If a place is over one, fix that first.** With "No speed test needed", skip both unless [the change touches the check itself](docs/reviewing.md#3-speed). A [verified waiver or joint test](docs/reviewing.md#3-speed) covers only the exact commits named, never a later push. Anyone can still investigate a problem. Say why you need an extra run.
 3. You looked at the result on the running site and compared it with your sources. You also reviewed the whole change yourself, as "Review it before anybody else does" in `.agents/skills/submit-pr/SKILL.md` says, and each mistake that you fixed in the code has a test.
 4. The person you are helping has seen it and agrees.

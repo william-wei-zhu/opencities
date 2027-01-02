@@ -2,6 +2,7 @@
 //   node site/scripts/lean.mjs places FROM TO   the places that changed, and the maps that they overlap
 //   node site/scripts/lean.mjs build FROM TO    the places that changed, SAMPLE, and a place for each kind that SAMPLE lacks
 //   node site/scripts/lean.mjs these ID...      these places
+//   npm run slim -- ID...                       these places, only when local work is safe
 // Run it from the top of a checkout made with `sparse-checkout`. It tells the next steps on GitHub which places they are, and downloads everything when it can't tell.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -54,8 +55,24 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [kind, ...args] = process.argv.slice(2), root = process.cwd();
   const git = (list, input) => execFileSync("git", list, { cwd: root, input, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "inherit"] });
   const only = (list) => git(["sparse-checkout", "set", "--no-cone", "--stdin"], `${list.join("\n")}\n`);
+  const work = kind === "work";
+  if (work) {
+    const stop = (message) => { console.error(message); process.exit(1); };
+    if (!args.every((id) => ID.test(id))) stop("Use place IDs such as us/boston: npm run slim -- us/boston");
+    if (git(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"])) {
+      stop("Cannot change the slim checkout with local changes. Commit or stash them (including untracked files), then try again.");
+    }
+    // Git may remove ignored files when a directory leaves the sparse checkout.
+    if (git(["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", "places/"])) {
+      stop("Cannot change the slim checkout with ignored files under places/. Move them somewhere safe, then try again.");
+    }
+    const requested = args.map((id) => `places/${id}/place.json`);
+    const known = new Set(requested.length ? git(["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", ...requested]).split("\0") : []);
+    const missing = args.filter((_, i) => !known.has(requested[i]));
+    if (missing.length) stop(`No such place in this commit: ${missing.join(", ")}`);
+  }
   if (kind === "these" && !args.every((id) => ID.test(id))) throw new Error("That isn't the name of a place");
-  let whole = kind === "these" ? args : need(kind, git(["diff", "--name-only", "--no-renames", "-z", ...args, "--"]).split("\0").filter(Boolean));
+  let whole = work ? [...new Set(args)] : kind === "these" ? args : need(kind, git(["diff", "--name-only", "--no-renames", "-z", ...args, "--"]).split("\0").filter(Boolean));
   if (!whole) {
     git(["sparse-checkout", "disable"]);
     console.log("This can change every place, so all of them are here.");
@@ -74,6 +91,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     only(lines(whole, around(whole, maps)));
     const here = whole.filter((id) => existsSync(join(root, "places", id, "place.json")));
     console.log(`Of ${maps.length} places, ${here.length} are here in full: ${here.join(", ") || "none"}`);
-    if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, kind === "places" ? `NEIGHBORS_OF=${here.join(" ")}\n` : `PREPARE_ONLY=${here.join(" ") || "none"}\n`);
+    if (!work && process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, kind === "places" ? `NEIGHBORS_OF=${here.join(" ")}\n` : `PREPARE_ONLY=${here.join(" ") || "none"}\n`);
   }
 }

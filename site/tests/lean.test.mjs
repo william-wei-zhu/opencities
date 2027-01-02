@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +63,39 @@ test("a checkout holds what changed, a little of the rest, and every map that ov
     assert.equal(run("places", "HEAD^1", "HEAD"), "");
     assert.ok(here("places/us/b/models/x.json"), "shared code brings everything back");
     assert.throws(() => execFileSync("node", [script, "these", "us/a;id"], { cwd: at, stdio: "ignore" }));
+  } finally { rmSync(at, { recursive: true, force: true }); }
+});
+
+test("contributor selections leave dirty checkouts and their sparse patterns untouched", () => {
+  const at = mkdtempSync(join(tmpdir(), "lean-work-")), git = (...a) => execFileSync("git", ["-c", "user.name=a", "-c", "user.email=a@example.com", ...a], { cwd: at, encoding: "utf8" }).trim();
+  try {
+    git("init", "-q");
+    const put = (file, text) => { const path = join(at, file); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
+    put(".gitignore", "*.tmp\n");
+    for (const [id, lat] of [["us/a", 40], ["us/b", 50]]) {
+      put(`places/${id}/place.json`, JSON.stringify({ center: [lat, -75], reach: 2000 }));
+      put(`places/${id}/scene.json`, "{}");
+    }
+    git("add", "-A"); git("commit", "-qm", "maps");
+    const run = (...ids) => spawnSync("node", [script, "work", ...ids], { cwd: at, encoding: "utf8" });
+    assert.equal(run("us/a").status, 0);
+    const patterns = join(at, ".git/info/sparse-checkout"), before = readFileSync(patterns, "utf8");
+    const refuse = (id, reason) => {
+      const result = run(id);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, reason);
+      assert.equal(readFileSync(patterns, "utf8"), before);
+    };
+    refuse("us/missing", /No such place/);
+    const scene = "places/us/a/scene.json", hidden = "places/us/b/new.json", ignored = "places/us/a/work.tmp";
+    put(scene, '{"local":true}'); refuse("us/b", /local changes/);
+    git("add", scene); refuse("us/b", /local changes/);
+    assert.equal(readFileSync(join(at, scene), "utf8"), '{"local":true}');
+    git("restore", "--source=HEAD", "--staged", "--worktree", scene);
+    put(hidden, "{}"); refuse("us/b", /local changes/); unlinkSync(join(at, hidden));
+    put(ignored, "keep"); refuse("us/b", /ignored files/); assert.equal(readFileSync(join(at, ignored), "utf8"), "keep"); unlinkSync(join(at, ignored));
+    assert.equal(run("us/b").status, 0);
+    assert.ok(!existsSync(join(at, scene)) && existsSync(join(at, "places/us/b/scene.json")));
   } finally { rmSync(at, { recursive: true, force: true }); }
 });
 
