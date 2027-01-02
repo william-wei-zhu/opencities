@@ -11,12 +11,13 @@ import type { Lifts } from "./gondolas.ts";
 import type { Mover } from "./explore/carry.ts";
 import { type Crossing, gatesOf } from "./gates.ts";
 import { timeline, type Way } from "./timetable.ts";
+import { pickTrain, railOccluder } from "./train-follow.ts";
 import { drawViaducts, type Viaduct } from "./viaducts.ts";
 
 /** One car of a train. `long` is its length in meters. `paint` is the color of its sides, of the band over its windows, of its lowest part and of its roof. Its `doors` can have a color of their own, and a line of the color `low` can run along its bottom. The front of a car with a `nose` narrows over that many meters, and can have a color of its own, `front`. */
-export type Coach = { long: number; paint: [string, string, string, string]; low?: string; doors?: string; front?: string; nose?: number; look?: "loco" | "wagon" };
+export type Coach = { long: number; paint: [string, string, string, string]; low?: string; doors?: string; middleDoor?: true; front?: string; nose?: number; look?: "loco" | "wagon" };
 /** The railways of a place, in `rails.json`. Lines are [east, north, up] for each point, in decimeters from the place's center and its zero height, each written as the change from the point before. */
-export type Rails = {
+export type Railway = {
   /** Aerial lifts: the OpenStreetMap way, and its supports as [east, north, 1 for a station] in meters. A fourth number is how high the rope is over the ground there. A station with one is inside a building that the map has, and gets no hall of its own. On a `shuttle`, so many cabins on each rope go back and forth. On the others, cabins go around, `group` of them in a row. `holds` is how many people fit in a cabin, and `speed` is in meters a second. */
   gondolas?: { id: number; points: [east: number, north: number, station: 0 | 1, up?: number][]; shuttle?: number; group?: number; holds?: number; speed?: number; paint?: string }[];
   /** The command that made the file, which may write it again. One that a script of its own made has none. */
@@ -36,6 +37,14 @@ export type Rails = {
   /** Viaducts that carry several tracks, with their columns and stations. */
   viaducts?: Viaduct[];
   platforms: number[][];
+  /** Names from the platform itself or its explicit OpenStreetMap stop area. */
+  platformNames?: [platform: number, id: string, name: string][];
+  /** Absolute decimeters from the map center, then compass degrees of travel or a street width in meters. */
+  equipment?: {
+    buffers?: [id: string, east: number, north: number, up: number, bearing: number][];
+    signals?: [id: string, east: number, north: number, up: number, bearing: number, side: -1 | 1][];
+    crossings?: [id: string, east: number, north: number, up: number, width: number, lightsOrBarrier: 1 | 2 | 3][];
+  };
   /** Flat roofs over platforms. */
   roofs?: number[][];
   /** Posts that hold the wires: [east, north, up] like a line, then which way the track goes, in degrees from the east. */
@@ -45,10 +54,14 @@ export type Rails = {
   /** A train on a route, and when it sets out. */
   trips: [route: number, train: string, start: number][];
 };
+/** A tracks-only file can leave out the timetable and platforms. */
+export type Rails = Pick<Railway, "tracks"> & Partial<Omit<Railway, "tracks" | "routes">> & {
+  routes?: (Way & { line: number[]; name?: string; hidden?: [from: number, to: number][] })[];
+};
 /** What a place has without tracks of its own. */
-const NONE: Rails = { period: 600, cars: {}, trains: {}, tracks: [], platforms: [], routes: [], trips: [] };
+const NONE: Railway = { period: 600, cars: {}, trains: {}, tracks: [], platforms: [], routes: [], trips: [] };
 /** Puts the aerial lifts of `lifts.json` beside the tracks. Either can be missing, and `lifts.json` wins where both have a line, as in Santiago. */
-export function withLifts(rails: Rails | null, file: Lifts | null, [lat, lon]: [lat: number, lon: number]): Rails {
+export function withLifts(rails: Rails | null, file: Lifts | null, [lat, lon]: [lat: number, lon: number]) {
   const own = new Set(file?.lifts.map((l) => l.id)), wide = 111320 * Math.cos((lat * Math.PI) / 180);
   return { ...(rails ?? NONE), gondolas: [...(rails?.gondolas ?? []).filter((l) => !own.has(l.id)), ...(file?.lifts ?? []).map((l) => ({ ...l, points: l.points.map(([a, o, station, up]): [number, number, 0 | 1, number?] => [(o - lon) * wide, (a - lat) * 111320, station, up]) }))] };
 }
@@ -244,18 +257,69 @@ export function standing(masts: number[], overhead: ReturnType<typeof overheadOf
 }
 
 /** Builds the tracks, platforms and trains of a place. `rest` lets the page answer between the steps. */
-export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: () => Promise<void>, country = "", land: { color: string; paint?: Record<string, THREE.IUniform>; flat?: boolean } = { color: "#b8ad9c" }, map?: { id?: string; center: [number, number]; roads: SceneData["roads"]; decks?: SceneData["decks"]; closed?: () => boolean }) {
-  const group = new THREE.Group(), squares = new Map<string, { bed: Corners; over: Corners; walls: Corners }>(), disposable: { dispose(): void }[] = [];
+export async function buildRails(file: Rails, ground: Ground, skin: Skin, rest: () => Promise<void>, country = "", land: { color: string; paint?: Record<string, THREE.IUniform>; flat?: boolean } = { color: "#b8ad9c" }, map?: { id?: string; center: [number, number]; roads: SceneData["roads"]; decks?: SceneData["decks"]; left?: boolean; closed?: () => boolean }) {
+  let data: Railway = { ...NONE, ...file, routes: (file.routes ?? []).map((r) => ({ ...r, name: r.name ?? "", hidden: r.hidden ?? [] })) };
+  const group = new THREE.Group(), squares = new Map<string, { bed: Corners; cover: Corners; over: Corners; walls: Corners }>(), disposable: { dispose(): void }[] = [];
   const chicago = map?.id === "us/chicago" ? await (await import("./chicago-trains.ts")).chicagoRailway(data, ground, map.center, map.roads, rest, map.closed) : null;
   if (chicago === undefined) return null;
-  let lights: ReturnType<typeof import("./crossing-lights.ts").crossingLights> | undefined;
-  if (chicago) {
-    group.add(chicago.buffers.group, chicago.signals.group, chicago.platforms.group);
-    disposable.push(chicago.buffers, chicago.signals, chicago.platforms);
-    await rest();
-    data = chicago.paved;
+  const equipment = chicago ? undefined : data.equipment, sites = equipment?.crossings;
+  const [boards, furniture, crossingsModule] = await Promise.all([
+    !chicago && data.platformNames?.length ? import("./platform-signs.ts") : null,
+    equipment?.signals?.length || equipment?.buffers?.length ? import("./rail-furniture.ts") : null,
+    map && sites?.length ? import("./mapped-crossings.ts") : null,
+  ]);
+  const platforms = chicago?.platforms ?? boards?.mappedPlatforms(data);
+  const signals = chicago?.signals ?? furniture?.railFurniture(data);
+  const mapped = sites && map && crossingsModule?.mappedRailway(data, sites, ground, map.roads, !!map.left);
+  const paved = chicago?.paved ?? mapped?.paved;
+  const details: THREE.Group[] = [];
+  for (const item of [chicago?.buffers, signals, platforms]) if (item) {
+    details.push(item.group);
+    group.add(item.group);
+    disposable.push(item);
   }
-  const squareAt = (p: Point) => { const key = `${Math.floor(p.x / SQUARE)},${Math.floor(p.z / SQUARE)}`; let s = squares.get(key); if (!s) squares.set(key, (s = { bed: new Corners(), over: new Corners(), walls: new Corners() })); return s; };
+  if (paved) {
+    data = paved;
+    await rest();
+  }
+  let lights: ReturnType<typeof import("./crossing-lights.ts").crossingLights> | undefined;
+  const ways = data.routes.map((r) => {
+    const line = lineOf(r.line), at = [0];
+    for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z));
+    return { ...r, line, at, scale: at[at.length - 1] / r.long, support: paved?.supports(line, at, 0.12) };
+  });
+  await rest();
+  type Running = { index: number; way: (typeof ways)[number]; cars: { kind: string; behind: number; long: number; back: boolean; mover: Mover }[]; time: ReturnType<typeof timeline>; start: number; round: number };
+  /** Every car, for people who stand on it. One that is out of sight lies far below the map. */
+  const movers: Mover[] = [], moverOf = (car: Coach) => { const m: Mover = { x: 0, y: -1e4, z: 0, sin: 0, cos: 1, pitch: 0, long: car.long / 2, wide: SHELL[3][0], top: (ahead, side) => carTop(car, ahead, side) }; movers.push(m); return m; };
+  const running: Running[] = [], many: Record<string, number> = Object.create(null);
+  const positive = (n: number) => Number.isFinite(n) && n > 0;
+  for (const [route, name, start] of data.trips) {
+    const way = ways[route], service = data.trains[name];
+    if (!way || !positive(way.long) || !positive(way.scale) || !positive(data.period) || !Number.isFinite(start) || start < 0
+      || !service?.cars?.length || !positive(service.speed) || (way.speed !== undefined && !positive(way.speed))) continue;
+    let behind = 0;
+    const cars: Omit<Running["cars"][number], "mover">[] = [];
+    for (const c of service.cars) {
+      const back = c.startsWith("-"), kind = back ? c.slice(1) : c, car = data.cars[kind];
+      if (!car || !positive(car.long)) break;
+      cars.push({ kind, behind: behind + car.long / 2, long: car.long, back });
+      behind += car.long + GAP;
+    }
+    if (cars.length !== service.cars.length || !cars.some((c) => c.long <= way.long + 1.4)) continue;
+    // There is no coupler gap beyond the last car. Counting it makes a reversing train jump.
+    const time = timeline(data.routes[route], behind - GAP, service.speed), rounds = Math.ceil(time.total / data.period);
+    if (!Number.isSafeInteger(rounds) || rounds <= 0) continue;
+    for (let k = 0; k < rounds; k++) { running.push({ index: route, way, cars: cars.map((c) => ({ ...c, mover: moverOf(data.cars[c.kind]) })), time, start: start + k * data.period, round: rounds * data.period }); for (const c of cars) many[c.kind] = (many[c.kind] ?? 0) + 1; }
+  }
+  const hasTrainService = running.length > 0;
+  await rest();
+  const squareAt = (p: Point) => {
+    const key = `${Math.floor(p.x / SQUARE)},${Math.floor(p.z / SQUARE)}`;
+    let s = squares.get(key);
+    if (!s) { const bed = new Corners(); squares.set(key, (s = { bed, cover: hasTrainService && !chicago ? new Corners() : bed, over: new Corners(), walls: new Corners() })); }
+    return s;
+  };
   const box = (c: Corners, p: Point, dx: number, dz: number, along: number, over: number, low: number, high: number, kind: number) => {
     const at = (i: number, j: number, y: number): Point => ({ x: p.x + dx * i * along - dz * j * over, y, z: p.z + dz * i * along + dx * j * over }), round = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     round.forEach(([i, j], k) => { const [m, n] = round[(k + 1) % 4], out: [number, number, number] = [(dx * (i + m) - dz * (j + n)) / 2, 0, (dz * (i + m) + dx * (j + n)) / 2]; c.quad(at(i, j, low), at(m, n, low), at(m, n, high), at(i, j, high), out, [0, 0, 0, 0], [0, 0, 0, 0], kind); });
@@ -393,6 +457,8 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   };
   // Where tracks end, and whether more go on there in the open or under a roof.
   const met = new Map<string, { open: boolean; roofed: number }>(), spotOf = (p: Point) => `${Math.round(p.x * 10)} ${Math.round(p.z * 10)}`;
+  const atMouth = (p: Point) => (met.get(spotOf(p))?.roofed ?? 0) > 0;
+  const wireHeight = (distance: number) => WIRE - 1.3 * Math.max(0, 1 - distance / WIRE_DROP);
   for (const t of data.tracks) { const line = lineOf(t, 1); for (const p of [line[0], line[line.length - 1]]) { const m = met.get(spotOf(p)) ?? { open: false, roofed: 0 }; if (t[0] >= ROOFED) m.roofed++; else m.open = true; met.set(spotOf(p), m); } }
   /** Whether each end of a track under a roof is a way in. */
   const mouthsOf = (line: Point[]): [boolean, boolean] => { const [a, b] = [line[0], line[line.length - 1]].map((p) => met.get(spotOf(p))!); return [a.open || a.roofed < 2, b.open]; };
@@ -480,6 +546,20 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   for (const [index, track] of data.tracks.entries()) {
     if (performance.now() - since > 12) { await rest(); since = performance.now(); }
     const own = lookOf(index), BED = TRACK + own, { half, third, tires } = looks[own];
+    // The contact wire follows the unsplit survey, not the lowered rails at the curb.
+    const original = paved?.wires.get(track);
+    if (original?.length) {
+      const line = lineOf(original, 1), low = atMouth(line[0]), high = atMouth(line.at(-1)!);
+      const span = (i: number) => Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z);
+      const whole = high ? line.reduce((d, _, i) => i ? d + span(i) : d, 0) : Infinity;
+      const height = (d: number) => wireHeight(Math.min(low ? d : Infinity, whole - d));
+      let gone = 0;
+      for (let i = 1; i < line.length; i++) {
+        const end = gone + span(i);
+        hang(line[i - 1], line[i], height(gone), height(end));
+        gone = end;
+      }
+    }
     if (track[0] === STREET) { pave(lineOf(track, 1), BED); continue; }
     const carried = track[0] === 6, roofed = track[0] >= ROOFED, bridge = track[0] > 1 && !carried && !roofed, posted = track[0] < 4, laid = onGround(track[0]) ? beds(index, lineOf(track, 1), roofed) : null, line = laid?.line ?? lineOf(track, 1);
     let gone = 0, post = 9;
@@ -497,9 +577,9 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
       squareAt(a.p).over.quad(at(a, way * own2), at(a, out[0]), at(b, out[1]), at(b, way * own2), [0, 1, 0], [way * own2, out[0], out[1], way * own2], [a.along, a.along, b.along, b.along], TRACK + a.look + TIES);
     }
     // Wires come down to pass under a roof.
-    const [low, high] = [line[0], line[line.length - 1]].map((p) => (met.get(spotOf(p))?.roofed ?? 0) > 0);
+    const low = atMouth(line[0]), high = atMouth(line.at(-1)!);
     const toMouth = (at: number) => Math.min(low ? at : Infinity, high ? whole - at : Infinity);
-    const hung = (at: number) => (roofed ? 4.4 : WIRE - 1.3 * Math.max(0, 1 - toMouth(at) / WIRE_DROP));
+    const hung = (at: number) => roofed ? 4.4 : wireHeight(toMouth(at));
     const sides = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [-(b.z - a.z) / l, (b.x - a.x) / l]; });
     const beside = (i: number, off: number, down: number): Point => ({ x: line[i].x + sides[i][0] * off, y: line[i].y - down, z: line[i].z + sides[i][1] * off });
     /** Where the bed ends beside the track. */
@@ -514,7 +594,8 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
       if (track === cover.approaches[0]) dug.add({ ...cover.approach, gravel: BED });
     } else if (roofed || under.some((d) => d > 0)) dug.add({ line, edges: laid!.edges, sides, mouths, dark, gravel: BED });
     for (let i = 0; i + 1 < line.length; i++) {
-      const long = Math.hypot(line[i + 1].x - line[i].x, line[i + 1].z - line[i].z), { bed, over } = squareAt(line[i]), v: [number, number, number, number] = [gone, gone, gone + long, gone + long], shade = (kind: number): number | [number, number, number, number] => (mouths ? [dim(kind, dark[i]), dim(kind, dark[i]), dim(kind, dark[i + 1]), dim(kind, dark[i + 1])] : kind);
+      const square = squareAt(line[i]), bed = bridge ? square.cover : square.bed, { over } = square;
+      const long = Math.hypot(line[i + 1].x - line[i].x, line[i + 1].z - line[i].z), v: [number, number, number, number] = [gone, gone, gone + long, gone + long], shade = (kind: number): number | [number, number, number, number] => (mouths ? [dim(kind, dark[i]), dim(kind, dark[i]), dim(kind, dark[i + 1]), dim(kind, dark[i + 1])] : kind);
       // Where the next track lies a little higher or lower, the bed slopes over to it past the ends of the ties.
       const rim = [0, 1].map((s) => [i, i + 1].map((j) => { const e = laid?.edges[j][s]; return { wide: e?.wide ?? HALF, up: e?.up ?? 0 }; })), bent = rim.map((r) => r.some((e) => Math.abs(e.up) > 0.04)), reach = (s: number, j: number) => (bent[s] ? 1.2 : rim[s][j].wide);
       bed.quad(beside(i, -reach(0, 0), 0.2), beside(i, reach(1, 0), 0.2), beside(i + 1, reach(1, 1), 0.2), beside(i + 1, -reach(0, 1), 0.2), [0, 1, 0], [-reach(0, 0), reach(1, 0), reach(1, 1), -reach(0, 1)], v, shade(BED));
@@ -580,7 +661,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
         bed.quad(beside(i, -2.3, 1.5), beside(i, 2.3, 1.5), beside(i + 1, 2.3, 1.5), beside(i + 1, -2.3, 1.5), [0, -1, 0], [0, 0, 0, 0], v, STEEL);
         if (posted) for (; post < gone + long; post += 18) { const t = (post - gone) / long, p = { x: line[i].x + (line[i + 1].x - line[i].x) * t, y: line[i].y + (line[i + 1].y - line[i].y) * t, z: line[i].z + (line[i + 1].z - line[i].z) * t }, low = ground(p.x, p.z); if (p.y - low > 6.5 || (p.y - low > 3 && line.length > 2)) box(bed, p, sides[i][1], -sides[i][0], 0.8, 2, low - 1, p.y - 1.5, STONE); }
       }
-      if (![1, 3, 5, 6, 9].includes(track[0])) hang(line[i], line[i + 1], hung(gone), hung(gone + long));
+      if (!original && ![1, 3, 5, 6, 9].includes(track[0])) hang(line[i], line[i + 1], hung(gone), hung(gone + long));
       // In a paired cutting the usual posts would be buried. Carry the
       // contact wire from the outside wall where it starts down to the bore.
       if (track[0] === 0 && under[i] > 0.7 && laid && i > 0 &&
@@ -611,13 +692,13 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   strips = new Float64Array(0);
   later.length = 0;
   await rest();
-  const viaducts = data.viaducts?.length ? drawViaducts(data.viaducts.map((v) => ({ ...v, path: lineOf(v.line) })), ground, squareAt) : null;
+  const viaducts = data.viaducts?.length ? drawViaducts(data.viaducts.map((v) => ({ ...v, path: lineOf(v.line) })), ground, (p) => { const { cover, over } = squareAt(p); return { bed: cover, over }; }) : null;
   await rest();
   since = performance.now();
   const footing = footingOf(data, ground);
   for (let index = 0; index < data.platforms.length; index++) {
     if (performance.now() - since > 12) { await rest(); since = performance.now(); }
-    const { ring, faces } = footing.platform(index), { bed } = squareAt(ring[0]), k = THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.z))) < 0 ? -1 : 1, down = (p: Point, by: number): Point => ({ ...p, y: p.y - by });
+    const { ring, faces } = footing.platform(index), { cover: bed } = squareAt(ring[0]), k = THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.z))) < 0 ? -1 : 1, down = (p: Point, by: number): Point => ({ ...p, y: p.y - by });
     if (footing.below(index)) for (const [a, b, c] of faces) {
       dug.platform(ring[a], ring[b], ring[c], footing.covered);
       if (performance.now() - since > 12) { await rest(); since = performance.now(); }
@@ -645,8 +726,8 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     if (hollow) for (const t of faces) for (const i of t) bed.add(down(ring[i], THICK), [0, -1, 0], 0, 0, STONE);
   }
   // A yellow line a step from every long edge keeps people away from the trains.
-  for (const flat of data.platforms) {
-    const ring = lineOf(flat), { over } = squareAt(ring[0]), k = THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.z))) < 0 ? 1 : -1;
+  for (let index = 0; index < data.platforms.length; index++) {
+    const { ring } = footing.platform(index), { over } = squareAt(ring[0]), k = THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.z))) < 0 ? 1 : -1;
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], l = Math.hypot(b.x - a.x, b.z - a.z), nx = ((b.z - a.z) / l) * k, nz = (-(b.x - a.x) / l) * k;
       if (l < 9) return;
@@ -655,7 +736,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     });
   }
   for (const flat of data.roofs ?? []) {
-    const ring = lineOf(flat), { bed } = squareAt(ring[0]), shape = ring.map((p) => new THREE.Vector2(p.x, p.z)), out = THREE.ShapeUtils.area(shape) < 0 ? -1 : 1, thick = 0.4;
+    const ring = lineOf(flat), { cover: bed } = squareAt(ring[0]), shape = ring.map((p) => new THREE.Vector2(p.x, p.z)), out = THREE.ShapeUtils.area(shape) < 0 ? -1 : 1, thick = 0.4;
     for (const t of THREE.ShapeUtils.triangulateShape(shape, [])) { for (const i of t) bed.add(ring[i], [0, 1, 0], 0, 0, ROOF); for (const i of t) bed.add({ ...ring[i], y: ring[i].y - thick }, [0, -1, 0], 0, 0, ROOF); }
     let far = 0, a = ring[0], b = ring[0];
     ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q.x - p.x, q.z - p.z) || 1; if (l > far) { far = l; a = p; b = q; } bed.quad(p, q, { ...q, y: q.y - thick }, { ...p, y: p.y - thick }, [((q.z - p.z) / l) * out, 0, (-(q.x - p.x) / l) * out], [0, 0, 1, 1], [0, 0, 0, 0], ROOF); });
@@ -679,11 +760,14 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   const overs: THREE.Object3D[] = [], inTurn = [overs];
   // A bed is drawn as posts are, though there is only one of each, so the graphics chip needs one program for both.
   const once = (g: THREE.BufferGeometry, paint: THREE.Material) => { const mesh = new THREE.InstancedMesh(g, paint, 1); disposable.push(mesh); return mesh; };
-  for (const [key, { bed, over, walls }] of squares) {
-    for (const [c, paint, order] of [[bed, bedPaint, 7], [walls, wallPaint, 7], [over, overPaint, 8]] as const) {
+  // Keep the raised crossings and station covers for taps. Ordinary banks can let their buffers go.
+  const occluders: THREE.Mesh[] = [];
+  for (const [key, { bed, cover, over, walls }] of squares) {
+    const opaque = cover === bed ? [bed] : [bed, cover];
+    for (const [c, paint, order] of [...opaque.map((corners) => [corners, bedPaint, 7] as const), [walls, wallPaint, 7] as const, [over, overPaint, 8] as const]) {
       if (c.empty) continue;
-      // Picking a train needs the opaque surfaces between it and the camera.
-      const g = chicago && c !== over ? c.done() : letGo(c.done()), mesh = c === over ? new THREE.Mesh(g, paint) : once(g, paint);
+      const g = letGo(c.done()), mesh = c === over ? new THREE.Mesh(g, paint) : once(g, paint);
+      if (hasTrainService && (c === cover || c === walls)) occluders.push(railOccluder(g, paint));
       mesh.renderOrder = order; disposable.push(g); group.add(mesh);
       if (c === over) overs.push(mesh);
     }
@@ -704,7 +788,6 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     inTurn.unshift(...openings.sort((a, b) => a.renderOrder - b.renderOrder).map((m) => [m]));
   }
 
-  // Posts and wires, for people who come close.
   const wire = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(wires, 3)), new THREE.ShaderMaterial({ vertexShader: wireVertex, fragmentShader: wireFragment, uniforms, transparent: true, depthWrite: false }));
   wires.length = 0;
   wire.frustumCulled = false; wire.renderOrder = 12;
@@ -731,25 +814,10 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   await rest();
 
   // Trains. All cars of one kind are drawn together.
-  const ways = data.routes.map((r) => {
-    const line = lineOf(r.line), at = [0];
-    for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z));
-    return { ...r, line, at, scale: at[at.length - 1] / r.long, support: chicago?.paved.supports(line, at, 0.12) };
-  });
-  await rest();
-  type Running = { index: number; way: (typeof ways)[number]; cars: { kind: string; behind: number; long: number; back: boolean; mover: Mover }[]; time: ReturnType<typeof timeline>; start: number; round: number };
-  /** Every car, for people who stand on it. One that is out of sight lies far below the map. */
-  const movers: Mover[] = [], moverOf = (car: Coach) => { const m: Mover = { x: 0, y: -1e4, z: 0, sin: 0, cos: 1, pitch: 0, long: car.long / 2, wide: SHELL[3][0], top: (ahead, side) => carTop(car, ahead, side) }; movers.push(m); return m; };
-  const running: Running[] = [], many: Record<string, number> = {};
-  for (const [route, name, start] of data.trips) {
-    let behind = 0;
-    const cars = data.trains[name].cars.map((c) => { const back = c.startsWith("-"), kind = back ? c.slice(1) : c, long = data.cars[kind].long, middle = behind + long / 2; behind += long + GAP; return { kind, behind: middle, long, back }; });
-    const time = timeline(data.routes[route], behind, data.trains[name].speed), rounds = Math.ceil(time.total / data.period);
-    for (let k = 0; k < rounds; k++) { running.push({ index: route, way: ways[route], cars: cars.map((c) => ({ ...c, mover: moverOf(data.cars[c.kind]) })), time, start: start + k * data.period, round: rounds * data.period }); for (const c of cars) many[c.kind] = (many[c.kind] ?? 0) + 1; }
-  }
-  await rest();
-  const meshes: Record<string, THREE.InstancedMesh> = {}, LOOKS = { coach: 0, loco: 1, wagon: 2 };
-  const tunnels: Record<string, THREE.InstancedBufferAttribute> = {};
+  const doors = footing.stands.length && running.some((r) => r.way.stops.length)
+    ? (await import("./train-doors.ts")).trainDoors(footing.stands.map((s) => s.ring)) : null;
+  const meshes: Record<string, THREE.InstancedMesh> = Object.create(null), LOOKS = { coach: 0, loco: 1, wagon: 2 };
+  const tunnels: Record<string, THREE.InstancedBufferAttribute> = Object.create(null);
   for (const { way, cars } of running) if (way.hidden.length) for (const { kind } of cars) {
     tunnels[kind] ??= new THREE.InstancedBufferAttribute(new Float32Array(many[kind] * 2), 2).setUsage(THREE.DynamicDrawUsage);
   }
@@ -762,9 +830,11 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     const key = `${car.long}/${car.nose ?? 0}/${car.look ?? "coach"}`, body = bodies.get(key);
     const shape = body ? new THREE.BufferGeometry().setAttribute("position", body.attributes.position).setAttribute("normal", body.attributes.normal) : carShape(car);
     if (!body) bodies.set(key, shape);
-    const cta = car !== original;
-    if (cta) chicago?.doors.add(kind, shape, n, car.long);
-    const paint = new THREE.ShaderMaterial({ defines: cta ? { ...skin.defines, TRAIN_DOORS: 1, CTA: 1 } : skin.defines, vertexShader: trainVertex, fragmentShader: trainFragment, uniforms: { ...skin.uniforms, ...(cta && { uRoute: { value: new THREE.Color(original.paint[1]) } }), uPaints: { value: [...car.paint, car.low ?? car.paint[2], car.front ?? car.paint[0], car.doors ?? car.paint[1]].map((c) => new THREE.Color(c)) }, uCar: { value: new THREE.Vector4(car.long / 2, car.nose ?? 0, LOOKS[car.look ?? "coach"], (car.low ? 1 : 0) + (car.front ? 2 : 0)) } }, side: THREE.DoubleSide });
+    // The outer doors are 26% of the length from the center. Keep both jambs off the tapered nose.
+    const cta = car !== original, sliding = doors && !car.look && car.long * 0.24 >= Math.max(1.2, car.nose ?? 0) + 0.72;
+    if (sliding) doors.add(kind, shape, n, car.long, car.middleDoor);
+    const defines = { ...skin.defines, ...(sliding && { TRAIN_DOORS: 1 }), ...(car.middleDoor && { MIDDLE_DOOR: 1 }), ...(cta && { CTA: 1 }) };
+    const paint = new THREE.ShaderMaterial({ defines, vertexShader: trainVertex, fragmentShader: trainFragment, uniforms: { ...skin.uniforms, ...(cta && { uRoute: { value: new THREE.Color(original.paint[1]) } }), uPaints: { value: [...car.paint, car.low ?? car.paint[2], car.front ?? car.paint[0], car.doors ?? car.paint[1]].map((c) => new THREE.Color(c)) }, uCar: { value: new THREE.Vector4(car.long / 2, car.nose ?? 0, LOOKS[car.look ?? "coach"], (car.low ? 1 : 0) + (car.front ? 2 : 0)) } }, side: THREE.DoubleSide });
     if (tunnels[kind]) {
       shape.setAttribute("aTunnel", tunnels[kind]);
       paint.defines = { ...paint.defines, TUNNEL_LIGHT: LIGHT.toFixed(1) };
@@ -784,9 +854,8 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   const fore = new THREE.Vector3(), aft = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), z = new THREE.Vector3(), x = new THREE.Vector3(), y = new THREE.Vector3(), matrix = new THREE.Matrix4(), none = new THREE.Matrix4().makeScale(0, 0, 0);
   const lifts = data.gondolas?.length ? (await import("./gondolas.ts")).gondolas(data.gondolas, ground, skin) : null;
   const coaches = Object.values(meshes);
-  inTurn.push(coaches);
-  if (chicago) inTurn.push([chicago.buffers.group], [chicago.signals.group], [chicago.platforms.group]);
-  const pickable = chicago ? running.flatMap((r) => r.cars.map(({ kind, mover }) => ({ name: r.way.name, mover, shape: meshes[kind].geometry.attributes.position }))) : [];
+  inTurn.push(coaches, ...details.map((part) => [part]));
+  const pickable = running.flatMap((r) => r.cars.map(({ kind, mover }) => ({ name: r.way.name, mover, shape: meshes[kind].geometry.attributes.position })));
   if (lifts) { group.add(lifts.group); disposable.push(lifts); inTurn.push([lifts.group]); }
   let clock = 0, liftClock = 0, crossings: Crossing[] = [];
   /** The stretch of each way that trains take up now, with the 90 m in front of them, in meters along its line. */
@@ -794,12 +863,14 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   /** Where the trains are, by their names, with their middle cars' spots. */
   const seen: { name: string; x: number; y: number; z: number; heading: number }[] = [];
   const place = () => {
-    const next: Record<string, number> = {};
+    const next: Record<string, number> = Object.create(null);
     seen.length = 0;
     for (const b of busy) b.length = 0;
     for (const r of running) {
-      const t = (((clock - r.start) % r.round) + r.round) % r.round, away = t > r.time.total, front = away ? 0 : r.time.at(t);
-      const wait = chicago && !away ? r.time.waitAt(t) : undefined;
+      // Wrapping a fractional departure can put the arriving train a fraction of
+      // a nanosecond before its end, drawing both trains at the same turnback.
+      const t = (((clock - r.start) % r.round) + r.round) % r.round, away = t >= r.time.total - 1e-9, front = away ? 0 : r.time.at(t);
+      const wait = doors && !away ? r.time.waitAt(t) : undefined;
       if (!away) { const last = r.cars[r.cars.length - 1]; busy[r.index].push([(front - last.behind - last.long / 2 - 4) * r.way.scale, (front + 90) * r.way.scale]); }
       r.cars.forEach((car, i) => {
         const mesh = meshes[car.kind], n = (next[car.kind] = (next[car.kind] ?? -1) + 1), s = front - car.behind, reach = car.long * 0.34;
@@ -817,7 +888,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
         x.crossVectors(up, z).normalize(); y.crossVectors(z, x);
         fore.add(aft).multiplyScalar(0.5);
         mesh.setMatrixAt(n, matrix.makeBasis(x, y, z).setPosition(fore));
-        chicago?.doors.set(car.kind, n, matrix, t, wait);
+        doors?.set(car.kind, n, matrix, t, wait);
         const { mover } = car, flat = Math.hypot(z.x, z.z) || 1;
         mover.x = fore.x; mover.y = fore.y; mover.z = fore.z; mover.sin = z.x / flat; mover.cos = z.z / flat; mover.pitch = Math.atan2(z.y, flat);
         if (i === r.cars.length >> 1) seen.push({ name: r.way.name, x: fore.x, y: fore.y, z: fore.z, heading: Math.atan2(z.x, -z.z) });
@@ -825,7 +896,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     }
     for (const c of crossings) c.shut = c.trains.some(([way, at]) => busy[way].some(([from, to]) => at > from && at < to));
     lights?.update(clock);
-    chicago?.signals.update(busy);
+    signals?.update(busy);
     for (const mesh of Object.values(meshes)) mesh.instanceMatrix.needsUpdate = true;
     for (const depth of Object.values(tunnels)) depth.needsUpdate = true;
   };
@@ -837,18 +908,22 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     /** Everything but the beds, in the groups that can come one after another. Ask once the crossings are known, because their lights are one of them. */
     get inTurn() { return [...inTurn, ...(lights ? [[lights.group]] : [])].filter((parts) => parts.length); },
     trains: seen,
-    pickTrain: (ray: THREE.Ray) => coaches[0]?.parent === group ? chicago?.pickTrain(ray, pickable) : undefined,
+    hasTrainService,
+    occluders,
+    pickTrain: (ray: THREE.Ray, hidden?: (x: number, z: number) => boolean) => coaches[0]?.parent === group ? pickTrain(ray, pickable, hidden) : null,
     /** What people can stand on. */
     footing,
     /** What moves under people who stand on it: the cars of trains, and the cabins of aerial lifts. */
     movers: lifts ? [...movers, ...lifts.movers] : movers,
     /** Finds where streets cross the tracks. The answer says for each street where its cars wait, and changes as trains pass. Null when none does. */
     cross(streets: { points: THREE.Vector2[]; heights?: number[] }[]) {
-      const found = gatesOf(chicago ? streets.concat(chicago.streets) : streets, ways, ground);
+      const extra = chicago?.streets ?? mapped?.streets(streets);
+      const found = gatesOf(extra?.length ? streets.concat(extra) : streets, ways, ground);
       crossings = found.crossings;
-      if (chicago && map) {
+      const draw = chicago?.crossingLights ?? mapped?.crossingLights;
+      if (map && draw) {
         lights?.dispose();
-        lights = chicago.crossingLights(crossings, map.center, { period: data.period, running, uniforms: skin.uniforms });
+        lights = draw(crossings, map.center, { period: data.period, running, uniforms: skin.uniforms });
         group.add(lights.group);
         found.gates.length = streets.length;
       }
@@ -867,10 +942,10 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     follow(distance: number) {
       posts.visible = wire.visible = distance < 1600;
       if (bars) bars.visible = distance < 1600;
-      if (chicago) chicago.buffers.group.visible = chicago.signals.group.visible = chicago.platforms.group.visible = distance < 800;
+      for (const part of details) part.visible = distance < 800;
       if (lights) lights.group.visible = distance < 800;
       if (lifts) lifts.group.visible = distance < 2600;
     },
-    dispose() { group.removeFromParent(); lights?.dispose(); for (const d of disposable) d.dispose(); },
+    dispose() { group.removeFromParent(); occluders.length = 0; pickable.length = 0; lights?.dispose(); for (const d of disposable) d.dispose(); },
   };
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Vector2 } from "three";
 import { chainsOf, colorOf, cutFree, intervalOf, layRails, netOf, raise, refit } from "../src/builder/trains.mjs";
 import { checkRailGround, checkRails } from "../src/check.mjs";
+import { project } from "../src/builder/geo.mjs";
 import { gatesOf } from "../src/engine/gates.ts";
 import { buildRails, lineOf } from "../src/engine/rails.ts";
 import { timeline } from "../src/engine/timetable.ts";
@@ -66,11 +67,44 @@ test("trains run on the line's tracks in its color, and no two are ever in one p
   assert.ok(Object.values(rails.cars).some((c) => c.paint.includes("#00aa55")));
   assert.ok(rails.routes.every((r) => r.stops.length === 1));
   // Every 5 s, trains on the same track are more than a train apart.
-  const running = rails.trips.map(([r, name, start]) => { const cars = rails.trains[name].cars, long = cars.reduce((s, c) => s + rails.cars[c.replace(/^-/, "")].long + 0.6, 0); return { r, start, long, time: timeline(rails.routes[r], long, rails.trains[name].speed) }; });
+  const running = rails.trips.map(([r, name, start]) => { const cars = rails.trains[name].cars, long = cars.reduce((s, c) => s + rails.cars[c.replace(/^-/, "")].long + 0.6, 0) - 0.6; return { r, start, long, time: timeline(rails.routes[r], long, rails.trains[name].speed) }; });
   for (let t = 0; t < rails.period; t += 5) {
     const here = running.flatMap((q) => { const s = (((t - q.start) % rails.period) + rails.period) % rails.period; return s < q.time.total ? [{ track: rails.routes[q.r].line[1] > 20, front: q.time.at(s), long: q.long }] : []; });
     here.forEach((a, i) => here.slice(i + 1).forEach((b) => { if (a.track === b.track) assert.ok(a.front < b.front ? b.front - b.long > a.front : a.front - a.long > b.front, `two trains meet at ${t} s`); }));
   }
+});
+test("Skyline centers on a terminal stop, opens twelve doors once and reverses without disappearing or jumping", async (t) => {
+  const center = [21.298, -157.84], point = (x, y) => project(center).from([2 * x, 2 * y]);
+  const track = (id, a, b, x, y = 0) => ({ type: "way", id, nodes: [a, b], tags: { railway: "subway" }, geometry: [point(a === 1 ? -1700 : 0, 0), point(x, y)] });
+  const platform = { type: "way", id: 3, tags: { railway: "platform" }, geometry: [point(-45, 2), point(45, 2), point(45, 6), point(-45, 6), point(-45, 2)] };
+  const lay = (wikidata, extra = []) => layRails([[track(1, 1, 2, 0), track(2, 2, 3, 120), ...extra], [line({ route: "subway", wikidata }, [1], [2])], [{ ...stop(2, 0), ...point(0, 0) }], [platform], []], { center, reach }, scene());
+  const data = lay("Q113001571"), [[inbound, name, start], [outbound, , turn]] = data.trips;
+  assert.deepEqual(checkRails(data), []);
+  assert.equal(data.trains[name].cars.length, 4);
+  assert.equal(lay("Q113001571", [track(4, 2, 4, 50, 15)]).routes[0].line.at(-3), lay("other").routes[0].line.at(-3), "never follow a switch past the stop");
+  assert.equal(data.routes[inbound].stops.length, 1);
+  assert.deepEqual(data.routes[outbound].stops, []);
+  const time = timeline(data.routes[inbound], 78.2, data.trains[name].speed);
+  assert.ok(Math.abs(turn - start - time.total) < 1e-6);
+  const rails = await buildRails(data, () => 0, { defines: {}, uniforms: {} }, async () => {});
+  t.after(() => rails.dispose());
+  const positions = (clock) => {
+    rails.clock(clock);
+    return rails.movers.filter((m) => m.y > -100).map((m) => m.x).sort((a, b) => a - b);
+  };
+  const waiting = positions(turn - 10);
+  assert.equal(waiting.length, 4);
+  assert.ok(Math.abs(waiting[0] + waiting[3]) < 0.1);
+  assert.ok(Math.abs(waiting[3] - waiting[0] + 19.1 - 78.2) < 0.01);
+  const opened = () => rails.group.children.flatMap((m) => Array.from(m.geometry?.attributes.aDoors?.array ?? [])).filter(Boolean);
+  assert.equal(opened().length, 12);
+  for (const clock of [turn - 0.01, turn, turn + 0.01, turn + data.period]) {
+    const here = positions(clock);
+    assert.equal(here.length, 4);
+    assert.ok(here.every((x, i) => Math.abs(x - waiting[i]) < 0.01));
+    assert.equal(opened().length, 0);
+  }
+  assert.ok(positions(turn + 3)[0] < waiting[0] - 1);
 });
 test("a railway without a line on the map gets a train each way, for passengers where there is a station", () => {
   const track = [way(1, { railway: "rail" }, [[-1700, 0], [1700, 0]])], looks = (rails) => { assert.deepEqual(checkRails(rails), []); assert.equal(rails.trips.length, 2); return [...new Set(Object.values(rails.cars).map((c) => c.look))]; };
@@ -89,6 +123,19 @@ test("a platform that the map draws over a track is kept, with room for the trai
   const stand = way(7, { railway: "platform" }, [[-60, 0.5], [60, 0.5], [60, 8], [-60, 8], [-60, 0.5]]), rails = layRails([[way(1, rail, [[-900, 0], [900, 0]])], [], [], [stand], []], { center, reach }, scene());
   assert.equal(rails.platforms.length, 1);
   assert.ok(lineOf(rails.platforms[0]).every((p) => -p.z > 1.6 && Math.abs(p.y - 1.1) < 0.11), `${JSON.stringify(lineOf(rails.platforms[0]))}`);
+});
+test("at a stacked station, the crossing railway neither splits a platform nor pulls it onto the other deck", () => {
+  const bridge = { ...rail, bridge: "yes" };
+  const tracks = [
+    way(1, { ...bridge, layer: "4" }, [[-900, 0, 1], [900, 0, 2]]),
+    way(2, { ...bridge, layer: "1" }, [[0, -900, 3], [0, 900, 4]]),
+  ];
+  const upper = way(3, { railway: "platform", layer: "4" }, [[-60, 2], [0, 2], [60, 2], [60, 7], [-60, 7], [-60, 2]]);
+  const lower = way(4, { railway: "platform", layer: "1" }, [[2, -60], [7, -60], [7, 60], [2, 60], [2, 0], [2, -60]]);
+  const { platforms } = layRails([tracks, [], [], [upper, lower], []], { center, reach }, scene());
+  assert.equal(platforms.length, 2);
+  assert.ok(lineOf(platforms[0]).every((p) => p.y > 11));
+  assert.ok(lineOf(platforms[1]).every((p) => p.y < 9));
 });
 test("light rail in a street has its rails in the paving, and on a bed of its own beside it", () => {
   const tram = { ...rail, railway: "light_rail" }, kinds = (roads, line = [[-900, 0, 1], [900, 0, 2]]) => lay([way(1, tram, line)], [], [], { roads }).tracks.map((t) => t[0]);

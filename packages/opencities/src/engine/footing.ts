@@ -1,5 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
-import { HALF, lineOf, onGround, ROOFED, type Point, type Rails } from "./rails.ts";
+import { HALF, lineOf, onGround, ROOFED, type Point, type Railway } from "./rails.ts";
 import { APART, BASIN, roofAt, SLAB } from "./cuttings.ts";
 import type { Ground } from "./hills.ts";
 import { platformsOn } from "./viaducts.ts";
@@ -37,7 +37,7 @@ function topOf({ ring, faces, box }: Platform, x: number, z: number) {
 }
 
 /** What the railways of a place put under someone's feet: banks, bridges and platforms, just as they are drawn. A square of the map is sorted when someone first comes near it, so a big city costs nothing until then. */
-export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tracks" | "platforms" | "viaducts">, land?: Ground) {
+export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Railway, "tracks" | "platforms" | "viaducts">, land?: Ground) {
   // Each piece of track is eight numbers: both ends, what kind it is, and whether its line begins (1) or ends (2) here.
   const pieces: number[] = [], stands = [...platforms.map(platformOf), ...viaducts.flatMap((v) => platformsOn(v, lineOf(v.line))).map(topped)], squares = new Map<number, { rails: number[]; roofs: number[]; open: number[]; stands: Platform[] }>();
   // Rails in a street are part of the street.
@@ -184,7 +184,7 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
   /** Whether a spot lies between the ends of the ties of a track on the ground in the open. */
   const on = (x: number, z: number) => near(x, z).rails.some((k) => { if (all[k + 6] > 1) return false; const { far, past } = from(k, x, z); return far < 1.5 && !past; });
   return {
-    beside, bank, cut, cuts, on, platformAt, covered,
+    beside, bank, cut, cuts, on, platformAt, covered, stands,
     // Layout visits the whole network. Walking only needs the cells around the visitor.
     clearCache() { squares.clear(); boarding.clear(); },
     /** A boarding edge can fall outside the drawn bed, especially between narrow tracks. */

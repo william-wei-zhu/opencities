@@ -7,6 +7,7 @@
 // opencities road-facts [folder]         read what the map says about its streets again
 // opencities one-way [folder]            find which of its main roads are one-way, and change nothing else
 // opencities trains [folder]             lay its railways again, with their trains
+// opencities rail-details [folder]       read platform names and trackside equipment without relaying the railway
 // opencities tracks [folder]             read only what kind of tracks they are again
 // opencities woods [folder]              give its unnamed trees the plants that `woods` in place.json, or its region, names
 // opencities backdrop [folder]           draw the mountains behind a city whose map ends before them, where its file in builder/cities/ describes them
@@ -56,6 +57,8 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --extract city.osm.pbf              Read the pavement from a downloaded map file instead of asking the free service
   opencities airports all                Refresh every city, in batches
   opencities airports coverage           List 500 scheduled airports by total paved runway length and the maps they need
+  opencities rail-details places/pl/warsaw
+                                         Refresh platform names and trackside equipment only, also on scripted railways
   opencities tracks places/us/portland   Read only what kind each track is again, such as its gauge ("trains" already does this)
   opencities woods places/kr/seoul       Give its unnamed trees the plants that "woods" in place.json, or its region, names
   opencities backdrop places/kr/seoul    Draw the mountains behind a city again, as its file in builder/cities/ describes them
@@ -305,6 +308,7 @@ try {
     if (airportBatch) await allAirports((await import("../src/check.mjs")).placeFolders(), say, target === "coverage");
     else await airports(target, say, { extract: values.extract });
   }
+  else if (command === "rail-details" && target) await (await import("../src/builder/trains.mjs")).addRailDetails(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "tracks" && target) await (await import("../src/builder/trains.mjs")).addTracks(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "backdrop" && target) {
     const folder = target.replace(/\/$/, ""), { center } = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), options = (await import("../src/builder/records.mjs")).backdropIn(center);

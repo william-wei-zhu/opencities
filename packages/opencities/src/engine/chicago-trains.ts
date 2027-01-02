@@ -8,9 +8,7 @@ import { crossingLights } from "./crossing-lights.ts";
 import { darkness, type Edge } from "./cuttings.ts";
 import { flatten } from "./data.ts";
 import { pavedTracks } from "./embedded-rails.ts";
-import { lineOf, PROUD, ROOFED, type Coach, type Point, type Rails } from "./rails.ts";
-import { trainDoors } from "./train-doors.ts";
-import { pickTrain } from "./train-follow.ts";
+import { lineOf, PROUD, ROOFED, type Coach, type Point, type Railway } from "./rails.ts";
 
 type Fleet = "5000" | "3200" | "7000";
 
@@ -98,7 +96,7 @@ function canalCover(tracks: number[][], center: [number, number]) {
 }
 
 /** Only the Chicago map loads the local survey and CTA rolling stock. */
-export async function chicagoRailway(data: Rails, ground: Ground, center: [number, number], roads: SceneData["roads"], rest: () => Promise<void>, closed = () => false) {
+export async function chicagoRailway(data: Railway, ground: Ground, center: [number, number], roads: SceneData["roads"], rest: () => Promise<void>, closed = () => false) {
   if (closed()) return;
   const buffers = chicagoBuffers(data, center);
   await rest();
@@ -112,9 +110,8 @@ export async function chicagoRailway(data: Rails, ground: Ground, center: [numbe
   await rest();
   return {
     coach: chicagoCoach,
-    doors: trainDoors(data.platforms.map((flat) => lineOf(flat))),
     buffers, platforms, signals, paved, cover: canalCover(paved.tracks, center),
     streets: crossingStreets(roads, chicagoCrossings(center)),
-    crossingLights, pickTrain,
+    crossingLights,
   };
 }

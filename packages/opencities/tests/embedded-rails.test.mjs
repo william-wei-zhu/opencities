@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chicagoAtGrade } from "../src/engine/chicago-crossings.ts";
 import { embeddedRails, pavedTracks } from "../src/engine/embedded-rails.ts";
-import { lineOf } from "../src/engine/rails.ts";
+import { buildRails, lineOf } from "../src/engine/rails.ts";
 
 const point = (x, z = 0, y = 0.3) => ({ x, y, z });
 const flat = () => 0;
@@ -33,6 +33,27 @@ test("both approaches meet the street rails above the asphalt without a step at 
     assert.ok(Math.abs(approach.y - 0.07) < 1e-6, `approach ends at ${approach.y} m`);
     assert.ok(Math.hypot(approach.x - curb.x, approach.y - curb.y, approach.z - curb.z) < 1e-6);
   }
+});
+
+test("paving a crossing leaves the overhead wire continuous and the neighboring track unwired", async (t) => {
+  const data = {
+    tracks: [[0, -200, 0, 3, 400, 0, 0], [1, -200, 50, 3, 400, 0, 0]],
+    equipment: { crossings: [["n1", 0, 0, 3, 9, 2]] },
+  };
+  const rails = await buildRails(data, flat, { defines: {}, uniforms: {} }, async () => {}, "", undefined,
+    { center: [0, 0], roads: [[9, 0, -50, 0, 50]] });
+  t.after(() => rails.dispose());
+  const wire = rails.group.children.find((mesh) => mesh.isLineSegments).geometry.attributes.position;
+  let end = -20;
+  for (let i = 0; i < wire.count; i += 2) {
+    assert.equal(wire.getX(i), end);
+    end = wire.getX(i + 1);
+    for (const j of [i, i + 1]) {
+      assert.equal(wire.getY(j), 6, "the wire does not dip at the curb");
+      assert.equal(Math.abs(wire.getZ(j)), 0);
+    }
+  }
+  assert.equal(end, 20);
 });
 
 test("bogies ease down the actual approaches in either direction, not on a nearby or raised line", () => {

@@ -53,3 +53,14 @@ test("each doorway needs a platform at its level, beside both jambs, on the actu
   doors.set("cab", 2, facing(true, 18.6), 30, wait);
   assert.deepEqual([...openings.array], [0, 1, -1, 0, 0, 0]);
 });
+
+test("a third doorway checks both jambs independently of the outer pair", () => {
+  const doors = trainDoors([platform(-1, 1), platform(3, 6), platform(15, 18), platform(19.5, 24)]), shape = new BufferGeometry();
+  doors.add("metro", shape, 2, 19.1, true);
+  const openings = shape.getAttribute("aDoors");
+  doors.set("metro", 0, facing(true), 30, wait);
+  doors.set("metro", 1, facing(false, 20), 30, wait);
+  assert.deepEqual([...openings.array], [0, 1, 1, 0, 0, 0]);
+  doors.set("metro", 0, facing(true), 40);
+  assert.ok(openings.array.every((v) => v === 0));
+});

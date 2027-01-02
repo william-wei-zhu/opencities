@@ -233,7 +233,7 @@ export const trainVertex = /* glsl */ `
   attribute vec2 aTunnel; varying vec2 vTunnel;
   #endif
   #ifdef TRAIN_DOORS
-  attribute vec2 aDoors; varying vec2 vDoors;
+  attribute vec3 aDoors; varying vec3 vDoors;
   #endif
   void main() {
     vec4 at = instanceMatrix * vec4(position, 1.0);
@@ -261,7 +261,7 @@ export const trainFragment = /* glsl */ `
   #endif
   varying vec3 vAt; varying vec3 vOwn; varying vec3 vN; varying vec3 vPos; varying float vDist;
   #ifdef TRAIN_DOORS
-  varying vec2 vDoors;
+  varying vec3 vDoors;
   #endif
   float upTo(float x, float a) { return floor(x) * a + min(fract(x), a); }
   float part(float x, float a) { float w = max(fwidth(x), 0.0001); return (upTo(x + w * 0.5, a) - upTo(x - w * 0.5, a)) / w; }
@@ -292,12 +292,21 @@ export const trainFragment = /* glsl */ `
       if (wall && y > 1.0) {
       #endif
         if (uCar.z < 0.5) {
-          float inside = step(1.2, uCar.x - abs(vAt.z)) * step(nose, 0.05), row = between(y, 1.72, 2.62), panes = part((vAt.z + uCar.x) / 2.2 + 0.15, 0.76), door = between(abs(abs(vAt.z) - uCar.x * 0.52), -1.0, 0.72);
+          float edge = abs(abs(vAt.z) - uCar.x * 0.52);
+          #ifdef MIDDLE_DOOR
+          bool middle = abs(vAt.z) < edge;
+          edge = min(edge, abs(vAt.z));
+          #endif
+          float inside = step(1.2, uCar.x - abs(vAt.z)) * step(nose, 0.05), row = between(y, 1.72, 2.62), panes = part((vAt.z + uCar.x) / 2.2 + 0.15, 0.76), door = between(edge, -1.0, 0.72);
           glass = max(glass, row * inside * max(panes, 0.0) * (1.0 - door));
           #ifdef TRAIN_DOORS
           // Two leaves slide into pockets. Their panes and rubber seals move with them.
-          float slide = 0.69 * max(0.0, sign(vAt.x) * (vAt.z < 0.0 ? vDoors.x : vDoors.y));
-          float edge = abs(abs(vAt.z) - uCar.x * 0.52), leaf = edge - slide, frame = door * inside * between(y, 0.66, 2.90);
+          float amount = vAt.z < 0.0 ? vDoors.x : vDoors.y;
+          #ifdef MIDDLE_DOOR
+          if (middle) amount = vDoors.z;
+          #endif
+          float slide = 0.69 * max(0.0, sign(vAt.x) * amount);
+          float leaf = edge - slide, frame = door * inside * between(y, 0.66, 2.90);
           float seal = max(between(leaf, -0.025, 0.025), between(edge, 0.67, 0.73));
           c = mix(c, mix(uPaints[6] * 0.9, vec3(0.09, 0.10, 0.12), seal), frame);
           glass = max(glass, frame * between(leaf, 0.10, 0.60) * between(y, 1.65, 2.60) * 0.9);

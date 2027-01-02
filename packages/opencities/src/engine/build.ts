@@ -881,15 +881,19 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
      * Adds the tracks, trains and aerial lifts of a place that has them. They come after the first view, in a file of their own.
      * The graphics chip finishes a program only when it first draws with it, up to 0.1 s each on a phone. So the beds come first, and each other part once the chip is `free`, not all in one picture.
      */
-    async addRails(tracks: Rails | null, lifts: Lifts | null, center: [lat: number, lon: number], rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>, id?: string, free: () => Promise<void> = rest) {
-      const { buildRails, withLifts } = await import("./rails.ts"), made = await buildRails(withLifts(tracks, lifts, center), ground, this.skin, rest, extras.country, { color: look.ground, paint: hills?.paint, flat: !hills }, { id, center, roads: data.roads, decks: data.decks, closed: () => closed });
+    async addRails(tracks: Rails | null, lifts: Lifts | null, center: [lat: number, lon: number], rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>, id?: string, free: () => Promise<void> = rest, cancelled = () => false) {
+      const { buildRails, withLifts } = await import("./rails.ts");
+      if (closed || rails || cancelled()) return;
+      const made = await buildRails(withLifts(tracks, lifts, center), ground, this.skin, rest, extras.country, { color: look.ground, paint: hills?.paint, flat: !hills }, { id, center, roads: data.roads, decks: data.decks, left: extras.left, closed: () => closed || cancelled() });
       if (!made) return;
+      if (closed || cancelled()) return made.dispose();
       // Prepare the barriers and lights along with the rest of the railway.
       const streets: { points: THREE.Vector2[]; heights?: number[] }[] = [];
       for (const c of cars) streets[c.route] ??= c;
       const found = made.cross(Array.from(streets, (s) => s ?? { points: [] }));
-      if (!closed) await ready(made.group);
-      if (closed || rails) return made.dispose();
+      try { await ready(made.group); }
+      catch (error) { made.dispose(); throw error; }
+      if (closed || rails || cancelled()) return made.dispose();
       rails = made;
       if (railClock) made.clock(railClock);
       const turns = made.inTurn;

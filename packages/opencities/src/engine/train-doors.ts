@@ -11,7 +11,7 @@ export function doorOpening(t: number, wait?: Wait) {
   return f * f * (3 - 2 * f);
 }
 
-/** Signed openings at the two doorways of each car, in its own coordinates. */
+/** Signed openings at the rear, front and optional middle doorways, in the car's own coordinates. */
 export function trainDoors(platforms: Point[][]) {
   const reach = 2.5, stands = platforms.map((ring) => {
     const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
@@ -41,11 +41,12 @@ export function trainDoors(platforms: Point[][]) {
     const sign = side(m, ahead - 0.7);
     return sign && sign === side(m, ahead + 0.7) ? sign : 0;
   };
-  type Sides = { stop: number; rear: number; front: number };
+  type Sides = { stop: number; rear: number; front: number; middle: number };
   const cars = new Map<string, { openings: InstancedBufferAttribute; offset: number; sides: Sides[] }>();
   return {
-    add(kind: string, shape: BufferGeometry, count: number, long: number) {
-      const openings = new InstancedBufferAttribute(new Float32Array(count * 2), 2).setUsage(DynamicDrawUsage);
+    add(kind: string, shape: BufferGeometry, count: number, long: number, middleDoor = false) {
+      const size = middleDoor ? 3 : 2;
+      const openings = new InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(DynamicDrawUsage);
       shape.setAttribute("aDoors", openings);
       cars.set(kind, { openings, offset: long * 0.26, sides: [] });
     },
@@ -56,11 +57,12 @@ export function trainDoors(platforms: Point[][]) {
       // A mesh instance always belongs to the same car. Test the platform only
       // once on arrival, even if the clock jumps directly into a later wait.
       if (open && wait && sides[index]?.stop !== wait.start) {
-        sides[index] = { stop: wait.start, rear: doorway(matrix.elements, -offset), front: doorway(matrix.elements, offset) };
+        sides[index] = { stop: wait.start, rear: doorway(matrix.elements, -offset), front: doorway(matrix.elements, offset), middle: openings.itemSize === 3 ? doorway(matrix.elements, 0) : 0 };
       }
-      const rear = open ? open * sides[index].rear : 0, front = open ? open * sides[index].front : 0;
-      if (rear !== openings.getX(index) || front !== openings.getY(index)) {
+      const rear = open ? open * sides[index].rear : 0, front = open ? open * sides[index].front : 0, middle = open ? open * sides[index].middle : 0;
+      if (rear !== openings.getX(index) || front !== openings.getY(index) || (openings.itemSize === 3 && middle !== openings.getZ(index))) {
         openings.setXY(index, rear, front);
+        if (openings.itemSize === 3) openings.setZ(index, middle);
         openings.needsUpdate = true;
       }
     },

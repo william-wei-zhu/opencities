@@ -1,7 +1,7 @@
 // Metro viaducts that a city describes in its own file in `cities/`, such as the elevated lines of Paris: where they run, how high, and where their stations stand.
 // Their rails are given in meters above the street, never above the sea, so the same numbers fit again after the map's ground has changed.
 import { groundOf } from "../engine/hills.ts";
-import { project } from "./geo.mjs";
+import { project, sites } from "./geo.mjs";
 
 const { max, min, abs, round, hypot, floor, ceil } = Math;
 /** What stands under a viaduct, as in `engine/viaducts.ts`: two iron columns, two stone piers, two slim columns on a road bridge, or two piers and two columns under a station. */
@@ -19,6 +19,7 @@ const unpack = (line, from = 0) => { const out = []; let x = 0, y = 0, up = 0; f
 const pack = (line) => { let last = [0, 0, 0]; return line.flatMap((p) => { const v = [round(p.x * 10), round(p.y * 10), round(p.up * 10)], d = v.map((q, i) => q - last[i]); last = v; return d; }); };
 const evened = (list, by) => list.map((_, i) => { let sum = 0, n = 0; for (let k = max(0, i - by); k <= min(list.length - 1, i + by); k++) { sum += list[k]; n++; } return sum / n; });
 const high = (list, by, share) => list.map((_, i) => { const near = list.slice(max(0, i - by), i + by + 1).sort((a, b) => a - b); return near[floor((near.length - 1) * share)]; });
+const nearest = (p, x, y) => { const u = p.c - p.a, v = p.d - p.b, t = max(0, min(1, ((x - p.a) * u + (y - p.b) * v) / (u * u + v * v || 1))); return [hypot(x - p.a - u * t, y - p.b - v * t), t]; };
 
 /** The middle line of a viaduct, with a point every 4 m, and a way to find the spot on it that is closest to another. */
 export function pathOf(points) {
@@ -31,13 +32,52 @@ export function pathOf(points) {
 /** The viaducts that lie wholly on this map. A second map inside the same city may reach only one of them, or none. */
 export const onMap = (lines, { reach = Infinity }, center) => lines.filter((v) => v.along.every(([lat, lon]) => project(center).exact({ lat, lon }).every((q) => abs(q / 2) < reach * 1.05)));
 
+/** Match the original rail in three dimensions before looking up its new height.
+ * A track passing under the viaduct can have exactly the same map coordinates. */
+function equipmentOn(rails, before, pieces, ground) {
+  const points = Object.entries(rails.equipment).flatMap(([kind, rows]) => rows.map((row) => ({ kind, row })));
+  if (!points.length) return;
+  const { mark } = sites(points.map((p) => [p.row[1] / 10, p.row[2] / 10, p]));
+  const reach = 0.4; // Same maximum offset as railEquipment, in meters.
+  before.forEach((line, i) => {
+    for (let j = 1; j < line.length; j++) {
+      const a = line[j - 1], b = line[j], segment = { a: a.x, b: a.y, c: b.x, d: b.y };
+      mark(min(a.x, b.x) - reach, min(a.y, b.y) - reach, max(a.x, b.x) + reach, max(a.y, b.y) + reach, ([x, y, p]) => {
+        const [off, t] = nearest(segment, x, y);
+        if (off > reach || abs(a.up + (b.up - a.up) * t - p.row[3] / 10) > 0.2) return;
+        if (p.kind === "buffers" && ![line[0], line.at(-1)].some((end) => end.x === x && end.y === y)) return;
+        if (p.track !== undefined && p.track !== i) p.ambiguous = true;
+        p.track = i;
+      });
+    }
+  });
+  const out = {};
+  for (const { kind, row, track, ambiguous } of points) {
+    if (track === undefined || ambiguous) continue;
+    // The row's coordinates were rounded separately. Don't round again on an unchanged slope.
+    if (pieces[track][0] === rails.tracks[track]) {
+      (out[kind] ??= []).push(row);
+      continue;
+    }
+    const [id, east, north, , ...rest] = row, x = east / 10, y = north / 10;
+    const hits = pieces[track].flatMap((piece) => {
+      const path = pathOf(unpack(piece, 1)), { off, s } = path.find(x, y);
+      return off <= reach ? [{ type: piece[0], up: path.spot(s).up }] : [];
+    });
+    if (hits.length !== 1 || hits[0].type === 7) continue;
+    const { type, up } = hits[0];
+    if (kind === "crossings" && (type >= 2 || abs(up - ground(x, y)) >= 1.6)) continue;
+    (out[kind] ??= []).push([id, east, north, round(up * 10), ...rest]);
+  }
+  if (Object.keys(out).length) return out;
+}
+
 /** Puts a city's viaducts into its railways. Tracks, trains and platforms on them take their height. Running it again changes nothing, unless the ground or the list has changed. */
 export function layViaducts(rails, list, scene, center) {
   const flat = ([lat, lon]) => project(center).exact({ lat, lon }).map((v) => v / 2), under = groundOf(scene.hills), ground = (x, y) => under(x, -y), roads = [], decks = [];
   const pieces = (line, size, into) => { for (let i = 1; i + size * 2 <= line.length; i += size) { const [a, b, c, d] = [line[i], line[i + 1], line[i + size], line[i + size + 1]].map((v) => v / 2); into.push({ a, b, c, d, half: line[0] / 2, up: line[i + 2] / 2, to: line[i + 5] / 2 }); } };
   for (const r of scene.roads) if (r[0] >= 5) pieces(r, 2, roads);
   for (const r of scene.decks ?? []) if (r[0] > 3) pieces(r, 3, decks);
-  const nearest = (p, x, y) => { const u = p.c - p.a, v = p.d - p.b, t = max(0, min(1, ((x - p.a) * u + (y - p.b) * v) / (u * u + v * v || 1))); return [hypot(x - p.a - u * t, y - p.b - v * t), t]; };
   const viaducts = list.map((v) => {
     const plan = pathOf(v.along.map((q) => { const [x, y] = flat(q); return { x, y, up: q[2] }; })), n = ceil(plan.long / STEP), spots = Array.from({ length: n + 1 }, (_, i) => plan.spot((i / n) * plan.long)), where = (q) => plan.find(...flat(q)).s;
     const slim = v.bridge?.map(where), onBridge = (s) => Boolean(slim) && s >= slim[0] && s <= slim[1];
@@ -107,7 +147,7 @@ export function layViaducts(rails, list, scene, center) {
   };
   const thin = (line, off) => { const keep = new Set([0, line.length - 1]), stack = [[0, line.length - 1]]; while (stack.length) { const [i, j] = stack.pop(), a = line[i], b = line[j], u = b.x - a.x, v = b.y - a.y, l = u * u + v * v || 1; let most = off, at = 0; for (let k = i + 1; k < j; k++) { const p = line[k], t = max(0, min(1, ((p.x - a.x) * u + (p.y - a.y) * v) / l)), d = max(hypot(p.x - a.x - u * t, p.y - a.y - v * t), abs(p.up - a.up - (b.up - a.up) * t)); if (d > most) { most = d; at = k; } } if (at) { keep.add(at); stack.push([i, at], [at, j]); } } return line.filter((_, i) => keep.has(i)); };
 
-  const before = rails.tracks.map((t) => unpack(t, 1)), { done: fitted, beside } = fit(before), of = [], tracks = rails.tracks.flatMap((t, i) => {
+  const before = rails.tracks.map((t) => unpack(t, 1)), { done: fitted, beside } = fit(before), of = [], sections = rails.tracks.map((t, i) => {
     const done = fitted[i]; if (!done) { of.push(rails.of?.[i]); return [t]; }
     // A track is cut where it comes onto the viaduct, because it has a bed of its own beyond.
     const parts = []; done.line.forEach((p, i) => { const on = Boolean(done.on[i]), part = parts.at(-1); if (part && part.on === on) part.line.push(p); else { if (part) part.line.push(p); parts.push({ on, line: [p] }); } });
@@ -115,13 +155,22 @@ export function layViaducts(rails, list, scene, center) {
   });
   const names = new Set(list.map((v) => v.name)), routes = rails.routes.map((r) => { const done = names.has(r.name) && fit([unpack(r.line)]).done[0]; return done ? { ...r, line: pack(thin(done.line, 0.08)) } : r; });
   // The stations are drawn with platforms and roofs of their own.
-  const moves = (r) => unpack(r).some((p) => beside(p).up !== p.up), elsewhere = (r) => !unpack(r).every((p) => { const q = over(p.x, p.y, 9); return q?.v.halls.some(([a, b]) => q.s > a - 12 && q.s < b + 12); }), stay = (list) => list.filter(elsewhere).map((r) => (moves(r) ? pack(unpack(r).map(beside)) : r)), platforms = stay(rails.platforms), roofs = stay(rails.roofs ?? []);
+  const moves = (r) => unpack(r).some((p) => beside(p).up !== p.up), elsewhere = (r) => !unpack(r).every((p) => { const q = over(p.x, p.y, 9); return q?.v.halls.some(([a, b]) => q.s > a - 12 && q.s < b + 12); });
+  const move = (r) => moves(r) ? pack(unpack(r).map(beside)) : r, platforms = [], roofs = (rails.roofs ?? []).filter(elsewhere).map(move);
+  const { platformNames: labels, equipment: old, ...base } = rails, kept = labels && new Map();
+  rails.platforms.forEach((r, i) => {
+    if (!elsewhere(r)) return;
+    kept?.set(i, platforms.length);
+    platforms.push(move(r));
+  });
+  const platformNames = labels?.flatMap(([i, id, name]) => kept.has(i) ? [[kept.get(i), id, name]] : []);
+  const equipment = old && equipmentOn(rails, before, sections, ground);
   // Trains on a viaduct like these take their power from a rail, so the masts of its own tracks go. Those of a railway that passes under it stay.
   const carried = before.flatMap((line, i) => { const done = fitted[i]; return done?.on.some(Boolean) ? line.slice(1).map((b, k) => ({ a: line[k].x, b: line[k].y, c: b.x, d: b.y, up: line[k].up, to: b.up })) : []; });
   const its = (x, y, up) => Boolean(over(x, y)) && carried.some((p) => { const [off, t] = nearest(p, x, y); return off < 0.5 && abs(p.up + (p.to - p.up) * t - up) < 0.5; });
   let at = [0, 0, 0]; const masts = []; for (let i = 0; i < (rails.masts ?? []).length; i += 4) { at = at.map((v, k) => v + rails.masts[i + k]); const [x, y, up] = at.map((v) => v / 10); if (!its(x, y, up)) masts.push([at[0], at[1], round(beside({ x, y, up }).up * 10), rails.masts[i + 3]]); }
   return {
-    ...rails, tracks, ...(rails.of && { of }), platforms, roofs, routes, masts: masts.flatMap((m, i) => [...m.slice(0, 3).map((v, k) => v - (masts[i - 1]?.[k] ?? 0)), m[3]]),
+    ...base, tracks: sections.flat(), ...(rails.of && { of }), platforms, ...(platformNames?.length && { platformNames }), ...(equipment && { equipment }), roofs, routes, masts: masts.flatMap((m, i) => [...m.slice(0, 3).map((v, k) => v - (masts[i - 1]?.[k] ?? 0)), m[3]]),
     viaducts: viaducts.map(({ path, halls, raised, posts, open }) => {
       const line = thin(path.points, 0.06), short = pathOf(line), k = short.long / path.long, dm = (s) => round(s * k * 10);
       return { line: pack(line), raised: raised.map(dm), posts: posts.flatMap(([s, low, kind]) => [dm(s), round(low * 10), kind]), halls: halls.map((h) => h.map(dm)), ...(open && { open }) };

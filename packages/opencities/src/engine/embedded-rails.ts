@@ -3,7 +3,7 @@ import { roadsOf, type Piece } from "./explore/roads.ts";
 import { sidewalkWidth } from "./explore/sidewalk-width.ts";
 import { FREEWAY } from "./freeways.ts";
 import type { Ground } from "./hills.ts";
-import { lineOf, PROUD, STREET, type Point, type Rails } from "./rails.ts";
+import { lineOf, PROUD, STREET, type Point, type Railway } from "./rails.ts";
 
 /** `embedded[i]` is true from line[i] to line[i + 1] where only grooves in the street show. */
 type RailPoint = Point & { surveyY?: number };
@@ -198,9 +198,9 @@ function supportsOf(pieces: Support[]) {
 
 /** Use the same street track as a tram, so the drawing and walking surface agree.
  * Only the split pieces need new deltas. Keep their gauges and leave the train paths alone. */
-export function pavedTracks(data: Rails, roads: SceneData["roads"], ground: Ground, sites: readonly { x: number; z: number }[]) {
+export function pavedTracks(data: Railway, roads: SceneData["roads"], ground: Ground, sites: readonly { x: number; z: number }[]) {
   const split = embeddedRails(roads, ground, sites), tracks: number[][] = [], of: number[] = [];
-  const pieces: Support[] = [];
+  const pieces: Support[] = [], wires = new Map<number[], number[]>();
   for (const [index, track] of data.tracks.entries()) {
     const cut = track[0] < 2 && split(track[0], lineOf(track, 1));
     if (!cut || !cut.embedded.length) {
@@ -225,11 +225,12 @@ export function pavedTracks(data: Rails, roads: SceneData["roads"], ground: Grou
         east = x; north = y; up = h;
       }
       if (part.length >= 7) {
+        if (track[0] === 0) wires.set(part, start ? [] : track);
         tracks.push(part);
         if (data.of) of.push(data.of[index]);
       }
       start = end;
     }
   }
-  return { ...data, tracks, of: data.of && of, supports: supportsOf(pieces) };
+  return { ...data, tracks, of: data.of && of, supports: supportsOf(pieces), wires };
 }

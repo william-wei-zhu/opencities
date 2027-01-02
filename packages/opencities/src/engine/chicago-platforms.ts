@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { platformSigns, POST, type PlatformSign } from "./chicago-stations.ts";
 import { drawChicagoPlatform } from "./explore/signs/chicago-platform.js";
-import type { Rails } from "./rails.ts";
+import type { Railway } from "./rails.ts";
 
 // Estimated 8:1 name panels, with the bottom above a pedestrian's head.
 const WIDTH = 2.4, HEIGHT = 0.3, CLEAR = 2.1;
@@ -47,7 +47,7 @@ async function atlas(signs: PlatformSign[], rest: () => Promise<void>, closed: (
 }
 
 /** All the boards and their mounts in one draw call, only on Chicago's visible CTA platforms. */
-export async function chicagoPlatforms(data: Rails, center: [number, number], rest: () => Promise<void>, closed = () => false) {
+export async function chicagoPlatforms(data: Railway, center: [number, number], rest: () => Promise<void>, closed = () => false) {
   const group = new THREE.Group();
   const signs = typeof document === "undefined" ? [] : platformSigns(data, center);
   const sheet = signs.length ? await atlas(signs, rest, closed) : undefined;

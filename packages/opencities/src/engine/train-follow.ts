@@ -5,9 +5,10 @@ import type { Ground } from "./hills.ts";
 import { pick, type Solid } from "./pick.ts";
 
 type Car = { mover: Mover; name: string; shape?: THREE.BufferAttribute | THREE.InterleavedBufferAttribute };
+type Hidden = (x: number, z: number) => boolean;
 
 /** Put the ray in the coach's own axes, including its pitch on a slope. */
-export function pickTrain(ray: THREE.Ray, cars: readonly Car[]) {
+export function pickTrain(ray: THREE.Ray, cars: readonly Car[], hidden?: Hidden) {
   const local = new THREE.Ray(), box = new THREE.Box3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), hit = new THREE.Vector3();
   let best: { distance: number; mover: Mover; name: string } | null = null;
   for (const { mover, name, shape } of cars) {
@@ -30,13 +31,27 @@ export function pickTrain(ray: THREE.Ray, cars: readonly Car[]) {
         if (local.intersectTriangle(a.fromBufferAttribute(shape, i), b.fromBufferAttribute(shape, i + 1), c.fromBufferAttribute(shape, i + 2), false, hit)) distance = Math.min(distance, hit.distanceTo(local.origin));
       }
     } else distance = hit.distanceTo(local.origin);
-    if (distance < (best?.distance ?? Infinity)) best = { distance, mover, name };
+    if (distance >= (best?.distance ?? Infinity)) continue;
+    if (hidden) {
+      ray.at(distance, hit);
+      if (hidden(hit.x, hit.z) || hidden(x, z)) continue;
+    }
+    best = { distance, mover, name };
   }
   return best;
 }
 
+/** Keep just the triangles used for picking, not the attributes released after drawing. */
+export function railOccluder(source: THREE.BufferGeometry, paint: THREE.Material) {
+  const position = source.getAttribute("position") as THREE.BufferAttribute;
+  const shape = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(position.array, 3));
+  if (source.index) shape.setIndex(new THREE.BufferAttribute(source.index.array, 1));
+  shape.boundingSphere = source.boundingSphere;
+  return new THREE.Mesh(shape, paint);
+}
+
 /** Use the usual building picker so that gates and gaps in landmarks stay open. */
-export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], ground: Ground, rails: THREE.Group, cut?: Footing["cut"]) {
+export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], ground: Ground, covers: readonly THREE.Mesh[], cut?: Footing["cut"]) {
   const surface: Ground = (x, z) => {
     const opening = cut?.(x, z);
     if (!opening) return ground(x, z);
@@ -50,24 +65,20 @@ export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], g
   const ring = [box.min.x, box.max.x].flatMap((x, i) => (i ? [box.max.z, box.min.z] : [box.min.z, box.max.z]).map((z) => new THREE.Vector2(x, -z)));
   const car: Solid = { id: "", ring, box, low: box.min.y, high: box.max.y };
   if (pick(ray, [...solids, car], surface) !== car) return false;
-  // Railway bridges, station roofs and platforms keep their triangles. The trains themselves are instances, and so are the track beds, which `rails.ts` draws at 7.
+  // Railway bridges, station roofs and platforms keep their triangles.
   const caster = new THREE.Raycaster(ray.origin, ray.direction, 0, distance);
-  return !rails.children.some((o) => {
-    if (!o.visible || !(o instanceof THREE.Mesh) || (o instanceof THREE.InstancedMesh && o.renderOrder !== 7)) return false;
-    // The depth floor and stencil masks open the ground; they aren't solid roofs.
-    return o.material.depthWrite && o.material.colorWrite && !o.material.stencilWrite && caster.intersectObject(o, false).length;
-  });
+  return !covers.some((o) => caster.intersectObject(o, false).length);
 }
 
 /** Stay on one coach, even when several trains on the same line pass each other. */
-export function followTrain(mover: Mover, angle: number) {
+export function followTrain(mover: Mover, angle: number, hidden?: Hidden) {
   let { x, y, z } = mover;
   // Look along the tracks in whichever direction needs the smaller initial turn.
   const reverse = Math.sin(angle) * mover.sin + Math.cos(angle) * mover.cos < 0;
   return () => {
     const dx = mover.x - x, dz = mover.z - z;
     // A tunnel, the end of a run, or a jump to another part of the timetable.
-    if (mover.y <= -1e4 || Math.hypot(dx, mover.y - y, dz) > 100) return null;
+    if (mover.y <= -1e4 || Math.hypot(dx, mover.y - y, dz) > 100 || hidden?.(mover.x, mover.z)) return null;
     x = mover.x; y = mover.y; z = mover.z;
     const turn = Math.atan2(mover.sin, mover.cos) + (reverse ? Math.PI : 0) - angle;
     angle += Math.atan2(Math.sin(turn), Math.cos(turn));

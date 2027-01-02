@@ -1,7 +1,9 @@
-import { Ray, Vector3 } from "three";
 import { flatten } from "./data.ts";
 import { platformOf } from "./footing.ts";
-import { lineOf, type Rails } from "./rails.ts";
+import { platformMounts, type PlatformMount } from "./platform-signs.ts";
+import { lineOf, type Railway } from "./rails.ts";
+
+export { POST } from "./platform-signs.ts";
 
 // The middles of the mapped platforms, not the street entrances. OpenStreetMap
 // contributors (ODbL), places/us/chicago/rails.json and station names in signs.json.
@@ -58,7 +60,7 @@ const STATIONS: [name: string, lat: number, lon: number, lines: string[], southO
 
 type Call = { x: number; y: number; z: number; dx: number; dz: number };
 /** The stop distances are on the route before its line was simplified, as in buildRails. */
-function stationsOn(routes: Rails["routes"], center: [number, number]) {
+function stationsOn(routes: Railway["routes"], center: [number, number]) {
   const project = flatten(center);
   const stations = STATIONS.map(([name, lat, lon, lines, southOrEast]) => {
     const [east, north] = project([lat, lon]);
@@ -85,46 +87,22 @@ function stationsOn(routes: Rails["routes"], center: [number, number]) {
   return stations;
 }
 
-export const POST = 0.9;
-export type PlatformSign = { name: string; lines: readonly string[]; x: number; z: number; dx: number; dz: number; left: number; right: number };
+export type PlatformSign = PlatformMount & { name: string; lines: readonly string[] };
 
 /** One two-sided sign per platform. Both posts must stand on the actual triangles, including on slopes. */
-export function platformSigns(data: Rails, center: [number, number]) {
+export function platformSigns(data: Railway, center: [number, number]) {
   const stations = stationsOn(data.routes, center), signs: PlatformSign[] = [];
-  const ray = new Ray(new Vector3(), new Vector3(0, -1, 0)), hit = new Vector3();
   for (const flat of data.platforms) {
-    const { box, ring, faces } = platformOf(flat), cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2;
+    const platform = platformOf(flat), { box } = platform, cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2;
     const station = stations.find((s) => s.calls.length && Math.hypot(s.x - cx, s.z - cz) < 32);
     if (!station) continue;
-    let longest = 0, dx = 0, dz = 0;
-    ring.forEach((a, i) => {
-      const b = ring[(i + 1) % ring.length], length = Math.hypot(b.x - a.x, b.z - a.z);
-      if (length > longest) { longest = length; dx = (b.x - a.x) / length; dz = (b.z - a.z) / length; }
-    });
-    const along = ring.map((p) => p.x * dx + p.z * dz), across = ring.map((p) => p.z * dx - p.x * dz);
-    const start = Math.min(...along), end = Math.max(...along);
-    if (end - start < 20) continue;
-    const corners = ring.map((p) => new Vector3(p.x, p.y, p.z));
-    const floor = (x: number, z: number) => {
-      ray.origin.set(x, 1000, z);
-      for (const [a, b, c] of faces) if (ray.intersectTriangle(corners[a], corners[b], corners[c], false, hit)) return hit.y;
-    };
-    // At a stairwell the platform can pinch down to under a meter. Try a wider part instead.
-    for (const offset of [0, 15, -15, 30, -30]) {
-      const at = (start + end) / 2 + offset, edges: number[] = [];
-      along.forEach((a, i) => {
-        const j = (i + 1) % ring.length, b = along[j];
-        if ((a < at) !== (b < at)) edges.push(across[i] + (across[j] - across[i]) * (at - a) / (b - a));
-      });
-      if (edges.length !== 2 || Math.abs(edges[1] - edges[0]) < 2.5) continue;
-      const side = (edges[0] + edges[1]) / 2, x = dx * at - dz * side, z = dz * at + dx * side;
-      const left = floor(x - dx * POST, z - dz * POST), right = floor(x + dx * POST, z + dz * POST);
-      if (left === undefined || right === undefined) continue;
+    for (const mount of platformMounts(platform)) {
+      const { x, z, dx, dz, left, right } = mount;
       if (!station.calls.some((p) => Math.abs(dx * p.dx + dz * p.dz) > 0.95 && Math.abs((x - p.x) * dz - (z - p.z) * dx) < 8 && Math.abs((left + right) / 2 - p.y - 0.8) < 3)) continue;
       const southOrEast = Math.abs(dx) > Math.abs(dz) ? cz > station.z : cx > station.x;
       const lines = southOrEast && station.southOrEast ? station.southOrEast : station.lines;
       if (signs.some((s) => Math.hypot(s.x - x, s.z - z) < 2)) break;
-      signs.push({ name: station.name, lines, x, z, dx, dz, left, right });
+      signs.push({ name: station.name, lines, ...mount });
       break;
     }
   }

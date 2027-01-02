@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { siteModel } from "../src/builder/site-model.mjs";
 import { groundOf } from "../src/engine/hills.ts";
 import { apart, beside, blocksOf, only, pick, seenOf, solidsOf, wallsInSteps } from "../src/engine/pick.ts";
+import { tapIndex } from "../src/engine/tap-index.ts";
 import { cut, listed } from "../src/engine/squares.ts";
 
 const tower = (id, x, z, high) => ({ id, low: 0, high, ring: [[-5, -5], [5, -5], [5, 5], [-5, 5]].map(([a, b]) => new THREE.Vector2(x + a, -z + b)), box: new THREE.Box3(new THREE.Vector3(x - 5, 0, z - 5), new THREE.Vector3(x + 5, high, z + 5)) });
@@ -40,6 +41,8 @@ test("a site arrives with its square as one tappable shape, and its fence has th
     const data = { ...base, ...listed([...rows.values()][0]) }, mine = solidsOf(data, ground).filter((s) => s.id === model.id);
     assert.equal(mine.length, 1);
     assert.ok(mine[0].site && mine[0].shape && pick(ray, mine) === mine[0]);
+    const indexed = tapIndex(ground).along([...rows.values()][0], ray, true);
+    assert.deepEqual(indexed, mine, "the site's triangles already include its fence");
     const walls = solidsOf(data, ground, true), fence = pick(ray, walls);
     assert.equal(walls.length, 5);
     assert.ok(walls.every((s) => s.site && !s.rough && s.id === model.id));
@@ -93,6 +96,48 @@ test("a few buildings have the same tap shapes when the rest isn't worked out", 
   const all = solidsOf(listed(rows), ground), ids = new Set(["w2", "r4", "w99"]), few = solidsOf(listed(only(rows, ids)), ground);
   assert.ok(few.length >= 3 && few.length < all.length);
   assert.deepEqual(few, all.filter((s) => ids.has(s.id)));
+});
+
+test("a map tap tests only outlines along the ray, including unnamed walls for a train", () => {
+  const ring = (x, y) => [x - 8, y, x + 8, y, x + 8, y + 12, x - 8, y + 12];
+  const section = (x, y, id) => [40, 4, 0, 0, 0, 1, "", "", 1, id, ...ring(x, y)];
+  const rows = { b: [[0, 0, 25, ...ring(0, 20)], [1, "away", 20, ...ring(500, 100)]], p: [section(0, 60, "north")], t: [section(-80, -40, "south")] };
+  let reads = 0;
+  const ground = () => { reads++; return 0; }, taps = tapIndex(ground);
+  taps.prepare(rows);
+  assert.equal(reads, 0, "preparing taps doesn't build a second city of walls");
+  const down = new THREE.Ray(new THREE.Vector3(-40, 50, 18), new THREE.Vector3(0, -1, 0));
+  for (const ray of [north(), down, new THREE.Ray(new THREE.Vector3(20, 18, 10), new THREE.Vector3(-1, -0.3, -2).normalize())]) {
+    for (const all of [false, true]) {
+      const full = solidsOf(listed(rows), () => 0, all);
+      const nearby = taps.along(rows, ray, all);
+      assert.ok(!nearby.some((s) => s.id === "away"));
+      assert.deepEqual(pick(ray, nearby), pick(ray, full));
+    }
+  }
+  assert.equal(pick(north(), taps.along(rows, north(), true)).id, "");
+  rows.p = [section(200, 60, "north"), section(0, 90, "detailed")];
+  assert.equal(pick(north(), taps.along(rows, north())).id, "detailed");
+});
+
+test("model gates and individual houses still decide taps when following a train", () => {
+  const model = { foot: 0, corners: [-50, 0, 200, 100, 0, 0, 0, 100, 100, -100, 0, 0], faces: [], gates: [[40, 40, 0, 190, 0, 310]] };
+  const rows = { b: [], p: [], t: [], m: [[0, model], [1, { ...model, id: "w1", houses: [["w2", 100, -40, 500, 40, 500, 40, 600, -40, 600]] }]] };
+  const taps = tapIndex(() => 0), side = north();
+  side.origin.x = 3;
+  assert.equal(pick(north(), taps.along(rows, north(), true)).id, "w2");
+  assert.equal(pick(side, taps.along(rows, side, true)).id, "");
+  assert.equal(pick(side, taps.along(rows, side)).id, "w2");
+});
+
+test("a hollow model keeps its tap triangles separate from its solid walls", () => {
+  const model = { id: "w1", hollow: true, foot: 0, corners: [-50, 0, 200, 100, 0, 0, 0, 100, 100, -100, 0, 0], faces: [["#cdc3b1", "stone", 0, 1, 2]] };
+  const rows = { b: [], p: [], t: [], m: [[0, model]] }, taps = tapIndex(() => 0);
+  const ray = north();
+  ray.origin.x = -4;
+  assert.equal(pick(ray, taps.along(rows, ray)), null);
+  assert.equal(pick(ray, taps.along(rows, ray, true))?.id, "w1");
+  assert.equal(pick(ray, taps.along(rows, ray)), null, "including walls does not change the next map tap");
 });
 
 test("walls that change while they are read are read again, and nobody gets the old ones", async () => {

@@ -1,5 +1,5 @@
-import * as THREE from "three";
-import { lineOf, type Rails } from "./rails.ts";
+import { signalPosts } from "./rail-furniture.ts";
+import { lineOf, type Railway } from "./rails.ts";
 
 // Tower 18 at Lake and Wells. © OpenStreetMap contributors, ODbL 1.0, 2026-12-31.
 // https://api.openstreetmap.org/api/0.6/nodes.json?nodes=12337278832,12337278835,12337278834,12337278836
@@ -21,11 +21,11 @@ type Movement = {
 };
 
 /** Match a signal by track and direction, not by the order of the lines in rails.json. */
-function approaches(data: Rails, [lat, lon]: [number, number]) {
+function approaches(data: Railway, [lat, lon]: [number, number]) {
   const wide = 111320 * Math.cos(lat * Math.PI / 180);
   const homes = HOMES.map(([a, o, bearing]) => ({
     x: (o - lon) * wide, z: (lat - a) * 111320, y: 0, angle: -bearing * Math.PI / 180,
-    moves: [] as Movement[], aspect: 0,
+    side: 1 as const, moves: [] as Movement[], aspect: 0,
   }));
   data.routes.forEach((r, route) => {
     if (!["Green", "Pink", "Brown", "Purple", "Orange"].includes(r.name)) return;
@@ -68,36 +68,10 @@ function approaches(data: Rails, [lat, lon]: [number, number]) {
 
 /** A visual estimate of CTA home signals, not dispatch instructions.
  * https://www.chicago-l.org/operations/signals/signals.html */
-export function chicagoSignals(data: Rails, center: [number, number]) {
-  const homes = approaches(data, center), group = new THREE.Group();
-  const paint = new THREE.MeshBasicMaterial(), steel = new THREE.Color(0.34, 0.36, 0.35), black = new THREE.Color(0.07, 0.08, 0.09);
-  const red = new THREE.Color(1, 0.035, 0.015), green = new THREE.Color(0.04, 1, 0.38);
-  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(), paint, homes.length * 9);
-  const lights = new THREE.InstancedMesh(new THREE.CircleGeometry(0.125, 12), paint, homes.length * 2);
-  const base = new THREE.Matrix4(), piece = new THREE.Matrix4();
-  let count = 0;
-  const box = (color: THREE.Color, y: number, z: number, w: number, h: number, d: number, angle = 0) => {
-    piece.makeRotationZ(angle).scale(new THREE.Vector3(w, h, d)).setPosition(0, y, z);
-    posts.setMatrixAt(count, piece.premultiply(base));
-    posts.setColorAt(count++, color);
-  };
-  homes.forEach(({ x, y, z, angle }, i) => {
-    // +X to the driver's right, +Z facing the arriving train.
-    base.makeRotationY(angle).setPosition(x + 2.08 * Math.cos(angle), y, z - 2.08 * Math.sin(angle));
-    box(steel, 0.13, 0, 0.38, 0.18, 0.4);
-    box(steel, 1.36, 0, 0.12, 2.4, 0.12);
-    for (const [j, up] of [2.53, 1.93].entries()) {
-      box(black, up, 0.13, 0.42, 0.51, 0.27);
-      box(black, up + 0.18, 0.35, 0.36, 0.035, 0.19);
-      lights.setMatrixAt(2 * i + j, piece.makeTranslation(0, up, 0.27).premultiply(base));
-      lights.setColorAt(2 * i + j, red);
-    }
-    box(black, 1.41, 0.09, 0.31, 0.32, 0.07);
-    for (const sign of [-1, 1]) box(steel, 1.41, 0.13, 0.04, 0.27, 0.01, sign * 0.7);
-  });
-  if (homes.length) group.add(posts, lights);
+export function chicagoSignals(data: Railway, center: [number, number]) {
+  const homes = approaches(data, center), posts = signalPosts(homes, 2);
   return {
-    group,
+    group: posts.group,
     update(busy: readonly (readonly [number, number][])[]) {
       for (const home of homes) for (const move of home.moves) {
         move.approach = move.tail = Infinity;
@@ -121,15 +95,9 @@ export function chicagoSignals(data: Rails, center: [number, number]) {
         if (home.aspect === aspect) continue;
         home.aspect = aspect;
         // Both red for stop; green over red for straight, red over green for a turn.
-        lights.setColorAt(2 * i, aspect === 1 ? green : red);
-        lights.setColorAt(2 * i + 1, aspect === 2 ? green : red);
-        lights.instanceColor!.needsUpdate = true;
+        posts.aspect(i, aspect);
       }
     },
-    dispose() {
-      group.removeFromParent();
-      for (const mesh of [posts, lights]) { mesh.dispose(); mesh.geometry.dispose(); }
-      paint.dispose();
-    },
+    dispose: posts.dispose,
   };
 }
