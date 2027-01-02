@@ -1,0 +1,15 @@
+{
+  "w309686041": {
+    "name": "Main Block",
+    "use": "school"
+  },
+  "w516236135": {
+    "name": "Jeevan, Surunga",
+    "use": "bank"
+  },
+  "w519100010": {
+    "name": "Kankai Municipal Office",
+    "use": "government",
+    "website": "https://www.kankaimun.gov.np/"
+  }
+}

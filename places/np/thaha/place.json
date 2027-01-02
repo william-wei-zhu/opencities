@@ -1,0 +1,95 @@
+{
+  "id": "np/thaha",
+  "name": "Thaha",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.6167,
+    85.1
+  ],
+  "reach": 4000,
+  "population": 38870,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/makwanpur/3110__thaha/",
+  "qualifies": "Thaha has about 38,870 people.",
+  "osm": "relation/10541342",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 5014,
+    "drawn": 5014,
+    "recorded": 3237,
+    "floors": 9,
+    "guessed": 1768,
+    "sections": 7,
+    "bridges": 0,
+    "trees": 44387,
+    "mappedTrees": 4
+  },
+  "relief": 825,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w314079037",
+    "w314084830",
+    "w314206454",
+    "w314264792",
+    "w341737068",
+    "w343023405",
+    "w502998148"
+  ],
+  "view": {
+    "at": [
+      27.6167,
+      85.1
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w314372568",
+      "name": "army health post"
+    },
+    {
+      "id": "w314372567",
+      "name": "Army Hospital"
+    },
+    {
+      "id": "w313924662",
+      "name": "Bajarabarahi Health Post"
+    },
+    {
+      "id": "w504562276",
+      "name": "Palung Health Post"
+    },
+    {
+      "id": "w504561400",
+      "name": "Taha Municipality Ward no 2. office"
+    }
+  ]
+}

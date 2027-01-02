@@ -1,0 +1,74 @@
+{
+  "id": "np/galkot",
+  "name": "Galkot",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    28.2167,
+    83.4167
+  ],
+  "reach": 4000,
+  "population": 30588,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/baglung/4505__galkot/",
+  "qualifies": "Galkot has about 30,588 people.",
+  "osm": "relation/12403925",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 6010,
+    "drawn": 6010,
+    "recorded": 2816,
+    "floors": 1,
+    "guessed": 3193,
+    "sections": 0,
+    "bridges": 1,
+    "trees": 44676,
+    "mappedTrees": 0
+  },
+  "relief": 1699,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "view": {
+    "at": [
+      28.2167,
+      83.4167
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w1135961149",
+      "name": "Galkot English Secondary School"
+    },
+    {
+      "id": "w911497152",
+      "name": "Galkot Municipality"
+    }
+  ]
+}

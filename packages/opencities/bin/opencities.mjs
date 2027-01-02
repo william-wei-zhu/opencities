@@ -82,6 +82,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities footpaths places/us/portland  Read its footpaths, bike paths and squares ("new" already does this)
+  opencities parks places/us/portland      Read where people walk and sit in its parks, for Street life ("new" already does this)
   opencities piers places/us/portland    Read its piers, floating docks and marinas ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities ports places/us/oakland     Read the terminals and cranes of its container port ("new" already does this)
@@ -337,6 +338,7 @@ try {
   else if (command === "fences" && target) await (await import("../src/builder/fences.mjs")).addFences(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "power" && target) await (await import("../src/builder/power.mjs")).addPower(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "lifts" && target) await (await import("../src/builder/lifts.mjs")).addLifts(target.replace(/\/$/, ""), say, { extract: values.extract });
+  else if (command === "parks" && target) await (await import("../src/builder/parks.mjs")).addParks(target.replace(/\/$/, ""), say);
   else if (command === "footpaths" && target) await (await import("../src/builder/footpaths.mjs")).addFootpaths(target.replace(/\/$/, ""), say);
   else if (command === "piers" && target) await (await import("../src/builder/piers.mjs")).addPiers(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "ports" && target) await (await import("../src/builder/ports.mjs")).addPorts(target.replace(/\/$/, ""), say, { extract: values.extract });

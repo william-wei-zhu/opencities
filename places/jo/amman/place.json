@@ -139,6 +139,7 @@
     "facing": 300,
     "rise": -0.1
   },
+  "private": ["n10904641905"],
   "landmarks": [
     {"id":"w245144085","name":"Temple of Hercules","wikidata":"Q20423672","names":{"zh":"海克力士神廟","es":"Templo de Hércules","fr":"Temple d'Hercule à Amman","pt":"Templo de Hércules","it":"Tempio di Ercole","he":"מקדש הרקולס בעמאן","ar":"معبد هرقل"}},
     {"id":"w608094627","name":"Roman Theater","wikidata":"Q2634316","names":{"zh":"羅馬劇院","es":"Teatro romano de Amán","fr":"Théâtre antique d'Amman","ja":"ローマ劇場","de":"Römisches Theater von Amman","it":"Teatro romano di Amman","he":"התיאטרון הרומי ברבת עמון","ar":"المدرج الروماني","tr":"Amman Roma Tiyatrosu"}},

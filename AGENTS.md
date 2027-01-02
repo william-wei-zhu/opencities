@@ -11,6 +11,11 @@ Before you add a place, or change how places are made, read [BUILDING.md](BUILDI
 
 Every change follows [six principles](CONTRIBUTING.md#our-six-principles): openness, working and breaking nothing, speed, staying true to the real place, simplicity and delight, in that order. When you have a question that no rule here answers, try them first. Ask the person you are helping, or the maintainers, only if it is still unclear.
 
+Two habits keep the map useful everywhere and easy to change:
+
+- **Think past your city.** Before you add something for one place, such as a kind of building, a plant or a street detail, ask whether other places could use it, now or later. If so, add it to the shared code or list, and let each place's own data decide where it shows. Keep what is unique, such as a landmark, in the place's own files.
+- **Build it once.** Look for what already does the job, and extend it instead of writing a second version. If two places need the same code or list, move it to where both can use it. A city's file in `builder/cities/` is different: start from a similar one, and keep only the settings that your city needs.
+
 [docs/vision.md](docs/vision.md) has the project's vision, mission and four priorities, which say where the effort goes first.
 
 Three rules come first:
@@ -20,6 +25,16 @@ Three rules come first:
 - **Never show a country.** A place is its city, and its state or province: "Boston, Massachusetts" or "Hong Kong". See "Name places without a country".
 
 **Two skills do the last part for you.** When the work is finished, follow `.agents/skills/submit-pr/SKILL.md`: it checks the work, opens the pull request and answers what comes back. A maintainer who wants to merge one follows `.agents/skills/land/SKILL.md`. A third, `.agents/skills/publish-now/SKILL.md`, is for a maintainer whose merged fix can't wait for the checks. In most agents they are `/submit-pr` and `/land`, and in Codex `$submit-pr` and `$land`. If yours has no skills, read the file and do what it says. Never push to `main` or merge in any other way than these pages describe. Claude Code's own `/ship` doesn't know our rules, so use `submit-pr` to open the pull request.
+
+## Be gentle on the computer
+
+One open city can take several gigabytes of memory, and other people and agents may be using the same computer. This holds for every agent and every browser, also one built into your app.
+
+- **Keep one map open at a time.** Use the same tab again instead of opening another, and never leave a second city open behind it.
+- **Close it when you have looked.** Once you have your answer or picture, close the tab or browser panel and stop the site, also when you will need them again later. Starting again is cheap. Leave them open only while your person is using them, and tell them what is still running.
+- **Before you wait, hand over or finish,** check that nothing of yours still runs: sites, browsers, watchers and scripts in the background, and those of agents you started.
+- **Close only what you started.** Stop a program by its process id, never by its name or port alone. If something else uses a lot of memory, tell your person.
+- **Run one heavy job at a time,** such as a build, the full tests, a place being built or a speed test. If the computer is short of memory, wait, or do work that only reads and writes files.
 
 ## If you are using OpenCities in another project
 
@@ -116,6 +131,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `npm run back -- 31 note.md` | No longer part of a review: we fix, test and merge ourselves, or reject clearly. It sends a pull request back to its author with that note. It asks for changes and adds the label `waiting-on-contributor`, so it leaves the approvals queue until they push or answer. Never only write a comment |
 | `npm run thank -- 31 32` | For whoever merged by hand: thank the contributors, with links to their work and their certificates. `npm run finish` does it by itself. `--show` only prints the words |
 | `npm run reports` | For maintainers: read what visitors reported as wrong, building by building. See [docs/reports.md](docs/reports.md) |
+| `bash site/scripts/mini/worker.sh preflight` | Repository writers: [lend this Mac for speed tests](.agents/skills/speed-worker/SKILL.md). New Macs stand by. Leave before you sleep. |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -716,11 +732,11 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 
 ## Test in the browser
 
-**Always test the site in Claude in Chrome, never in a hidden browser,** so the person you are helping can watch and step in.
+**Always test the site in a browser window that the person you are helping can see, never in a hidden one,** so they can watch and step in.
 
-- Open the running site in a Chrome tab, then click, fly and take screenshots there. Test one page at a time, because several 3D maps at once overheat the computer.
+- Use what your agent has for this: a browser built into its app, or one it controls through an extension, such as Claude in Chrome. If it has none or it isn't connected, say so, and ask your person to connect it or to look for you.
+- Open the running site there, then click, fly and take screenshots. Keep one map open at a time, and close it and stop the site when you are done. See "Be gentle on the computer".
 - Don't write scripts that start a headless browser, with Playwright or anything else, to try out a change.
-- If Claude in Chrome isn't connected, say so and ask your person to connect it. With another coding agent, use a browser window that your person can see.
 - The project's own commands, such as `npm run speed` and `site/scripts/shots.mjs`, may still start their own browser, because they measure and take pictures the same way every time.
 
 ## Check what sits on the ground

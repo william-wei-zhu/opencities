@@ -16,6 +16,8 @@ export const BUSY = 9;
 export const flowOf = (t) => (/^(yes|1|true)$/.test(t.oneway ?? "") ? 1 : t.oneway === "-1" ? -1 : !t.oneway && (t.junction === "roundabout" || t.highway === "motorway") ? 1 : 0);
 /** From one road's surface to the next: room for a truck, and the bridge itself. Then the least that still looks right. */
 const CLEAR = 6.6, LEAST = 4.6;
+/** How deep a bridge may go into the ground that people see, in meters. */
+const BURIED = 0.5;
 /** Meters of climb for each meter of road. A bridge that doesn't have to clear a road climbs more gently. */
 const FAST = 0.035, SLOW = 0.06, CLIMB = 0.045, STEEPEST = 0.12, RAMP = 0.1;
 /** How high a road passes over the water when nobody has written it down, by meters of water crossed. */
@@ -179,24 +181,29 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
     while (a > 0 && da < SPAN) { da += gap(a, a - 1); a--; }
     while (b + 1 < l.path.length && db < SPAN) { db += gap(b, b + 1); b++; }
     if (da < 1 || db < 1) continue;
-    const dip = { dip: true, mid: l.path[i], a: l.path[a], b: l.path[b], t: da / (da + db), sag: (da * db) / (2 * DIP) };
+    const dip = { dip: true, mid: l.path[i], a: l.path[a], b: l.path[b], t: da / (da + db), sag: (da * db) / (2 * DIP), deck: Boolean(l.bridge && !l.loose) };
     push(dips, dip.a, dip); push(dips, dip.b, dip);
   }
-  /** What is left of a height after `d` meters. A road never has to be flatter than the hill it is on. */
-  const down = (a, b, d, l) => Math.max(Math.max(slopeOf(l.kind), steep[a], steep[b]) * d, V[a].g - V[b].g + 0.02 * d);
+  // The ends of a bridge can lie level with the street. From there it goes on over the valley, instead of down its side.
+  const spans = (l) => l.bridge && !l.loose && !l.lies, deck = new Uint8Array(N);
+  const decked = () => { deck.fill(0); for (const l of lines) if (spans(l)) for (const v of l.path) deck[v] = 1; };
+  decked();
+  const line = bankLine(V, here);
+  /** What is left of a height after `d` meters. A road never has to be flatter than the hill it is on. A bridge doesn't lie on the hill, but comes down with the line from bank to bank, as steeply as a road can be. */
+  const down = (a, b, d, l) => Math.max(Math.max(slopeOf(l.kind), steep[a], steep[b]) * d, spans(l) ? Math.min(line[a] - line[b], STEEPEST * d) : V[a].g - V[b].g + 0.02 * d);
   const settle = () => {
     from.fill(null);
     h.set(base);
     const set = (b, v, a, why) => { v = Math.min(v, roof[b]); if (fixed[b] || v <= h[b] + 0.02) return false; h[b] = v; from[b] = [a, why]; return true; };
-    let edge = new Set([...h.keys()].filter((v) => here[v].length && (h[v] > V[v].g + 0.01 || above.has(v))));
+    let edge = new Set([...h.keys()].filter((v) => here[v].length && (h[v] > V[v].g + 0.01 || deck[v] || above.has(v))));
     for (let n = 1; edge.size; n++) {
       const next = new Set();
       for (const a of edge) {
         for (const c of above.get(a) ?? []) if (!c.off && set(c.hi, h[a] + c.need, a, c)) next.add(c.hi);
-        if (h[a] <= V[a].g + 0.02) continue;
+        if (h[a] <= V[a].g + 0.02 && !deck[a]) continue;
         for (const c of beside.get(a) ?? []) if (!c.off && set(c.to, h[a] - c.drop, a, c)) next.add(c.to);
         if (!sharp[a]) for (const [b, fall] of crest.get(a) ?? []) if (set(b, h[a] - Math.max(fall, V[a].g - V[b].g), a, null)) next.add(b);
-        for (const d of dips.get(a) ?? []) if (!d.off && h[d.a] > V[d.a].g + 0.3 && h[d.b] > V[d.b].g + 0.3) { const v = h[d.a] + (h[d.b] - h[d.a]) * d.t - d.sag; if (v > V[d.mid].g + 0.3 && set(d.mid, v, h[d.a] > h[d.b] ? d.a : d.b, d)) next.add(d.mid); }
+        for (const d of dips.get(a) ?? []) if (!d.off && (d.deck || (h[d.a] > V[d.a].g + 0.3 && h[d.b] > V[d.b].g + 0.3))) { const v = h[d.a] + (h[d.b] - h[d.a]) * d.t - d.sag; if (v > V[d.mid].g + 0.3 && set(d.mid, v, h[d.a] > h[d.b] ? d.a : d.b, d)) next.add(d.mid); }
         for (const [b, d, l] of V[a].out) if (set(b, h[a] - down(a, b, d, l), a, null)) next.add(b);
       }
       edge = next;
@@ -221,7 +228,23 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
     drop(c);
   }
   };
+  const first = { steep: steep.slice(), off: new Set([...rules, ...[...dips.values()].flat(), ...[...beside.values()].flat()].filter((c) => c.off)) };
   solve();
+  // A bridge with no room under it for a car or a train, and no water, lies on the ground like any street. So does one that would go into the ground that people see. Otherwise it would hang half a meter over a railway whose cutting is missing on the map.
+  const met = new Set();
+  for (const start of lines) {
+    if (!spans(start) || met.has(start)) continue;
+    const group = [start]; met.add(start);
+    for (const l of group) for (const v of l.path) for (const o of here[v]) if (spans(o) && !met.has(o)) { met.add(o); group.push(o); }
+    const opens = group.some((l) => l.path.some((v) => h[v] - V[v].g > LEAST || wet([V[v].x, V[v].y])));
+    for (const l of group) l.lies = !opens || l.path.some((v) => h[v] < shown([V[v].x, V[v].y]) - BURIED);
+  }
+  if (lines.some((l) => l.lies)) {
+    decked(); steep.set(first.steep); sharp.fill(0); gaveUp = 0;
+    for (const c of [...rules, ...[...dips.values()].flat(), ...[...beside.values()].flat()]) c.off = first.off.has(c);
+    for (const d of new Set([...dips.values()].flat())) d.deck = d.deck && Boolean(deck[d.mid]);
+    solve();
+  }
   if (seen?.sure) seen = Object.assign(underCover(ways, to, seen, ground), { sure: true });
   if (seen || told || surveyed) {
     // A measured road stays exactly where it was seen, even below what is typical, and everything that joins or crosses it follows by the same rules.
@@ -452,6 +475,25 @@ function loops(from) {
     if (from[v] && state[v] === i + 1 && path.length) { const points = path.slice(path.indexOf(v)), why = points.map((u) => from[u][1]).filter(Boolean); if (why.length) out.push({ points, why }); }
   }
   return out;
+}
+
+/** The ground at the streets where a bridge begins and ends, and an even line from one to the other on the bridge between them. */
+function bankLine(V, here) {
+  const line = Float64Array.from(V, (v) => v.g), on = here.map((l) => l.length > 0 && l.every((q) => q.bridge)), seen = new Uint8Array(V.length), FAR = 1.8;
+  V.forEach((_, i) => {
+    if (!on[i] || seen[i]) return;
+    const group = [i], banks = new Set(); seen[i] = 1;
+    for (const v of group) for (const [o] of V[v].out) if (!on[o]) banks.add(o); else if (!seen[o]) { seen[o] = 1; group.push(o); }
+    if (!banks.size) return;
+    // It starts at the height of the nearest street, so few rounds are enough.
+    const met = new Set(banks), near = [...banks]; for (const v of near) for (const [o] of V[v].out) if (on[o] && !met.has(o) && seen[o]) { met.add(o); line[o] = line[v]; near.push(o); }
+    for (let k = 0; k < 600; k++) {
+      let most = 0;
+      for (let n = 0; n < group.length; n++) { const v = group[k % 2 ? group.length - 1 - n : n]; let sum = 0, all = 0; for (const [o, d] of V[v].out) { const w = 1 / Math.max(1, d); sum += line[o] * w; all += w; } if (!all) continue; const by = (sum / all - line[v]) * FAR; line[v] += by; most = Math.max(most, Math.abs(by)); }
+      if (most < 0.005) break;
+    }
+  });
+  return line;
 }
 
 /** The least height of each point: the ground, or for bridges that are long or over water, a height that is typical. */

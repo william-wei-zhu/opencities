@@ -1,21 +1,25 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-27","timeZone":"Asia/Bangkok","raised":{},"buried":[],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Bangkok","raised":{},"buried":[],"shops":[
 {"id":"n12607101300","name":"808tattoodi รับสักลาย ชัยภูมิ","kind":"tattoo","at":[15.80684,102.01253],"hours":"Mo-Su 10:00-22:00"},
 {"id":"n12684621440","name":"The Rosetta สาขาราชพฤกษ์","kind":"cafe","at":[15.80249,102.02437],"cuisine":"coffee_shop;เบเกอรี่;คาเฟ่","address":"254 ราชพฤกษ์","hours":"Mo-Su 07:30-18:00"},
 {"id":"n13433986865","name":"Jacky/Java Bikes","kind":"bicycle","at":[15.80244,102.0334]},
 {"id":"n13640695511","name":"MOON SPACE","kind":"cafe","at":[15.81253,102.03379],"cuisine":"coffee_shop","hours":"Mo-Su 07:30-17:30"},
-{"id":"n3512343485","name":"Chaiyaphum - The 1 Bar","kind":"pub","at":[15.80919,102.02498]},
+{"id":"n3512343485","name":"Chaiyaphum - The 1 Bar","signName":"The 1 Bar","kind":"pub","at":[15.80919,102.02498]},
 {"id":"n3512374841","name":"7-Eleven","kind":"convenience","at":[15.82005,102.02803]},
 {"id":"n3512374843","name":"Café Amazon","kind":"cafe","at":[15.81982,102.02761],"cuisine":"coffee_shop"},
 {"id":"n4564505154","name":"7-Eleven","kind":"convenience","at":[15.80649,102.03687]},
-{"id":"n4850884221","name":"Roa-em-och","kind":"restaurant","at":[15.81208,102.03359]},
-{"id":"n4929679621","name":"7eleven","kind":"convenience","at":[15.80864,102.02883]},
+{"id":"n4850884221","name":"Roa-em-och","signName":"ร้านอาหารเช้าเราเอมโอช","kind":"restaurant","at":[15.81208,102.03359]},
+{"id":"n4929674622","name":"Coffee Tree","kind":"beverages","at":[15.79923,102.00888]},
+{"id":"n4929679621","name":"7eleven","signName":"7-Eleven","kind":"convenience","at":[15.80864,102.02883]},
+{"id":"n4934191923","name":"Blend-285","kind":"bar","at":[15.81222,102.03752]},
 {"id":"n4934203723","name":"Tesco","kind":"supermarket","at":[15.81254,102.02477],"hours":"Mo-Su 08:00-22:00"},
-{"id":"n5405011824","name":"Bangkok Bank","kind":"bank","at":[15.80957,102.03062]},
+{"id":"n4934209721","name":"Bar code","kind":"bar","at":[15.81223,102.03746]},
+{"id":"n5405011824","name":"Bangkok Bank","signName":"ธนาคารกรุงเทพ","kind":"bank","at":[15.80957,102.03062]},
 {"id":"n7265688885","name":"PS Bar","kind":"bar","at":[15.80207,102.03537],"hours":"Mo-Su 12:00-00:00"},
 {"id":"w1446950453","name":"Robinson Lifestyle Chaiyaphum","kind":"department_store","at":[15.78717,102.0308]},
 {"id":"w1446963215","name":"Lotus’s Chaiyabhumi","kind":"mall","at":[15.8121,102.02386]},
 {"id":"w1447965093","name":"Mazda","kind":"car","at":[15.79333,102.03014]},
 {"id":"w1447965094","name":"Ford","kind":"car","at":[15.79364,102.03001]},
 {"id":"w1447965095","name":"Nissan","kind":"car","at":[15.79388,102.03004]},
-{"id":"w1447965096","name":"Nissan","kind":"car_repair","at":[15.79415,102.03002]}
+{"id":"w1447965096","name":"Nissan","kind":"car_repair","at":[15.79415,102.03002]},
+{"id":"w776127768","name":"7-Eleven","kind":"convenience","at":[15.79506,102.01251]}
 ]}

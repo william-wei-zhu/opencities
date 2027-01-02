@@ -10,6 +10,7 @@ import { addGardens } from "../packages/opencities/src/builder/gardens.mjs";
 import { project, simplify } from "../packages/opencities/src/builder/geo.mjs";
 import { hillsFor } from "../packages/opencities/src/builder/ground.mjs";
 import { measure } from "../packages/opencities/src/builder/measure.mjs";
+import { addParks } from "../packages/opencities/src/builder/parks.mjs";
 import { addPostboxes } from "../packages/opencities/src/builder/postboxes.mjs";
 import { addRecords } from "../packages/opencities/src/builder/records.mjs";
 import { refreshRoads } from "../packages/opencities/src/builder/refresh.mjs";
@@ -70,6 +71,7 @@ export async function buildPart({ folder, extract, data, grid = 24, records = fa
   await addStreet(folder, say, { extract });
   await addPostboxes(folder, say, { extract });
   await addGardens(folder, say, { extract });
+  await addParks(folder, say);
   await addRoadFacts(folder, say, { extract });
   await addTrains(folder, say, { extract });
   await addFurniture(folder, say, true);

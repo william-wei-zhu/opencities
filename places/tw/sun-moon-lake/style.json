@@ -1,0 +1,38 @@
+{
+  "about": "Pale tile, plaster and gray concrete under green, rust and blue sheet-metal roofs, orange tiles on the temples, on wooded mountains around a jade-green lake.",
+  "front": {
+    "bay": 3.7,
+    "inset": 0.2,
+    "sill": 0.33,
+    "frame": -0.24,
+    "brick": 1.95
+  },
+  "walls": [
+    "#ddd8cc",
+    "#cdc4b4",
+    "#bdbbb5",
+    "#e6e1d7",
+    "#c3a48f",
+    "#cfc4b0"
+  ],
+  "roofs": [
+    "#a5a39d",
+    "#8b8b88",
+    "#bcb8af"
+  ],
+  "ground": "#8b9270",
+  "road": "#626467",
+  "green": "#4d7540",
+  "tiles": [
+    "#5f7f6c",
+    "#5f7a90",
+    "#94604c",
+    "#8d9190",
+    "#a5633f"
+  ],
+  "wild": "#3f6338",
+  "rock": "#8d8375",
+  "clear": 24000,
+  "glass": 0.25,
+  "photo": 1
+}

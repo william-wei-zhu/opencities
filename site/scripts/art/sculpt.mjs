@@ -85,7 +85,7 @@ export const openness = (scene, reach) => (p, n) => { let dark = 0; for (const [
 
 /** Drops triangles where the surface is nearly flat. `error` is how far it may move, in meters. */
 export async function lighten(part, error) {
-  const { MeshoptSimplifier: S } = await import("three/examples/jsm/libs/meshopt_simplifier.module.js");
+  const { MeshoptSimplifier: S } = await import("meshoptimizer/simplifier");
   await S.ready;
   const n = part.position.length / 3, at = Float32Array.from(part.position), size = S.getScale(at, 3), extra = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { extra[i * 6 + k] = part.normal[i * 3 + k]; extra[i * 6 + 3 + k] = part.color[i][k]; }

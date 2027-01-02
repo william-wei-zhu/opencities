@@ -17,4 +17,4 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description: TAGLINE, alternates: inEvery(url), openGraph: { title, description: TAGLINE, url, siteName: NAME, type: "website", ...(images && { images }) }, twitter: { ...ON_X, title, description: TAGLINE, ...(images && { images }) } };
 }
 /** Without a place, it is the home page in another language. */
-export default async function Page({ params }: Props) { const { place } = await params; return <MapPage id={(await allPlaces()).find((p) => pathOf(p.id) === `/${place}`)?.id} />; }
+export default async function Page({ params }: Props) { const { place } = await params, id = (await allPlaces()).find((p) => pathOf(p.id) === `/${place}`)?.id; return <MapPage id={id} language={id ? undefined : place as Language} />; }

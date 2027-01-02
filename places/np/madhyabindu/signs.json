@@ -1,0 +1,14 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","style":"generic",
+"names":[
+["Ranitar Road"],
+["महेन्द्र राज्मार्ग्","Mahendra Highway"],
+["Chormara to Jhyalbas"]
+],
+"nodes":[
+253427579,
+2551393718
+],
+"corners":[
+[27.607408,84.008235,0,158.7,1,0],
+[27.615521,84.016630,2,126.1,1,67.8]
+]}

@@ -40,13 +40,15 @@ export function checked(lines) {
   if (!Array.isArray(lines) || lines.length !== PLACES.length * METRICS.length) throw new Error("Not a whole round");
   const { machine, date, commit } = lines[0] ?? {}, day = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date) : NaN;
   if (typeof machine !== "string" || !/^[a-z0-9-]{1,40}$/.test(machine)) throw new Error("Not a computer's name");
+  const { revision } = lines[0];
+  if (revision !== undefined && (typeof revision !== "string" || !/^[0-9a-f]{40}$/.test(revision))) throw new Error("Invalid worker revision");
   if (Number.isNaN(day) || new Date(day).toISOString().slice(0, 10) !== date) throw new Error("Not a day");
   if (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit)) throw new Error("Not a full commit");
   return PLACES.flatMap((place) => METRICS.map((metric) => {
     const t = lines.find((x) => x?.place === place && x.metric === metric), each = t?.each;
-    if (!t || t.machine !== machine || t.date !== date || t.commit !== commit) throw new Error(`${place} ${metric}: missing, or from another round`);
+    if (!t || t.machine !== machine || t.date !== date || t.commit !== commit || t.revision !== revision) throw new Error(`${place} ${metric}: missing, or from another round`);
     if (!Array.isArray(each) || each.length !== RUNS || !each.every((n) => typeof n === "number" && n >= 0 && n <= MOST_MS && n === tenth(n))) throw new Error(`${place} ${metric}: not ${RUNS} times in milliseconds`);
-    return { place, metric, value: tenth(middle(each)), machine, date, commit, runs: RUNS, each: [...each] };
+    return { place, metric, value: tenth(middle(each)), machine, date, commit, ...(revision && { revision }), runs: RUNS, each: [...each] };
   }));
 }
 

@@ -1,0 +1,22 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","style":"generic",
+"names":[
+["Araniko Rajmarg"],
+["keraghari road"],
+["BP Highway"],
+["Namobuddha Road"],
+["way to Bagaldi"],
+["way to Dharedi"],
+["way to Badaldi"]
+],
+"nodes":[
+296340924,
+3388422373,
+3476727216,
+3476727276
+],
+"corners":[
+[27.635233,85.590679,0,146.2,1,175],
+[27.599858,85.576537,2,97.5,3,2.4],
+[27.653399,85.605788,4,156.3,5,110.3],
+[27.656053,85.603403,6,156.5,4,151.3]
+]}

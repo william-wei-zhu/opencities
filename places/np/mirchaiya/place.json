@@ -1,0 +1,98 @@
+{
+  "id": "np/mirchaiya",
+  "name": "Mirchaiya",
+  "region": "Madhesh Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "मिर्चैया",
+      "region": "मधेश प्रदेश"
+    },
+    "ne": {
+      "name": "मिर्चैया",
+      "region": "मधेश प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    26.83043,
+    86.25248
+  ],
+  "reach": 5000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Mirchaiya is a city, a town or a village.",
+  "osm": "node/2424150061",
+  "wikidata": "Q3421554",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 8336,
+    "drawn": 8336,
+    "recorded": 4950,
+    "floors": 4,
+    "guessed": 3382,
+    "sections": 2,
+    "bridges": 0,
+    "trees": 45022,
+    "mappedTrees": 8
+  },
+  "relief": 280,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {"name":"World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)","license":"CC BY 4.0","url":"https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree","used":"Average rain and warmth, for how wild grass looks"}
+  ],
+  "view": {
+    "at": [
+      26.83043,
+      86.25248
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w916711484",
+      "name": "Mirchaiya Municipality"
+    },
+    {
+      "id": "w989914663",
+      "name": "Shiv  mandir"
+    },
+    {
+      "id": "w989913346",
+      "name": "Dibhar than"
+    },
+    {
+      "id": "w311220967",
+      "name": "Himal Guest House"
+    },
+    {
+      "id": "w311220965",
+      "name": "Global Bank"
+    }
+  ]
+}

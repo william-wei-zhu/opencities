@@ -34,7 +34,7 @@ writeFileSync(join(out, "package.json"), `${JSON.stringify({
   author: "William Zhu and OpenCities contributors", homepage: "https://opencities.dev",
   repository: { type: "git", url: "git+https://github.com/william-wei-zhu/opencities.git", directory: "packages/opencities" },
   bugs: "https://github.com/william-wei-zhu/opencities/issues",
-  keywords: ["3d", "city", "cities", "map", "openstreetmap", "threejs", "webgl", "buildings", "national-parks", "digital-twin"],
+  keywords: ["3d", "city", "cities", "map", "3d-map", "openstreetmap", "threejs", "three", "react-three-fiber", "webgl", "buildings", "3d-buildings", "real-world", "game", "gamedev", "game-development", "national-parks", "digital-twin"],
   exports: { ".": { types: "./index.d.ts", default: "./index.js" }, "./three": { types: "./three.d.ts", default: "./three.js" }, "./package.json": "./package.json" },
   types: "./index.d.ts",
   peerDependencies: { three: ">=0.160.0" },

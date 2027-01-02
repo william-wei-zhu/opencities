@@ -1,0 +1,80 @@
+{
+  "id": "np/melamchi",
+  "name": "Melamchi",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.8333,
+    85.5667
+  ],
+  "reach": 4000,
+  "population": 41063,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/sindhupalchowk/2309__melamchi/",
+  "qualifies": "Melamchi has about 41,063 people.",
+  "osm": "node/10266637632",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13177,
+    "drawn": 13177,
+    "recorded": 6293,
+    "floors": 0,
+    "guessed": 6884,
+    "sections": 0,
+    "bridges": 4,
+    "trees": 42873,
+    "mappedTrees": 4
+  },
+  "relief": 942,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      27.8333,
+      85.5667
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w1007555160",
+      "name": "Pragati English Secondary School"
+    },
+    {
+      "id": "w341881198",
+      "name": "brownfield"
+    }
+  ]
+}

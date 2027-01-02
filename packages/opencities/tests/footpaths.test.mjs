@@ -117,3 +117,103 @@ test("the graphics chip gets ready with the paint of the paths before the first 
   for (const mesh of made.group.children) assert.ok(asked.includes(mesh.material));
   made.dispose();
 });
+
+const pathCell=(line=[0,0,8,0],from=0,to=line.length/2-1,x=0,z=0)=>({ x,z,squares:[],paths:[{line:Float32Array.from(line),from,to,along:0,half:2.2,kind:1}] });
+function areaOfMesh(mesh) {
+  let area=0;
+  for(let i=0;i<mesh.index.length;i+=3) {
+    const [a,b,c]=mesh.index.slice(i,i+3).map(n=>n*3),p=mesh.position;
+    area+=Math.abs((p[b]-p[a])*(p[c+2]-p[a+2])-(p[c]-p[a])*(p[b+2]-p[a+2]))/2;
+  }
+  return area;
+}
+function maximumSag(mesh,ground,cell) {
+  let highest=0;
+  for(let i=0;i<mesh.index.length;i+=3) {
+    const corners=mesh.index.slice(i,i+3).map(n=>mesh.position.slice(n*3,n*3+3));
+    for(const sample of [corners,[corners[0],corners[1]],[corners[1],corners[2]],[corners[2],corners[0]]]) {
+      const average=k=>sample.reduce((sum,v)=>sum+v[k],0)/sample.length;
+      highest=Math.max(highest,ground(average(0)+cell.x,average(2)+cell.z)-average(1));
+    }
+  }
+  return highest;
+}
+test("footpath triangles refine convex terrain ridges but preserve their exact footprint and material", () => {
+  const cell=pathCell(),flat=run(layCell(cell,()=>0)),ground=x=>Math.max(0,.16-.08*Math.abs(x-2)),mesh=run(layCell(cell,ground));
+  assert.ok(mesh.index.length>flat.index.length,"the convex ridge needs more triangles");
+  assert.ok(mesh.index.length<flat.index.length*4,"local adaptive cost stays bounded");
+  assert.ok(Math.abs(areaOfMesh(mesh)-areaOfMesh(flat))<1e-6,"no added or lost horizontal pavement");
+  assert.ok(maximumSag(mesh,ground,cell)<.0151,"the ground cannot rise through the 2 cm pavement lift");
+  assert.equal(mesh.about.length,mesh.position.length/3*4);
+  for(let i=0;i<mesh.position.length;i+=3) {
+    assert.equal(mesh.position[i+1],ground(mesh.position[i],mesh.position[i+2]));
+    assert.ok(mesh.about.slice(i/3*4,i/3*4+4).every(Number.isFinite));
+    assert.equal(mesh.about[i/3*4+2],2.2);
+    assert.equal(mesh.about[i/3*4+3],1);
+  }
+});
+test("flat or shallow terrain keeps its original triangle budget", () => {
+  const cell=pathCell(),flat=run(layCell(cell,()=>0)),slight=run(layCell(cell,x=>.01*Math.sin(x*Math.PI/4)**2));
+  assert.deepEqual(slight.index,flat.index);
+  assert.deepEqual(slight.about,flat.about);
+  assert.equal(slight.position.length,flat.position.length);
+});
+test("refined adjoining path cells share the same ridge edge heights and positions", () => {
+  const line=[236,0,240,0,244,0],a=pathCell(line,0,1,120,120),b=pathCell(line,1,2,360,120),ground=(_,z)=>Math.max(0,.16-.20*Math.abs(z-.55));
+  const left=run(layCell(a,ground)),right=run(layCell(b,ground));
+  const boundary=(mesh,cell)=>[...new Set(mesh.index.filter(i=>Math.abs(mesh.position[i*3]+cell.x-240)<1e-7).map(i=>[mesh.position[i*3+2]+cell.z,mesh.position[i*3+1]].map(v=>v.toFixed(6)).join(",")))].sort();
+  assert.ok(boundary(left,a).length>5,"shared edge is refined");
+  assert.deepEqual(boundary(left,a),boundary(right,b));
+  assert.ok(maximumSag(left,ground,a)<.0151);
+  assert.ok(maximumSag(right,ground,b)<.0151);
+});
+
+test("a very sharp native terrain fold uses the existing exact drape fallback without widening pavement", () => {
+  const cell=pathCell([120,120,128,120],0,1,120,120),flat=run(layCell(cell,()=>0)),
+    fold=2.37*187-200, height=(x,z)=>10-50*Math.abs(x+z-fold);
+  let sampledPlain=0;
+  const ground=Object.assign((x,z)=>height(x,z),{ folds:{plain:(x,z)=>{sampledPlain++;return height(x,z);},half:100,cell:2.37,small:2.37} });
+  const mesh=run(layCell(cell,ground));
+  assert.ok(sampledPlain>0,"the rare steep cell invokes the trusted terrain fold cutter");
+  assert.ok(Math.abs(areaOfMesh(mesh)-areaOfMesh(flat))<1e-5);
+  assert.ok(maximumSag(mesh,ground,cell)<.0151);
+  assert.equal(mesh.about.length,mesh.position.length/3*4);
+  assert.ok(mesh.index.length<flat.index.length*6,"exact fold fallback avoids runaway tessellation");
+});
+
+test("a narrow ridge at one-quarter of a coarse edge is not missed by midpoint sampling", () => {
+  const cell=pathCell(), ground=x=>Math.max(0,.12-.5*Math.abs(x-1)), mesh=run(layCell(cell,ground));
+  const samples=[[.25,.75,0],[.75,.25,0],[0,.25,.75],[0,.75,.25],[.25,0,.75],[.75,0,.25],[.5,.25,.25],[.25,.5,.25],[.25,.25,.5]];
+  assert.ok(mesh.index.length>run(layCell(cell,()=>0)).index.length);
+  for(let i=0;i<mesh.index.length;i+=3) {
+    const pts=mesh.index.slice(i,i+3).map(k=>mesh.position.slice(k*3,k*3+3));
+    for(const weights of samples){const avg=k=>pts.reduce((sum,p,j)=>sum+p[k]*weights[j],0);assert.ok(ground(avg(0),avg(2))-avg(1)<.0151);}
+  }
+});
+
+test("an adaptive and an exact-draped path cell keep a shared concave cross-section together", () => {
+  const line=[236,0,240,0,244,0],a=pathCell(line,0,1,120,120),b=pathCell(line,1,2,360,120),cell=2.37,fold=cell*187-200,trough=cell*43-100;
+  b.paths[0].along=4;
+  const height=(x,z)=>10-50*Math.abs(x+z-fold)+.22*Math.abs(z-trough);
+  let exact=0;const g=Object.assign(height,{folds:{plain:(x,z)=>{exact++;return height(x,z);},half:100,cell,small:cell}});
+  const A=run(layCell(a,g));assert.equal(exact,0);
+  const B=run(layCell(b,g));assert.ok(exact>0);
+  const profile=(mesh,c)=>[...new Map(mesh.index.filter(i=>Math.abs(mesh.position[i*3]+c.x-240)<1e-6).map(i=>[+(mesh.position[i*3+2]+c.z).toFixed(8),mesh.position[i*3+1]])).entries()].sort((a,b)=>a[0]-b[0]);
+  const p=profile(A,a),q=profile(B,b),at=(list,x)=>{for(let i=1;i<list.length;i++){const [a,y]=list[i-1],[b,Y]=list[i];if(x>=a-1e-7&&x<=b+1e-7)return y+(Y-y)*(x-a)/(b-a);}return NaN;};
+  for(const [z] of [...p,...q])assert.ok(Math.abs(at(p,z)-at(q,z))<.02);
+  assert.ok(Math.abs(areaOfMesh(A)+areaOfMesh(B)-areaOfMesh(run(layCell(pathCell(line),()=>0))))<1e-6);
+});
+
+test("a dense square in a sharp terrain cell falls back progressively without losing its paving footprint", () => {
+  const cell=pathCell([120,120,128,120],0,1,120,120);
+  cell.squares.push({rings:[Float32Array.from([110,110,150,110,150,150,110,150])],kind:2});
+  const flat=run(layCell(cell,()=>0)),fold=2.37*187-200,height=(x,z)=>10-50*Math.abs(x+z-fold);
+  let plain=0,yields=0,ground=Object.assign(height,{folds:{plain:(x,z)=>{plain++;return height(x,z);},half:100,cell:2.37,small:2.37}});
+  const steps=layCell(cell,ground);let result=steps.next();while(!result.done){yields++;result=steps.next();}
+  const mesh=result.value;
+  assert.ok(plain>0 && yields>=8,"the dense fallback follows exact folds and distributes work over multiple slices");
+  assert.ok(mesh.index.length<flat.index.length*20,"the 40 m square and path have bounded triangulation");
+  assert.ok(Math.abs(areaOfMesh(mesh)-areaOfMesh(flat))<1e-5);
+  assert.ok(maximumSag(mesh,ground,cell)<.0151);
+  assert.equal(mesh.about.length,mesh.position.length/3*4);
+});

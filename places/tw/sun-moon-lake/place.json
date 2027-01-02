@@ -1,0 +1,128 @@
+{
+  "id": "tw/sun-moon-lake",
+  "name": "Sun Moon Lake",
+  "region": "Nantou",
+  "country": "Taiwan",
+  "names": {
+    "zh": {
+      "name": "日月潭",
+      "region": "南投縣"
+    },
+    "ja": {
+      "name": "日月潭",
+      "region": "南投県"
+    },
+    "de": {
+      "name": "Sonne-Mond-See",
+      "region": "Nantou"
+    }
+  },
+  "kind": "city",
+  "center": [
+    23.862,
+    120.922
+  ],
+  "reach": 6000,
+  "population": 16154,
+  "populationSource": "https://www.openstreetmap.org/node/60655995",
+  "qualifies": "Yuchi, the township around Sun Moon Lake, has about 16,154 people.",
+  "osm": "relation/2498416",
+  "wikidata": "Q716206",
+  "style": "sun-moon-lake",
+  "maintainers": [
+    "rajivjc"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "photoSpots": {
+    "near": [
+      23.8649,
+      120.9113
+    ]
+  },
+  "counts": {
+    "mapped": 1152,
+    "drawn": 1152,
+    "recorded": 1,
+    "floors": 28,
+    "guessed": 1123,
+    "sections": 43,
+    "bridges": 25,
+    "trees": 100840,
+    "mappedTrees": 109975
+  },
+  "relief": 1380,
+  "built": "2026-12-29",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "內政部地政司 (Department of Land Administration, Ministry of the Interior), 2024 20 m digital terrain model, through Mapterhorn, edited by OpenCities",
+      "license": "Open Government Data License, version 1.0 (Taiwan)",
+      "url": "https://data.gov.tw/en/datasets/169807",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
+      "short": "Meta & WRI CHMv2, imagery © 2016 Vantor",
+      "license": "CC BY 4.0",
+      "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+      "used": "Where trees stand and how tall they are, estimated from canopy peaks"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2025",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "rajivjc",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/sun-moon-lake.mjs",
+      "used": "Shape of Ci'en Pagoda"
+    },
+    {
+      "name": "Photographers on Wikimedia Commons",
+      "license": "CC BY, CC BY-SA and others, listed for each photo",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/tw/sun-moon-lake/SOURCES.md",
+      "used": "Photos that the landmarks are drawn after"
+    }
+  ],
+  "view": {
+    "at": [
+      23.8565,
+      120.9125
+    ],
+    "facing": 150,
+    "distance": 900,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      23.86441,
+      120.91147
+    ],
+    "facing": 135
+  },
+  "landmarks": [
+    {"id":"w558290837","name":"Lalu Island","names":{"zh":"拉魯島","es":"Isla Lalu","fr":"Île de Lalu","ja":"ラル島"},"wikidata":"Q700760","facing":120},
+    {"id":"w799608745","name":"Wenwu Temple","names":{"zh":"文武廟","fr":"Temple Wenwu"},"wikidata":"Q10311331","facing":57},
+    {"id":"w1198896246","name":"Ci'en Pagoda","names":{"zh":"慈恩塔","fr":"Pagode Ci En"},"wikidata":"Q51697770","facing":20},
+    {"id":"n957984760","name":"Shuishe Pier","names":{"zh":"水社碼頭"},"facing":150},
+    {"id":"w1495761796","name":"Sun Moon Lake Ropeway","names":{"zh":"日月潭纜車","ja":"日月潭ロープウェイ"},"facing":60}
+  ]
+}

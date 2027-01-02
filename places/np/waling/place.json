@@ -1,0 +1,74 @@
+{
+  "id": "np/waling",
+  "name": "Waling",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.9833,
+    83.7667
+  ],
+  "reach": 4000,
+  "population": 50488,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/syangja/3911__waling/",
+  "qualifies": "Waling has about 50,488 people.",
+  "osm": "node/567974486",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 14569,
+    "drawn": 14569,
+    "recorded": 8046,
+    "floors": 0,
+    "guessed": 6523,
+    "sections": 1,
+    "bridges": 4,
+    "trees": 47261,
+    "mappedTrees": 0
+  },
+  "relief": 689,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "view": {
+    "at": [
+      27.9833,
+      83.7667
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w1348773710",
+      "name": "Area Administration Office,Waling"
+    },
+    {
+      "id": "w351531264",
+      "name": "#MapforNepal"
+    }
+  ]
+}

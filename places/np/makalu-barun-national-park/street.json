@@ -1,0 +1,46 @@
+{
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "timeZone": "Asia/Kathmandu",
+  "raised": {},
+  "buried": [],
+  "shops": [
+    {
+      "id": "n14390896401",
+      "name": "Basics",
+      "kind": "convenience",
+      "at": [
+        27.55133,
+        87.28071
+      ]
+    },
+    {
+      "id": "n14390901601",
+      "name": "Multiple - good stock",
+      "kind": "convenience",
+      "at": [
+        27.55672,
+        87.28423
+      ]
+    },
+    {
+      "id": "n14391052101",
+      "name": "Basics",
+      "kind": "convenience",
+      "at": [
+        27.55773,
+        87.28483
+      ]
+    },
+    {
+      "id": "n14394541301",
+      "name": "Basic - drinks snacks",
+      "kind": "convenience",
+      "at": [
+        27.55592,
+        87.30376
+      ]
+    }
+  ]
+}

@@ -73,6 +73,7 @@
     "facing": 97,
     "rise": -0.4
   },
+  "private": ["n4692203789"],
   "landmarks": [
     {"id":"w1453436087","name":"Mukdahan Tower","names":{"th":"หอแก้วมุกดาหาร"}},
     {"id":"w1454653906","name":"Wat Si Bun Rueang","names":{"th":"วัดศรีบุญเรือง"}},

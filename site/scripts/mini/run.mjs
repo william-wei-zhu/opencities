@@ -2,7 +2,7 @@
 // It unpacks what GitHub built, lets frames.mjs time it in Chrome's sandbox without a network, and prints only the times. fetch.mjs starts it.
 // With `round` it times the daily round of main instead, with the programs in the pack.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,7 +33,10 @@ function main() {
     execFileSync("/usr/bin/unzip", ["-q", zip, "-d", work], { timeout: 300_000 });
     const plan = JSON.parse(readFileSync(join(work, "plan.json"), "utf8")), env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, PLAYWRIGHT_BROWSERS_PATH: join(HOME, "browsers"), OUT: out };
     if (process.argv[2] === "round") {
-      execFileSync(process.execPath, [join(work, "site/scripts/round.mjs")], { stdio: ["ignore", 2, 2], env: { ...env, COMMIT: plan.commit, MACHINE: "mac-mini" } });
+      // The legacy poller still downloads this file from main until it is upgraded.
+      const file = join(HOME, "worker.json");
+      const machine = existsSync(file) ? JSON.parse(readFileSync(file)).machine : "mac-mini";
+      execFileSync(process.execPath, [join(work, "site/scripts/round.mjs")], { stdio: ["ignore", 2, 2], env: { ...env, COMMIT: plan.commit, MACHINE: machine } });
       return console.log(JSON.stringify({ timings: JSON.parse(readFileSync(out, "utf8")).timings }));
     }
     const { base, places, walk, night } = plan;

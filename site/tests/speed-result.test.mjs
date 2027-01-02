@@ -4,7 +4,7 @@ import { clean, comment } from "../scripts/speed-result.mjs";
 import { readFileSync } from "node:fs";
 import { fresh, save } from "../scripts/round-result.mjs";
 import { PLACES } from "../scripts/round.mjs";
-import { another, labeledSince, next, nextJob, nextRound, roundOf } from "../scripts/mini/fetch.mjs";
+import { another, dispatch, labeledSince, next, nextJob, nextRound, roundOf } from "../scripts/mini/fetch.mjs";
 import { sizeOf, timesOf } from "../scripts/mini/run.mjs";
 
 const sha = "a".repeat(40), base = "b".repeat(40), five = (n) => [n, n + 0.1, n, n + 0.2, n];
@@ -107,6 +107,17 @@ test("a report becomes one number for each visit", () => {
 });
 
 const lines = (date = "2026-12-31") => PLACES.flatMap((place) => ["open", "freeze", "frame"].map((metric) => ({ place, metric, value: 5, machine: "mac-mini", date, commit: sha, runs: 9, each: Array(9).fill(5) })));
+test("only the installed revision identifies the worker in comments and daily history", () => {
+  const revision = "c".repeat(40), now = Date.parse("2026-12-31T12:00:00Z");
+  const pull = dispatch({ pr: 7, head: sha }, { ...good(), revision: "not trusted" }, revision);
+  assert.ok(comment(clean(JSON.parse(pull.result))).includes(`Worker revision: \`${revision}\``));
+  assert.throws(() => clean({ ...good(), revision: [revision] }), /revision/);
+  const round = JSON.parse(dispatch({ round: true, head: sha }, { timings: lines() }, revision).result);
+  assert.ok(fresh(round, now).every((line) => line.revision === revision));
+  round.timings[1].revision = base;
+  assert.throws(() => fresh(round, now), /another round/);
+});
+
 const run = { path: ".github/workflows/daily-round.yml", event: "schedule" };
 const pack = (id, more, from) => ({ id, name: "daily-round", expired: false, size_in_bytes: 1e8, created_at: "2026-12-31T10:30:00Z", workflow_run: { id: 1, head_branch: "main", head_sha: sha, repository_id: 1, head_repository_id: 1, ...from }, ...more });
 test("the daily round goes first, then the usual pull request order resumes", () => {

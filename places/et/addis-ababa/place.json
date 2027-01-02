@@ -117,6 +117,7 @@
     "distance": 1600,
     "rise": 0.3
   },
+  "private": ["n4624719890", "n6387607105", "n7055094086"],
   "landmarks": [
     {"id":"w43456286","name":"Holy Trinity Cathedral","wikidata":"Q2599114","names":{"zh":"圣三一大教堂","es":"Catedral de la Santísima Trinidad","fr":"Cathédrale de la Sainte-Trinité d'Addis-Abeba","ja":"至聖三者大聖堂","de":"Kathedrale der Heiligsten Dreifaltigkeit","pt":"Catedral de Santíssima Trindade","it":"Cattedrale della Santissima Trinità","ru":"Собор Святой Троицы","he":"קתדרלת השילוש הקדוש","ar":"كاتدرائية الثالوث القدوس","id":"Gereja Tritunggal Kudus","tr":"Kutsal Üçleme Katedrali","th":"อาสนวิหารตรีเอกภาพอันศักดิ์สิทธิ์"},"also":["w1202702324","w1202702325"]},
     {"id":"r20780702","name":"Adwa Victory Memorial Museum"},

@@ -1,0 +1,84 @@
+{
+  "id": "np/golbazar",
+  "name": "Golbazar",
+  "region": "Madhesh Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "गोलबजार नगरपालिका",
+      "region": "मधेश प्रदेश"
+    },
+    "ne": {
+      "name": "गोलबजार नगरपालिका",
+      "region": "मधेश प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    26.80334,
+    86.33265
+  ],
+  "reach": 5000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Golbazar is a city, a town or a village.",
+  "osm": "relation/10424765",
+  "wikidata": null,
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 10382,
+    "drawn": 10382,
+    "recorded": 6605,
+    "floors": 0,
+    "guessed": 3777,
+    "sections": 0,
+    "bridges": 7,
+    "trees": 44819,
+    "mappedTrees": 1
+  },
+  "relief": 87,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w1052658469"
+  ],
+  "view": {
+    "at": [
+      26.82262,
+      86.3257
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w916711479",
+      "name": "Golbazar Municipality"
+    }
+  ]
+}

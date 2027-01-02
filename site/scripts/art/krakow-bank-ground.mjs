@@ -3,7 +3,7 @@
 // Get the terrain as ESRI ASCII grids in EPSG:2180 from GUGiK's WCS service (see builder/poland.mjs), covering 566690-566950 east and 243090-243500 north.
 //   node site/scripts/art/krakow-bank-ground.mjs a.asc b.asc ...
 import { readFileSync, writeFileSync } from "node:fs";
-import { MeshoptSimplifier as S } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
+import { MeshoptSimplifier as S } from "meshoptimizer/simplifier";
 import { fromGrid } from "../../../packages/opencities/src/builder/poland.mjs";
 import { groundAt } from "./lod2.mjs";
 import { BASTION, E0, N0, RETAINING, nearest } from "./krakow-bank-lines.mjs";

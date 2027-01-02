@@ -1,0 +1,28 @@
+#!/bin/bash
+# Offline rehearsal only. Never forward anything to a real GitHub client.
+set -eu
+if [[ $* == --version ]]; then echo 'gh version 2.0.0 (offline rehearsal)'; exit; fi
+[[ $1 == api ]] || exit 1
+shift
+if [[ ${1:-} == --hostname && ${2:-} == github.com ]]; then shift 2; fi
+repo=repos/william-wei-zhu/opencities
+dir=$(dirname "$0")
+if [[ $# == 3 && $1 == -H && $2 == "Accept: application/vnd.github.raw+json" ]]; then
+  revision=$(cat "$dir/worker-revision")
+  for file in frames frame-sandbox frame-stats new-shaders mini/run; do
+    if [[ $3 == "$repo/contents/site/scripts/$file.mjs?ref=$revision" ]]; then
+      exec cat "$dir/worker-${file##*/}.mjs"
+    fi
+  done
+  exit 1
+fi
+case "$*" in
+  "$repo") echo '{"permissions":{"push":true}}' ;;
+  "$repo --jq .permissions.push") echo true ;;
+  "$repo/git/ref/heads/main"|"$repo/git/ref/heads/main --jq .object.sha")
+    revision=$(cat "$dir/worker-revision")
+    [[ $revision =~ ^[0-9a-f]{40}$ ]] || exit 1
+    if [[ $# == 1 ]]; then printf '{"object":{"sha":"%s"}}\n' "$revision"; else echo "$revision"; fi ;;
+  "$repo/actions/artifacts?name="*) [[ $# == 1 ]] || exit 1; echo '{"artifacts":[]}' ;;
+  *) echo "Unsupported offline rehearsal request" >&2; exit 1 ;;
+esac

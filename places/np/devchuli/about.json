@@ -1,0 +1,19 @@
+{
+  "source": "OpenStreetMap contributors and Wikidata",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "buildings": {
+    "w348311673": {
+      "address": "7 Mahendra Highway"
+    },
+    "w348312075": {
+      "address": "4 Mahendra Highway"
+    },
+    "w348314181": {
+      "address": "5 Mahendra Highway"
+    },
+    "w354606818": {
+      "address": "ward no.11 daldale-dhobadi road"
+    }
+  }
+}

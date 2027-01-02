@@ -1,0 +1,16 @@
+{
+  "w346955042": {
+    "name": "Community Building",
+    "height": 10
+  },
+  "w906112055": {
+    "name": "Madi Municipal Office",
+    "use": "government",
+    "website": "https://www.maddimun.gov.np/en"
+  },
+  "w1009518917": {
+    "name": "Survey Office Madi",
+    "height": 14.2,
+    "use": "government"
+  }
+}

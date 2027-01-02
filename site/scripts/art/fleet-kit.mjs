@@ -1,5 +1,5 @@
 // Turns the shapes of one vehicle into three levels of detail. Only the left half is made: the site mirrors it.
-import { MeshoptSimplifier as S } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
+import { MeshoptSimplifier as S } from "meshoptimizer/simplifier";
 import { abs, hypot, mesh, min, max, mix, openness } from "./sculpt.mjs";
 
 /** What each triangle is made of. engine/explore/vehicles.ts uses the same numbers. */

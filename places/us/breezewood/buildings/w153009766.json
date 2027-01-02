@@ -1,0 +1,21 @@
+{
+  "id": "w153009766",
+  "name": "Bob Evans",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/153009766",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_19_59_View_east_along_the_non-freeway_portion_of_Interstate_70_and_west_along_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg",
+    "https://commons.wikimedia.org/wiki/File:Sheetz_canopy.jpg"
+  ],
+  "notes": "Front gable and pale eaves around a dark red, low restaurant mass. Estimated colors and divisions from the 2006 oblique photograph. The roof returns rise 5.16 m at median and 6.09 m at the 97th percentile.",
+  "sections": [
+    {"outline":[[40.00087476,-78.23816558],[40.00087307,-78.23793212],[40.00114345,-78.23792879],[40.00114514,-78.23816226]],"top":4.69,"wall":"#985243","windows":"separate","roofColor":"#7d6151"},
+    {"outline":[[40.00091655,-78.23796337],[40.00091569,-78.23784411],[40.00114107,-78.23784134],[40.00114193,-78.23796059]],"top":4.57,"wall":"#ad6751","windows":"separate","roofColor":"#7d6151"},
+    {"outline":[[40.00093338,-78.23819729],[40.00093293,-78.23813467],[40.00108527,-78.2381328],[40.00108573,-78.23819541]],"top":4.43,"wall":"#a35348","windows":"glass","roofColor":"#766460"},
+    {"outline":[[40.0008729,-78.23816402],[40.00087121,-78.23792904],[40.00092645,-78.23792836],[40.00092815,-78.23816334]],"top":5.58,"wall":"#8c3d3a","windows":"none","roofColor":"#9f573f","base":4.29,"roof":"gable","roofHeight":0.94},
+    {"outline":[[40.00086957,-78.23809382],[40.00086888,-78.23799884],[40.00090769,-78.23799836],[40.00090837,-78.23809334]],"top":6.14,"wall":"#8e3935","windows":"none","roofColor":"#ac5e4b","base":4.5,"roof":"gable","roofHeight":1.6},
+    {"outline":[[40.00086728,-78.23815682],[40.00086568,-78.2379345],[40.00087924,-78.23793433],[40.00088085,-78.23815666]],"top":3.71,"wall":"#f4e5cf","windows":"none","base":3.2}
+  ]
+}

@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-27","timeZone":"Asia/Amman","raised":{},"buried":[],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Amman","raised":{},"buried":[],"shops":[
 {"id":"n10875301605","name":"Jordan Memory Tours","kind":"travel_agency","at":[30.32546,35.47144]},
 {"id":"n14201380756","name":"QahwaBLK","kind":"cafe","at":[30.32519,35.46845],"cuisine":"coffee_shop","address":"Tourism Street","website":"https://blk.jo/locations/petra/"},
 {"id":"n14444885991","name":"Happy Bedouin Shop","kind":"yes","at":[30.34662,35.43497]},
@@ -15,6 +15,7 @@
 {"id":"n4488818904","name":"Sunrise","kind":"supermarket","at":[30.32524,35.47178]},
 {"id":"n4488824290","name":"Zaman Tours and Travel","kind":"travel_agency","at":[30.32527,35.47124]},
 {"id":"n499635249","name":"Nabatean resturant","kind":"restaurant","at":[30.33015,35.43974],"cuisine":"regional","checked":"2023-05-03"},
+{"id":"n5263301321","name":"Deretna My Mom Recipe","kind":"restaurant","at":[30.32573,35.47108]},
 {"id":"n5565806190","name":"Alqantarah","kind":"restaurant","at":[30.3279,35.47065],"website":"http://al-qantarah.com/"},
 {"id":"n7083939300","name":"Al-medena Supermarket","kind":"convenience","at":[30.32526,35.47161]},
 {"id":"n7083939308","name":"Mini Market Indiana Jones","kind":"convenience","at":[30.32527,35.47113]},
@@ -26,6 +27,7 @@
 {"id":"n7083939328","name":"Supermarket","kind":"convenience","at":[30.3253,35.4694]},
 {"id":"n7083939332","name":"Treasury Bazaar","kind":"gift","at":[30.3253,35.46948]},
 {"id":"n9682281617","name":"مطعم القنطرة البتراء (m&h)","kind":"restaurant","at":[30.32788,35.47056]},
+{"id":"w1067988672","name":"3 King","kind":"gift","at":[30.32198,35.46106]},
 {"id":"w115512696","name":"Cafe","kind":"restaurant","at":[30.32633,35.44726],"cuisine":"regional","checked":"2023-05-03"},
 {"id":"w115512697","name":"Cafe","kind":"cafe","at":[30.32663,35.44775]},
 {"id":"w41022807","name":"The Theater","kind":"theatre","at":[30.32482,35.44696]},

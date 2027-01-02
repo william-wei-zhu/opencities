@@ -1,0 +1,26 @@
+{
+  "id": "w734028931",
+  "name": "Crawford's Museum & Gift Shop",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/734028931",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania_(2024).jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania.jpg"
+  ],
+  "notes": "The 2019 laser sections distinguish two crossing gables, with a lower extension under the east eave. Roof colors and openings are approximate. The building name follows the map and does not imply that the museum is operating.",
+  "sections": [
+    {"outline":[[39.99909089,-78.23502992],[39.99907986,-78.23514996],[39.99876956,-78.23510137],[39.99878059,-78.23498133]],"top":5.85,"wall":"#ebdfcb","windows":"none","roofColor":"#494c49","roof":"gable","roofHeight":1.68},
+    {"outline":[[39.9988178,-78.23481815],[39.99879192,-78.23509979],[39.99871075,-78.23508709],[39.99873663,-78.23480544]],"top":5.84,"wall":"#e9deca","windows":"none","roofColor":"#494b46","roof":"gable","roofHeight":1.63},
+    {"outline":[[39.9988616,-78.23494506],[39.99885704,-78.23499466],[39.99880085,-78.23498586],[39.99880541,-78.23493626]],"top":3.62,"wall":"#e0d3b8","windows":"none"},
+    {"outline":[[39.99910949,-78.23503472],[39.99909872,-78.23515197],[39.99906786,-78.23514714],[39.99907863,-78.23502989]],"top":2.93,"wall":"#c5b696","windows":"glass","roofColor":"#53664e"},
+    {"outline":[[39.99907213,-78.23502338],[39.99907172,-78.2350278],[39.99878658,-78.23498316],[39.99878698,-78.23497873]],"top":4.09,"wall":"#325742","windows":"none","base":2.84},
+    {"outline":[[39.99881059,-78.23498225],[39.9988103,-78.23498539],[39.99880745,-78.23498495],[39.99880773,-78.2349818]],"top":3.09,"wall":"#916047","windows":"none"},
+    {"outline":[[39.9988641,-78.23499063],[39.99886382,-78.23499377],[39.99886096,-78.23499333],[39.99886125,-78.23499018]],"top":3.09,"wall":"#916047","windows":"none"},
+    {"outline":[[39.99891762,-78.23499901],[39.99891733,-78.23500215],[39.99891448,-78.23500171],[39.99891477,-78.23499856]],"top":3.09,"wall":"#916047","windows":"none"},
+    {"outline":[[39.99897113,-78.23500739],[39.99897085,-78.23501053],[39.99896799,-78.23501009],[39.99896828,-78.23500694]],"top":3.09,"wall":"#916047","windows":"none"},
+    {"outline":[[39.99902465,-78.23501577],[39.99902436,-78.23501891],[39.99902151,-78.23501847],[39.9990218,-78.23501532]],"top":3.09,"wall":"#916047","windows":"none"},
+    {"outline":[[39.99906925,-78.23502275],[39.99906896,-78.2350259],[39.9990661,-78.23502545],[39.99906639,-78.2350223]],"top":3.09,"wall":"#916047","windows":"none"}
+  ]
+}

@@ -208,5 +208,34 @@ test("a street over a railway in a cutting stays level where a scan is asked abo
   const cutting = ([x]) => (Math.abs(x) < 20 ? 0 : 6), ways = [way("primary", [[-300, 0], [-30, 0]]), bridge("primary", [[-30, 0], [30, 0]]), way("primary", [[30, 0], [300, 0]])];
   const middle = (every) => heightNear(solve(ways, { ground: cutting, seen: Object.assign((x) => (Math.abs(x) < 30 ? 6 : null), { doubt: true, every }) }), 0, 0);
   assert.ok(Math.abs(middle(true) - 6) < 0.3, `${middle(true)}`);
-  assert.ok(middle(false) < 5, `${middle(false)}`);
+  // Without an answer from the scan it goes straight from one side to the other.
+  assert.ok(Math.abs(middle(false) - 6) < 0.3, `${middle(false)}`);
+});
+
+test("a bridge goes over a valley from bank to bank, and never down its sides", () => {
+  // The banks are 20 and 17 m high, with a steep side and a floor without any road or water.
+  const valley = ([x]) => (x < -60 ? 20 : x > 60 ? 17 : Math.abs(x) > 50 ? 8 : 0), ways = [way("secondary", [[-300, 0], [-62, 0]]), bridge("secondary", [[-62, 0], [0, 0]]), bridge("secondary", [[0, 0], [62, 0]]), way("secondary", [[62, 0], [300, 0]])];
+  const r = solve(ways, { ground: valley }), up = [-62, -50, -30, 0, 30, 50, 62].map((x) => heightNear(r, x, 0));
+  up.slice(1).forEach((h, i) => assert.ok(Math.abs(h - up[i]) < 2, `${up}`));
+  assert.ok(Math.min(...up) > 14.5 && Math.max(...up) < 20.5, `${up}`);
+  // A street without a bridge still follows its hill.
+  assert.ok(heightNear(solve([way("secondary", [[-300, 0], [300, 0]])], { ground: valley }), 0, 0) < 0.5);
+});
+test("a long bridge down a hill comes down with the line from bank to bank, and no steeper than a road", () => {
+  // A street crosses under its top end, 40 m up. The valley floor below is at 0, and the far bank at 4 m.
+  const hill = ([x]) => (x < -280 ? 40 : x > 280 ? 4 : 0), ways = [way("primary", [[-500, 0], [-290, 0]]), bridge("motorway", [[-290, 0], [290, 0]]), way("primary", [[290, 0], [500, 0]])], r = solve(ways, { ground: hill });
+  const up = [-290, -150, 0, 150, 290].map((x) => heightNear(r, x, 0));
+  up.slice(1).forEach((h, i) => assert.ok(up[i] - h < 0.121 * 150, `${up}`));
+  assert.ok(Math.abs(up[2] - 22) < 4, `${up}`);
+  assert.ok(up[4] < 8, `${up}`);
+});
+test("a bridge with no room under it follows the ground, and so does one that would go into it", () => {
+  // The map's ground hardly shows the railway's cutting, 3 m deep. A level bridge there would hang just over the rails.
+  const ways = [way("secondary", [[-300, 0], [-32, 0]]), bridge("secondary", [[-32, 0], [32, 0]]), way("secondary", [[32, 0], [300, 0]])], cut = (deep) => ([x]) => (Math.abs(x) < 24 ? 10 - deep : 10), at = (more) => heightNear(solve(ways, more), 0, 0);
+  assert.ok(Math.abs(at({ ground: cut(3) }) - 7) < 0.3, `${at({ ground: cut(3) })}`);
+  assert.ok(at({ ground: cut(8) }) > 9, `${at({ ground: cut(8) })}`);
+  // Over water it stays level, however low it is.
+  assert.ok(at({ ground: cut(3), wet: ([x]) => Math.abs(x) < 24 }) > 9);
+  // People see a hill that the map left out of its heights for roads.
+  assert.ok(at({ ground: cut(8), shown: ([x]) => (Math.abs(x) < 24 ? 14 : 10) }) < 4);
 });

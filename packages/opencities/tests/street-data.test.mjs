@@ -41,6 +41,8 @@ test("shops use either usable name and keep a separate sign name only when neede
     node(5, { name: "Local cafe, shop@example.com", "name:en": "English cafe" }),
     node(6, { name: "shop@example.com" }),
     node(7, { name: "Local bakery", "name:en": "shop@example.com" }),
+    node(8, { name: "x".repeat(201) }),
+    node(9, { name: "Local shoes", "name:en": "y".repeat(201) }),
   ]);
   assert.deepEqual(shops.map(({ id, name, signName }) => [id, name, signName]), [
     ["n1", "English books", "Local books"],
@@ -49,6 +51,7 @@ test("shops use either usable name and keep a separate sign name only when neede
     ["n4", "Same name", undefined],
     ["n5", "English cafe", "Local cafe"],
     ["n7", "Local bakery", undefined],
+    ["n9", "Local shoes", undefined],
   ]);
   const file = { source: "OpenStreetMap", read: "2026-12-30", shops }, place = { center: [1, 1], reach: 1000 };
   assert.deepEqual(checkStreet(file, place), []);

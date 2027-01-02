@@ -1,4 +1,4 @@
-import { meaning } from "./gesture.ts";
+import { meaning, zoomAt } from "./gesture.ts";
 import { sunFlare } from "./flare.ts";
 import { solid } from "./solid.ts";
 import { carVertex } from "./shaders.ts";
@@ -822,7 +822,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };
-  let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null, postboxes: Promise<BoxFile | null> | null = null, gardens: Promise<GardenFile | null> | null = null, stairs: Promise<StairFile | null> | null = null, fences: Promise<FenceFile | null> | null = null;
+  let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null, postboxes: Promise<BoxFile | null> | null = null, gardens: Promise<GardenFile | null> | null = null, stairs: Promise<StairFile | null> | null = null, fences: Promise<FenceFile | null> | null = null, parks: Promise<import("./explore/parks.ts").Parks> | null = null;
   let streetItems: Promise<FurnitureFile> | undefined;
   const furniture = place.furniture ? { id: place.id, land: data, read: () => streetItems ??= large<FurnitureFile>("furniture.json").catch((e) => { streetItems = undefined; throw e; }) } : undefined;
   let names: Promise<SignFile> | undefined;
@@ -1239,7 +1239,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
 
   const fingers = new Map<number, [number, number]>();
   let walked = 0, doing: "tilt" | "pinch" | null = null, began: [number, number][] = [];
-  const two = () => { const [a, b] = [...fingers.values()]; return { gap: Math.hypot(a[0] - b[0], a[1] - b[1]), lean: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
+  const two = ([a, b]: [number, number][]) => ({
+    gap: Math.hypot(a[0] - b[0], a[1] - b[1]), lean: Math.atan2(b[1] - a[1], b[0] - a[0]),
+    middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as const,
+  });
+  const zoomDistance = (by: number) => Math.min(place.reach * 1.9, Math.max(NEAREST, goal.distance * by));
   /** Slides the map with the pointer, so the ground stays under it. */
   const slide = (dx: number, dy: number) => {
     const per = (2 * goal.distance * Math.tan((camera.fov * Math.PI) / 360)) / height, across = -dx * per, along = (-dy * per) / Math.max(0.35, Math.sin(goal.rise));
@@ -1274,7 +1278,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const dx = e.clientX - was[0], dy = e.clientY - was[1];
       walked += Math.abs(dx) + Math.abs(dy);
       if (fingers.size === 2) {
-        const a = two();
+        const a = two(doing ? [...fingers.values()] : began);
         fingers.set(e.pointerId, [e.clientX, e.clientY]);
         // Once it is clear what the fingers are doing, they keep doing it until they lift.
         const now = [...fingers.values()];
@@ -1282,13 +1286,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         // Up looks toward the horizon, and down looks from above.
         if (doing === "tilt") goal.rise += (dy / 2) * 0.007;
         if (doing === "pinch") {
-          const b = two(), twist = b.lean - a.lean, r = view.getBoundingClientRect(), was = goal.distance;
-          goal.angle += Math.atan2(Math.sin(twist), Math.cos(twist));
-          slide(dx / 2, dy / 2);
-          // Zooms toward the fingers. The view is centered a little below the middle of the map.
-          const to = Math.min(place.reach * 1.9, Math.max(NEAREST, was * (a.gap / Math.max(1, b.gap)))), k = 1 - to / was;
-          slide((r.left + r.width / 2 - (now[0][0] + now[1][0]) / 2) * k, (r.top + r.height * 0.6 - (now[0][1] + now[1][1]) / 2) * k);
-          goal.distance = to;
+          const b = two(now), twist = b.lean - a.lean;
+          zoomAt(goal, camera, view.getBoundingClientRect(), zoomDistance(a.gap / Math.max(1, b.gap)), a.middle, b.middle, Math.atan2(Math.sin(twist), Math.cos(twist)));
         }
       } else if (fingers.size === 1 && doing !== "tilt") {
         fingers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1337,7 +1336,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     },
   };
   for (const [name, f] of Object.entries(on)) view.addEventListener(name, f as EventListener);
-  view.addEventListener("wheel", (e) => { reveal(); e.preventDefault(); if (vehicle?.frame) return; goal.distance *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)); nudge(); }, { passive: false });
+  view.addEventListener("wheel", (e) => {
+    reveal(); e.preventDefault();
+    if (vehicle?.frame) return;
+    const by = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035));
+    zoomAt(goal, camera, view.getBoundingClientRect(), zoomDistance(by), [e.clientX, e.clientY]);
+    nudge();
+  }, { passive: false });
   // A new size wipes the picture. So the old one stays until the next is drawn, or the map would flash black.
   const sizes = new ResizeObserver(() => { if (opened) { resized = true; wake(); } else resize(); });
   sizes.observe(box);
@@ -1865,7 +1870,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         select(null);
         landingTurn++; ring?.show(null);
         const high = stop && approach(stop);
-        const version = wallVersion, next = await explorer({ under: seenGround, mappedSidewalks: place.mappedSidewalks, cobbles: place.cobbles, fineGround: !!data.hills?.fine, furniture, wildlife: data, pets: pets && place.kind === "city" ? { read: async () => { const [found] = await Promise.all([petsHere(place, pets), factsLoaded()]); return found; }, folder: `${base}/../drive/pets/`, quiet: (b) => quiet({ use: facts[b]?.use, name: `${edits.buildings[b]?.name ?? ""} / ${facts[b]?.name ?? ""}` }), start: entrance() } : undefined, beasts: place.animals && { kinds: place.animals.map((a) => a.kind), folder: `${base}/../drive/beasts/` }, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, prepare, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, oneWay: data.oneWay?.roads, walks: data.walks, oneWayDecks: data.oneWay?.decks, ownLines: data.ownLines ?? boxesOf(data.models), reach: place.reach, lie: data, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, stairs: place.stairs ? (stairs ??= get<StairFile | null>("stairs.json", null).catch(() => null)) : undefined, mosaics: place.mosaics, power: place.power ? loadPower : undefined, fences: place.fences ? (fences ??= get<FenceFile | null>("fences.json", null).catch(() => null)) : undefined, region: place.region ?? undefined, center: place.center, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : drop && spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: goal.angle, ...(!drop.street && { exact: true, hold: true }) } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const version = wallVersion, next = await explorer({ under: seenGround, mappedSidewalks: place.mappedSidewalks, cobbles: place.cobbles, fineGround: !!data.hills?.fine, furniture, wildlife: data, pets: pets && place.kind === "city" ? { read: async () => { const [found] = await Promise.all([petsHere(place, pets), factsLoaded()]); return found; }, folder: `${base}/../drive/pets/`, quiet: (b) => quiet({ use: facts[b]?.use, name: `${edits.buildings[b]?.name ?? ""} / ${facts[b]?.name ?? ""}` }), start: entrance() } : undefined, beasts: place.animals && { kinds: place.animals.map((a) => a.kind), folder: `${base}/../drive/beasts/` }, fonts: `${base}/../viewer/`, signs, tunnels: data.hills?.tunnels, pits: data.hills?.pits, city, renderer, solids: streaming ? [] : walls(), useOf: (b) => facts[b]?.use, landmarks, prepare, street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], floors: data.floors, deckPaths: data.deckPaths, green: data.green, roads: data.roads, oneWay: data.oneWay?.roads, walks: data.walks, oneWayDecks: data.oneWay?.decks, ownLines: data.ownLines ?? boxesOf(data.models), reach: place.reach, lie: data, highest: highestOf(data.hills), left: drivesLeft(place.id), urban: place.kind === "city", id: place.id, roadFacts, shops: shopsLoaded(), postboxes: place.postboxes ? (postboxes ??= get<BoxFile | null>("postboxes.json", null).catch(() => null)) : undefined, gardens: place.gardens ? (gardens ??= get<GardenFile | null>("gardens.json", null).catch(() => null)) : undefined, parks: place.parks || place.footpaths ? () => (parks ??= Promise.all([place.parks ? get<import("./explore/parks.ts").ParkFile | null>("parks.json", null).catch(() => null) : null, place.footpaths ? get<import("./footpaths.ts").FootpathFile | null>("footpaths.json", null).catch(() => null) : null, import("./explore/parks.ts")]).then(([file, drawn, { parksOf }]) => parksOf(file, drawn, (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; })).catch((e) => { parks = null; throw e; })) : undefined, stairs: place.stairs ? (stairs ??= get<StairFile | null>("stairs.json", null).catch(() => null)) : undefined, mosaics: place.mosaics, power: place.power ? loadPower : undefined, fences: place.fences ? (fences ??= get<FenceFile | null>("fences.json", null).catch(() => null)) : undefined, region: place.region ?? undefined, center: place.center, spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, where && spot ? { x: Math.max(-place.reach, Math.min(place.reach, spot[0] / 2)), z: Math.max(-place.reach, Math.min(place.reach, -spot[1] / 2)), facing: where.facing ?? 0, exact: true, ...(where.y !== undefined && { high: where.y - zeroOf(data.hills, place) }), hold: true, beside: where.facing !== undefined } : high ? { ...high, exact: true } : drop && spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: goal.angle, ...(!drop.street && { exact: true, hold: true }) } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;

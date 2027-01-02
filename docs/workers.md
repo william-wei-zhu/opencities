@@ -71,10 +71,11 @@ or a simple app, to check the Mac, ask once for administrator permission,
 install, verify and print status. Nothing to edit. Eventually one versioned
 bundle with pinned Node should work without a checkout.
 
-**Do not install or upgrade until #1958 merges and its
-[second-Mac rehearsal](https://github.com/william-wei-zhu/opencities/blob/f7d1a1baf3dafdc54041fd204f01c60edb6cabd3/docs/worker-install.md)
-passes.** Leave the original Mac alone during rehearsal. Never install
-from a pull request or use the old installer on another Mac.
+**Rehearsal gates rollout, not merge.** No live install or upgrade until
+#1958 merges and maintainers record a passing [offline second-Mac
+rehearsal](../.agents/skills/rehearse-mac-worker/SKILL.md). Leave the
+original Mac alone during rehearsal. Never install a live worker from a
+pull request or use the old installer outside the isolated rehearsal.
 
 After both steps, #1958 will use a clean checkout of reviewed, current
 `main` on a plugged-in Apple silicon Mac with 8 GB free and your own `gh`

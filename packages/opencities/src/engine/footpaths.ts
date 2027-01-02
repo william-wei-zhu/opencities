@@ -3,6 +3,7 @@ import type { Ground } from "./hills.ts";
 import { KINDS } from "./footpath-kinds.mjs";
 import { unpack } from "./garden-kinds.mjs";
 import { BESIDE } from "./paved.ts";
+import { drape } from "./explore/drape.ts";
 import { inPit, type Pit } from "./pit.ts";
 import { fog, rained, sunlight } from "./shaders.ts";
 
@@ -81,7 +82,7 @@ export function walkingIn(cells: Map<string, Cell>) {
 
 /** The corners of one cell: [east, up, south] from its middle, and for each one how far across the path it is, how far along, half the path's width and what it is made of. Yields now and then. */
 export function* layCell(cell: Cell, ground: Ground, open: (x: number, z: number) => boolean = () => false): Generator<void, { position: number[]; about: number[]; index: number[] }> {
-  const position: number[] = [], about: number[] = [], index: number[] = [];
+  const position: number[] = [], about: number[] = [], index: number[] = [], shared = new Map<number, number>();
   const put = (x: number, z: number, u: number, v: number, half: number, kind: number) => { position.push(x - cell.x, ground(x, z), z - cell.z); return about.push(u, v, half, kind) / 4 - 1; };
   let n = 0;
   for (const { line, from, to, along, half, kind } of cell.paths) {
@@ -92,9 +93,9 @@ export function* layCell(cell: Cell, ground: Ground, open: (x: number, z: number
     let gone = along, before = -1;
     // Wide paths bend with the ground in the middle too.
     const across = half > 1.6 ? 4 : 2;
-    const row = (x: number, z: number, sx: number, sz: number, v: number, u0 = 1) => {
+    const row = (x: number, z: number, sx: number, sz: number, v: number, u0 = 1, joins = false) => {
       const start = position.length / 3;
-      for (let k = 0; k <= across; k++) { const u = ((k / across) * 2 - 1) * half * u0; put(x + sx * u, z + sz * u, u, v, half, kind); }
+      for (let k = 0; k <= across; k++) { const u = ((k / across) * 2 - 1) * half * u0; const at=put(x + sx * u, z + sz * u, u, v, half, kind); if(joins) shared.set(at,start); }
       if (before >= 0 && !open(x, z)) for (let k = 0; k < across; k++) index.push(before + k, before + k + 1, start + k, start + k, before + k + 1, start + k + 1);
       before = open(x, z) ? -1 : start;
     };
@@ -103,7 +104,7 @@ export function* layCell(cell: Cell, ground: Ground, open: (x: number, z: number
     if (from === 0) round(0, -1);
     for (let i = from; i <= to; i++) {
       const x = line[i * 2], z = line[i * 2 + 1], [sx, sz] = side(i);
-      row(x, z, sx, sz, gone);
+      row(x, z, sx, sz, gone, 1, (i===from && from>0)||(i===to && to<last));
       if (i === to) break;
       const X = line[i * 2 + 2], Z = line[i * 2 + 3], long = Math.hypot(X - x, Z - z), parts = Math.max(1, Math.ceil(long / STEP)), [dx, dz] = way(i);
       for (let k = 1; k < parts; k++) row(x + ((X - x) * k) / parts, z + ((Z - z) * k) / parts, -dz, dx, gone + (long * k) / parts);
@@ -124,7 +125,85 @@ export function* layCell(cell: Cell, ground: Ground, open: (x: number, z: number
       else if (!open((t[0].x + t[1].x + t[2].x) / 3, (t[0].y + t[1].y + t[2].y) / 3)) index.push(id(t[0]), id(t[1]), id(t[2]));
     }
   }
-  return { position, about, index };
+  // A strip can cross a convex patch of ground between its regular samples.
+  // Refine only where the ground rises more than 15 mm above a triangle,
+  // leaving the shader's existing 20 mm lift as clearance. Reuse edge
+  // midpoints on both adjoining triangles, so their boundaries stay joined.
+  const fine: number[] = [], midpoints = new Map<string, number>(), sag = 0.015;
+  const minimum = 0.12 ** 2, limit = 10, original = position.length / 3, adaptiveBudget = index.length / 3 * 8 + 256;
+  let checked = 0, needsDrape = false;
+  const point = (a:number,b:number,c?:number) => {
+    const n = c === undefined ? 2 : 3, x = (position[a*3] + position[b*3] + (c === undefined ? 0 : position[c*3]))/n,
+      y = (position[a*3+1] + position[b*3+1] + (c === undefined ? 0 : position[c*3+1]))/n,
+      z = (position[a*3+2] + position[b*3+2] + (c === undefined ? 0 : position[c*3+2]))/n;
+    return { x, z, y, ground: ground(x+cell.x,z+cell.z) };
+  };
+  // Catch a narrow fold away from an edge midpoint, or inside a face.
+  const riseAt = (a:number,b:number,c:number,u:number,v:number,w:number) => {
+    const x=u*position[a*3]+v*position[b*3]+w*position[c*3],
+      y=u*position[a*3+1]+v*position[b*3+1]+w*position[c*3+1],
+      z=u*position[a*3+2]+v*position[b*3+2]+w*position[c*3+2];
+    return ground(x+cell.x,z+cell.z)-y;
+  };
+  // A cross-section shared with another path cell needs equal heights on
+  // both sides, including a trough that the exact fold-cutter may follow.
+  const joins = (a:number,b:number) => shared.has(a) && shared.get(a)===shared.get(b);
+  const edgeRise = (a:number,b:number,p=point(a,b)) => {
+    const f=joins(a,b)?Math.abs:(r:number)=>r;
+    return Math.max(f(p.ground-p.y),f(riseAt(a,b,b,.75,.25,0)),f(riseAt(a,b,b,.25,.75,0)));
+  };
+  const faceRise = (a:number,b:number,c:number,p=point(a,b,c)) =>
+    Math.max(p.ground-p.y,riseAt(a,b,c,.5,.25,.25),riseAt(a,b,c,.25,.5,.25),riseAt(a,b,c,.25,.25,.5));
+  const add = (p:ReturnType<typeof point>, a:number,b:number,c?:number) => {
+    const i = position.length/3, n = c === undefined ? 2 : 3;
+    position.push(p.x,p.ground,p.z); if(c===undefined && joins(a,b)) shared.set(i,shared.get(a)!);
+    for(let k=0;k<4;k++) about.push((about[a*4+k]+about[b*4+k]+(c===undefined?0:about[c*4+k]))/n);
+    return i;
+  };
+  const length2 = (a:number,b:number) => (position[a*3]-position[b*3])**2+(position[a*3+2]-position[b*3+2])**2;
+  coarse: for(let i=0;i<index.length;i+=3) {
+    const todo:[[number,number,number],number][] = [[[index[i],index[i+1],index[i+2]],0]];
+    while(todo.length) {
+      if(++checked % 256===0) yield;
+      if(ground.folds && checked>adaptiveBudget) {needsDrape=true;break coarse;}
+      const [t,depth]=todo.pop()!, [a,b,c]=t;
+      const span=[length2(a,b),length2(b,c),length2(c,a)];
+      if(depth>=limit || Math.max(...span)<=minimum) {
+        if(ground.folds && Math.max(edgeRise(a,b),edgeRise(b,c),edgeRise(c,a),faceRise(a,b,c))>sag) {needsDrape=true;break coarse;}
+        fine.push(a,b,c);continue;
+      }
+      let most=sag, edge=-1, midpoint:ReturnType<typeof point>|undefined;
+      for(let k=0;k<3;k++) {
+        const u=t[k],v=t[(k+1)%3],p=point(u,v),rise=edgeRise(u,v,p);
+        if(span[k]>minimum && rise>most) {most=rise;edge=k;midpoint=p;}
+        else if(span[k]<=minimum && rise>sag && ground.folds) {needsDrape=true;break coarse;}
+      }
+      if(edge>=0 && midpoint) {
+        const u=t[edge],v=t[(edge+1)%3],w=t[(edge+2)%3],key=u<v?u+","+v:v+","+u;
+        let m=midpoints.get(key);
+        if(m===undefined) {m=add(midpoint,u,v);midpoints.set(key,m);}
+        todo.push([[u,m,w],depth+1],[[m,v,w],depth+1]);
+        continue;
+      }
+      // A small ridge can stand inside a face rather than on an edge.
+      const center=point(a,b,c);
+      if(faceRise(a,b,c,center)>sag) {
+        const m=add(center,a,b,c);
+        todo.push([[a,b,m],depth+1],[[b,c,m],depth+1],[[c,a,m],depth+1]);
+      } else fine.push(a,b,c);
+    }
+  }
+  // A particularly sharp terrain fold can outlast the bounded midpoint
+  // refinement. For those rare cells reuse the road renderer's exact
+  // fold-cutting routine, on the original coarse mesh in world coordinates.
+  if(needsDrape && ground.folds) {
+    position.length=original*3;about.length=original*4;
+    for(let i=0;i<position.length;i+=3) {position[i]+=cell.x;position[i+2]+=cell.z;}
+    yield* drape({position,index},[[about,4]],ground.folds);
+    for(let i=0;i<position.length;i+=3) {position[i]-=cell.x;position[i+2]-=cell.z;}
+    return {position,about,index};
+  }
+  return { position, about, index: fine };
 }
 
 const vertex = /* glsl */ `

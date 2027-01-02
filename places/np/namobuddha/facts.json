@@ -1,0 +1,33 @@
+{
+  "w341480414": {
+    "name": "Shree Mahankal Lower Secondary School",
+    "use": "school"
+  },
+  "w341484945": {
+    "name": "Phulbari Community Center",
+    "use": "community_centre"
+  },
+  "w342853292": {
+    "name": "Hasera Organic Farm",
+    "website": "https://organichasera.org/"
+  },
+  "w345285160": {
+    "name": "Kalika Temple",
+    "use": "place_of_worship"
+  },
+  "w987498157": {
+    "name": "Shree Seti-Devi Temple",
+    "use": "place_of_worship"
+  },
+  "w1107958514": {
+    "name": "Fulbari-Dapcha Neupane Kul Puja",
+    "use": "shed"
+  },
+  "w1282309263": {
+    "name": "Ehwa Arts Collaboratory",
+    "use": "farm_auxiliary"
+  },
+  "r7630469": {
+    "name": "Everything Organic Nursery"
+  }
+}
