@@ -104,12 +104,33 @@ function beijing(sign) {
 }
 function chengdu(sign) {
     const [name, pinyin] = names(sign);
-    const main = local(name, 36, /^\p{Script=Han}{2,5}$/u.test(name) ? .9 : 0);
-    const sub = label(pinyin.toUpperCase(), 'Barlow', 16, .16);
-    const d = plate(Math.max(312, main.width + 60, sub.width + 40), 100, .4, '#083d85', 6);
+    const main = local(name, 36, /^\p{Script=Han}{2,5}$/u.test(name) ? 1.4 : 0);
+    if (/\p{Script=Han}/u.test(name))
+        main.weight = 400;
+    // The narrow I occupies the same cell as B on the Baisi Jie plate.
+    const roman = pinyin.toUpperCase().normalize('NFC');
+    const letters = /^[\p{Script=Latin} .'-]*$/u.test(roman) ? Array.from(roman) : [roman];
+    const pitch = 15 * .88;
+    const cells = letters.map(ch => label(ch, 'Archivo Narrow Regular', 15));
+    const subWidth = cells.reduce((width, cell) => width + Math.max(pitch, cell.width), 0);
+    const end = sign.suffixDirection?.toUpperCase();
+    const compass = end && ['N', 'E', 'S', 'W'].includes(end) ? end : '';
+    const w = Math.max(312, main.width - main.spacing + 60, subWidth + (compass ? 110 : 40));
+    const d = plate(w, 100, .4, '#083d85', 6);
     frame(d, 3, '#19202b', 6, 4);
     center(d, main, 55);
-    center(d, sub, 83);
+    let left = (w - subWidth - (compass ? 48 : 0)) / 2;
+    for (const cell of cells) {
+        const width = Math.max(pitch, cell.width);
+        center(d, cell, 83, white, left + width / 2);
+        left += width;
+    }
+    if (compass) {
+        const x = left + 5;
+        path(d, 'M0 0L8 8L0 16', white, 1.5, x, 67);
+        center(d, { ...local('北东南西'['NESW'.indexOf(compass)], 16), weight: 400 }, 83, white, x + 21);
+        center(d, label(compass, 'Archivo Narrow Regular', 15), 83, white, x + 40);
+    }
     return d;
 }
 function macau(sign) {

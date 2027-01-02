@@ -225,6 +225,40 @@ test("Santiago uses Centro blades only at the two documented Huérfanos crossing
 
 const words = (id, sign) => [...toSVG(id, sign).matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1]);
 
+test("street plate lettering fits Accra names to the same blank inside the city", () => {
+  const folder = new URL("../../../places/gh/accra/", import.meta.url);
+  const read = (file) => JSON.parse(readFileSync(new URL(file, folder)));
+  const place = signPlace(folder.pathname, read("place.json")), data = read("signs.json");
+  assert.deepEqual(checkSigns(data, place), []);
+  assert.equal(data.style, "accra");
+  assert.equal(signStyle(place, [0, 0]), "generic");
+  const index = data.names.findIndex(([name]) => name === "Kwame Nkrumah Avenue");
+  const c = data.corners.find(c => !c[6] && (c[2] === index || c[4] === index));
+  assert.ok(c);
+  const blade = street(data, c, index, 0);
+  assert.deepEqual([blade.style, blade.wide, blade.tall], ["accra", 1, .25]);
+  const long = { name: "Kwame Nkrumah Avenue" };
+  assert.deepEqual(measure("accra", long), measure("accra", { name: "Link" }));
+  assert.match(toSVG("accra", long), /scale\(0\.\d+\).*Kwame Nkrumah Avenue/);
+  assert.deepEqual(fontsFor("accra", long).map(f => f.file), ["arimo-latin-700-normal.woff2"]);
+});
+
+test("street plate lettering spaces Chengdu Pinyin evenly and selects the local Latin faces", () => {
+  const road = { name: "白丝街", name2: "Baisi Jie" };
+  const svg = toSVG("chengdu", road);
+  assert.equal(words("chengdu", road).join(""), "白丝街BAISI JIE");
+  assert.doesNotMatch(svg, /font-weight="(?!400)/);
+  const x = [...svg.matchAll(/<text transform="translate\(([\d.]+) 83\)/g)].map(m => Number(m[1]));
+  assert.equal(x.length, 9);
+  assert.ok(x.slice(1, 4).every((v, i) => Math.abs(v - x[i] - 13.2) < .01));
+  for (const [style, sign, file] of [
+    ["chengdu", road, "archivo-narrow-latin-400-normal.woff2"],
+    ["addis-ababa", { name: "ቴዎድሮስ", name2: "Tewodros St." }, "archivo-narrow-latin-700-normal.woff2"],
+    ["lagos", { name: "Broad Street" }, "roboto-latin-800-normal.woff2"],
+    ["amman", { name: "شارع الأردن", name2: "Jordan Street" }, "roboto-slab-latin-900-normal.woff2"],
+  ]) assert.deepEqual(fontsFor(style, sign).map(f => f.file), [file]);
+});
+
 test("Chilean plates keep range order and omit missing arrow panels", () => {
   for (const id of ["temuco", "santiago-centro"]) {
     assert.deepEqual(words(id, { name: "Miraflores", range: { from: 399, to: 301 } }), ["MIRAFLORES", "399", "301"]);

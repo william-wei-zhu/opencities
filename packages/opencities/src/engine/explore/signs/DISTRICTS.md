@@ -178,6 +178,14 @@ existing fonts (including Barlow Condensed instead of Oswald), not new assets.
   only Barker's Pool. See the two cities' `SOURCES.md`. Neither changes the
   intersecting street or establishes a city-wide design.
 
+### Accra and four lettering updates
+
+Checked **2027-01-02**. [SheetMetalSigns 880d1f6](https://github.com/andyszy/sheetmetalsigns/tree/880d1f60b288b4cd9d01cff4e1df47ba37d61a13/src)
+([MIT](LICENSE)) replaces the lettering above for Chengdu, Amman, Lagos and
+Addis Ababa. See [FONTS.md](FONTS.md). Inside Accra's mapped boundary, use
+the 1 m by 250 mm blank in the operational guide cited in Accra's `SOURCES.md`.
+Black on white is one permitted option, not a survey of installed colors.
+
 ### Earlier library examples
 
 Checked **2026-12-29**. A library module alone doesn't establish a map

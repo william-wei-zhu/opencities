@@ -77,8 +77,8 @@ function tehran(sign) {
 }
 function amman(sign) {
     const [name, english] = names(sign);
-    const main = label(name, 'Overpass', 19, 0, true);
-    const sub = label(english.toUpperCase(), 'Tinos', 11);
+    const main = label(name, 'Overpass', 14, 0, true);
+    const sub = label(english.toUpperCase(), 'Roboto Slab Black', 8, -.01);
     const w = Math.max(270, main.width + 30, sub.width + 30);
     const d = plate(w, 154, .38, '#101d32', 1);
     const ink = '#f1f1e9';

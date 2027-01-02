@@ -21,6 +21,7 @@ declare const cities: {
     'addis-ababa': string[];
     amman: string[];
     lagos: string[];
+    accra: never[];
     tehran: string[];
     ankara: never[];
     johannesburg: string[];
