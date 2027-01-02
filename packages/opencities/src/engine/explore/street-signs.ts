@@ -30,8 +30,8 @@ const nameOf = ({ names, green, id }: SignFile, i: number): Sign => {
 };
 export function street(file: SignFile, corner: Corner, index: number, bearing: number): Street {
   const sign = nameOf(file, index), [lat, lon] = corner;
-  const ordinary = corner[6] ? file.style === "waikiki" ? "honolulu" : "generic" : file.style;
-  const local = file.id && (ordinary !== "generic" || file.id === "ae/dubai" || file.id === "cl/santiago") ? districtSign(file.id, lat, lon, sign.name) : undefined;
+  const ordinary = !corner[6] ? file.style : file.style === "waikiki" ? "honolulu" : file.style === "seoul" ? "korea" : "generic";
+  const local = file.id && (ordinary !== "generic" || file.style === "generic") ? districtSign(file.id, lat, lon, sign.name) : undefined;
   let style = local?.style ?? ordinary;
   let size = measure(style, local?.name2 ? { ...sign, name2: local.name2 } : sign);
   // Fit long names proportionally, but don't shrink lettering below 75% of its usual height.
@@ -134,6 +134,11 @@ function entrance(station: Station, [x, z]: readonly [number, number], world: Wo
   return [{ plates: [plate], legs, stairs }];
 }
 
+export function compassEnd({ nx, nz }: Pick<Plate, "nx" | "nz">, side: number) {
+  // The right edge of a face points (nz, -nx) in east/south coordinates.
+  return Math.abs(nz) > Math.abs(nx) ? nz * side > 0 ? "E" : "W" : nx * side > 0 ? "N" : "S";
+}
+
 /** Left to right as seen from this side. Turn the sheet over, not the lettering. */
 export function faceOf(s: Plate, side: number) {
   const nx = s.nx * side, nz = s.nz * side, x = s.x + nx * 0.008, z = s.z + nz * 0.008;
@@ -174,7 +179,10 @@ export function streetSigns(scene: THREE.Scene, world: World, roads: Roads, thin
   const fonts = new Map<string, FontFace>(), pictures = new Map<Key, Picture>();
   const key = (p: Plate, side: number) => {
     if (p.station) return `station:${p.station[2]}:${p.station[6] ?? ""}:${p.station[3]}`;
+    // A street can cross the Seoul boundary and need both Korean typefaces on both sides.
+    if (file.style === "seoul" && p.style === "korea") return 2 * (file.names.length + p.index) + Number(side < 0);
     if (p.style !== file.style) return `${p.style}:${p.index}:${p.name2 ?? ""}`;
+    if (p.style === "chongqing" || p.style === "guangzhou") return `${compassEnd(p, side)}:${p.index}`;
     return 2 * p.index + Number(sided(p.style) && side < 0);
   };
   const prepare = (picture: Picture) => {
@@ -406,6 +414,7 @@ export function streetSigns(scene: THREE.Scene, world: World, roads: Roads, thin
           while (used.has(slot)) slot++;
           const sign: Sign = plate.station ? { name: plate.station[3] } : nameOf(file, plate.index);
           if (plate.name2) sign.name2 = plate.name2;
+          if (typeof k === "string" && (plate.style === "chongqing" || plate.style === "guangzhou")) sign.suffixDirection = k[0];
           if (typeof k === "number" && sided(plate.style)) sign.outer = k % 2 ? "left" : "right";
           if (plate.style === "mumbai") sign.arrow = sign.outer;
           const picture = { sign, plate, slot: slot++, loading: false, ready: false, painted: false };

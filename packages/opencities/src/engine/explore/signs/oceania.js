@@ -14,13 +14,15 @@ function splitStreet(value) {
 }
 function melbourne({ name }) {
     const [street, suffix] = splitStreet(name);
-    const main = label(street, 'Cabin', 106);
-    const end = label(suffix, 'Cabin', 74);
-    const width = main.width + (end.width ? 38 + end.width : 0);
-    const d = plate(Math.max(800, width + 135), 198, .198, '#003f84', 4);
+    const main = label(street, 'Barlow Condensed', 100);
+    const end = label(suffix, 'Barlow Condensed', 100);
+    const width = main.width + (end.width ? 36 + end.width : 0);
+    const d = plate(Math.max(540, width + 120), 198, .198, '#2455c6', 0);
+    rect(d, 0, 0, d.width, 13, 0, '#00000040');
+    rect(d, 0, 185, d.width, 13, 0, '#ffffff26');
     const x = (d.width - width) / 2;
-    put(d, main, x, 145);
-    put(d, end, x + main.width + 38, 145);
+    put(d, main, x, 149);
+    put(d, end, x + main.width + 36, 149);
     return d;
 }
 // Brisbane BSD-3102: CBD cleat, 50 mm stock increments and a right-aligned number range.

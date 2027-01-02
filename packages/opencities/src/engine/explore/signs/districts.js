@@ -1,6 +1,12 @@
 // Match the mapped name and corner, not the whole street or neighbourhood.
 // See DISTRICTS.md for the inscriptions and limits.
 const corridors = new Map([
+  ["gb/glasgow", [
+    ["glasgow", 55.8584, 55.8588, -4.2597, -4.2591, { "Hope Street": "" }],
+  ]],
+  ["gb/sheffield", [
+    ["sheffield", 53.3802, 53.3811, -1.4726, -1.4704, { "Barker's Pool": "" }],
+  ]],
   ["us/san-francisco", [
     ["san-francisco-chinatown", 37.7922, 37.7979, -122.4087, -122.4059, {
       "Grant Avenue": "都板街",
@@ -118,7 +124,7 @@ function match(list, lat, lon, name) {
   if (!list) return;
   for (const [style, south, north, west, east, names] of list) {
     if (lat >= south && lat <= north && lon >= west && lon <= east && Object.hasOwn(names, name)) {
-      return { style, name2: names[name] };
+      return names[name] ? { style, name2: names[name] } : { style };
     }
   }
 }

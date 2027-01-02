@@ -2,6 +2,10 @@ export function outerRight(sign) {
     return (sign.outer ?? sign.arrow) === 'right';
 }
 const cities = {
+    chengdu: ['成都', '成都市'], chongqing: ['重庆', '重庆市', '重慶', '重慶市', 'chungking'],
+    'addis-ababa': ['አዲስ አበባ', 'addis abeba'], amman: ['عمّان'], lagos: ['èkó'],
+    tehran: ['تهران', 'teheran'], ankara: [], johannesburg: ['joburg', 'jozi', 'jo’burg', "jo'burg"],
+    berkeley: ['berkeley ca'], stanford: ['stanford university', 'stanford ca'],
     krakow: ['cracow'], gdansk: ['danzig'], kielce: [], izmir: [],
     'santiago-centro': [], talca: [], temuco: [],
     'las-condes-el-golf': ['barrio el golf', 'el golf', 'el golf las condes'],
@@ -58,6 +62,8 @@ const cities = {
     'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: ['city of sydney', 'city of sydney council'], wellington: [], 'cape-town': ['kaapstad'],
 };
 const countries = {
+    chengdu: 'cn', chongqing: 'cn', 'addis-ababa': 'et', amman: 'jo', lagos: 'ng',
+    tehran: 'ir', ankara: 'tr', johannesburg: 'za', berkeley: 'us', stanford: 'us',
     krakow: 'pl', gdansk: 'pl', kielce: 'pl', izmir: 'tr', santiago: 'cl', 'kuala-lumpur': 'my',
     'santiago-centro': 'cl', talca: 'cl', temuco: 'cl', 'las-condes-el-golf': 'cl',
     melbourne: 'au', brisbane: 'au', perth: 'au', adelaide: 'au',

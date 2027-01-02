@@ -1,5 +1,7 @@
 # Sources for Sheffield
 
+Street plate: [Barker's Pool](https://commons.wikimedia.org/wiki/File:Barker%27s_Pool_street_sign.jpg), Chemical Engineer, CC BY-SA 3.0, checked 2027-01-01.
+
 These parts of the map are under other terms than the rest of the city data. See [DATA-LICENSE.md](../../../DATA-LICENSE.md).
 
 - **Heights:** the bare ground, the heights and shapes of roofs, the positions and heights of trees, and the measurements behind the shapes in `buildings/` and `models/` come from the [Environment Agency's LIDAR Composite](https://environment.data.gov.uk/survey) of 2022, at 1 m. Here it was flown in March 2021. © Environment Agency copyright and/or database right 2022. All rights reserved. Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).

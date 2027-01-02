@@ -13,7 +13,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { postsOf, signalsNear } from "../src/engine/explore/posts.ts";
 import { fontsFor, measure, styleFor, toSVG } from "../src/engine/explore/signs/index.js";
-import { faceOf, mountSigns, street, streetSigns } from "../src/engine/explore/street-signs.ts";
+import { compassEnd, faceOf, mountSigns, street, streetSigns } from "../src/engine/explore/street-signs.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
 
 const sf = { center: [37.78, -122.42], reach: 1000, id: "us/san-francisco", name: "San Francisco" };
@@ -126,6 +126,23 @@ test("the second line belongs to this sign, not the first available translation"
   assert.deepEqual(tokyo({ "name:en": "銀座", "name:ja-Latn": "Ginza Dori" })[1], ["銀座通り", "Ginza Dori"]);
 });
 
+test("Japanese crossing plates retain mixed names and international fallbacks", () => {
+  const kyoto = { id: "jp/kyoto", center: [35, 135.76], reach: 1000 };
+  for (const tags of [{ name: "烏丸通 (Karasuma-dori)" }, { name: "烏丸通 / Karasuma-dori" }, { name: "烏丸通", int_name: "Karasuma-dori" }]) {
+    const file = crossing(kyoto, tags, { name: "四条通" });
+    assert.equal(file.corners.length, 1);
+    assert.deepEqual(file.names.find(([name]) => name === "烏丸通"), ["烏丸通", "Karasuma-dori"]);
+  }
+});
+
+test("city plates continue past district borders but not municipal borders", () => {
+  for (const [id, center, style] of [["kr/songpa", [37.53396, 127.138556], "seoul"], ["kr/yeouido", [37.538779, 126.941323], "seoul"], ["pl/wilanow", [52.190203, 21.047139], "warsaw"]]) {
+    const place = signPlace(new URL(`../../../places/${id}/`, import.meta.url).pathname, { id, center });
+    assert.equal(signStyle(place, center), style);
+    assert.equal(signStyle(place, [0, 0]), "generic");
+  }
+});
+
 test("local plates stop at the city edge and historical examples are not defaults", () => {
   const osaka = { id: "jp/osaka", center: [34.68, 135.5], reach: 1000, contains: ([lat]) => lat < 34.685 };
   assert.equal(signStyle(osaka, osaka.center), "osaka");
@@ -143,6 +160,51 @@ test("local plates stop at the city edge and historical examples are not default
   assert.doesNotMatch(polish, /Humnst777/);
   assert.equal(polish.match(/SMS Encode Sans Condensed&quot;/g).length, 3);
   assert.equal(measure("warsaw", { name: "ulica Marszałkowska" }).width, 1.05);
+});
+
+test("city aliases select local blades without assigning them to namesakes", () => {
+  for (const [country, city, style] of [
+    ["cn", "成都", "chengdu"], ["cn", "Chungking", "chongqing"], ["jo", "عمّان", "amman"],
+    ["et", "Addis Abeba", "addis-ababa"], ["ng", "Èkó", "lagos"], ["za", "Jozi", "johannesburg"],
+    ["us", "Stanford University", "stanford"], ["nz", "Hamilton", "hamilton-nz"],
+  ]) {
+    assert.equal(styleFor({ city, country }), style);
+    assert.equal(styleFor({ city, country: "ca" }), undefined);
+  }
+  assert.equal(signStyle({ id: "jp/mount-fuji", kind: "park" }), undefined);
+  assert.equal(signStyle({ id: "kr/songpa", center: [37.5155, 127.1105] }), "seoul");
+  assert.equal(signStyle({ id: "kr/yeouido", center: [37.52, 126.93] }), "seoul");
+  const seoul = { id: "kr/songpa", style: "seoul", names: [["백제고분로", "Baekjegobun-ro"]] };
+  assert.equal(street(seoul, [37.5, 127.1, 0, 0, 1, 90, 1], 0, 0).style, "korea");
+  assert.equal(signStyle({ id: "pl/wilanow", center: [52.1652, 21.0904] }), "warsaw");
+  const kyoto = { id: "jp/kyoto", center: [35.01, 135.76], reach: 1000 };
+  assert.equal(signStyle(kyoto), "japan");
+  assert.deepEqual(crossing(kyoto, { name: "東堀川通", "name:ja_rm": "Higashi-Horikawa-dori" }, { name: "元誓願寺通" }).names,
+    [["元誓願寺通"], ["東堀川通", "Higashi-Horikawa-dori"]]);
+});
+
+test("the compass ends follow each face even when one street turns a corner", () => {
+  for (const [nx, nz, front, back, color] of [[0, 1, "E", "W", "#1555ab"], [1, 0, "N", "S", "#087653"]]) {
+    const plate = { nx, nz };
+    assert.equal(compassEnd(plate, 1), front);
+    assert.equal(compassEnd(plate, -1), back);
+    const name = "五简路";
+    const svg = toSVG("chongqing", { name, suffixDirection: compassEnd(plate, 1) });
+    assert.ok(svg.includes(color));
+    assert.match(svg, new RegExp(`>${back}<.*>${front}<`));
+    assert.notEqual(toSVG("guangzhou", { name, suffixDirection: front }), toSVG("guangzhou", { name, suffixDirection: back }));
+  }
+});
+
+test("British examples change only the documented blade, not the cross street or the whole map", () => {
+  for (const [id, name, style] of [["gb/glasgow", "Hope Street", "glasgow"], ["gb/sheffield", "Barker's Pool", "sheffield"]]) {
+    const data = { ...JSON.parse(readFileSync(new URL(`../../../places/${id}/signs.json`, import.meta.url))), id };
+    const index = data.names.findIndex(([n]) => n === name);
+    const c = data.corners.find(c => c[2] === index || c[4] === index);
+    assert.equal(street(data, c, index, 0).style, style);
+    assert.equal(street(data, c, c[2] === index ? c[4] : c[2], 0).style, "generic");
+    assert.equal(street(data, [c[0] + .01, c[1]], index, 0).style, "generic");
+  }
 });
 
 test("Santiago uses Centro blades only at the two documented Huérfanos crossings", () => {
@@ -194,6 +256,9 @@ test("Turkish identifiers stay separate from house numbers and neighbourhoods", 
 
 test("generated street corners reach the local drawing instead of falling back to plain signs", () => {
   for (const [id, name, ink] of [
+    ["cn/chengdu", "永顺路", "#083d85"], ["jo/amman", "شارع الأردن", "#101d32"],
+    ["et/addis-ababa", "Djibouti Street", "#90a8c4"], ["ng/lagos", "Ikoyi Club Road", "#ffec22"],
+    ["us/stanford", "Lomita Drive", "#222124"], ["us/berkeley", "Telegraph Avenue", "#12559b"],
     ["my/kuala-lumpur", "Jalan Imbi", "#14469a"],
     ["fi/helsinki", "Mannerheimintie", "#20243a"], ["pl/krakow", "Floriana Straszewskiego", "#eeece6"],
     ["pl/gdansk", "Długa", "#f5eccd"],
@@ -230,6 +295,39 @@ test("Gdańsk only prints a district strip for a known colour", () => {
   assert.equal(toSVG("gdansk", { name, district: "Orunia" }), toSVG("gdansk", { name }));
   assert.match(toSVG("gdansk", { name, district: "Główne Miasto" }), /#6f4a3c.*>Główne Miasto</);
   assert.ok(fontsFor("gdansk", { name }).some(f => f.file === "archivo-narrow-latin-ext-400-normal.woff2"));
+});
+
+test("Buenos Aires selects black Casa Estudio, with a Comuna only when supplied", () => {
+  const style = styleFor({ city: "Buenos Aires", country: "AR" });
+  assert.equal(style, "buenos-aires");
+  assert.equal(styleFor({ city: "Buenos Aires Blue", country: "AR" }), undefined);
+  const sign = { name: "Av. Córdoba", range: { from: 4100, to: 4200 } };
+  assert.doesNotMatch(toSVG(style, sign), /Comuna|<path /);
+  const numbered = toSVG(style, { ...sign, district: 14 });
+  assert.match(numbered, /#1e1e1e.*>Av. Córdoba<.*>4100 - 4200<.*>Comuna 14</);
+  assert.equal(numbered, toSVG(style, { ...sign, district: "Comuna 14" }));
+  assert.doesNotMatch(toSVG("buenos-aires-blue", { ...sign, district: 14 }), /Comuna/);
+  assert.deepEqual(fontsFor(style, { name: "Córdoba Ł" }).map(f => f.file), ["roboto-latin-800-normal.woff2", "roboto-latin-ext-800-normal.woff2"]);
+});
+
+test("Buenos Aires panel placement is independent of traffic and blue is opt-in", () => {
+  for (const arrow of ["left", "right", "both", "pedestrian", undefined]) {
+    const sign = { name: "Corrientes", block: 900, arrow };
+    const black = toSVG("buenos-aires", sign);
+    assert.equal(black, toSVG("buenos-aires", { ...sign, outer: "right" }));
+    assert.equal(black, toSVG("buenos-aires-casa", sign));
+    assert.equal(black, toSVG("buenos-aires-blue", sign).replace("#294681", "#1e1e1e"));
+    const swapped = toSVG("buenos-aires", { ...sign, outer: "left" });
+    assert.notEqual(black, swapped);
+    if (arrow === "left" || arrow === "right") {
+      const panel = svg => svg.match(/<g transform="translate\(([\d.]+) [\d.]+\) scale\((-?1)\)"/).slice(1).map(Number);
+      const [left, scale] = panel(black);
+      const [right, swappedScale] = panel(swapped);
+      assert.ok(left < right);
+      assert.equal(scale, arrow === "left" ? 1 : -1);
+      assert.equal(swappedScale, scale);
+    }
+  }
 });
 
 test("Seoul uses its own local face, with the same bundled fallback as other Korean streets", () => {

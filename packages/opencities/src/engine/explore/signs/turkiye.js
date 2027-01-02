@@ -74,6 +74,16 @@ export function istanbul({ name, name2, district, block, range, arrow: direction
     frame(d, .8, '#00000030', 1.2, 2);
     return d;
 }
+export function ankara({ name }) {
+    const { street, kind } = road(name);
+    const { runs, width } = lines(upper(street), value => label(value, 'Barlow Condensed', 30, .075), 180);
+    const type = label(kind, 'Cabin', 23);
+    const h = 26 + 42 * runs.length + (type.width ? 40 : 6);
+    const d = plate(Math.max(300, width + 48, type.width + 48), h, .45 * h / 177, '#8a2532', 2);
+    runs.forEach((run, i) => put(d, run, 24, 52 + 42 * i, white));
+    put(d, type, 24, 52 + 42 * (runs.length - 1) + 38, '#f0dcda');
+    return d;
+}
 export function izmir({ name, name2, block, arrow: direction }) {
     const { street, kind } = road(name);
     const { runs, width } = lines(upper(street), value => label(value, 'Barlow Condensed', 44, .03), 210);

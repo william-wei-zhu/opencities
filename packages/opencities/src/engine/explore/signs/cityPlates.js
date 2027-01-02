@@ -4,6 +4,27 @@ import { center, drawing, frame, panel, path, plate, put, rect } from './drawing
 import { label } from './fonts.js';
 
 const white = '#f9faf6';
+
+// SheetMetalSigns 28b52d0, with the existing condensed face in place of Oswald.
+export function lagos({ name }) {
+    const street = label(name.trim().toUpperCase(), 'Barlow Condensed', 33);
+    const yellow = '#ffec22';
+    const d = plate(Math.max(218, street.width + 22), 66, .2, yellow, 0);
+    rect(d, 0, 7, d.width, 52, 0, '#854533');
+    center(d, street, 49, yellow);
+    return d;
+}
+
+export function addisAbaba({ name, name2 }) {
+    const local = label(name.trim(), 'Overpass', 24, 0, true);
+    const latin = label(name2?.trim() ?? '', 'Barlow Condensed', 23, .02);
+    const h = local.ascent + local.descent + 30 + (latin.width ? 34 : 0);
+    const d = plate(Math.max(252, local.width + 34, latin.width + 34), h, .3, '#fafafa', 0);
+    frame(d, 2, '#90a8c4', 4);
+    center(d, local, 15 + local.ascent, '#16171b');
+    center(d, latin, h - 15, '#183d76');
+    return d;
+}
 const types = {
     STREET: 'ST', AVENUE: 'AVE', ROAD: 'RD', BOULEVARD: 'BLVD', DRIVE: 'DR', LANE: 'LN',
     COURT: 'CT', PLACE: 'PL', CRESCENT: 'CRES', TRAIL: 'TR', PARKWAY: 'PKWY', WAY: 'WAY',

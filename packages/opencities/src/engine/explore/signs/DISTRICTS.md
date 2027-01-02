@@ -95,6 +95,16 @@ Its notice is kept unchanged in [LICENSE](LICENSE).
 - **Drawings only:** Buenos Aires (`americas.ts`), Istanbul (`turkiye.ts`)
   and Bengaluru (`indianMetros.ts`). No new places or city emblems.
 
+### Buenos Aires
+
+Checked 2026-12-31 against [SheetMetalSigns 958caf3](https://github.com/andyszy/sheetmetalsigns/blob/958caf3ef0d05a58d8ef1d5bf0f9f13d19dbcb05/src/americas.ts)
+and its [design credits](https://github.com/andyszy/sheetmetalsigns/blob/958caf3ef0d05a58d8ef1d5bf0f9f13d19dbcb05/README.md#L135-L136).
+`buenos-aires` and `buenos-aires-casa` draw the black Casa Estudio plate.
+`outer` selects the text side (right by default), not the traffic direction.
+The opposite panel shows only a supplied arrow or pedestrian symbol. The
+address and Comuna are optional, never inferred. `buenos-aires-blue` is an
+explicit proposal only and omits the Comuna. The map uses the black plate.
+
 ### Reader corrections
 
 Checked **2026-12-31** against [SheetMetalSigns a417e9d and its references](https://github.com/andyszy/sheetmetalsigns/blob/a417e9d3f06838e6413065e252e8978a198160bf/README.md#L127-L141).
@@ -141,12 +151,38 @@ postal codes, wards, biographies or translations from examples.
 | Mumbai | [Maharshi Karve Road](https://commons.wikimedia.org/wiki/File:Signage_of_Maharshi_Karve_Road_at_Churchgate,_Mumbai.jpg) shows local and Latin lettering on blue as well as another design. The chevron is the [library's interpretation](https://github.com/andyszy/sheetmetalsigns/blob/7acc16e4e9492c4a385880b4fa08e48a42f102d2/src/asia.ts), not evidence of a surveyed direction. |
 | Dubai | Only the crossing above uses `dubai-zaabeel`. The library's black-on-white `dubai` is not a map-wide default. |
 
-### Library examples, not map assignments
+### Additional map assignments, 2027-01-01
 
-Checked **2026-12-29**. These are references for the code, **not** evidence
-that those designs belong on our streets. `cityPlates` in the builder opts in
-separately. A source link to a library module means no independent street
-reference was established here.
+Adapted from [SheetMetalSigns 28b52d0](https://github.com/andyszy/sheetmetalsigns/tree/28b52d0eafe4397963cad0b27a796128001e2e47/src)
+under the [MIT license](LICENSE). The drawings approximate typical plates, not
+an inventory. Names and any second line come from OpenStreetMap. We use the
+existing fonts (including Barlow Condensed instead of Oswald), not new assets.
+
+- Chengdu, Amman, Addis Ababa, Lagos, Berkeley, Stanford, Ankara, Guangzhou and
+  Melbourne: each place's `SOURCES.md` credits the street photograph. Omit
+  unrecorded arrows, blocks, cross streets, emblems and district panels.
+- Chongqing shares the [GB 17733-2008](https://www.lzxq.gov.cn/doc/003/021/791/00302179132_fab7181e.pdf)
+  layout: blue east–west, green north–south. Here and in Guangzhou the compass
+  ends follow the mapped street bearing, not a survey of the installed plate.
+- Tehran: [newer white-on-blue signs](https://wiki.openstreetmap.org/wiki/Iran/Tagging_rules).
+  Johannesburg: use the light blade for the black-on-white option in
+  [JRA GL1.1](https://jra.org.za/wp-content/uploads/2023/08/GL-1.1-SAMPLE.pdf).
+- Edmonton uses the standard green in the guidelines below. Auckland uses
+  drawing 1009 as an approximation; Hamilton uses the [200 mm white-on-blue
+  council blade](https://rtl.co.nz/product/cs38-305/street-name-blades-hamilton-city-council-hcc).
+- Use the national 119-B crossing blade above for other Japanese city maps,
+  not the Tenjin trial. Wilanów uses Warsaw's plates. Songpa and Yeouido use
+  Seoul lettering within Seoul and the national lettering outside. All three
+  maps use the parent city's border, not the district's.
+- Glasgow: only Hope Street at the photographed southern crossing. Sheffield:
+  only Barker's Pool. See the two cities' `SOURCES.md`. Neither changes the
+  intersecting street or establishes a city-wide design.
+
+### Earlier library examples
+
+Checked **2026-12-29**. A library module alone doesn't establish a map
+assignment. See the later additions above. `cityPlates` in the builder opts
+in separately.
 
 - [Other Japanese cities and Tenjin](https://github.com/andyszy/sheetmetalsigns/blob/7acc16e4e9492c4a385880b4fa08e48a42f102d2/src/japan.ts): the same 119-B drawing above except for the [2006 trial](https://tenjin.keizai.biz/headline/801/). The [studio photos](https://www.gk-graphics.jp/archives/works/works-145) aren't an open photo source. Never select the trial by city or district.
 - [Oceania](https://github.com/andyszy/sheetmetalsigns/blob/7acc16e4e9492c4a385880b4fa08e48a42f102d2/src/oceania.ts): [Brisbane BSD-3102](https://docs.brisbane.qld.gov.au/standard-drawings/v23-City-Plan/3000-series-Traffic-management/BSD-3102-C-Street-name-plate-setout-sign-code-G5-2.pdf), [Auckland 1009](https://at.govt.nz/media/165098/1009-street-name-blade-design-all-other-cbd.pdf), Melbourne, Adelaide, Perth, Christchurch, Hamilton and Tauranga.

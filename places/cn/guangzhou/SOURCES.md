@@ -1,5 +1,7 @@
 # Sources for Guangzhou
 
+Street plate: [Beijing Road](https://commons.wikimedia.org/wiki/File:Beijingroad.jpg), Mengyeyue, CC BY-SA 3.0, checked 2027-01-01.
+
 ## Photos we compared the six models with
 
 They are openly licensed and on Wikimedia Commons. We looked at them for colors, windows, columns and roofs, and drew the shapes ourselves on OpenStreetMap's outlines. Nothing in the map is a copy of a photo.
