@@ -1,13 +1,44 @@
 /*! Jetpack City, revision 6c0b6cc, MIT, (c) 2026 dannomayernotabot: https://github.com/dannomayernotabot/jetpack-city */
 import * as THREE from "three";
 import { rollOf } from "../facades.ts";
-import type { Shape } from "./furniture.ts";
+import { COVER_RADIUS, type Shape, type Tread } from "./furniture.ts";
 import { join } from "./posts.ts";
 
 type Parts = Parameters<typeof join>[0];
 const paint = "#ffffff", iron = "#292e30", wood = "#936d47";
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const lathe = (p: [number, number][], n: number) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n);
+
+/** Original cast-iron treads. The rim, seam and lid share a plane, with just 2 mm of relief. */
+export function coverShape(tread: Tread) {
+  const parts: Parts = [], worn = "#585957", dark = "#1e2122";
+  const ring = (a: number, b: number, color: string, y = 0) =>
+    parts.push([new THREE.RingGeometry(a, b, 32).rotateX(-Math.PI / 2).translate(0, y, 0), color]);
+  const bar = (w: number, h: number, x: number, z: number, turn: number, color = worn) =>
+    parts.push([new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2).translate(x, 0.002, z).rotateY(turn), color]);
+  ring(0.353, COVER_RADIUS, dark);
+  ring(0.32, 0.353, worn);
+  ring(0.3, 0.32, dark);
+  parts.push([new THREE.CircleGeometry(0.3, 32).rotateX(-Math.PI / 2), "#333638"]);
+  if (tread === "rings") {
+    for (const r of [0.06, 0.12, 0.18, 0.24]) ring(r - 0.009, r + 0.009, worn, 0.002);
+  } else if (tread === "lugs") {
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
+      if (i * i + j * j <= 10) bar(0.052, 0.022, i * 0.075, j * 0.075, Math.PI / 4);
+    }
+  } else {
+    for (const [r, n] of [[0.11, 8], [0.222, 14]]) {
+      ring(r - 0.057, r - 0.045, worn, 0.002);
+      for (let i = 0; i < n; i++) {
+        const angle = i * Math.PI * 2 / n;
+        bar(0.016, 0.069, 0, r - 0.005, angle);
+        bar(0.058, 0.014, 0, r + 0.037, angle);
+      }
+    }
+  }
+  for (const side of [-1, 1]) bar(0.055, 0.019, 0, side * 0.277, 0, dark);
+  return join(parts);
+}
 
 /** The white parts take the paint of each hydrant or pot. The outlet and the front of a seat face -z. */
 function* hydrant(plain: boolean) {

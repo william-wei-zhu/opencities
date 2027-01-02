@@ -1023,7 +1023,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
       climbs?.follow(at.x, at.z, contact);
       fenced?.follow(at.x, at.z, contact);
       names?.follow(renderer, at.x, at.z, contact);
-      items?.follow(at.x, at.z, contact);
+      items?.follow(at.x, at.z, contact, streets, city.rails()?.footing);
       if (wild && ready()) { animals?.follow(dt, at, swift, camera, others?.around(130)); if (beasts && !roused) void rouse(true); herds?.follow(dt, at, swift, camera, others?.around(130)); }
       // Pets belong to whoever built something here, so the switch for the wildlife leaves them alone.
       if (ready()) company?.follow(dt, at, swift, camera);

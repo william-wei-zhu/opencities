@@ -1,7 +1,9 @@
 import type { SceneData } from "../build.ts";
+import type { Footing } from "../footing.ts";
 import type { World } from "./collide.ts";
 import type { Roads } from "./roads.ts";
 import type { Shop } from "./shops.ts";
+import type { streetsOf } from "./streets.ts";
 import type { Post, thingsOf } from "./things.ts";
 
 const kinds = ["hydrant", "bin", "bench", "planter", "wallace"] as const;
@@ -76,6 +78,34 @@ function seed(x: number, z: number, salt: number) {
   let n = Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663) ^ Math.imul(salt, 83492791);
   n = Math.imul(n ^ n >>> 16, 0x45d9f3b);
   return ((n ^ n >>> 16) >>> 0) / 4294967296;
+}
+
+export type Tread = "rings" | "lugs" | "radial";
+export const COVER_RADIUS = 0.37;
+/** Estimated, like the lamps. Measure along the whole street so bends and changes of viewpoint don't restart the spacing. */
+export function coversNear(cx: number, cz: number, reach: number, roads: Roads, streets: ReturnType<typeof streetsOf>, tracks: Footing | undefined, country: string) {
+  const center = { x: cx, z: cz };
+  const out: { x: number; z: number; y: number; east: number; south: number; tread: Tread }[] = [];
+  for (const p of roads.near(cx, cz, reach + 10)) {
+    if (p.width < 5 || ramp(p.width)) continue;
+    const { ax, az, dx, dz, from, long } = p, middle = (cx - ax) * dx + (cz - az) * dz;
+    const lo = Math.max(0, middle - reach), hi = Math.min(long, middle + reach);
+    for (let i = Math.ceil((lo + from - 10) / 18); i * 18 + 10 < hi + from; i++) {
+      const along = i * 18 + 10 - from, walk = i % 2 === 1;
+      const side = seed(ax, az, i) < 0.5 ? -1 : 1, across = side * (walk ? p.width / 2 + 1.65 : 1.1);
+      const x = ax + along * dx - across * dz, z = az + along * dz + across * dx;
+      if (Math.hypot(x - cx, z - cz) > reach || tracks?.overTrack(x, z, COVER_RADIUS)) continue;
+      // A crossing without a shared map node has no painted stop line to warn us.
+      if (roads.edge(x, z, p.road) < 6 + COVER_RADIUS || out.some((q) => Math.hypot(x - q.x, z - q.z) < 2)) continue;
+      const plane = streets.pavingPlane(x, z, 1, 0, COVER_RADIUS, walk ? "sidewalk" : "road");
+      if (!plane) continue;
+      const y = plane(0, 0);
+      // Two bands of radial grips are widespread, not mandatory: https://note.com/machiwoyomu/n/n1638b04157fa §2.3 (2027-01-02).
+      const tread = country === "jp" ? "radial" : walk ? "lugs" : "rings";
+      out.push({ x, z, y, east: plane(1, 0) - y, south: plane(0, 1) - y, tread });
+    }
+  }
+  return out.sort((a, b) => distance(a, center) - distance(b, center));
 }
 
 /** How often a spot gets something, and how often each kind, by street. The spacing and most shares follow Jetpack City. Planters get less, because they are the rarest kind on every map so far. */

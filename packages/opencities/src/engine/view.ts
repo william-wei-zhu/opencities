@@ -824,7 +824,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null, postboxes: Promise<BoxFile | null> | null = null, gardens: Promise<GardenFile | null> | null = null, stairs: Promise<StairFile | null> | null = null, fences: Promise<FenceFile | null> | null = null;
   let streetItems: Promise<FurnitureFile> | undefined;
-  const furniture = place.furniture ? { id: place.id, land: data, read: () => streetItems ??= large<FurnitureFile>("furniture.json").catch((e) => { streetItems = undefined; throw e; }) } : undefined;
+  const furniture = place.furniture ? { id: place.id, land: data, rails: !!place.rails, read: () => streetItems ??= large<FurnitureFile>("furniture.json").catch((e) => { streetItems = undefined; throw e; }) } : undefined;
   let names: Promise<SignFile> | undefined;
   const signs = place.signs ? () => names ??= large<SignFile>("signs.json").then(file => ({ ...file, id: place.id })).catch((e) => { names = undefined; throw e; }) : undefined;
   /** The shops, for whoever walks past them or looks one up. */

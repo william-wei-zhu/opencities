@@ -4,12 +4,14 @@ import * as THREE from "three";
 import { paintOf, furnitureFrom, furnitureText, KINDS, mayFill, ownBins } from "../src/builder/furniture.mjs";
 import { checkFurniture } from "../src/check.mjs";
 import { worldOf } from "../src/engine/explore/collide.ts";
-import { AROUND, facing, furniturePlan, inWalkway, nearCrossing, placeItem } from "../src/engine/explore/furniture.ts";
+import { AROUND, coversNear, facing, furniturePlan, inWalkway, nearCrossing, placeItem } from "../src/engine/explore/furniture.ts";
 import { furnitureShape } from "../src/engine/explore/furniture-shapes.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { streetFurniture } from "../src/engine/explore/street-furniture.ts";
+import { streetsOf } from "../src/engine/explore/streets.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
+import { footingOf } from "../src/engine/footing.ts";
 
 const place = { kind: "city", center: [0, 0], reach: 1000 };
 const node = (id, tags = {}) => ({ type: "node", id, lat: 0, lon: 0, tags: { amenity: "bench", ...tags } });
@@ -125,6 +127,65 @@ const flat = () => 0, none = roadsOf([]), spot = (p) => p;
 const land = { reach: 1000, green: [], water: [], islands: [], land: [] };
 const crossing = (x, w = 10) => [[w, x * 2 - 60, 0, x * 2, 0, x * 2 + 60, 0], [w, x * 2, -60, x * 2, 0, x * 2, 60]];
 const file = (spots, fill = []) => ({ fill, spots: { hydrant: [], bench: [], bin: [], planter: [], ...spots } });
+
+test("flat covers follow both slopes of the actual asphalt and sidewalk, without blocking walkers", () => {
+  const hill = (x, z) => x * 0.18 - z * 0.04, lines = [[10, 0, 0, 240, 0]], roads = roadsOf(lines);
+  const streets = streetsOf(new THREE.Scene(), lines, [], hill, { defines: {}, uniforms: {} });
+  streets.follow(20, 0, []);
+  const scene = new THREE.Scene(), things = thingsOf(hill, roads), walls = [];
+  const drawn = streetFurniture(scene, worldOf(walls, hill, []), roads, things, file({}), spot, {}, false, { land, id: "us/san-francisco", rails: true }, false, []);
+  drawn.follow(20, 0, walls, streets);
+  assert.equal(scene.children.length, 0, "wait for the railway file");
+  const tracks = footingOf({ tracks: [], platforms: [] });
+  drawn.follow(20, 0, walls, streets, tracks);
+  const surfaces = new Set();
+  for (const mesh of scene.children) for (let i = 0; i < mesh.count; i++) {
+    const matrix = new THREE.Matrix4(), p = new THREE.Vector3();
+    mesh.getMatrixAt(i, matrix);
+    const vertices = mesh.geometry.getAttribute("position");
+    for (let j = 0; j < vertices.count; j++) {
+      p.fromBufferAttribute(vertices, j).applyMatrix4(matrix);
+      const step = Math.abs(p.z) > 5 ? 0.19 : 0.03;
+      surfaces.add(step);
+      const gap = p.y - hill(p.x, p.z) - step;
+      assert.ok(gap > 0 && gap < 0.01, `rim or tread ${gap} m off the paving`);
+    }
+  }
+  assert.deepEqual(surfaces, new Set([0.03, 0.19]));
+  assert.deepEqual(things.furniture, []);
+  drawn.follow(500, 0, walls, streets, tracks);
+  assert.ok(scene.children.every((mesh) => !mesh.count));
+  drawn.dispose(); streets.dispose();
+  assert.equal(scene.children.length, 0);
+});
+
+test("covers avoid lowered crossings, unmapped junction nodes, missing sidewalks and both kinds of rail bed", () => {
+  const lines = [[10, 0, 0, 240, 0]], roads = roadsOf(lines);
+  const streets = streetsOf(new THREE.Scene(), lines, [], flat, { defines: {}, uniforms: {} });
+  streets.follow(20, 0, []);
+  const near = (net, tracks) => coversNear(20, 0, 30, net, streets, tracks, "jp");
+  const spots = near(roads);
+  assert.ok(spots.some((p) => p.y > 0.1) && spots.some((p) => p.y < 0.1));
+  assert.ok(spots.every((p) => p.tread === "radial"));
+  for (const kind of [0, 7]) {
+    const rail = footingOf({ tracks: [[kind, 0, 0, 0, 1200, 0, 0]], platforms: [] });
+    assert.deepEqual(near(roads, rail), spots.filter((p) => p.y > 0.1));
+    if (kind === 7) assert.equal(rail.beside(10, 0, 0), null, "street rails are still part of the road underfoot");
+  }
+  const first = spots.find((p) => p.y < 0.1);
+  const tee = roadsOf([...lines, [8, first.x * 2, 0, first.x * 2, 80]]);
+  assert.ok(!near(tee).some((p) => p.x === first.x));
+  streets.sidewalks(() => ({ left: false, right: false }));
+  streets.follow(20, 0, []);
+  assert.deepEqual(near(roads), spots.filter((p) => p.y < 0.1));
+  streets.dispose();
+  const junction = streetsOf(new THREE.Scene(), crossing(0), [], flat, { defines: {}, uniforms: {} });
+  junction.follow(0, 0, []);
+  assert.equal(junction.pavingPlane(8, 1, 1, 0, 0.37, "road"), null);
+  assert.ok(junction.pavingPlane(20, 1, 1, 0, 0.37, "road"));
+  junction.dispose();
+});
+
 function finish(steps) {
   for (;;) { const s = steps.next(); if (s.done) return s.value; }
 }

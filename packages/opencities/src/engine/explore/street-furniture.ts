@@ -1,16 +1,18 @@
 import * as THREE from "three";
 import type { SceneData } from "../build.ts";
 import { rollOf } from "../facades.ts";
+import type { Footing } from "../footing.ts";
 import type { Solid } from "../pick.ts";
 import type { World } from "./collide.ts";
-import { type FurnitureFile, furniturePlan, type Item, type Lanes, type Placed, placeItem, type Shape } from "./furniture.ts";
-import { furnitureShape } from "./furniture-shapes.ts";
+import { COVER_RADIUS, coversNear, type FurnitureFile, furniturePlan, type Item, type Lanes, type Placed, placeItem, type Shape, type Tread } from "./furniture.ts";
+import { coverShape, furnitureShape } from "./furniture-shapes.ts";
 import { paintOf } from "./posts.ts";
 import type { Roads } from "./roads.ts";
 import type { Shop } from "./shops.ts";
+import type { streetsOf } from "./streets.ts";
 import type { Post, thingsOf } from "./things.ts";
 
-export type Furniture = { read: () => Promise<FurnitureFile>; id: string; land: SceneData };
+export type Furniture = { read: () => Promise<FurnitureFile>; id: string; land: SceneData; rails: boolean };
 type Batch = { mesh: THREE.InstancedMesh; items: Item[]; plain: boolean };
 type Standing = { batch: Batch; slot: number; at: Placed };
 const stone = ["#998f80", "#a3664a", "#55595b", "#454f49"];
@@ -78,10 +80,43 @@ export function streetFurniture(scene: THREE.Scene, world: World, roads: Roads, 
   }
   const queue = (item: Item) => { if (search?.item === item) search = undefined; todo.add(item); };
   const check = (p: Post) => { for (const item of plan.near(p.x, p.z, 7)) if (nearby.has(item)) queue(item); };
+  // Covers rest on the paving and never go into the list of obstacles.
+  const covers = new Map<Tread, THREE.InstancedMesh>(), up = new THREE.Vector3(0, 1, 0), normal = new THREE.Vector3();
+  const limit = small ? 8 : 16;
+  let metal: THREE.ShaderMaterial | undefined, paving = -1, rail: Footing | undefined, px = Infinity, pz = 0;
+  let spots: ReturnType<typeof coversNear> = [], obstacles = things.furniture, posts = -1, trees = -1, buildings: Solid[] | undefined;
+  function lay(x: number, z: number, walls: Solid[], streets: ReturnType<typeof streetsOf>, tracks?: Footing) {
+    if (paving !== streets.revision || rail !== tracks || Math.hypot(x - px, z - pz) >= 4) {
+      paving = streets.revision; rail = tracks; px = x; pz = z;
+      spots = source.rails && !tracks ? [] : coversNear(x, z, close + 4, roads, streets, tracks, source.id.split("/")[0]);
+    } else if (obstacles === things.furniture && posts === things.changes && trees === things.planting && buildings === walls) return;
+    obstacles = things.furniture; posts = things.changes; trees = things.planting; buildings = walls;
+    for (const m of covers.values()) m.count = 0;
+    let count = 0;
+    for (const p of spots) {
+      if (!things.clear(p.x, p.z, COVER_RADIUS, true) || !world.fits(p.x, p.y, p.z, COVER_RADIUS, 0.1)) continue;
+      if (obstacles.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.4)) continue;
+      let mesh = covers.get(p.tread);
+      if (!mesh) {
+        const g = coverShape(p.tread);
+        g.setAttribute("aFirst", new THREE.InstancedBufferAttribute(new Float32Array(limit), 1));
+        // The paving itself is transparent and does not write depth. Draw after it.
+        metal ??= paintOf(uniforms); metal.transparent = true;
+        mesh = new THREE.InstancedMesh(g, metal, limit);
+        mesh.frustumCulled = false; mesh.renderOrder = 5.4; mesh.count = 0;
+        covers.set(p.tread, mesh); scene.add(mesh);
+      }
+      seat.position.set(p.x, p.y + 0.005, p.z);
+      seat.quaternion.setFromUnitVectors(up, normal.set(-p.east, 1, -p.south).normalize());
+      seat.updateMatrix(); mesh.setMatrixAt(mesh.count++, seat.matrix); mesh.instanceMatrix.needsUpdate = true;
+      if (++count === limit) break;
+    }
+  }
   return {
-    follow(x: number, z: number, walls: Solid[]) {
+    follow(x: number, z: number, walls: Solid[], streets?: ReturnType<typeof streetsOf>, tracks?: Footing) {
       // Allow for the last step, so a frame stays under 2 ms.
       const until = performance.now() + 1.4;
+      if (streets && !country) lay(x, z, walls, streets, tracks);
       if (!opening) { opening = begin(x, z); startX = x; startZ = z; }
       while (!open) {
         open = Boolean(opening.next().done);
@@ -144,6 +179,8 @@ export function streetFurniture(scene: THREE.Scene, world: World, roads: Roads, 
       }
     },
     dispose() {
+      for (const mesh of covers.values()) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.dispose(); }
+      metal?.dispose();
       for (const { mesh } of batches.values()) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.dispose(); }
       material.dispose(); things.furnish([]);
     },

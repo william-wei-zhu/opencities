@@ -35,6 +35,7 @@ type Laid = { geometry: THREE.BufferGeometry; at: THREE.Vector3; scale: THREE.Ve
 const COBBLED = 150;
 
 type Sidewalk = Sides & { quay?: boolean };
+type CoverSurface = "road" | "sidewalk";
 // The older, coarse grid blends both levels into one slope. Clipping the
 // pavement there would expose a strip of bare ground across the road.
 export function mappedSidewalk(quays: ReadonlySet<string> | undefined, road?: Pick<RoadFacts, "name" | "sidewalk">): Sidewalk | undefined {
@@ -513,12 +514,17 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
     cells = found;
   }
   return {
-    // Fit a plane once per tree, including the rim. Reject missing or lowered paving.
+    get revision() { return laid; },
     treeBed(x: number, z: number, dx: number, dz: number, radius: number) {
+      return this.pavingPlane(x, z, dx, dz, radius);
+    },
+    // Fit the whole rim to the packed triangles, not just the ground under the center.
+    pavingPlane(x: number, z: number, dx: number, dz: number, radius: number, cover?: CoverSurface) {
+      const lift = cover === "road" ? 0.03 : 0.19;
       const sample = (u: number, v: number) => {
         const a = x + u * dx - v * dz, b = z + u * dz + v * dx;
-        const base = ground(a, b), top = this.floor(a, base, b);
-        return Math.abs(top - base - 0.19) < 0.015 ? top : NaN;
+        const base = ground(a, b), top = this.floor(a, base, b, false, cover);
+        return Math.abs(top - base - lift) < 0.015 ? top : NaN;
       };
       const center = sample(0, 0);
       if (!Number.isFinite(center)) return null;
@@ -526,7 +532,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       const across = (sample(0, r) - sample(0, -r)) / (2*r);
       const height = (u: number, v: number) => center + along*u + across*v;
       for (const u of [-r, r]) for (const v of [-r, r]) {
-        if (!(Math.abs(sample(u, v) - height(u, v)) < 0.01)) return null;
+        if (!(Math.abs(sample(u, v) - height(u, v)) < (cover ? 0.004 : 0.01))) return null;
       }
       return height;
     },
@@ -540,7 +546,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       return false;
     },
     /** With `walks`, only sidewalks count, not asphalt or paving. */
-    floor(x: number, base: number, z: number, walks = false) {
+    floor(x: number, base: number, z: number, walks = false, cover?: CoverSurface) {
       if (!cells.length || Math.abs(base - ground(x,z)) > 0.05) return base;
       const key = cell(x) * 65536 + cell(z);
       let top = base;
@@ -557,6 +563,13 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
           if (Math.abs(det) < 1e-8) continue;
           const u = ((px-ax)*cz-(pz-az)*cx)/det, v = (bx*(pz-az)-bz*(px-ax))/det;
           if (u < -1e-6 || v < -1e-6 || u+v > 1.000001) continue;
+          if (cover) {
+            // Use the crossing clearance the street shader sees, including divided junctions.
+            if (n !== (cover === "road" ? 1 : 0)) return NaN;
+            const road = geometry.getAttribute("aRoad");
+            const free = (road.getZ(a)*(1-u-v) + road.getZ(b)*u + road.getZ(c)*v) / 128;
+            if ((free > 110 ? free - COBBLED : free) < 7) return NaN;
+          }
           const y = at.y + scale.y * (pos.getY(a)*(1-u-v) + pos.getY(b)*u + pos.getY(c)*v);
           // A sidewalk may be a step. The rest lies on the ground, and where the edge of an upper road leans over a wall, nobody is lifted onto it.
           if (y <= base + (n ? 0.05 : 0.6)) top = Math.max(top, y);
