@@ -1,0 +1,6325 @@
+{
+  "w90210325": {
+    "name": "Royal Singi Hotel",
+    "use": "hotel",
+    "website": "https://www.hotelroyalsingi.com/"
+  },
+  "w111984917": {
+    "name": "Janma Dyo",
+    "use": "place_of_worship"
+  },
+  "w111984927": {
+    "name": "Narayan Mandir",
+    "use": "place_of_worship"
+  },
+  "w112117057": {
+    "name": "Metropolitan Police Commissioner’s Office",
+    "height": 10.8,
+    "use": "police",
+    "website": "https://metro.nepalpolice.gov.np/about-us/introduction.html"
+  },
+  "w112117062": {
+    "name": "National Trauma Center",
+    "height": 17.6,
+    "use": "health_facility"
+  },
+  "w112448570": {
+    "name": "Bal Gopaleshwar (Yamaleshwar) Mahadev",
+    "height": 2,
+    "use": "place_of_worship"
+  },
+  "w112449570": {
+    "name": "त :  बाहाल",
+    "use": "place_of_worship"
+  },
+  "w112551795": {
+    "height": 7.4,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w112654790": {
+    "name": "Nepal Bank Limited Central Office"
+  },
+  "w112654795": {
+    "name": "Nepal Bank Limited Central Office"
+  },
+  "w112654802": {
+    "name": "Tindhara Pathshala",
+    "height": 7.4,
+    "use": "school"
+  },
+  "w112654804": {
+    "name": "RB complex",
+    "use": "commercial"
+  },
+  "w112654808": {
+    "name": "Nepal Telecom Central Office",
+    "use": "telecommunication"
+  },
+  "w112654812": {
+    "name": "Nepal Bank Limited Central Office"
+  },
+  "w112654813": {
+    "name": "Nepal Bank Limited Central Office"
+  },
+  "w112654956": {
+    "name": "Kesh chandra parabrat mahabihar",
+    "height": 4,
+    "use": "monastery"
+  },
+  "w115376612": {
+    "name": "Dev Dharma Mahabihar"
+  },
+  "w115376623": {
+    "name": "Pratappur Shikhara",
+    "height": 17,
+    "use": "place_of_worship"
+  },
+  "w120278028": {
+    "name": "Nepal Handloom Silk industry",
+    "height": 10.8,
+    "use": "mixed_use",
+    "website": "http://www.nhsi.com.np/"
+  },
+  "w120392238": {
+    "name": "Nepal Tourism Board",
+    "height": 10.8
+  },
+  "w124480167": {
+    "name": "Incessant Rain Animation Studios",
+    "use": "company"
+  },
+  "w124480170": {
+    "name": "Nepal Bank Limited",
+    "use": "bank"
+  },
+  "w124965107": {
+    "name": "Singha Complex"
+  },
+  "w126183887": {
+    "name": "National Theater",
+    "use": "theatre"
+  },
+  "w134726857": {
+    "name": "Electrical Club, IOE"
+  },
+  "w134726859": {
+    "name": "Central Material Testing Laboratory"
+  },
+  "w134726867": {
+    "name": "Labim Mall",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w134726889": {
+    "name": "Department of Electrical, Electronics and Computer Engineering",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w135742430": {
+    "name": "Nepal Telecom",
+    "height": 21,
+    "use": "telecommunication"
+  },
+  "w135742437": {
+    "name": "Sriwatsa Design",
+    "height": 24.4,
+    "use": "commercial",
+    "website": "http://www.sriwatsa.com/"
+  },
+  "w135742439": {
+    "name": "Bishal Bazaar"
+  },
+  "w136435758": {
+    "name": "United World Trade Centre",
+    "height": 24.4,
+    "use": "commercial"
+  },
+  "w136525684": {
+    "name": "Civil Apartment Sundhara"
+  },
+  "w136525992": {
+    "name": "Sankata Temple",
+    "use": "religious",
+    "wikidata": "Q24906513"
+  },
+  "w136526480": {
+    "name": "Akash Bhairab Temple",
+    "use": "religious"
+  },
+  "w146201933": {
+    "name": "FOOD MANAGEMENT & TRADING COMPANY LTD.",
+    "use": "government",
+    "website": "https://fmtc.org.np/"
+  },
+  "w146202423": {
+    "name": "Rastriya Samachar Samiti",
+    "use": "government"
+  },
+  "w146202665": {
+    "name": "Nepal Stock Exchange Ltd",
+    "use": "government"
+  },
+  "w163403874": {
+    "name": "Saleways",
+    "use": "commercial"
+  },
+  "w163689558": {
+    "name": "Lalitpur Metropolitan Office (A)",
+    "use": "government",
+    "website": "https://www.lalitpurmun.gov.np/"
+  },
+  "w169429514": {
+    "name": "Gopinath Temple",
+    "use": "temple"
+  },
+  "w169429518": {
+    "name": "Jagan Nath Temple",
+    "use": "temple"
+  },
+  "w169429525": {
+    "name": "Kageshwor Temple",
+    "height": 8,
+    "use": "temple"
+  },
+  "w169429526": {
+    "name": "Nava Adarsha Secondary School",
+    "height": 14.2,
+    "year": "before_1960",
+    "use": "educational"
+  },
+  "w169442489": {
+    "name": "Nepallife Insurance Com. Ltd."
+  },
+  "w169442492": {
+    "name": "Bishwa Jyoti Hall",
+    "use": "cinema"
+  },
+  "w169442497": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w169444610": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w169444613": {
+    "height": 34.6,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "w170428974": {
+    "name": "Animal Hospital",
+    "use": "hospital"
+  },
+  "w170555124": {
+    "name": "Artifact Display"
+  },
+  "w170557634": {
+    "name": "Zoo Ticketing"
+  },
+  "w170559181": {
+    "name": "Fast Food Shops",
+    "use": "fast_food"
+  },
+  "w170562462": {
+    "name": "Zoo Gift Shop"
+  },
+  "w177616014": {
+    "name": "B.P. Koirala Memorial Planetarium"
+  },
+  "w177616015": {
+    "name": "Boys hostel",
+    "use": "hostel"
+  },
+  "w177616018": {
+    "name": "Department of Sociology and Anthropology"
+  },
+  "w177616023": {
+    "name": "TU Central office"
+  },
+  "w177618128": {
+    "name": "Indian Modern High School",
+    "use": "school"
+  },
+  "w177618131": {
+    "name": "Panga secondary high school",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w177782679": {
+    "name": "Jawalakhel Cabel Network",
+    "use": "office"
+  },
+  "w177782772": {
+    "name": "Steel Tower"
+  },
+  "w177851990": {
+    "name": "Nepal Investment Bank",
+    "use": "bank"
+  },
+  "w177851991": {
+    "name": "Mercantile Plaza",
+    "use": "commercial"
+  },
+  "w177851996": {
+    "name": "Curio Concern",
+    "use": "retail",
+    "website": "https://www.curioconcern.com/"
+  },
+  "w177852000": {
+    "name": "Malingo",
+    "use": "restaurant"
+  },
+  "w177949336": {
+    "name": "German Bakery"
+  },
+  "w177949339": {
+    "name": "Syanko Katti Rolls",
+    "use": "restaurant"
+  },
+  "w178915315": {
+    "name": "Dura furniture",
+    "use": "commercial"
+  },
+  "w178915318": {
+    "name": "The Blue Room Restro Lounge",
+    "use": "bar"
+  },
+  "w178915323": {
+    "name": "Nepal  Heart Care Center",
+    "use": "doctors"
+  },
+  "w179088933": {
+    "use": "restaurant"
+  },
+  "w179090405": {
+    "name": "Sandook Gift Store"
+  },
+  "w179243141": {
+    "name": "Ayurvedic Hospital",
+    "use": "hospital"
+  },
+  "w179243142": {
+    "name": "Ayurvedic Teaching Hospital (OPD)",
+    "use": "hospital"
+  },
+  "w179591264": {
+    "name": "Central Department of Botany",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591267": {
+    "name": "Central Department of Chemistry",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w179591275": {
+    "name": "Central Department of Environmental Science, TU",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591276": {
+    "name": "Central Department of Geology",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591277": {
+    "name": "Central Department of Hydrology and Meteorology",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591278": {
+    "name": "Central Department of Management"
+  },
+  "w179591279": {
+    "name": "Central Department of Mathematics; Central Department of Statistics",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w179591282": {
+    "name": "Central Department of Microbiology",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591283": {
+    "name": "Central Department of Zoology",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w179591285": {
+    "name": "Girls Hostel",
+    "use": "hostel"
+  },
+  "w179591294": {
+    "name": "Smriti Bhawan",
+    "use": "office"
+  },
+  "w180218166": {
+    "name": "Kirtipur Cineplex",
+    "use": "cinema",
+    "website": "https://www.kirtipurcineplex.com/"
+  },
+  "w181240981": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w181240982": {
+    "name": "Technical and Skill Center for Blind and Disabled"
+  },
+  "w181240984": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w181424457": {
+    "name": "Nepal Airlines Coperation",
+    "height": 17.6,
+    "use": "government",
+    "website": "https://www.nepalairlines.com.np/"
+  },
+  "w181573536": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w181574616": {
+    "name": "World Bank Nepal",
+    "use": "public"
+  },
+  "w182979011": {
+    "name": "Nepal Telecom Mobile Service Directorate",
+    "height": 7.4,
+    "use": "government"
+  },
+  "w183394259": {
+    "name": "Italy Training Centre"
+  },
+  "w183402389": {
+    "name": "Carpentry Department"
+  },
+  "w183402391": {
+    "name": "Center for Information Technology"
+  },
+  "w183402400": {
+    "name": "Mechanical Workshop",
+    "use": "laboratory"
+  },
+  "w183402407": {
+    "name": "Robotics Club",
+    "use": "laboratory"
+  },
+  "w183558418": {
+    "name": "Kasthamandap",
+    "height": 10,
+    "use": "temple",
+    "wikidata": "Q6374805"
+  },
+  "w183559497": {
+    "name": "Laxmi Narayan Sattal",
+    "use": "shelter"
+  },
+  "w183559499": {
+    "name": "Simha Sattal",
+    "height": 7.5,
+    "use": "shelter"
+  },
+  "w183562980": {
+    "name": "Maju Dega Mandir",
+    "height": 21,
+    "use": "temple"
+  },
+  "w183563646": {
+    "name": "Taleju Bell",
+    "use": "attraction"
+  },
+  "w183597311": {
+    "name": "Nepflights",
+    "height": 10.8
+  },
+  "w184395082": {
+    "name": "Dept of Water Induced Disaster Prevention (DWIDP)",
+    "height": 10.8,
+    "use": "government"
+  },
+  "w184395346": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w184395347": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w184395355": {
+    "name": "Madan Smarak Girl's High School",
+    "use": "school"
+  },
+  "w184395356": {
+    "name": "Newari Kitchen",
+    "use": "apartments"
+  },
+  "w184540235": {
+    "name": "Bottle Shop"
+  },
+  "w184540239": {
+    "name": "Agricultural Development Bank Ltd.",
+    "height": 14.2
+  },
+  "w184540240": {
+    "name": "Momo Palace And Fast Food",
+    "use": "fast_food"
+  },
+  "w184884986": {
+    "name": "Khulla Bazar"
+  },
+  "w184889796": {
+    "name": "Civil Mall Food Court",
+    "height": 4,
+    "use": "commercial"
+  },
+  "w184895861": {
+    "name": "Ambe Complex",
+    "height": 27.8,
+    "use": "commercial"
+  },
+  "w185033884": {
+    "name": "Friendship Mart"
+  },
+  "w185033885": {
+    "name": "Montessori Children Kingdom",
+    "use": "kindergarten"
+  },
+  "w185882281": {
+    "name": "Shiva Parvati Temple",
+    "height": 10,
+    "use": "temple"
+  },
+  "w185943144": {
+    "name": "Bank of Asia",
+    "use": "bank"
+  },
+  "w185943147": {
+    "name": "Durga General Store"
+  },
+  "w185943151": {
+    "name": "Guthi Sansthan Head Office",
+    "height": 10.8,
+    "use": "government"
+  },
+  "w185943152": {
+    "name": "Nepal Eye Hospital",
+    "height": 14.2,
+    "use": "health"
+  },
+  "w186121642": {
+    "name": "Hyundai Motors",
+    "height": 4,
+    "use": "commercial"
+  },
+  "w186123445": {
+    "name": "National Trading",
+    "height": 4,
+    "use": "government"
+  },
+  "w186123611": {
+    "name": "Kathmandu Business Park",
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w186123615": {
+    "name": "Kathmandu Business Park",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w186144704": {
+    "name": "Casino Anna",
+    "website": "http://www.casinosnepal.com"
+  },
+  "w186144711": {
+    "height": 14.2
+  },
+  "w186144935": {
+    "name": "Bir Hospital",
+    "height": 10.8
+  },
+  "w186148741": {
+    "name": "Jame Market",
+    "use": "commercial"
+  },
+  "w186148745": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w190398945": {
+    "name": "National Society for Earthquake Technology (NSET)",
+    "height": 14.2,
+    "use": "office"
+  },
+  "w192028877": {
+    "name": "Water Aid Nepal",
+    "website": "http://www.wateraid.org/np"
+  },
+  "w192030109": {
+    "name": "CIvil Engineering Research and Consultancy Pvt Ltd",
+    "website": "http://www.cercnepal.com/"
+  },
+  "w192030110": {
+    "name": "Active Design Consultancy"
+  },
+  "w192046446": {
+    "name": "Mai Valley Hydropower Pvt. Ltd",
+    "use": "company"
+  },
+  "w192046463": {
+    "name": "ECS Media",
+    "website": "http://www.ecs.com.np/"
+  },
+  "w192064200": {
+    "name": "EBPearls",
+    "website": "http://ebpearls.co.uk/"
+  },
+  "w192064210": {
+    "name": "Paradise International, Inc.",
+    "use": "commercial"
+  },
+  "w192064258": {
+    "name": "Aayam Creation Pvt. Ltd"
+  },
+  "w193052458": {
+    "name": "Bal Mandir Jawalakhel",
+    "use": "place_of_worship"
+  },
+  "w193052530": {
+    "name": "Staff College Auditorium"
+  },
+  "w193052531": {
+    "name": "Staff College Administrative Building"
+  },
+  "w193052772": {
+    "name": "Personnel Training Academy",
+    "use": "government"
+  },
+  "w193052774": {
+    "name": "Training Halls",
+    "use": "townhall"
+  },
+  "w193070674": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w193079315": {
+    "name": "UN Main Building"
+  },
+  "w193079534": {
+    "name": "Nepal Engineers' Association",
+    "use": "office"
+  },
+  "w193082710": {
+    "name": "UNDP Building",
+    "height": 10.8,
+    "use": "office"
+  },
+  "w193085045": {
+    "name": "Evolution"
+  },
+  "w193449840": {
+    "name": "Krisi Samagri Sansthan",
+    "use": "public_building"
+  },
+  "w193449862": {
+    "name": "Kuleshwor Fruit Market",
+    "height": 4,
+    "use": "commercial"
+  },
+  "w193623098": {
+    "name": "Sita Ram Gokul Milks",
+    "use": "manufacture"
+  },
+  "w193652928": {
+    "name": "Max Promo Nepal",
+    "website": "http://maxpromonepal.com.np/"
+  },
+  "w193652933": {
+    "name": "The Hidden Treasures",
+    "website": "http://www.missnepal.com.np/"
+  },
+  "w194056894": {
+    "name": "Haven on Earth"
+  },
+  "w194251146": {
+    "name": "Central Child Welface Board",
+    "height": 10.8,
+    "use": "government"
+  },
+  "w194251147": {
+    "name": "Hydro Lab",
+    "height": 10.8,
+    "use": "educational"
+  },
+  "w194251148": {
+    "name": "Inland Revenue Collection centre",
+    "height": 7.4,
+    "use": "government"
+  },
+  "w194251151": {
+    "name": "Pancha Kanya Bhawan",
+    "height": 14.2,
+    "use": "office"
+  },
+  "w194253267": {
+    "name": "Toyota drive- in"
+  },
+  "w194423577": {
+    "name": "Plan Nepal, Country Office",
+    "use": "office",
+    "website": "https://plan-international.org/where-we-work/asia/nepal"
+  },
+  "w194443570": {
+    "name": "Patan Punarawedan Adalat",
+    "use": "courthouse"
+  },
+  "w194471944": {
+    "name": "Yala Swasthya Sewa Kendra"
+  },
+  "w194581972": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w194582716": {
+    "name": "Satoki Memorial Pratibha Book Bank"
+  },
+  "w194582721": {
+    "name": "School Of Creative Communications",
+    "website": "http://scc.org.np/"
+  },
+  "w194732734": {
+    "name": "Panga Balkumari Sub Health Post",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w194737360": {
+    "name": "Nabil Bank Head Office",
+    "use": "bank"
+  },
+  "w194738076": {
+    "name": "Pranamaya Yoga Studio",
+    "use": "house"
+  },
+  "w194738079": {
+    "name": "1905",
+    "use": "restaurant"
+  },
+  "w194744621": {
+    "name": "Trichandra Campus",
+    "height": 15,
+    "use": "tower",
+    "wikidata": "Q11205395"
+  },
+  "w194746236": {
+    "name": "Natraj Trekking",
+    "website": "https://www.natrajtrekking.com/"
+  },
+  "w194871804": {
+    "name": "Central Department of English"
+  },
+  "w194878170": {
+    "name": "CSEB",
+    "use": "greenhouse"
+  },
+  "w194878171": {
+    "name": "Department of Architecture and Urban Planning",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w195273408": {
+    "name": "Sukumbasi basti"
+  },
+  "w195860673": {
+    "name": "Dhakal Plastic Store",
+    "use": "retail"
+  },
+  "w196092916": {
+    "name": "Kiran Kirana Pasal"
+  },
+  "w196112325": {
+    "name": "Hanuman Dokha Police Station",
+    "use": "police"
+  },
+  "w196261745": {
+    "name": "Kal Bhairab Temple",
+    "use": "temple",
+    "wikidata": "Q106208411"
+  },
+  "w196269538": {
+    "name": "Nepal Airlines Coperation",
+    "height": 17.6,
+    "use": "government"
+  },
+  "w196809346": {
+    "name": "Shiva Temple",
+    "use": "temple"
+  },
+  "w196809461": {
+    "name": "Ashoka Ganesha Dyochhen"
+  },
+  "w196809462": {
+    "name": "Shiva Temple",
+    "use": "temple"
+  },
+  "w198110477": {
+    "name": "Joshi Complex"
+  },
+  "w199296907": {
+    "name": "Panch Mukti Hanuman Temple",
+    "use": "religious"
+  },
+  "w199296908": {
+    "name": "Tarani Devi Temple",
+    "use": "temple"
+  },
+  "w199477822": {
+    "name": "3/469"
+  },
+  "w200117916": {
+    "name": "Homestay Nepal",
+    "use": "guest_house",
+    "website": "https://homestay-nepal.com/en"
+  },
+  "w200130177": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w200132132": {
+    "name": "Free student union Building"
+  },
+  "w200132133": {
+    "name": "Curriculum Resource Center"
+  },
+  "w200132134": {
+    "name": "Departmernt of Special Studies"
+  },
+  "w200132136": {
+    "name": "M.Phil Central Department of Economics"
+  },
+  "w200132138": {
+    "name": "Central Department of Nepali History and Archaelogy,Geography"
+  },
+  "w200132141": {
+    "name": "Central Department of Psychology and History",
+    "use": "university"
+  },
+  "w200132142": {
+    "name": "Tribhuvan university service commission"
+  },
+  "w200132147": {
+    "name": "Central Department of Buddhist Studies"
+  },
+  "w200132148": {
+    "name": "Central Department of Economics"
+  },
+  "w200132150": {
+    "name": "Admisnistrative Block"
+  },
+  "w200132152": {
+    "name": "Central Department of Sociology and Anthropology"
+  },
+  "w200132153": {
+    "name": "TU Tennis Hall"
+  },
+  "w200132154": {
+    "name": "Central Department of English",
+    "use": "university"
+  },
+  "w200132156": {
+    "name": "Central Department of English",
+    "use": "university"
+  },
+  "w200132157": {
+    "name": "Central Department of Fine Arts",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w200562406": {
+    "name": "Council of Former Public Servants of Nepal"
+  },
+  "w200703829": {
+    "name": "Bal Kumari Pharma",
+    "use": "pharmacy"
+  },
+  "w200704588": {
+    "name": "Pragati Library",
+    "use": "library"
+  },
+  "w200704663": {
+    "name": "Shree Shankhapur Club",
+    "use": "public_building"
+  },
+  "w200879711": {
+    "name": "601 Soft",
+    "website": "http://601soft.com/"
+  },
+  "w200879712": {
+    "name": "O'seas Academy (OLC)",
+    "website": "http://olc.edu.np/"
+  },
+  "w200879714": {
+    "name": "Facebook Login Help",
+    "website": "http://www.facebookloginhelp.net/"
+  },
+  "w200879715": {
+    "name": "Extra International Educational Consultancy"
+  },
+  "w200890638": {
+    "name": "Dharma Chakra Vihar",
+    "use": "place_of_worship"
+  },
+  "w200890653": {
+    "name": "Academy for IT Engineering"
+  },
+  "w200890665": {
+    "name": "Academy for IT Engineering"
+  },
+  "w200890667": {
+    "name": "Education First Pvt. Ltd",
+    "website": "https://www.jamboreeindia.com/"
+  },
+  "w200890679": {
+    "name": "Yellowpage Nepal Pvt. Ltd",
+    "website": "https://www.yellowpagesnepal.com/"
+  },
+  "w200890689": {
+    "name": "Hub International Education Pvt. Ltd",
+    "website": "http://www.hubintl.edu.np/"
+  },
+  "w201027582": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w201027587": {
+    "name": "Department of Industry",
+    "use": "government"
+  },
+  "w201027594": {
+    "name": "Pashupati Plaza"
+  },
+  "w201027602": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w201027605": {
+    "name": "Alliance Francaise",
+    "use": "public_building"
+  },
+  "w201027612": {
+    "name": "Churchill Complex, Chinatown",
+    "height": 14.2
+  },
+  "w201223707": {
+    "name": "Swayambhunath",
+    "height": 12,
+    "use": "place_of_worship"
+  },
+  "w201527639": {
+    "name": "Bhagwan bahal",
+    "use": "place_of_worship"
+  },
+  "w202918837": {
+    "name": "karmachari sanchya kosh",
+    "use": "commercial"
+  },
+  "w202920267": {
+    "name": "Embassy of the Democratic People's Republic of Korea",
+    "use": "diplomatic"
+  },
+  "w202983098": {
+    "name": "Yamaha Showroom",
+    "height": 10.8,
+    "use": "commercial"
+  },
+  "w202983105": {
+    "name": "Pasu Badhsala"
+  },
+  "w203327126": {
+    "name": "National Citrus Development Program",
+    "use": "government"
+  },
+  "w203327127": {
+    "name": "Coffee & Tea Development Section",
+    "use": "government"
+  },
+  "w203430820": {
+    "name": "UBL R&D Center"
+  },
+  "w203430834": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w203430850": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w203430856": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w203433593": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "w203433623": {
+    "name": "Yetacha Paa"
+  },
+  "w203433636": {
+    "name": "वीज भण्डार",
+    "height": 10.8
+  },
+  "w203433671": {
+    "name": "Asan Computer Centre"
+  },
+  "w203433693": {
+    "name": "boudha chaitya",
+    "use": "temple"
+  },
+  "w203433728": {
+    "name": "gandarbha sangit bidhyalaya",
+    "use": "music_school"
+  },
+  "w203434147": {
+    "name": "Kilaghal Twa Akhachyae"
+  },
+  "w203445064": {
+    "name": "Recol investment company pvt. ltd.",
+    "height": 27.8,
+    "use": "public_building"
+  },
+  "w203446798": {
+    "use": "residential"
+  },
+  "w203706779": {
+    "name": "Kathmandu Jazz Conservatory",
+    "height": 7.4,
+    "use": "school",
+    "website": "https://www.katjazz.com.np/"
+  },
+  "w203706790": {
+    "name": "Suzuki"
+  },
+  "w203706805": {
+    "name": "New Manandhar Store"
+  },
+  "w203706838": {
+    "name": "Infoplus pvt ltd, Alka Chamber"
+  },
+  "w203706859": {
+    "name": "Dev Guest House",
+    "use": "guest_house"
+  },
+  "w203706879": {
+    "name": "Himal Inn",
+    "use": "apartments"
+  },
+  "w203706892": {
+    "name": "Moksh Bar/Restaurant/Club",
+    "use": "restaurant"
+  },
+  "w203706895": {
+    "name": "Chaudry Group",
+    "use": "company"
+  },
+  "w203706896": {
+    "name": "Suzuki"
+  },
+  "w204116439": {
+    "name": "BolBom Matti-tel (Wholesale and Retail)"
+  },
+  "w204498442": {
+    "name": "Fruit Development Directorate",
+    "use": "government"
+  },
+  "w204877044": {
+    "name": "Meghdut Boxing Club",
+    "use": "detached"
+  },
+  "w204901235": {
+    "name": "Kabir Colony",
+    "height": 10.8
+  },
+  "w204901270": {
+    "name": "Chaudhary Group",
+    "use": "commercial"
+  },
+  "w204901274": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w205183171": {
+    "name": "People's Plaza",
+    "use": "commercial"
+  },
+  "w205183175": {
+    "name": "Hotel Central Park",
+    "height": 31.2,
+    "use": "hotel",
+    "website": "http://www.hotelcentralpark.com.np/"
+  },
+  "w205183176": {
+    "name": "Hotel Isan",
+    "use": "hotel"
+  },
+  "w205183181": {
+    "name": "Nepal Army Signals Directorate",
+    "height": 10.8,
+    "use": "mixed_use"
+  },
+  "w205183183": {
+    "name": "New Namaste Guest House",
+    "use": "guest_house"
+  },
+  "w205183188": {
+    "name": "Dharahara Guest House & Restaurant"
+  },
+  "w205183195": {
+    "name": "Juneli Guest House",
+    "height": 17.6,
+    "use": "hotel"
+  },
+  "w205183197": {
+    "name": "Yetichem Medicine Distributors Pvt. Ltd.",
+    "website": "https://yetichem.com/"
+  },
+  "w205183198": {
+    "name": "Jomsom Guest House & Thakali Khana"
+  },
+  "w205183201": {
+    "name": "MeroSaugat.com"
+  },
+  "w205183202": {
+    "name": "Nepal Telecom Sundhara Exchange",
+    "use": "telecommunication"
+  },
+  "w205183203": {
+    "name": "Lali Gurans Guest House"
+  },
+  "w205183212": {
+    "name": "Hotel Mount Dhaulagiri",
+    "height": 17.6,
+    "use": "hotel"
+  },
+  "w205183214": {
+    "name": "Te Baha"
+  },
+  "w205183217": {
+    "name": "Hotel Krishna Palace",
+    "use": "hotel"
+  },
+  "w205183226": {
+    "name": "The Himanchal Lodge & Hotel",
+    "use": "hotel"
+  },
+  "w205183227": {
+    "name": "Hotel Majesty",
+    "height": 21,
+    "use": "mixed_use"
+  },
+  "w205183229": {
+    "name": "Imperial Hotel",
+    "use": "hotel"
+  },
+  "w205183239": {
+    "name": "Hotel Aangan",
+    "use": "hotel"
+  },
+  "w205183243": {
+    "name": "Subidha Guest House",
+    "height": 31.2
+  },
+  "w205183245": {
+    "name": "Sony Guest House",
+    "height": 24.4,
+    "use": "hotel"
+  },
+  "w205183258": {
+    "name": "Hotel Dudhpokhari & Lodge",
+    "height": 17.6,
+    "use": "hotel"
+  },
+  "w205438152": {
+    "name": "Ayurvedic Hospital",
+    "use": "hospital"
+  },
+  "w205448058": {
+    "name": "Bahirigaun Health Post",
+    "use": "hospital"
+  },
+  "w205448144": {
+    "name": "Kirtipur Hill Side Resort",
+    "use": "hotel"
+  },
+  "w205582087": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w205595565": {
+    "name": "Honda Service Center",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w205602691": {
+    "name": "Kalimati Fruits and Vegetable Market Office",
+    "height": 7.4
+  },
+  "w205602697": {
+    "name": "KEC Basketball Court"
+  },
+  "w205602698": {
+    "name": "Stationary",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w205602708": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w205603839": {
+    "name": "Nagau Community Building"
+  },
+  "w206054065": {
+    "name": "Monastry Multipurpose cooperative pvt.ltd",
+    "use": "cooperative"
+  },
+  "w206054066": {
+    "name": "Community Disaster Management",
+    "use": "public_office"
+  },
+  "w206066512": {
+    "name": "Nepal investment bank",
+    "use": "bank"
+  },
+  "w206073093": {
+    "name": "Bhuvaneshvari Temple",
+    "use": "temple"
+  },
+  "w206073110": {
+    "name": "Church",
+    "use": "commercial"
+  },
+  "w206074168": {
+    "name": "Bhuvaneshvari Temple",
+    "use": "temple"
+  },
+  "w206074216": {
+    "name": "Bhuvaneshvari Temple",
+    "use": "temple"
+  },
+  "w206074628": {
+    "name": "Sasa Banquet",
+    "height": 4,
+    "use": "commercial"
+  },
+  "w206078320": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w206080956": {
+    "name": "Old Wing",
+    "use": "hotel"
+  },
+  "w206081004": {
+    "name": "LIttle buddha's Academy",
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206476422": {
+    "name": "Babaaashram"
+  },
+  "w206477382": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w206480077": {
+    "name": "Lalitpur Submetropolitan - 13 Ward Office",
+    "use": "public_building"
+  },
+  "w206483886": {
+    "name": "Pusmina Factory"
+  },
+  "w206483906": {
+    "name": "Ganesh Temple",
+    "use": "place_of_worship"
+  },
+  "w206485261": {
+    "name": "Electricty Authority(Nepal Bidhut Pradhikaran)",
+    "use": "office"
+  },
+  "w206487480": {
+    "name": "dairy shop",
+    "use": "shop"
+  },
+  "w206617809": {
+    "name": "Kathmandu Guesthouse",
+    "use": "hotel",
+    "website": "https://www.hotelaccessnepal.com/"
+  },
+  "w206617813": {
+    "name": "How I Met Coffee",
+    "use": "cafe",
+    "website": "https://www.touchkailash.com/"
+  },
+  "w206617817": {
+    "name": "Kathmandu Art House",
+    "use": "gallery"
+  },
+  "w206617822": {
+    "name": "Hotel Blue Horizon",
+    "height": 10.8,
+    "use": "office",
+    "website": "https://www.hotelbluehorizon.com/"
+  },
+  "w206617841": {
+    "name": "Hotel Tradition",
+    "height": 14.2,
+    "use": "mixed_use"
+  },
+  "w206617842": {
+    "name": "Alobar1000 Hostel",
+    "height": 17.6,
+    "use": "mixed_use",
+    "website": "https://www.alobar1000.com/"
+  },
+  "w206617851": {
+    "name": "Mi Casa Hotel in Nepal",
+    "use": "hotel",
+    "website": "https://www.micasanepal.com/"
+  },
+  "w206617860": {
+    "name": "HardcoreNepal Rafting, Kayaking, & Climbing",
+    "height": 10.8,
+    "use": "residential",
+    "website": "https://hardcorenepal.com/"
+  },
+  "w206626358": {
+    "name": "Securities Board of Nepal",
+    "use": "government"
+  },
+  "w206651705": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206663287": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w206666211": {
+    "name": "Panchkanya Mandir",
+    "use": "temple"
+  },
+  "w206671119": {
+    "name": "Embassy of Egypt",
+    "use": "commercial"
+  },
+  "w206671165": {
+    "name": "Sprout Technology Pvt Ltd"
+  },
+  "w206671183": {
+    "name": "Nepal Bangladesh Bank"
+  },
+  "w206671185": {
+    "name": "Golden gate drug alchol treatment and rehabilition centre"
+  },
+  "w206671193": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206674377": {
+    "name": "Clear Vision(Drug/alchocol treatment rehabilitation center)"
+  },
+  "w206715753": {
+    "name": "Green Tara College of Health Science",
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w206715775": {
+    "name": "Sainbu Health Post",
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "health_post"
+  },
+  "w206727609": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206802902": {
+    "name": "Shiva temple",
+    "use": "place_of_worship"
+  },
+  "w206802913": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w206850502": {
+    "name": "ganesh mandir",
+    "use": "place_of_worship"
+  },
+  "w206850556": {
+    "name": "Shree Jal Ganesh Fastfood and Water Supplier Centre",
+    "height": 10.8,
+    "use": "residential"
+  },
+  "w206852047": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w206852642": {
+    "name": "NCC Bank",
+    "use": "bank"
+  },
+  "w206890777": {
+    "name": "Adidas Store ...LABELS",
+    "use": "commercial"
+  },
+  "w206902718": {
+    "name": "Mahavinayak Multipurpose Cooperative"
+  },
+  "w206902746": {
+    "name": "Shri Tribhuwan Chandra Sainik Hospital",
+    "height": 24.4,
+    "use": "hospital"
+  },
+  "w206906112": {
+    "name": "Kamaladi Complex",
+    "website": "http://www.adsmarket.com.np/"
+  },
+  "w206906113": {
+    "name": "Nepal SBI Merchant Banking Limited",
+    "use": "financial",
+    "website": "https://nsmbl.com.np"
+  },
+  "w206956852": {
+    "name": "Assumption Church",
+    "use": "church"
+  },
+  "w206976740": {
+    "name": "Web2Bizz Pvt. Ltd"
+  },
+  "w206976918": {
+    "name": "Multitech Support and Development",
+    "website": "http://multitechnepal.com.np/"
+  },
+  "w206976919": {
+    "name": "Nepal Academy of Psychology",
+    "website": "https://www.nap.edu.np/"
+  },
+  "w206980794": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w206987850": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w206990123": {
+    "name": "Road House Cafe",
+    "use": "house"
+  },
+  "w207293066": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w207293074": {
+    "name": "Library Building",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "educational"
+  },
+  "w207412810": {
+    "name": "Suvechhya Hospital",
+    "use": "hospital"
+  },
+  "w208683395": {
+    "name": "British camp"
+  },
+  "w208683401": {
+    "name": "UNICEF"
+  },
+  "w208683449": {
+    "name": "Web Experts Nepal Pvt. Ltd.",
+    "height": 14.2,
+    "use": "commercial"
+  },
+  "w208683479": {
+    "name": "SERVE Nepal"
+  },
+  "w208810912": {
+    "name": "ManMohan Hospital",
+    "height": 10.8,
+    "use": "hospital"
+  },
+  "w208812186": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w208812198": {
+    "name": "Natural History Museum",
+    "use": "museum",
+    "wikidata": "Q6980524"
+  },
+  "w208812202": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w208822782": {
+    "name": "Kantipur College of Medical Sciences",
+    "use": "commercial"
+  },
+  "w209210701": {
+    "name": "hotel of orphan",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w210179960": {
+    "name": "Central Department of Physics",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w210180100": {
+    "name": "Central Department of Nepali",
+    "use": "university"
+  },
+  "w210180107": {
+    "name": "M. Phil department",
+    "use": "university"
+  },
+  "w210180110": {
+    "name": "Center of Nepal And Asian Studies"
+  },
+  "w210180418": {
+    "name": "Center for Nepal and Asian Studies"
+  },
+  "w210182782": {
+    "name": "Center for Nepal and Asian Studies (CNAS)"
+  },
+  "w210182783": {
+    "name": "RECAST"
+  },
+  "w210206513": {
+    "name": "Prime Cafe",
+    "use": "cafe"
+  },
+  "w210557984": {
+    "name": "DakshinKaliMata Temple",
+    "use": "place_of_worship"
+  },
+  "w210565968": {
+    "name": "Hachiko Japanese Language and Education Consultancy Pvt. Ltd.",
+    "use": "educational_institution"
+  },
+  "w210572827": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w210579684": {
+    "name": "Mac Tours & Travels (P) Ltd",
+    "website": "https://www.nepalairticket.com/"
+  },
+  "w210579689": {
+    "name": "Royal Penguin Boutique Hotel Pvt. Ltd",
+    "use": "hotel",
+    "website": "https://royalpenguinhotel.com/"
+  },
+  "w210579694": {
+    "name": "Hotel Lai Lai",
+    "use": "hotel",
+    "website": "http://lailaihotel.com.np/"
+  },
+  "w210579696": {
+    "name": "Seti Devi Fair Trade & Export",
+    "use": "commercial"
+  },
+  "w210579700": {
+    "name": "Book World Nepal"
+  },
+  "w210579707": {
+    "name": "Friendship Nepal Tours",
+    "website": "https://www.friendshipnepal.com/"
+  },
+  "w210579718": {
+    "name": "Tibet Export",
+    "website": "http://www.tibetexport.com/"
+  },
+  "w210579733": {
+    "name": "Kathmandu B&B Inn"
+  },
+  "w210579756": {
+    "name": "Buddha Tea Shop",
+    "website": "http://teaheritagenepal.com/"
+  },
+  "w210579763": {
+    "name": "YETI CRAFT"
+  },
+  "w210579765": {
+    "name": "ORIENTAL CARGO SERVICE PVT. LTD",
+    "website": "http://www.oriental-cargo.com/"
+  },
+  "w210579769": {
+    "name": "Himalaya Kailash Travels & Tours Pvt. Ltd",
+    "website": "https://www.himalayakailash.com/"
+  },
+  "w210579797": {
+    "name": "Nepal Spiritual Trekking Pvt Ltd",
+    "website": "https://www.nepalspiritualtrekking.com/"
+  },
+  "w210579799": {
+    "name": "Hotel Lai Lai",
+    "use": "hotel",
+    "website": "http://lailaihotel.com.np/"
+  },
+  "w210579807": {
+    "name": "Secure Freight International (Pvt.) Ltd",
+    "website": "https://www.securefreight.net/"
+  },
+  "w210579813": {
+    "name": "Cisco Mobile Training Institute",
+    "website": "https://www.facebook.com/CiscoMobileTrainingInstitute"
+  },
+  "w210579814": {
+    "name": "Discovery World Trekking",
+    "website": "https://www.discoveryworldtrekking.com/"
+  },
+  "w210579823": {
+    "name": "Kathmandu Boutique Hotel",
+    "use": "hotel",
+    "website": "https://www.kathmanduboutiquehotel.com/"
+  },
+  "w210579827": {
+    "name": "Hotel Moonlight",
+    "use": "hotel",
+    "website": "https://www.hotelmoonlight.com/"
+  },
+  "w210579831": {
+    "name": "Mountain Sun Valley",
+    "website": "http://nepal-mountain.com/"
+  },
+  "w210579834": {
+    "name": "Kathmandu Bed & Breakfast Inn"
+  },
+  "w210579842": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w210579854": {
+    "name": "Shipping Service,Hand Made Nepali Craft, Pashmina, Woolen Goods,Knitting Product, Tibetan Goods - Oxford Craft Collection & Exporter Wholesaler",
+    "website": "https://oxfordcraft.com/"
+  },
+  "w210579869": {
+    "use": "apartments"
+  },
+  "w210579896": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w210579900": {
+    "name": "Nepali Garment Product"
+  },
+  "w210579902": {
+    "name": "Royal Penguin Boutique Hotel",
+    "use": "commercial",
+    "website": "https://royalpenguinhotel.com/"
+  },
+  "w210579905": {
+    "name": "Yuuki Treks & Expedition",
+    "website": "http://yuukitreknepal.com/"
+  },
+  "w210579922": {
+    "name": "Adventure Bound Pvt. Ltd",
+    "website": "https://www.adventureboundnepal.com/"
+  },
+  "w210579931": {
+    "name": "High Altitude Treks & Expedition P Ltd",
+    "website": "http://highaltitudetreks.com/"
+  },
+  "w210579932": {
+    "name": "Intellect Nepal"
+  },
+  "w210579938": {
+    "name": "Gitanjali Secondary School",
+    "use": "school"
+  },
+  "w210579939": {
+    "name": "My Trip Adventure Pvt. Ltd",
+    "website": "http://www.mytripadv.com/"
+  },
+  "w210579946": {
+    "name": "Summit Holiday Home Hotel",
+    "use": "hotel",
+    "website": "http://www.summitholidayhome.com/"
+  },
+  "w210581505": {
+    "name": "Tanglacho Tol Sudhar Samiti",
+    "use": "association"
+  },
+  "w210607613": {
+    "name": "Guru."
+  },
+  "w210693039": {
+    "name": "Nepal University Teachers Association",
+    "use": "government"
+  },
+  "w210693107": {
+    "name": "TU Girls Hostel"
+  },
+  "w210693109": {
+    "name": "TU girls Hostel"
+  },
+  "w210700568": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w210700570": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w210700949": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w210706863": {
+    "name": "Bonsai Academy",
+    "use": "school"
+  },
+  "w210708775": {
+    "name": "Ward No 14 Office - Kathmandu Metropolitan City",
+    "use": "house"
+  },
+  "w210709232": {
+    "name": "Store"
+  },
+  "w210709234": {
+    "name": "Illameli Cold Store"
+  },
+  "w210709236": {
+    "name": "RCDP Nepal",
+    "website": "https://www.rcdpnepal.org/"
+  },
+  "w210713494": {
+    "name": "Vision Institute & Computer Training Center",
+    "website": "https://www.vision.net.np/"
+  },
+  "w210713649": {
+    "name": "Ashtanga ayurveda hospital and research center pvt.ltd.",
+    "use": "research"
+  },
+  "w210713652": {
+    "name": "Mega Bank Limited"
+  },
+  "w210713654": {
+    "name": "Kalanki Complex"
+  },
+  "w210713656": {
+    "name": "Best deal at best price"
+  },
+  "w210719620": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w211240700": {
+    "name": "SAARC Secretariat Office",
+    "use": "office"
+  },
+  "w211240702": {
+    "name": "Santonza Nepal"
+  },
+  "w211240704": {
+    "name": "Shreyash Medicine Distributors"
+  },
+  "w211240708": {
+    "name": "Hotel Siddhartha Gautam",
+    "use": "hotel"
+  },
+  "w211240711": {
+    "name": "Standard Chartered Bank Nepal Ltd"
+  },
+  "w211240712": {
+    "name": "Imperial Guest House",
+    "website": "http://imperial.idia.ru/"
+  },
+  "w211240719": {
+    "name": "Canoe_&_Kayak_Store",
+    "website": "https://www.royalbeachnepal.com/"
+  },
+  "w211240720": {
+    "name": "Mega Adventures International Pvt .Ltd"
+  },
+  "w211240727": {
+    "name": "True Color Pvt. Ltd",
+    "website": "https://www.truecolor.com.np/"
+  },
+  "w211240730": {
+    "name": "Rainbow Safari Tour & Travel P.Ltd"
+  },
+  "w211240732": {
+    "name": "Himalayan Care Hands",
+    "website": "https://himalayancarehands.org/"
+  },
+  "w211240735": {
+    "name": "E-Pay Kiosk Terminal",
+    "website": "https://www.epay.com.np/"
+  },
+  "w211240738": {
+    "name": "Dream Nepal Hotel and Apartment",
+    "use": "hotel",
+    "website": "https://www.hoteldreamnepal.com/"
+  },
+  "w211443168": {
+    "name": "HLE Nepal Pvt. Ltd"
+  },
+  "w211741846": {
+    "name": "Car Rental Kathmandu",
+    "use": "commercial",
+    "website": "https://carrentalkathmandu.com/"
+  },
+  "w211749247": {
+    "name": "Kirtipur Municipality Ward no 6",
+    "use": "government"
+  },
+  "w211852819": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "educational"
+  },
+  "w211860099": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w211889374": {
+    "name": "Greenfield National College",
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w214678145": {
+    "name": "Genuine Travels and Tours"
+  },
+  "w214678167": {
+    "name": "The Bike Farm Nepal"
+  },
+  "w214678173": {
+    "name": "Himalayan beanz",
+    "use": "cafe"
+  },
+  "w215390883": {
+    "name": "D-Block",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w215390884": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w215398573": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w217957277": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w217957279": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w217957281": {
+    "height": 4,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w218430311": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w218433448": {
+    "name": "English Preparatory School",
+    "use": "school"
+  },
+  "w218769650": {
+    "name": "Mountain Leaders Treks & Expedition Pvt. Ltd",
+    "website": "https://www.mountainleaders.com/"
+  },
+  "w218769652": {
+    "name": "Nepal Homesearch",
+    "use": "hotel",
+    "website": "http://www.nepalhomesearch.com/"
+  },
+  "w218769657": {
+    "name": "Hotel Silver Home",
+    "use": "hotel",
+    "website": "https://hotelsilverhome.com/"
+  },
+  "w218986247": {
+    "height": 7.4,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w218986248": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w218987830": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219001130": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "mixed_use"
+  },
+  "w219001688": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219001689": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w219002367": {
+    "name": "Bidhyodaya Secondary School",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219072802": {
+    "name": "Corona International Education"
+  },
+  "w219073600": {
+    "name": "Vedamic Technologies Pvt. Ltd.",
+    "height": 14.2,
+    "use": "office",
+    "website": "http://www.vedamic.com"
+  },
+  "w219416820": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219422670": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219616815": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219616865": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219618182": {
+    "name": "Arunodaya Secondary School",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219618184": {
+    "name": "Kanya Secondary School",
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w219618185": {
+    "name": "Kesh Chandra Primary School",
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219618188": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w219618190": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w219618847": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "clinic"
+  },
+  "w219620013": {
+    "name": "Swarnim High School",
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219620015": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219621374": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219624705": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w219624706": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w219624709": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219631565": {
+    "name": "Azad Lower Secondary School",
+    "height": 7.4,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w219633721": {
+    "name": "Kumari English Boarding School",
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w220111966": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220210681": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220315510": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220315787": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220316758": {
+    "height": 4,
+    "year": "2000-2013"
+  },
+  "w220317555": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220318686": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220553630": {
+    "name": "Om Education Academy",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220554777": {
+    "name": "Bal Bikash Lower Secondary School",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220554778": {
+    "name": "shubhekshya poly clinic",
+    "height": 21,
+    "year": "2000-2013",
+    "use": "clinic"
+  },
+  "w220751284": {
+    "name": "Golden Flower Garden English Boarding School",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220752148": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w220752392": {
+    "name": "Dhaulagiri Pashmina Industry"
+  },
+  "w220752640": {
+    "name": "Tinthana VDC Office",
+    "use": "administrative"
+  },
+  "w220990736": {
+    "name": "Kankeshwori Secondary School",
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220993533": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220993535": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220995240": {
+    "name": "Nepal Rastriya Lower Secondary School",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w220996985": {
+    "name": "Academy of Sacred Hearts",
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221016691": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221016698": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "mixed_use"
+  },
+  "w221016700": {
+    "name": "Whitefield International College",
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221016703": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221033611": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w221033612": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "mixed_use"
+  },
+  "w221033613": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w221045441": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221045443": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221045444": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221047768": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w221047770": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w221050573": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221191570": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221191572": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221191573": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221191574": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221206265": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "w221337506": {
+    "name": "Mini Land Sec. School",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221344948": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221344949": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w221344953": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w221344955": {
+    "height": 24.4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221344962": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221344967": {
+    "height": 14.2,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w221344969": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "kindergarten"
+  },
+  "w221350572": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w221350573": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w221351932": {
+    "name": "Laxmi Sikshya Sadan Higher Secondary School",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221351933": {
+    "name": "Mahendra Saraswoti Sewa Lower Secondary School",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221353886": {
+    "name": "Blue Lotus Hospital",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w221353887": {
+    "name": "The Dental Venue",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "clinic"
+  },
+  "w221585141": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221585142": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221594916": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221594917": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221594919": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221594922": {
+    "name": "Ambrosia Ideal Secondary School",
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221594924": {
+    "name": "Ambrosia Ideal Secondary School",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221594936": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221594944": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221602061": {
+    "name": "Nil Barahi Temple",
+    "use": "place_of_worship"
+  },
+  "w221602074": {
+    "name": "Protein Mart",
+    "height": 7.4,
+    "use": "commercial"
+  },
+  "w221603179": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221603187": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221603188": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w221603190": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w221603192": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w221603198": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221603205": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "educational"
+  },
+  "w221603209": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221605642": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221631006": {
+    "name": "Advance Academy",
+    "use": "college"
+  },
+  "w221633885": {
+    "height": 14.2,
+    "year": "1990-2000"
+  },
+  "w221637886": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221637888": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221639849": {
+    "name": "Rhythm Neuropsychiatry Hospital & Research Center",
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w221685884": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221685885": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221690464": {
+    "height": 7.4,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "w221694257": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221694259": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221699899": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221699900": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221699901": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221699903": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w221699905": {
+    "name": "Prabhat Madhyamik",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221727448": {
+    "name": "Blue Cross Diagnostic Center",
+    "height": 10.8,
+    "year": "before_1960"
+  },
+  "w221727449": {
+    "name": "Kathmandu Model Hospital Dental Department",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w221727451": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221752147": {
+    "height": 21,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w221752148": {
+    "height": 27.8,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221752155": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221765596": {
+    "name": "Jana Kalyan Primary School",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221797125": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221800568": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221801515": {
+    "name": "Bal Ujjwol Primary School",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221806624": {
+    "name": "Bodhisatta Primary School",
+    "height": 24.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221815520": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221815524": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221815530": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221815532": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221815536": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221815539": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221822586": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221822592": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221822594": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221824847": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w221824863": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w221824866": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w221824867": {
+    "name": "Lalitpur Nursing Campus",
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "w221824871": {
+    "name": "Smart Designs Private Limited",
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w221827599": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w221827600": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221827601": {
+    "height": 27.8,
+    "year": "2000-2013"
+  },
+  "w221827606": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w222136587": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222136591": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222136592": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222136599": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222136600": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "commercial"
+  },
+  "w222136601": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222136604": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w222136605": {
+    "height": 21,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222136607": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222138662": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222138666": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222138667": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222138668": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222139256": {
+    "name": "Chovar Health Post",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222139260": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222140944": {
+    "name": "Dhokashi Bichah guthi",
+    "height": 7.4,
+    "use": "public"
+  },
+  "w222140945": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222140946": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222140947": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222142210": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222142211": {
+    "name": "Ujjwal School Office Building",
+    "height": 10.8,
+    "year": "1960-1990"
+  },
+  "w222142212": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222142213": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222152843": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222152845": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222152849": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222153436": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222154222": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222154223": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222154224": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222154225": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222154226": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222161383": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222161384": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222161385": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222161388": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222161389": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222171245": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222171246": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222171247": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222171248": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222172639": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w222173917": {
+    "name": "South Valley English Secondary School",
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222173918": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222173919": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222180174": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w222180176": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w222180178": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w222256686": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w222258460": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222269824": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222489122": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222495759": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222498712": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222531030": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222531031": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222588821": {
+    "name": "Kuseshwor Mahadev Temple",
+    "use": "place_of_worship"
+  },
+  "w222588822": {
+    "name": "School of management"
+  },
+  "w222592477": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "retail"
+  },
+  "w222716507": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716512": {
+    "height": 24.4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222716516": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w222716517": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716519": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716523": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716525": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716529": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716695": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222716698": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222716704": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222723986": {
+    "height": 31.2,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w222761780": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222761781": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222761795": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222761796": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222761799": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222761801": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222761805": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222788239": {
+    "name": "Revive Leisure Park",
+    "use": "restaurant"
+  },
+  "w222788240": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222788244": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222788501": {
+    "name": "Delight Secondary School",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222842642": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222842644": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222842645": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222843744": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222844232": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222846434": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222846435": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222846438": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222850135": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222850137": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w222850139": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w222850141": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222858169": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858170": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858172": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858173": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858174": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858641": {
+    "name": "Kirtipur Grihini Mahila Vidhyalaya",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222858642": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858644": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222858645": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222858922": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222872126": {
+    "name": "Jiwanta Swastha Sewa Sadan",
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "clinic"
+  },
+  "w222872129": {
+    "name": "Swastik Dental Hospital Pvt. Ltd.",
+    "height": 21,
+    "year": "2000-2013",
+    "use": "dentist"
+  },
+  "w222872131": {
+    "name": "Tiwari Poly Clinic and Diagnostic Center",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "mixed_use"
+  },
+  "w222872138": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222872143": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222872145": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222872149": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222878851": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222878855": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222880573": {
+    "name": "District Agriculture Office",
+    "use": "goernment"
+  },
+  "w222880574": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w222880577": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w222880578": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w222881666": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w222884398": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222884399": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w222884400": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223013358": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223031887": {
+    "height": 10.8,
+    "year": "2000-2013"
+  },
+  "w223034135": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w223034152": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w223230016": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223273048": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223273049": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223402798": {
+    "name": "Old Drawing Hall",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w223402799": {
+    "name": "Labs",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w223402800": {
+    "name": "Labs",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w223402802": {
+    "name": "KEC Canteen",
+    "use": "college"
+  },
+  "w223402803": {
+    "name": "Block E",
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w223403109": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w223407550": {
+    "name": "Danphe English Boarding School",
+    "use": "school"
+  },
+  "w223407563": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "clinic"
+  },
+  "w223490613": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223490617": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223490621": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223496460": {
+    "height": 4,
+    "year": "2000-2013"
+  },
+  "w223499321": {
+    "name": "Shree  Sanchetana Primary School",
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223500623": {
+    "name": "Astamatrika Polyclinic",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "commercial"
+  },
+  "w223500626": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223503869": {
+    "name": "OM Samaj Hospital",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "mixed_use"
+  },
+  "w223503874": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w223503875": {
+    "height": 27.8,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w223505132": {
+    "height": 24.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w223683251": {
+    "name": "Krishna Mandir Primary School",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w223683252": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w223683268": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w223684785": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w224380170": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224380171": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224431257": {
+    "name": "Tata Motors"
+  },
+  "w224431297": {
+    "name": "Horse Trek service and suppliers"
+  },
+  "w224431300": {
+    "name": "Sipradi Autoparts"
+  },
+  "w224460274": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224460276": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224469076": {
+    "name": "Gitamata Higher Secondary School",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224469078": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224469079": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224469081": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224469083": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224475716": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224483776": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224483781": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224638087": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224638091": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224724636": {
+    "name": "Diyas Hospital",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w224724647": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224727924": {
+    "name": "Glorious Academy",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224727929": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224727938": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224875984": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w224876835": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "hospital"
+  },
+  "w224889891": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w224889897": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w224889898": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w224951444": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224951447": {
+    "name": "ktm metropolitan community city health clinic",
+    "height": 4,
+    "year": "before_1960",
+    "use": "clinic"
+  },
+  "w224951450": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224951451": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224955258": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224958189": {
+    "name": "Shining Path Public School",
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224959488": {
+    "height": 10.8,
+    "year": "1960-1990"
+  },
+  "w224964869": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w224964870": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224995700": {
+    "name": "Ekta Books Distributors",
+    "height": 21,
+    "use": "commercial",
+    "website": "https://www.ektabooks.com/"
+  },
+  "w225087989": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225087990": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225087991": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225429104": {
+    "name": "Kashumi Dairy"
+  },
+  "w226034370": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226222568": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226222569": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226225086": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226225087": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226336782": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226345425": {
+    "name": "Hotel Mahadev",
+    "use": "hotel"
+  },
+  "w226345429": {
+    "name": "Om Finance Limited, Bagdurbar",
+    "use": "bank",
+    "website": "https://omfinance.com/content/"
+  },
+  "w226353596": {
+    "name": "Central Business Park",
+    "height": 41.4
+  },
+  "w226353669": {
+    "name": "l Association for the Welfare of the Blind (NAWB)",
+    "height": 10.8,
+    "use": "office"
+  },
+  "w226353680": {
+    "name": "MIRA Thapithali",
+    "use": "office"
+  },
+  "w226356620": {
+    "name": "Praptee Polyclinic",
+    "height": 21,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w226357254": {
+    "name": "Atlas Technology Solutions Pvt. Ltd",
+    "website": "https://ats.com.np/"
+  },
+  "w226423598": {
+    "name": "Diabetes, Thyroid and Endocrinology",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w226429179": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "clinic"
+  },
+  "w226429184": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "hospital"
+  },
+  "w226429187": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226429188": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w226429190": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226429191": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w226429192": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w226433039": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "mixed_use"
+  },
+  "w226439741": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226439742": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226439743": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226472205": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w226472210": {
+    "name": "Champadevi Healthpost",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "health_post"
+  },
+  "w226505161": {
+    "name": "New Road Team",
+    "website": "https://www.nrt.org.np/"
+  },
+  "w226505162": {
+    "name": "Department of Customs"
+  },
+  "w226505215": {
+    "name": "Industrial Enterprise Development Institue",
+    "use": "company"
+  },
+  "w226505222": {
+    "name": "Istikbal Furniture Nepal",
+    "use": "commercial",
+    "website": "https://www.istikbal.com.tr/en"
+  },
+  "w226506275": {
+    "name": "hansa smriti samaj",
+    "height": 7.4,
+    "use": "residential"
+  },
+  "w226506293": {
+    "name": "Ad Media Pvt. Ltd.",
+    "use": "government",
+    "website": "http://admedia.com.np/intro.php"
+  },
+  "w226506347": {
+    "name": "kendriya karagar mahila sudhar griha",
+    "height": 7.4,
+    "use": "mixed_use"
+  },
+  "w226506736": {
+    "name": "Malla Complex",
+    "height": 27.8,
+    "use": "commercial"
+  },
+  "w226506739": {
+    "name": "Hotel Orchid",
+    "use": "hotel"
+  },
+  "w226506748": {
+    "name": "Echo Advertising Agency",
+    "use": "advertising_agency"
+  },
+  "w226506761": {
+    "name": "Lumbhini Bikas Bank",
+    "use": "bank"
+  },
+  "w226506768": {
+    "name": "WIZ 361",
+    "use": "advertising_agency"
+  },
+  "w226506772": {
+    "name": "Giri's Shop"
+  },
+  "w226507815": {
+    "name": "Emery Travels Pvt Ltd",
+    "website": "http://domestictourism.com.np/"
+  },
+  "w226507872": {
+    "name": "Digital Colour Scan",
+    "use": "commercial"
+  },
+  "w226508262": {
+    "name": "Hotel Pomelo House Inn",
+    "use": "hotel",
+    "website": "https://www.pomelohouseinn.com/"
+  },
+  "w226511103": {
+    "name": "Parbat Shikhar Hotel",
+    "use": "hotel"
+  },
+  "w226511107": {
+    "name": "Victoria Guest House",
+    "height": 14.2
+  },
+  "w226511112": {
+    "name": "Laxmi Guest House"
+  },
+  "w226511114": {
+    "name": "Hotel Twin Tower",
+    "use": "hotel"
+  },
+  "w226511119": {
+    "name": "NG Outsourcing Pvt Ltd",
+    "website": "http://www.ng-outsourcing.com.np/"
+  },
+  "w226511126": {
+    "name": "New Sikles Guest House",
+    "height": 27.8
+  },
+  "w226511127": {
+    "name": "Hotel Golden",
+    "use": "hotel"
+  },
+  "w226511128": {
+    "name": "Sun Guest House"
+  },
+  "w226511133": {
+    "name": "Api Guest House"
+  },
+  "w226517966": {
+    "name": "Tamrakar Plaza"
+  },
+  "w226518588": {
+    "name": "Eastlink Technology Pvt. Ltd.",
+    "website": "https://eastlink.net.np/"
+  },
+  "w226518634": {
+    "name": "ClickRihar.Com Sales & Marketing Inc",
+    "website": "http://www.clickrihar.com/"
+  },
+  "w226671878": {
+    "height": 7.4,
+    "year": "before_1960"
+  },
+  "w226672278": {
+    "name": "Kathmandu Neb Kider Garten",
+    "use": "school"
+  },
+  "w226672360": {
+    "name": "Tuladhar Palace",
+    "use": "commercial"
+  },
+  "w226723427": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723428": {
+    "name": "Laboratory Kindergarten",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "kindergarten"
+  },
+  "w226723429": {
+    "name": "Secondary School Blocks",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723430": {
+    "name": "Primary School Blocks",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723431": {
+    "name": "Administrative Block",
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723432": {
+    "name": "Girls Hostel",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723435": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226723444": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226723445": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723446": {
+    "name": "Boys Hostel",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226723447": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226829158": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226829160": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w226829162": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226829163": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w226829995": {
+    "name": "Lalitpur Diabetic Clinic and Pathology Lab",
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "pharmacy"
+  },
+  "w226831609": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w226831611": {
+    "name": "Iris Hair & Beauty Care Saloon",
+    "height": 14.2,
+    "year": "1990-2000",
+    "website": "http://www.irisbeautycare.com.np/"
+  },
+  "w226833778": {
+    "name": "Chitubihar Sub Health Post",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w226833779": {
+    "name": "Chobar Sub Health Post",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w226833780": {
+    "name": "Lyayaku Sub Health Post",
+    "height": 10.8,
+    "year": "1990-2000"
+  },
+  "w226981339": {
+    "name": "Kathmandu JanaSwastha",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w227079901": {
+    "name": "Naya Geet Mandali",
+    "use": "church"
+  },
+  "w227085378": {
+    "name": "Rural Community Development Center"
+  },
+  "w227085625": {
+    "name": "Studio 4 One"
+  },
+  "w227479606": {
+    "name": "Buddhi Sarad English School",
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227630342": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227630343": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227752904": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w227933475": {
+    "name": "Sitapaila Sub Health Post",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "health_post"
+  },
+  "w228166704": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w228485096": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "health"
+  },
+  "w228497422": {
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228648044": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w228661948": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w228661949": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w228661953": {
+    "name": "West Kids Montessori",
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w228661961": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w228885048": {
+    "name": "Mountain Adventure Trekking Pvt. Ltd.",
+    "website": "http://www.matnepal.com/"
+  },
+  "w228885081": {
+    "name": "CEDA"
+  },
+  "w229132285": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229132300": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "educational"
+  },
+  "w229132303": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "educational"
+  },
+  "w229132307": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "educational"
+  },
+  "w229134565": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w229134570": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229134571": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "w229134573": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w229134575": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229134576": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229143709": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229145791": {
+    "name": "Mamta Rani Vidyalaya",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w229262876": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229262877": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w229262878": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w229262879": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w229262880": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w229262881": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w229959137": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w229959148": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "w231628208": {
+    "name": "Life Care Hospital",
+    "height": 27.8,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w231629043": {
+    "name": "Anmol Medical Center",
+    "height": 14.2,
+    "year": "before_1960",
+    "use": "clinic"
+  },
+  "w231630064": {
+    "height": 17.6,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w231787044": {
+    "name": "ICT Building",
+    "height": 14.2,
+    "use": "college"
+  },
+  "w231908591": {
+    "name": "Radiant Readers Academy",
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w231908593": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w231908594": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w232500615": {
+    "name": "BS Marketing",
+    "height": 21,
+    "use": "marketplace"
+  },
+  "w236449125": {
+    "name": "Department of Livestock Services",
+    "height": 10.8,
+    "use": "government"
+  },
+  "w236449127": {
+    "name": "Department of Revenue Investigation"
+  },
+  "w238401248": {
+    "name": "Grand Hotel",
+    "height": 31.2,
+    "use": "commercial",
+    "website": "https://www.grandhotelnepal.com/",
+    "wikidata": "Q5594635"
+  },
+  "w238401251": {
+    "name": "NRCS Finance",
+    "use": "office"
+  },
+  "w238401253": {
+    "name": "DM NRCS",
+    "height": 17.6,
+    "website": "https://www.nrcs.org/"
+  },
+  "w238402421": {
+    "name": "The Fern Residency Platinum",
+    "use": "hotel"
+  },
+  "w238427897": {
+    "name": "Little Italy Kathmandu",
+    "use": "restaurant"
+  },
+  "w238427905": {
+    "name": "Rising Mall",
+    "height": 7
+  },
+  "w238427926": {
+    "name": "IJ Plaza",
+    "use": "commercial"
+  },
+  "w238427935": {
+    "name": "House of Ktm Vintage"
+  },
+  "w238427937": {
+    "name": "Kasi Restaurant Pvt. Ltd.",
+    "use": "restaurant",
+    "website": "https://www.facebook.com/kasi.restro"
+  },
+  "w238427941": {
+    "name": "CS InfoTech Pvt. Ltd",
+    "website": "http://www.cs-infotech.com/"
+  },
+  "w238427974": {
+    "name": "Taj Mahal",
+    "height": 24.4
+  },
+  "w238427977": {
+    "name": "Rising Mall",
+    "height": 17.6,
+    "use": "retail",
+    "website": "http://www.bluebirdmart.com.np/"
+  },
+  "w238691972": {
+    "name": "It Sutra Pvt Ltd",
+    "website": "http://itsutra.com.np/"
+  },
+  "w238956382": {
+    "name": "Teach For Nepal",
+    "use": "ngo",
+    "website": "https://www.teachfornepal.org/"
+  },
+  "w239028750": {
+    "name": "Hotel Pacific Pvt.Ltd",
+    "use": "hotel",
+    "website": "https://www.hotelpacific.com.np/"
+  },
+  "w239028756": {
+    "name": "Chamber Bhavan"
+  },
+  "w239029144": {
+    "name": "Nepal Assemble Treks Pvt. Ltd",
+    "website": "https://nepalassemble.com/"
+  },
+  "w239534718": {
+    "name": "Mayalu Center",
+    "height": 12
+  },
+  "w239859562": {
+    "name": "CEC hall, NRCS",
+    "use": "office"
+  },
+  "w240243337": {
+    "name": "NRCS",
+    "height": 41.4
+  },
+  "w240797308": {
+    "name": "Sagarmatha Apartment Bed & Breakfast",
+    "use": "guest_house",
+    "website": "http://www.sagarmathaapartmentbedandbreakfast.com"
+  },
+  "w243991272": {
+    "name": "Bikri Bhandar"
+  },
+  "w244107945": {
+    "name": "JFC Church"
+  },
+  "w244346980": {
+    "name": "Saugaat Montessori",
+    "use": "school"
+  },
+  "w244349223": {
+    "name": "Kirtipur Municipality Office",
+    "use": "government",
+    "website": "https://www.kirtipurmun.gov.np/"
+  },
+  "w244356201": {
+    "name": "Centre for Empowerment and development"
+  },
+  "w244356583": {
+    "name": "Koshish Nepal"
+  },
+  "w244356864": {
+    "name": "Liquor Store"
+  },
+  "w244356972": {
+    "name": "Devachan Hotel",
+    "height": 7.4,
+    "use": "house"
+  },
+  "w244357127": {
+    "name": "Kailash Metal Workshop",
+    "use": "shed"
+  },
+  "w244357129": {
+    "name": "PADMAMOD",
+    "height": 14.2
+  },
+  "w244357150": {
+    "name": "Pushpa Guchha School",
+    "use": "school"
+  },
+  "w244357236": {
+    "name": "Raju Grocery Shop"
+  },
+  "w244360438": {
+    "name": "Mitho Adda",
+    "use": "restaurant"
+  },
+  "w244361923": {
+    "name": "Sapan Cold Store"
+  },
+  "w244362572": {
+    "name": "Sunrise Appartment",
+    "use": "apartments"
+  },
+  "w244362573": {
+    "name": "Sunrise Appartment",
+    "height": 51.6,
+    "use": "apartments"
+  },
+  "w244362865": {
+    "name": "Gompa",
+    "use": "place_of_worship"
+  },
+  "w244364729": {
+    "name": "District Education Office",
+    "height": 10.8,
+    "use": "government"
+  },
+  "w244365283": {
+    "name": "Sneha's Care",
+    "use": "animal_shelter",
+    "website": "https://www.snehacare.org/"
+  },
+  "w244366081": {
+    "name": "Sagarmatha Engineering College lab building"
+  },
+  "w244367827": {
+    "name": "arkonetwork.com",
+    "height": 10.8
+  },
+  "w244368870": {
+    "name": "New Wing",
+    "use": "hotel"
+  },
+  "w244370037": {
+    "name": "Export Import Company"
+  },
+  "w244370557": {
+    "name": "RTN Church",
+    "use": "place_of_worship"
+  },
+  "w244376268": {
+    "height": 13.4,
+    "architect": "European"
+  },
+  "w244446134": {
+    "name": "Little Step School",
+    "use": "school"
+  },
+  "w244966631": {
+    "name": "Kirtipur Burn Hospital",
+    "use": "hospital"
+  },
+  "w244972995": {
+    "name": "Hansal Logistics",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w245016507": {
+    "name": "Jubilant Collage",
+    "height": 14.2,
+    "use": "mixed_use"
+  },
+  "w245071896": {
+    "name": "NepBay, Inc.",
+    "website": "https://www.nepbay.com/"
+  },
+  "w245071899": {
+    "name": "Downtown Restaurant",
+    "height": 10.8,
+    "use": "mixed_use"
+  },
+  "w245074863": {
+    "name": "SASA Health Club"
+  },
+  "w245075457": {
+    "name": "Ingenious IT Pvt. Ltd"
+  },
+  "w245075713": {
+    "name": "Crazy dumplings",
+    "use": "restaurant"
+  },
+  "w245076353": {
+    "name": "Cosmos Advertising and Media P. Ltd"
+  },
+  "w245076383": {
+    "name": "Alliance for Aid Monitor",
+    "website": "http://www.aidmonitor.org.np/"
+  },
+  "w245076954": {
+    "name": "Médecins du Monde",
+    "use": "ngo"
+  },
+  "w245078853": {
+    "use": "guest_house"
+  },
+  "w245083388": {
+    "name": "Buddha Dharma Centre",
+    "height": 10.8,
+    "use": "guest_house"
+  },
+  "w245213450": {
+    "name": "Surprises Inside",
+    "website": "https://surprisesinside.com.np"
+  },
+  "w245213643": {
+    "name": "Lumbini International Academy of Science and Technology"
+  },
+  "w245217888": {
+    "name": "Ncell Pvt. Ltd-Technical Building",
+    "website": "http://www.ncell.com.np/"
+  },
+  "w245241655": {
+    "name": "Z-Index Media Pvt Ltd",
+    "website": "https://www.z-indexmedia.com/"
+  },
+  "w245242107": {
+    "name": "Synergy Tech Software",
+    "height": 14.2,
+    "use": "commercial",
+    "website": "www.synergytechsoft.com"
+  },
+  "w245242748": {
+    "name": "Department of Irrigation"
+  },
+  "w245243266": {
+    "name": "NACEUN",
+    "website": "https://naceun.org.np/"
+  },
+  "w245244064": {
+    "name": "Chitawan Tass"
+  },
+  "w245247213": {
+    "name": "Pagoda Labs Pvt. Ltd.",
+    "use": "office"
+  },
+  "w245260834": {
+    "name": "Habitat for Humanity Nepal",
+    "height": 17.6,
+    "use": "office"
+  },
+  "w245261733": {
+    "name": "Bara Restaurant & Thakali Kitchen",
+    "use": "restaurant"
+  },
+  "w245261743": {
+    "name": "UNESCO Nepal",
+    "use": "ngo"
+  },
+  "w245266332": {
+    "name": "K.Y.C Building"
+  },
+  "w245747337": {
+    "name": "Celtic Trekking Adventure",
+    "height": 17.6,
+    "use": "mixed_use",
+    "website": "https://celtictrekking.com/"
+  },
+  "w245747342": {
+    "name": "Web Hosting, Design, SEO, Development, Service in Nepal - Beswebhostingnepal.com",
+    "website": "http://bestwebhostingnepal.com/"
+  },
+  "w245747360": {
+    "name": "Hotel Nepalaya",
+    "use": "hotel",
+    "website": "https://www.hotelnepalaya.com/"
+  },
+  "w245747373": {
+    "name": "Hotel New Sahara",
+    "use": "hotel"
+  },
+  "w245747379": {
+    "name": "Sphere Institute Of Technology",
+    "website": "https://www.sit.edu.np/"
+  },
+  "w245747413": {
+    "name": "Hotel Elite",
+    "use": "hotel"
+  },
+  "w245747771": {
+    "use": "residential"
+  },
+  "w245747777": {
+    "name": "Devtec Nepal P. Ltd",
+    "height": 24.4,
+    "use": "office"
+  },
+  "w247209271": {
+    "name": "Kumari Bank Limited",
+    "use": "bank"
+  },
+  "w247501389": {
+    "name": "Gaddi Baithak",
+    "height": 21,
+    "use": "government",
+    "wikidata": "Q6122177"
+  },
+  "w248965182": {
+    "name": "Basantpur Plaza",
+    "height": 10.8,
+    "use": "retail"
+  },
+  "w252903013": {
+    "name": "Ward no.12 office"
+  },
+  "w254615192": {
+    "name": "photo.circle",
+    "use": "apartments",
+    "website": "https://www.photocircle.com.np/"
+  },
+  "w255752871": {
+    "name": "Anantapur Shikhara",
+    "height": 17,
+    "use": "place_of_worship"
+  },
+  "w255881416": {
+    "name": "Swayambhu Buddhist Museum",
+    "height": 3.5,
+    "use": "museum"
+  },
+  "w256276407": {
+    "name": "मंजुश्री",
+    "use": "place_of_worship"
+  },
+  "w257211651": {
+    "name": "Satungal Youth Club"
+  },
+  "w257581957": {
+    "name": "Hariti Ajima Temple",
+    "height": 8,
+    "use": "place_of_worship"
+  },
+  "w257590740": {
+    "name": "Agam Chhen",
+    "height": 7
+  },
+  "w257590741": {
+    "name": "Vasupura",
+    "height": 4.1,
+    "use": "place_of_worship"
+  },
+  "w257593927": {
+    "name": "Gyanmala Bhajana Satala",
+    "height": 0.1
+  },
+  "w257736697": {
+    "name": "Shantipur maha Bihar",
+    "height": 0.1,
+    "use": "place_of_worship"
+  },
+  "w257747924": {
+    "name": "Vayupur",
+    "height": 3.3,
+    "use": "place_of_worship"
+  },
+  "w259176241": {
+    "name": "Gagan Homes Apartments",
+    "height": 10.8,
+    "use": "apartments"
+  },
+  "w262537091": {
+    "name": "Gagan Homes Apartments",
+    "height": 17.6,
+    "use": "apartments"
+  },
+  "w262803587": {
+    "name": "Ranjana's Crafts",
+    "use": "industrial",
+    "website": "https://ranjanascrafts.yolasite.com/"
+  },
+  "w262821660": {
+    "name": "Arayoga Hospital",
+    "use": "hospital"
+  },
+  "w264254224": {
+    "name": "momotarou resturant Japanese and Chinese food",
+    "use": "hotel"
+  },
+  "w264701922": {
+    "name": "GENESIS Consultancy (P) Ltd.",
+    "height": 14.2,
+    "use": "office"
+  },
+  "w274291493": {
+    "name": "Shop Right"
+  },
+  "w281272702": {
+    "name": "GISIDC",
+    "use": "office"
+  },
+  "w281272704": {
+    "name": "New Light Blind Center"
+  },
+  "w285861340": {
+    "name": "GIZ Gesellschaft für Internationale Zusammenarbeit",
+    "use": "ngo"
+  },
+  "w285870298": {
+    "use": "cafe"
+  },
+  "w285872060": {
+    "name": "Sterling Housing Society",
+    "height": 34.6,
+    "use": "residential"
+  },
+  "w286385275": {
+    "name": "Ghangri Resturant",
+    "use": "restaurant"
+  },
+  "w286940956": {
+    "name": "Sajha Bhawan",
+    "use": "commercial"
+  },
+  "w292190056": {
+    "name": "Nick Simmons Institute",
+    "use": "ngo"
+  },
+  "w294110332": {
+    "name": "St Mary's School"
+  },
+  "w295769220": {
+    "name": "New Panas Hotel",
+    "use": "hotel"
+  },
+  "w295977076": {
+    "name": "Footprints Nepal Travels and Tours",
+    "website": "http://www.footprints-nepal.com/home/"
+  },
+  "w297779358": {
+    "name": "Shrestha Guest House",
+    "use": "hotel"
+  },
+  "w297856973": {
+    "name": "Googma Sansar",
+    "website": "http://www.googma.blogspot.com/"
+  },
+  "w298909134": {
+    "name": "Nanglo Bakery Cafe",
+    "use": "cafe"
+  },
+  "w299782583": {
+    "name": "Balkumari Upovokta Committee",
+    "use": "club"
+  },
+  "w300634292": {
+    "name": "Durbar High School",
+    "height": 15.9,
+    "use": "school"
+  },
+  "w301884716": {
+    "name": "National Ayurvedic Research and Training Center",
+    "use": "hospital"
+  },
+  "w302368031": {
+    "name": "ICFC Finance"
+  },
+  "w302369803": {
+    "name": "Sugam Complex"
+  },
+  "w302411969": {
+    "name": "Employees Provident Fund",
+    "use": "public"
+  },
+  "w302529197": {
+    "name": "Madha Boudha Stupa",
+    "use": "religious"
+  },
+  "w302543808": {
+    "name": "New building",
+    "use": "college"
+  },
+  "w302546450": {
+    "name": "Chiya Pub",
+    "use": "cafe",
+    "website": "chiyapub.com"
+  },
+  "w302984661": {
+    "name": "Kesha Plaza"
+  },
+  "w302986561": {
+    "name": "Deep Music",
+    "use": "commercial"
+  },
+  "w304684945": {
+    "name": "Kuber Deuta",
+    "use": "place_of_worship"
+  },
+  "w304689735": {
+    "name": "Ganesh Mandir",
+    "use": "place_of_worship"
+  },
+  "w304690533": {
+    "name": "Bhimsen Pati",
+    "use": "place_of_worship"
+  },
+  "w304751336": {
+    "name": "Saraswati Mandir",
+    "use": "place_of_worship"
+  },
+  "w305050136": {
+    "name": "UNIVERSAL COLLEGE OF MEDICAL SCIENCES & UCMS COLLEGE OF DENTAL SURGERY",
+    "use": "hospital"
+  },
+  "w305751302": {
+    "name": "Purna Chandi Mandir",
+    "use": "temple"
+  },
+  "w308171635": {
+    "name": "Clean Capital Multi purpose Company"
+  },
+  "w308171636": {
+    "name": "Nepal Green High Tech Pvt. Ltd."
+  },
+  "w308188868": {
+    "name": "Hotel Asha"
+  },
+  "w308188869": {
+    "name": "Sainbu Printing Press"
+  },
+  "w309512366": {
+    "name": "BDS Implex"
+  },
+  "w309512368": {
+    "name": "Primer Insurance",
+    "use": "bank"
+  },
+  "w309512370": {
+    "name": "Swastika Plaza",
+    "height": 31.2,
+    "use": "commercial"
+  },
+  "w313370288": {
+    "name": "Max L'Agence",
+    "use": "commercial"
+  },
+  "w317764532": {
+    "name": "Kirtipur Multi-Purpose Cooperative Ltd",
+    "use": "commercial"
+  },
+  "w317765444": {
+    "name": "Panga Party Venue",
+    "use": "community_centre"
+  },
+  "w318649671": {
+    "name": "Fuji Hotel",
+    "height": 17.6,
+    "use": "residential"
+  },
+  "w319082281": {
+    "height": 7.4,
+    "use": "residential"
+  },
+  "w320361601": {
+    "name": "White Mills Natural Food",
+    "use": "White_Mills_Natural_Foods"
+  },
+  "w322192577": {
+    "name": "Nepal Bhasha Academy",
+    "use": "community_centre"
+  },
+  "w322645745": {
+    "name": "Nepal Telecom",
+    "use": "government"
+  },
+  "w323654935": {
+    "name": "Balkumari Temple",
+    "use": "place_of_worship"
+  },
+  "w323656084": {
+    "name": "Ward number 7",
+    "use": "government"
+  },
+  "w323656086": {
+    "name": "Bishnu Devi Temple",
+    "use": "temple"
+  },
+  "w323987245": {
+    "name": "Gache Guthi",
+    "use": "community_centre"
+  },
+  "w323987247": {
+    "name": "Kwa Keba Community Building",
+    "use": "community_centre"
+  },
+  "w323992737": {
+    "name": "Nabin Pustakalaya",
+    "use": "library"
+  },
+  "w324494513": {
+    "height": 21,
+    "year": "2000-2013",
+    "use": "clinic"
+  },
+  "w324761485": {
+    "name": "Bal Bikash Kendra",
+    "use": "community_centre"
+  },
+  "w325670211": {
+    "name": "Times Square Mall",
+    "height": 14.2
+  },
+  "w325742879": {
+    "name": "Woodland",
+    "height": 4
+  },
+  "w325742880": {
+    "name": "Bata",
+    "height": 4
+  },
+  "w325742881": {
+    "name": "Signature",
+    "height": 4
+  },
+  "w325742882": {
+    "name": "Belezza Cloths",
+    "height": 4
+  },
+  "w325742883": {
+    "name": "Watch & See",
+    "height": 4
+  },
+  "w325880950": {
+    "name": "Hotel Woodland",
+    "use": "hotel",
+    "website": "http://www.hotelwoodlandktm.com"
+  },
+  "w326104171": {
+    "name": "American Recreation Building"
+  },
+  "w326384249": {
+    "name": "Peanuts",
+    "height": 17.6
+  },
+  "w326499217": {
+    "use": "residential"
+  },
+  "w326870562": {
+    "name": "Krishna Catering",
+    "use": "community_centre"
+  },
+  "w326872121": {
+    "name": "Atmalok Ashram",
+    "use": "place_of_worship"
+  },
+  "w328558701": {
+    "name": "Nepal Communitare",
+    "height": 7.4
+  },
+  "w328558707": {
+    "name": "Village Cafe"
+  },
+  "w328589589": {
+    "name": "Contuining Education Division",
+    "use": "office"
+  },
+  "w328701971": {
+    "name": "Balkhu meat firm"
+  },
+  "w328773324": {
+    "name": "Emergency Warehouse",
+    "use": "warehouse"
+  },
+  "w329628763": {
+    "name": "Shri Satya Sai Kendra",
+    "use": "place_of_worship"
+  },
+  "w329628764": {
+    "name": "UNEC Pvt Ltd",
+    "use": "commercial"
+  },
+  "w329628765": {
+    "name": "Group of Engineers (GEC) Consortium P Ltd",
+    "use": "commercial"
+  },
+  "w329760243": {
+    "name": "International Telephone Exchange Building",
+    "use": "telecommunication"
+  },
+  "w329760244": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w330039268": {
+    "name": "Dept of Water Induced Disaster Prevention (DWIDP)"
+  },
+  "w330636826": {
+    "name": "Wonde Height",
+    "use": "commercial"
+  },
+  "w331353651": {
+    "name": "Kirtipur Police office",
+    "use": "police"
+  },
+  "w331353684": {
+    "name": "Khasi Bazar Tole Sudhar Samity",
+    "use": "community_centre"
+  },
+  "w331956700": {
+    "name": "Shiva Temple",
+    "use": "place_of_worship"
+  },
+  "w331959259": {
+    "name": "Nirogdham Byayamshala",
+    "use": "commercial"
+  },
+  "w332885497": {
+    "name": "Balkhu kris tatha tarkari bazar"
+  },
+  "w333541887": {
+    "name": "Global Bank/ATM"
+  },
+  "w334271120": {
+    "name": "Cold Store",
+    "use": "house"
+  },
+  "w335604422": {
+    "name": "S.S. Catering Service"
+  },
+  "w336808780": {
+    "name": "Marigold Beauty Parlor",
+    "height": 31.2,
+    "use": "commercial"
+  },
+  "w336962584": {
+    "name": "Dying Factory"
+  },
+  "w336964824": {
+    "name": "Sebastian Hostel"
+  },
+  "w336970136": {
+    "name": "Code Pixelz Media",
+    "height": 7.4
+  },
+  "w337139192": {
+    "name": "Gautam Shree Complex"
+  },
+  "w337153335": {
+    "name": "Sahil Auto Mobile"
+  },
+  "w337155064": {
+    "name": "Glass Industry"
+  },
+  "w338274622": {
+    "name": "Phustsal"
+  },
+  "w338740305": {
+    "name": "Pi-gan",
+    "use": "place_of_worship"
+  },
+  "w338942627": {
+    "name": "Beauty Parlor & Cosmetic Shop",
+    "use": "commercial"
+  },
+  "w338942628": {
+    "name": "Garden Tandoori Resturant",
+    "use": "restaurant"
+  },
+  "w338949922": {
+    "name": "Cyber",
+    "use": "commercial"
+  },
+  "w338949923": {
+    "name": "Car Wash Center",
+    "use": "car_wash"
+  },
+  "w338949924": {
+    "name": "Honda"
+  },
+  "w338949926": {
+    "name": "Harati Bike Repair Center",
+    "use": "commercial"
+  },
+  "w340560762": {
+    "use": "educational_institution"
+  },
+  "w340571543": {
+    "name": "Digicon Engineering Consult",
+    "height": 10.8,
+    "use": "office"
+  },
+  "w340728282": {
+    "name": "National Federation of Women Living with HIV and AIDS",
+    "use": "ngo"
+  },
+  "w340743937": {
+    "name": "Nepal Electricity Authority Bill Payment",
+    "use": "government"
+  },
+  "w340748201": {
+    "name": "Nepal Armed Police Force Hospital",
+    "use": "hospital"
+  },
+  "w340843492": {
+    "name": "Bike Blue Book Renew",
+    "use": "government"
+  },
+  "w341148577": {
+    "name": "International Mobile Service"
+  },
+  "w341336357": {
+    "name": "nepal dairy",
+    "use": "cafe"
+  },
+  "w341363311": {
+    "name": "Sakura hotel",
+    "height": 24.4,
+    "use": "hotel"
+  },
+  "w341364774": {
+    "name": "Bagels",
+    "use": "restaurant"
+  },
+  "w341365032": {
+    "name": "Shangri-la Boutique Hotel",
+    "use": "hotel",
+    "website": "https://www.shangri-laboutiquehotel.com/"
+  },
+  "w341365034": {
+    "name": "Hotel Backpackers INN",
+    "use": "hotel"
+  },
+  "w341472004": {
+    "name": "destination test office"
+  },
+  "w341600445": {
+    "name": "Himalayan Java 1",
+    "use": "cafe"
+  },
+  "w341673774": {
+    "name": "Karma Kagyü Thaye Dorje Monastry. Marpa slept here",
+    "use": "place_of_worship"
+  },
+  "w341700094": {
+    "name": "hotel o"
+  },
+  "w341732759": {
+    "name": "Binayak Saving and Credit Co-operative",
+    "height": 14.2,
+    "use": "commercial"
+  },
+  "w341736043": {
+    "name": "warehouse"
+  },
+  "w341765099": {
+    "name": "armed police force school",
+    "use": "kindergarten"
+  },
+  "w341765100": {
+    "name": "armed police force school",
+    "use": "kindergarten"
+  },
+  "w341843464": {
+    "name": "Shikhar party place"
+  },
+  "w341955955": {
+    "name": "Swastik Foodland Restaurant and Bar",
+    "use": "restaurant"
+  },
+  "w341964792": {
+    "name": "Dhokasi Galincha Karkhana"
+  },
+  "w342291594": {
+    "name": "Mishra Rice Mill"
+  },
+  "w342329307": {
+    "use": "restaurant"
+  },
+  "w342341544": {
+    "name": "Healthclinik of Kevin Rohan Memorial Eco Foundation",
+    "use": "clinic",
+    "website": "http://www.krmef.org/community-outreach/#health_clinic"
+  },
+  "w342343390": {
+    "name": "Mahalaxmisthan Shopping Mart Center",
+    "use": "retail"
+  },
+  "w342344898": {
+    "name": "Dentcraft Multispecialty Dental Clinic",
+    "height": 7.4,
+    "use": "dentist"
+  },
+  "w342559541": {
+    "name": "Salon & Spa"
+  },
+  "w342560645": {
+    "name": "Kumary Nursery"
+  },
+  "w342751898": {
+    "name": "Civil Trade Center (CTC Mall)"
+  },
+  "w342779386": {
+    "name": "Ayurvedic Hostel"
+  },
+  "w342958947": {
+    "name": "Bindhya Basini Adhyatmik Sangh Office",
+    "height": 10.8
+  },
+  "w342973332": {
+    "name": "Cherry",
+    "height": 10.8,
+    "use": "mixed_use",
+    "website": "https://www.facebook.com/pages/Cherry-Guesthouse/180387228720512"
+  },
+  "w343523193": {
+    "name": "Sambotta High School",
+    "use": "school"
+  },
+  "w343524160": {
+    "name": "Tyangla Bike Serving Center",
+    "use": "garage"
+  },
+  "w343525706": {
+    "name": "Kalanki Cinema Hall",
+    "use": "cinema"
+  },
+  "w344321939": {
+    "name": "Buddha Stupa",
+    "use": "place_of_worship"
+  },
+  "w344526506": {
+    "name": "Giftmandu.com"
+  },
+  "w344546958": {
+    "name": "Buildings"
+  },
+  "w350758927": {
+    "name": "Mercy Corps",
+    "use": "ngo"
+  },
+  "w351010731": {
+    "name": "Nepal Telecom - Patan",
+    "use": "telecommunication"
+  },
+  "w351010767": {
+    "name": "Internet BIlling",
+    "use": "telecommunication"
+  },
+  "w351223347": {
+    "name": "Kamaladi Ganesh",
+    "use": "place_of_worship"
+  },
+  "w356914309": {
+    "name": "Tasneem's Kings Kitchen",
+    "use": "commercial",
+    "website": "https://www.tasneemskingskitchen.com/"
+  },
+  "w359372646": {
+    "name": "Kathmandu Valley Drinking Water Ltd."
+  },
+  "w368427016": {
+    "use": "residential"
+  },
+  "w368428081": {
+    "use": "residential"
+  },
+  "w369071977": {
+    "name": "Doko Deli",
+    "use": "restaurant"
+  },
+  "w369071988": {
+    "name": "Alliance Francaise Katmandou",
+    "height": 14.2,
+    "use": "commercial"
+  },
+  "w369538557": {
+    "name": "Drop In Restaurant",
+    "use": "restaurant"
+  },
+  "w369538560": {
+    "name": "Seat Muhane Deurali Saving & Credit Co-operative",
+    "height": 10.8,
+    "use": "commercial"
+  },
+  "w371152742": {
+    "name": "Moter cycle Workshop"
+  },
+  "w371152745": {
+    "name": "Life Insurance",
+    "height": 14.2
+  },
+  "w371693551": {
+    "name": "Kazi Studios",
+    "use": "company"
+  },
+  "w372787340": {
+    "name": "Mountainchild Adventure Travel & Trekking",
+    "use": "travel_agent",
+    "website": "www.mcatnepal.com"
+  },
+  "w372787341": {
+    "name": "SkillsMalaysia Invite",
+    "use": "educational_institution"
+  },
+  "w372787344": {
+    "use": "restaurant"
+  },
+  "w378091577": {
+    "name": "Nepal Development Research Inistitute",
+    "height": 10.8
+  },
+  "w382496713": {
+    "name": "ALINA COLD STORE",
+    "height": 4
+  },
+  "w389514649": {
+    "name": "Shiva Temple",
+    "use": "place_of_worship"
+  },
+  "w389835895": {
+    "name": "Yutunani"
+  },
+  "w389836684": {
+    "name": "Nawadurga Temple",
+    "height": 17.6,
+    "use": "mixed_use"
+  },
+  "w391327055": {
+    "name": "Dunamis School of Ministry",
+    "use": "school"
+  },
+  "w392073922": {
+    "name": "Shree Pachali Bhairab House, 21 Ward Office",
+    "height": 17.6,
+    "year": "1960-1990",
+    "use": "office"
+  },
+  "w427162961": {
+    "name": "Npp Food service",
+    "use": "restaurant"
+  },
+  "w427163366": {
+    "name": "Binayak Auto Workshop"
+  },
+  "w440452228": {
+    "name": "Shree mangal madhyamik vidhyalaya",
+    "use": "school"
+  },
+  "w440585054": {
+    "name": "Balkumari Temple",
+    "use": "place_of_worship"
+  },
+  "w444376845": {
+    "name": "Meat shop"
+  },
+  "w448595094": {
+    "name": "Vaidhya Auto Works"
+  },
+  "w473998159": {
+    "name": "ArEiCon Pvt. Ltd.",
+    "height": 10.8,
+    "use": "commercial",
+    "website": "https://www.areicon.com.np/"
+  },
+  "w477860116": {
+    "name": "New Fresh Meat Center",
+    "height": 17.6,
+    "use": "mixed_use"
+  },
+  "w477860307": {
+    "name": "Karki Label Enterprises",
+    "height": 10.8,
+    "use": "mixed_use"
+  },
+  "w477861218": {
+    "name": "Melody Digital Recording Studio",
+    "height": 10.8,
+    "use": "mixed_use"
+  },
+  "w479028003": {
+    "name": "Newa Tower",
+    "height": 34.6
+  },
+  "w485367115": {
+    "name": "Sathi Guest House",
+    "use": "commercial"
+  },
+  "w486306235": {
+    "name": "New Technical Waterproofing & Infra Rehabilitation Pvt. Ltd.",
+    "height": 10.8,
+    "use": "office",
+    "website": "www.ntwpsr.com.np"
+  },
+  "w494375485": {
+    "name": "Peanuts",
+    "height": 17.6,
+    "use": "mixed_use"
+  },
+  "w495121889": {
+    "name": "Vency bakery"
+  },
+  "w495122911": {
+    "name": "Co-op Foodland & Banquet",
+    "use": "restaurant"
+  },
+  "w495598913": {
+    "name": "Bharat Pasal"
+  },
+  "w495620471": {
+    "name": "Ganesh Mandir",
+    "use": "temple"
+  },
+  "w495635821": {
+    "name": "Prabhu Bank"
+  },
+  "w495796714": {
+    "name": "yamaha showroom",
+    "use": "showroom"
+  },
+  "w495831604": {
+    "name": "Siddhartha Bank Limited",
+    "use": "bank"
+  },
+  "w495840599": {
+    "name": "Star food land ana banquet"
+  },
+  "w496391174": {
+    "name": "Tyod Secondary School",
+    "use": "school"
+  },
+  "w496391322": {
+    "name": "Ganesh Saraswati Bhimsen Temple",
+    "use": "temple"
+  },
+  "w496396078": {
+    "name": "Baltra",
+    "use": "company"
+  },
+  "w496416359": {
+    "name": "nasa bhajan khala",
+    "use": "bhajan ghar"
+  },
+  "w497528682": {
+    "name": "Embers",
+    "use": "restaurant"
+  },
+  "w497532994": {
+    "name": "Bluebird mall",
+    "height": 24.4,
+    "use": "mixed_use"
+  },
+  "w497600185": {
+    "name": "Aarya Hotel and Spa"
+  },
+  "w497610511": {
+    "name": "Nepal Open University",
+    "use": "school",
+    "wikidata": "Q48728810"
+  },
+  "w497610513": {
+    "name": "kathmandu valley dev authority"
+  },
+  "w497610514": {
+    "name": "District Coordination Committee",
+    "use": "service"
+  },
+  "w497613185": {
+    "name": "District Agriculture Development Office",
+    "use": "service"
+  },
+  "w498470200": {
+    "name": "Sattya Media Arts Collective"
+  },
+  "w498725241": {
+    "name": "Punarvaasu Real Estate",
+    "height": 7.4,
+    "use": "residential",
+    "website": "https://punarvaasunepal.com/"
+  },
+  "w498739903": {
+    "name": "Ikeba Dental Clinic",
+    "height": 10.8,
+    "use": "dentist"
+  },
+  "w498743996": {
+    "name": "DFID Nepal"
+  },
+  "w498751320": {
+    "name": "Antenna Foundation Nepal",
+    "height": 100
+  },
+  "w498751321": {
+    "name": "Pick&Drop Nepal",
+    "height": 10.8,
+    "use": "commercial",
+    "website": "https://www.pickndropnepal.com/"
+  },
+  "w499022277": {
+    "name": "Deutsche Management Akademie Niedersachsen"
+  },
+  "w500042710": {
+    "name": "Fagoon Launchspace"
+  },
+  "w500058388": {
+    "name": "Ujyalo FM",
+    "use": "commercial"
+  },
+  "w500892831": {
+    "name": "Subha Lav Banquet"
+  },
+  "w500896053": {
+    "name": "Veda SAlon"
+  },
+  "w500898793": {
+    "name": "Goreto Consultancy - Kumaripati",
+    "use": "educational_institution",
+    "website": "https://goreto.edu.np/best-consultancy-in-kumaripati/"
+  },
+  "w500914771": {
+    "name": "House of Technology",
+    "height": 7.4,
+    "use": "retail"
+  },
+  "w501318503": {
+    "name": "ganesh club",
+    "height": 4,
+    "use": "commercial"
+  },
+  "w501320962": {
+    "name": "Sunrise Guards Warehouse",
+    "use": "warehouse"
+  },
+  "w501323352": {
+    "name": "nasa dya",
+    "use": "temple"
+  },
+  "w501339664": {
+    "name": "ganesh tample"
+  },
+  "w501340304": {
+    "name": "public tab"
+  },
+  "w501341929": {
+    "name": "buddha tample"
+  },
+  "w501343515": {
+    "name": "dhunga dhara"
+  },
+  "w501374432": {
+    "name": "Mary Ward Auditorium",
+    "use": "conference_centre"
+  },
+  "w501427078": {
+    "name": "seto machendra bahal",
+    "use": "place_of_worship"
+  },
+  "w501752468": {
+    "name": "Tunchhe Trans Himalayan Trading Concern",
+    "use": "company"
+  },
+  "w502037353": {
+    "name": "everest bank"
+  },
+  "w502050957": {
+    "name": "bridha bhabasan thata samajic"
+  },
+  "w502268354": {
+    "name": "Raj Dental Hospital",
+    "use": "dentist"
+  },
+  "w502269458": {
+    "name": "Kalalaya Art School",
+    "use": "school"
+  },
+  "w502282832": {
+    "name": "Jor Ganesh Saving And Credit Cooperative pvt.ltd.",
+    "use": "bank"
+  },
+  "w502283777": {
+    "name": "Kathmandu Metropolitan Public Health and Social Development Office",
+    "use": "public_office"
+  },
+  "w502315763": {
+    "name": "Prabhu bank"
+  },
+  "w502578702": {
+    "name": "Pathway Technologies",
+    "height": 4
+  },
+  "w506911776": {
+    "name": "Renewable Nepal Alternative Energy Pvt. Ltd.",
+    "use": "company"
+  },
+  "w508114683": {
+    "name": "KD"
+  },
+  "w508358086": {
+    "name": "Department of Electrical, Electronics and Computer Engineering",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w508645553": {
+    "name": "Sanchaya Kosh Building",
+    "height": 17.6,
+    "use": "mixed_use"
+  },
+  "w514203144": {
+    "name": "Sarawoti Niketan Sec. School",
+    "use": "commercial"
+  },
+  "w517184920": {
+    "name": "Anshu Complax"
+  },
+  "w517184921": {
+    "name": "Tulshi Krishna Plaza"
+  },
+  "w517508238": {
+    "name": "Kevin Rohan Memorial Eco Foundation (library building)",
+    "use": "library"
+  },
+  "w517508239": {
+    "name": "Leelas Eco Café",
+    "year": "2014",
+    "use": "cafe",
+    "website": "https://www.krmef.org/leelas_eco_cafe/"
+  },
+  "w517549540": {
+    "name": "Recycling facility",
+    "height": 4,
+    "use": "shed",
+    "website": "https://www.krmef.org/biodynamic/"
+  },
+  "w517887322": {
+    "name": "NBTC Wholesale Complex",
+    "use": "retail"
+  },
+  "w519923654": {
+    "name": "Ganesh Mandir",
+    "use": "place_of_worship"
+  },
+  "w519923657": {
+    "name": "Suraj Arcade",
+    "height": 14.2,
+    "use": "commercial"
+  },
+  "w520753216": {
+    "name": "Sri Kumari Mandir",
+    "use": "place_of_worship"
+  },
+  "w523230600": {
+    "name": "bhnjang mission centre or chruch",
+    "use": "place_of_worship"
+  },
+  "w523251707": {
+    "name": "Tariba's tahara",
+    "height": 4,
+    "use": "retail"
+  },
+  "w537600165": {
+    "name": "Sita Naresh Mini Market"
+  },
+  "w547407013": {
+    "name": "New Florence International Boarding School",
+    "height": 21,
+    "use": "school"
+  },
+  "w547407675": {
+    "name": "Tankeshwar Mahadev Temple",
+    "use": "place_of_worship"
+  },
+  "w550485690": {
+    "name": "Dechenling Garden Restaurant",
+    "use": "restaurant"
+  },
+  "w554921116": {
+    "name": "Thamel Tourism Development Council"
+  },
+  "w577658893": {
+    "name": "Sanu Books and Stationery"
+  },
+  "w592252989": {
+    "name": "Asian Paints (Nepal) Pvt. Ltd., Satungal",
+    "use": "commercial"
+  },
+  "w619948058": {
+    "name": "Avalokiteshvara"
+  },
+  "w627515191": {
+    "name": "Mangalam Bachat Tatha Rin Sahakari Sanstha Ltd.",
+    "use": "financial"
+  },
+  "w628970983": {
+    "name": "Prabhu Bank Limited",
+    "use": "bank"
+  },
+  "w628973671": {
+    "name": "Om Development Bank Limited",
+    "use": "bank"
+  },
+  "w648652233": {
+    "name": "Sunrise Tower-3",
+    "height": 34.6,
+    "use": "apartments"
+  },
+  "w649062836": {
+    "name": "Bloom furniture",
+    "height": 17.6,
+    "use": "apartments"
+  },
+  "w649073550": {
+    "name": "Department of Mangement"
+  },
+  "w649188395": {
+    "name": "NHSRP Office"
+  },
+  "w649188481": {
+    "name": "Juice Mandala",
+    "use": "restaurant"
+  },
+  "w649362131": {
+    "name": "Heritage Garden",
+    "height": 7.4,
+    "use": "events_venue"
+  },
+  "w649502663": {
+    "name": "Sireto Technology",
+    "use": "commercial"
+  },
+  "w649502670": {
+    "name": "Megha Hospital"
+  },
+  "w650007489": {
+    "name": "Hotel Monarch",
+    "use": "hotel",
+    "website": "https://www.hotelmonarch.com"
+  },
+  "w650007491": {
+    "name": "Hotel Pokhara Palace",
+    "height": 21,
+    "use": "hotel"
+  },
+  "w650079177": {
+    "name": "Maharjan K. Store",
+    "height": 4,
+    "use": "mixed_use"
+  },
+  "w650439820": {
+    "name": "National Aviation Academy",
+    "height": 10.8
+  },
+  "w650445354": {
+    "name": "A-Hall"
+  },
+  "w650445356": {
+    "name": "Central Bureau Of Statistics",
+    "height": 17.6,
+    "use": "government"
+  },
+  "w650445370": {
+    "name": "E-Block"
+  },
+  "w650568857": {
+    "name": "Fitness and Spa Area of Crown Plaza Hotel",
+    "use": "hotel"
+  },
+  "w650576771": {
+    "name": "Mathuri Sadan",
+    "height": 34.6,
+    "use": "commercial"
+  },
+  "w650902368": {
+    "name": "Lonely Nepal Travels Pvt. Ltd."
+  },
+  "w650902378": {
+    "name": "DRS Bhawan",
+    "use": "commercial"
+  },
+  "w651518570": {
+    "name": "3D Restaurant",
+    "use": "restaurant"
+  },
+  "w653005339": {
+    "name": "BIg Mart"
+  },
+  "w653078123": {
+    "height": 6
+  },
+  "w668394839": {
+    "name": "Ranjana Trade Center"
+  },
+  "w673789580": {
+    "name": "Sanjivani Clinic",
+    "height": 10.8,
+    "use": "mixed_use"
+  },
+  "w681809514": {
+    "name": "Civil Block",
+    "use": "college"
+  },
+  "w681809515": {
+    "name": "Block C",
+    "use": "college"
+  },
+  "w692565114": {
+    "name": "Department of Management"
+  },
+  "w718108575": {
+    "name": "Ganesh Mandir",
+    "use": "place_of_worship"
+  },
+  "w727255281": {
+    "name": "Solee Bakery and Cafe",
+    "height": 6.1,
+    "use": "commercial"
+  },
+  "w837501629": {
+    "name": "Bal Sansar Pre-school",
+    "height": 7.4,
+    "use": "school"
+  },
+  "w903077959": {
+    "name": "Skypath Abroad Consultancy",
+    "use": "office",
+    "website": "https://skypathabroad.com.np/"
+  },
+  "w903401706": {
+    "name": "Thamel Pub",
+    "use": "restaurant"
+  },
+  "w903765128": {
+    "name": "Jaisi Deval Temple",
+    "height": 18,
+    "use": "religious"
+  },
+  "w903831956": {
+    "name": "Block F"
+  },
+  "w903868924": {
+    "name": "Exam Section"
+  },
+  "w904022015": {
+    "name": "Wonde Narayan Temple",
+    "use": "place_of_worship"
+  },
+  "w904075403": {
+    "name": "Kalpana Girls Hostel",
+    "height": 153.6
+  },
+  "w904881499": {
+    "name": "National Trading"
+  },
+  "w905296423": {
+    "name": "KGH Hotel",
+    "use": "hotel"
+  },
+  "w905518415": {
+    "name": "Museum of Nepali Art",
+    "use": "museum"
+  },
+  "w905518416": {
+    "name": "Hotel Kathmandu Base Camp",
+    "use": "hotel",
+    "website": "https://hotelkathmandubasecamp.com/"
+  },
+  "w905712799": {
+    "name": "Canteen",
+    "height": 4
+  },
+  "w906619390": {
+    "name": "Param Bhairav"
+  },
+  "w906619391": {
+    "name": "Dipankar Buddha"
+  },
+  "w908865319": {
+    "name": "Ghingu Sekuwa Chey",
+    "use": "driving_school"
+  },
+  "w917444726": {
+    "name": "Bishnudevi Hospital",
+    "use": "hospital"
+  },
+  "w925549357": {
+    "name": "The Ring Sing Sakhang Cottage & Restaurant",
+    "use": "restaurant"
+  },
+  "w925554628": {
+    "name": "Bindabasini Temple",
+    "use": "place_of_worship"
+  },
+  "w926061524": {
+    "name": "Ram Mandir",
+    "use": "place_of_worship"
+  },
+  "w933364288": {
+    "name": "Dawadi Gaun",
+    "use": "place_of_worship"
+  },
+  "w954216516": {
+    "name": "National Innovation Centre, Tribhuwan University"
+  },
+  "w954216517": {
+    "name": "Department of Population"
+  },
+  "w954305663": {
+    "name": "Central Department of Linguistics"
+  },
+  "w954305664": {
+    "name": "TU International Students Hostel",
+    "use": "educational_institution"
+  },
+  "w954322699": {
+    "name": "Three Star Garage and Car Wash",
+    "use": "garage"
+  },
+  "w954322700": {
+    "name": "Bageshwori Brick",
+    "use": "commercial"
+  },
+  "w954501488": {
+    "name": "Tribhuwan University Office of Rector",
+    "use": "government"
+  },
+  "w954501490": {
+    "name": "Curriculum Development Center",
+    "use": "government"
+  },
+  "w954501491": {
+    "name": "Laboratory School Canteen",
+    "use": "restaurant"
+  },
+  "w954501492": {
+    "name": "Laboratory School Auditorium",
+    "use": "school"
+  },
+  "w967160033": {
+    "name": "Lalitpur Metropolitan Office (B)",
+    "use": "government"
+  },
+  "w979366116": {
+    "name": "Bright Future Secondary School"
+  },
+  "w1018703261": {
+    "name": "Alpine Adventure Club Treks & Expeditions",
+    "website": "https://www.alpineadventurclub.com"
+  },
+  "w1019948366": {
+    "name": "Devine Kathmandu Hotel",
+    "height": 24.4,
+    "use": "hotel",
+    "website": "https://divinekathmanduhotel.com"
+  },
+  "w1020217522": {
+    "name": "Greater Nepal",
+    "use": "apartments"
+  },
+  "w1022209574": {
+    "name": "Kamalaxi And Anuska Suppliers"
+  },
+  "w1030668788": {
+    "name": "Juddha Barun Yantra",
+    "use": "fire_station"
+  },
+  "w1052003435": {
+    "name": "residental"
+  },
+  "w1052455557": {
+    "name": "Shubhakamana Academy",
+    "use": "school"
+  },
+  "w1056381422": {
+    "name": "IAAS Parking Spot",
+    "use": "carport"
+  },
+  "w1065106343": {
+    "name": "reaturant and bar"
+  },
+  "w1067225616": {
+    "name": "College Building"
+  },
+  "w1074769018": {
+    "name": "Chilandeo Stupa",
+    "use": "place_of_worship"
+  },
+  "w1083160652": {
+    "name": "KD Tower"
+  },
+  "w1083160653": {
+    "name": "Lucky Tower"
+  },
+  "w1092097615": {
+    "name": "godrej",
+    "height": 17.6,
+    "use": "commercial"
+  },
+  "w1092115760": {
+    "height": 15.9,
+    "use": "house"
+  },
+  "w1092347441": {
+    "name": "eSewa pvt ltd"
+  },
+  "w1092902023": {
+    "name": "Rawal Store Ranibu Lalitpur",
+    "use": "retail"
+  },
+  "w1092902026": {
+    "name": "Ranibu Bakery Udhyog"
+  },
+  "w1092902029": {
+    "name": "Bishram Church Lalitpur"
+  },
+  "w1093284461": {
+    "name": "Shree Yula Sarswati Temple",
+    "use": "place_of_worship"
+  },
+  "w1117943563": {
+    "name": "Area 2"
+  },
+  "w1125580159": {
+    "name": "YAMAHA SERVICING CENTER",
+    "height": 4,
+    "use": "service"
+  },
+  "w1155153537": {
+    "name": "momo chowk",
+    "use": "cafe"
+  },
+  "w1164093185": {
+    "name": "Traffic Police Station"
+  },
+  "w1164097976": {
+    "name": "Global IME Bank",
+    "use": "bank"
+  },
+  "w1164101667": {
+    "name": "IAAS Cafeteria",
+    "use": "cafe"
+  },
+  "w1173209393": {
+    "name": "Nepal Army Headquarters",
+    "height": 17.6
+  },
+  "w1173209407": {
+    "name": "Hotel Saptarangi",
+    "use": "hotel"
+  },
+  "w1173227150": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "educational"
+  },
+  "w1173665840": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w1177120163": {
+    "name": "Guards Office",
+    "height": 4
+  },
+  "w1179993856": {
+    "name": "Shop and Markets"
+  },
+  "w1179997380": {
+    "name": "Small Chaitya",
+    "use": "place_of_worship"
+  },
+  "w1179998662": {
+    "name": "Avalokiteshvara"
+  },
+  "w1180013244": {
+    "name": "Resting point (tahara)",
+    "use": "hut"
+  },
+  "w1190960481": {
+    "name": "APF, Help & Support Company, Balambu, Kathmandu"
+  },
+  "w1190972492": {
+    "name": "Administrative Building (SEC)",
+    "height": 7.4,
+    "use": "college"
+  },
+  "w1193529883": {
+    "name": "Residential",
+    "height": 10
+  },
+  "w1193532283": {
+    "name": "Residential",
+    "height": 30
+  },
+  "w1252760259": {
+    "name": "Ganesh Temple Sundhara",
+    "use": "place_of_worship"
+  },
+  "w1282495934": {
+    "name": "CyberAlert Nepal",
+    "height": 7.4,
+    "use": "office"
+  },
+  "w1282849763": {
+    "name": "Locus Tour and Treavels",
+    "use": "office",
+    "website": "https://locustraveltours.com"
+  },
+  "w1316866145": {
+    "name": "Wesley Bardan Methodist Church (WBMC)",
+    "use": "place_of_worship"
+  },
+  "w1409723912": {
+    "name": "Skywalk Tower",
+    "height": 78
+  },
+  "w1411752402": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "hospital"
+  },
+  "w1411759294": {
+    "name": "Lotus System (P) Ltd",
+    "website": "http://lotussystem.com.np/online/index.php"
+  },
+  "w1412144270": {
+    "name": "Cedar Gate Pvt. Ltd.",
+    "height": 17.6
+  },
+  "w1414593331": {
+    "name": "Trailokya Mohan Mandir",
+    "height": 17.6,
+    "use": "place_of_worship"
+  },
+  "w1414600808": {
+    "name": "Taleju Temple",
+    "height": 35,
+    "use": "place_of_worship",
+    "wikidata": "Q83776242"
+  },
+  "w1448608847": {
+    "name": "Orthopedica , अर्थोपेडिका"
+  },
+  "w1467515156": {
+    "name": "Ekantipur",
+    "use": "newspaper"
+  },
+  "w1497595316": {
+    "name": "The Designer Tailors",
+    "use": "retail",
+    "website": "https://www.thedesignertailors.com.np/"
+  },
+  "w1545459372": {
+    "name": "Manoj Barber Shop"
+  },
+  "w1545459378": {
+    "name": "Matress Shop"
+  },
+  "w1554598688": {
+    "name": "Sunrise Tower-2",
+    "height": 41.4,
+    "use": "apartments"
+  },
+  "w1554598689": {
+    "name": "Sunrise Tower-1",
+    "height": 41.4,
+    "use": "apartments"
+  },
+  "w1554598690": {
+    "name": "Sunrise Tower-4",
+    "height": 27.8,
+    "use": "apartments"
+  },
+  "w1554598697": {
+    "name": "Bungalow 10",
+    "use": "bungalow"
+  },
+  "w1554598698": {
+    "name": "Bungalow 1",
+    "use": "bungalow"
+  },
+  "w1554598699": {
+    "name": "Bungalow 2",
+    "use": "bungalow"
+  },
+  "w1554598700": {
+    "name": "Bungalow 4",
+    "use": "bungalow"
+  },
+  "w1554598701": {
+    "name": "Bungalow 18",
+    "use": "bungalow"
+  },
+  "w1554598702": {
+    "name": "Bungalow 17",
+    "use": "bungalow"
+  },
+  "w1554598703": {
+    "name": "Bungalow 16",
+    "use": "bungalow"
+  },
+  "w1554598704": {
+    "name": "Bungalow 15",
+    "use": "bungalow"
+  },
+  "w1554598705": {
+    "name": "Bungalow 14",
+    "use": "bungalow"
+  },
+  "w1554598706": {
+    "name": "Bungalow 11",
+    "use": "bungalow"
+  },
+  "w1554598707": {
+    "name": "Bungalow 12",
+    "use": "bungalow"
+  },
+  "w1554598708": {
+    "name": "Bungalow 13",
+    "use": "bungalow"
+  },
+  "w1554598709": {
+    "name": "Bungalow 19",
+    "use": "bungalow"
+  },
+  "w1554598710": {
+    "name": "Bungalow 20",
+    "use": "bungalow"
+  },
+  "w1554598711": {
+    "name": "Bungalow 3",
+    "use": "bungalow"
+  },
+  "w1554598712": {
+    "name": "Bungalow 9",
+    "use": "bungalow"
+  },
+  "w1554598713": {
+    "name": "Bungalow 8",
+    "use": "bungalow"
+  },
+  "w1554598714": {
+    "name": "Bungalow 7",
+    "use": "bungalow"
+  },
+  "w1554598715": {
+    "name": "Bungalow 6",
+    "use": "bungalow"
+  },
+  "w1554598716": {
+    "name": "Bungalow 5",
+    "use": "bungalow"
+  },
+  "w1557785468": {
+    "name": "Big Mart",
+    "use": "commercial"
+  },
+  "w1565162722": {
+    "name": "Quest Group Pvt. Ltd.",
+    "height": 21,
+    "use": "commercial"
+  },
+  "r1573442": {
+    "name": "Kathmandu Metropolitian City office",
+    "use": "townhall",
+    "website": "https://kathmandu.gov.np/"
+  },
+  "r1650246": {
+    "name": "Ministry of Education",
+    "use": "government"
+  },
+  "r2395583": {
+    "name": "Mercentile Building"
+  },
+  "r2398442": {
+    "name": "Central Department of Computer Science and Information Technology;Central Department of Biotechnology; Central Department of Physics",
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "college"
+  },
+  "r2400049": {
+    "name": "Gandhi Bhawan",
+    "use": "university"
+  },
+  "r2469465": {
+    "height": 7.4,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "r2503403": {
+    "name": "Himali Advertising Agency (P) Ltd",
+    "use": "Advertising_Agency",
+    "website": "https://www.adagencynepal.com/"
+  },
+  "r2673090": {
+    "name": "Bijeshwori Temple",
+    "use": "place_of_worship"
+  },
+  "r2688997": {
+    "height": 12
+  },
+  "r2730485": {
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "school"
+  },
+  "r2750457": {
+    "use": "house"
+  },
+  "r2818254": {
+    "name": "TU Central Library",
+    "use": "public",
+    "website": "http://www.tucl.org.np"
+  },
+  "r2926666": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "r3009406": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "r11764081": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "r12274725": {
+    "name": "Laughing Buddha Guesthouse & Villa",
+    "height": 7.4,
+    "use": "guest_house"
+  },
+  "r12286060": {
+    "name": "Nepa Banquet",
+    "use": "events_venue"
+  },
+  "r12584315": {
+    "name": "Thuleko Mo:Mo",
+    "use": "hotel"
+  },
+  "r13660139": {
+    "name": "Chhaya Devi Complex",
+    "use": "retail"
+  },
+  "r15654479": {
+    "name": "Administrative Block of IOE and Pulchok Campus, Harihar Bhawan",
+    "height": 10.8,
+    "year": "before_1960",
+    "use": "college"
+  },
+  "r20101668": {
+    "name": "Blue Srar Complex",
+    "height": 17.6,
+    "use": "retail"
+  },
+  "w317754743": {
+    "name": "Bagh Bhairab Temple"
+  },
+  "w322201559": {
+    "name": "Nagar Mandap Shree Kirti Bihar"
+  },
+  "n1818580586": {
+    "name": "Adinath Temple"
+  }
+}

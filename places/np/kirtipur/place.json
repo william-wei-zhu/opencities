@@ -1,0 +1,259 @@
+{
+  "id": "np/kirtipur",
+  "name": "Kirtipur",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.6789,
+    85.2775
+  ],
+  "reach": 4000,
+  "population": 81578,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/kathmandu/2707__kirtipur/",
+  "qualifies": "Kirtipur has about 81,578 people.",
+  "osm": "node/3347570023",
+  "within": {
+    "city": "Kathmandu",
+    "wikidata": "Q3037",
+    "source": "https://en.wikipedia.org/wiki/Kirtipur",
+    "checked": "2027-01-01"
+  },
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 100534,
+    "drawn": 26000,
+    "recorded": 48,
+    "floors": 1226,
+    "guessed": 24726,
+    "sections": 1111,
+    "bridges": 96,
+    "trees": 45832,
+    "mappedTrees": 114,
+    "joined": 74534,
+    "blocks": 40777
+  },
+  "relief": 837,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w176113053",
+    "w179085958",
+    "w179591297",
+    "w192030146",
+    "w192046485",
+    "w206245765",
+    "w206291986",
+    "w206480198",
+    "w206480719",
+    "w206480720",
+    "w206480721",
+    "w206543590",
+    "w206579346",
+    "w206807573",
+    "w206858025",
+    "w209310484",
+    "w210719450",
+    "w216104582",
+    "w217517831",
+    "w217517962",
+    "w217517964",
+    "w220752508",
+    "w226355289",
+    "w226511007",
+    "w226672528",
+    "w239845146",
+    "w245747772",
+    "w249731609",
+    "w285166434",
+    "w286939353",
+    "w289441998",
+    "w320633515",
+    "w328334872",
+    "w330187524",
+    "w331472344",
+    "w331472583",
+    "w331472586",
+    "w331956585",
+    "w332266325",
+    "w341130031",
+    "w341552144",
+    "w341563290",
+    "w341666664",
+    "w341709496",
+    "w341868253",
+    "w343650447",
+    "w351759492",
+    "w371844454",
+    "w377851233",
+    "w404096670",
+    "w499041760",
+    "w500907151",
+    "w501667188",
+    "w517254641",
+    "w517254643",
+    "w517504969",
+    "w527826771",
+    "w547407014",
+    "w571300093",
+    "w649380224",
+    "w650902483",
+    "w683659315",
+    "w694461175",
+    "w717463921",
+    "w764517211",
+    "w764518011",
+    "w877388979",
+    "w910713044",
+    "w925548182",
+    "w1062872059",
+    "w1092902025",
+    "w1192589717",
+    "w1227153376",
+    "w1335368219",
+    "w1346893759",
+    "w1348465662",
+    "w1483997905",
+    "w1553560061",
+    "r11763064",
+    "w319082281",
+    "w340560762",
+    "w342329307",
+    "w368427016",
+    "w368428081",
+    "w649820664",
+    "w1092115760",
+    "w1283521187",
+    "w179088933",
+    "w203446798",
+    "w210579869",
+    "w226429179",
+    "w226671878",
+    "w244376268",
+    "w245078853",
+    "w245747771",
+    "w253573017",
+    "w285870298",
+    "w372787344",
+    "w497529021",
+    "w653078123",
+    "r2688997",
+    "w210719417",
+    "w210579744",
+    "w326499217",
+    "r2750457",
+    "w185943153",
+    "w186144711",
+    "w238956363",
+    "w239029143",
+    "w498741873",
+    "w262803467",
+    "w1247720319"
+  ],
+  "view": {
+    "at": [
+      27.6789,
+      85.2775
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w317754743",
+      "name": "Bagh Bhairab Temple",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.6794,
+              85.27628
+            ],
+            [
+              27.6794,
+              85.27666
+            ]
+          ],
+          "width": 42,
+          "low": 141,
+          "high": 153
+        }
+      ]
+    },
+    {
+      "id": "w1074769018",
+      "name": "Chilandeo Stupa"
+    },
+    {
+      "id": "w322201559",
+      "name": "Nagar Mandap Shree Kirti Bihar",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.67502,
+              85.2814
+            ],
+            [
+              27.67502,
+              85.28174
+            ]
+          ],
+          "width": 39,
+          "low": 90,
+          "high": 102
+        }
+      ]
+    },
+    {
+      "id": "n1818580586",
+      "name": "Adinath Temple",
+      "shape": [
+        {
+          "ends": [
+            [
+              27.66578,
+              85.2913
+            ],
+            [
+              27.66578,
+              85.29148
+            ]
+          ],
+          "width": 18,
+          "low": 175,
+          "high": 187
+        }
+      ]
+    },
+    {
+      "id": "r2818254",
+      "name": "TU Central Library"
+    }
+  ]
+}

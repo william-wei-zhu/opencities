@@ -1,0 +1,180 @@
+{
+  "source": "OpenStreetMap contributors and Wikidata",
+  "license": "ODbL",
+  "read": "2027-01-01",
+  "buildings": {
+    "r12274725": {
+      "address": "50 Devithan Galli, Kimdole Marg"
+    },
+    "w1056381422": {
+      "entry": "free"
+    },
+    "w1164097976": {
+      "hours": "Su-Fr 09:00-17:00"
+    },
+    "w1164101667": {
+      "hours": "Su-Fr 09:00-05:00"
+    },
+    "w1164101668": {
+      "entry": "free"
+    },
+    "w1190972492": {
+      "address": "M8Q3+729 Sanchal Marg West"
+    },
+    "w1282849763": {
+      "hours": "24/7"
+    },
+    "w1497595316": {
+      "hours": "su-Fr 10:00-21:30"
+    },
+    "w179088933": {
+      "hours": "Mo-Su 11:00-22:00"
+    },
+    "w200562414": {
+      "address": "25 Awas"
+    },
+    "w203430864": {
+      "address": "1 Kumari Basti"
+    },
+    "w205441132": {
+      "address": "42 Panga Ma Vi road"
+    },
+    "w206054065": {
+      "hours": "10:00-17:00"
+    },
+    "w208812198": {
+      "hours": "09:00-19:00",
+      "website": "http://nhmnepal.edu.np/"
+    },
+    "w210206513": {
+      "address": "3 Tyanglaphat Road",
+      "hours": "08:00-21:00"
+    },
+    "w210565968": {
+      "address": "09 Bhajangal Road",
+      "hours": "Su-Fr 06:00-20:00"
+    },
+    "w210579938": {
+      "hours": "10:00-17:00"
+    },
+    "w210693039": {
+      "hours": "PH,Mo-Su 06:00-08:30"
+    },
+    "w210706863": {
+      "hours": "Su-Fr 09:00-15:00"
+    },
+    "w211240732": {
+      "address": "29 Jyatha Thamel"
+    },
+    "w224993757": {
+      "address": "2 Panga Road"
+    },
+    "w226511220": {
+      "address": "009 Guna Kamdev Marg"
+    },
+    "w226672278": {
+      "hours": "10:00-17:00"
+    },
+    "w238401248": {
+      "website": "http://www.grandhotelnepal.com/"
+    },
+    "w238956382": {
+      "address": "140 Chitra Marga"
+    },
+    "w244365283": {
+      "hours": "24/7"
+    },
+    "w259176241": {
+      "address": "Ward 10 Kupondol"
+    },
+    "w286385275": {
+      "hours": "11:00-22:00"
+    },
+    "w302546450": {
+      "hours": "7:00-19:00"
+    },
+    "w325880950": {
+      "hours": "24/7"
+    },
+    "w341365032": {
+      "hours": "24/7"
+    },
+    "w342016542": {
+      "address": "Bijaya Nagar Sanepa"
+    },
+    "w342341544": {
+      "hours": "Mo-Su 09:00-20:00"
+    },
+    "w342958947": {
+      "address": "Chandragiri-10 Satungal"
+    },
+    "w343523193": {
+      "hours": "09:00-16:00"
+    },
+    "w356914309": {
+      "hours": "12:00-22:00"
+    },
+    "w369071988": {
+      "address": "Ward 4 Dhalko Bato"
+    },
+    "w444376845": {
+      "address": "19 Way to Nagdhunga",
+      "hours": "07:00-20:00"
+    },
+    "w477860116": {
+      "hours": "8:00-20:00"
+    },
+    "w477860307": {
+      "hours": "10:00-19:00"
+    },
+    "w495598913": {
+      "hours": "Mo-Su 08:00-22:00"
+    },
+    "w498725241": {
+      "address": "M8C5+76X, Bhanimandal Marg, Lalitpur, Bagmati Province 44600, Nepal Bhanimandal Sadak"
+    },
+    "w498751320": {
+      "address": "123 Ekata Tol"
+    },
+    "w498751321": {
+      "address": "Jawalakhel Damodar Marga"
+    },
+    "w500042710": {
+      "address": "105/21 Shantikuna Marga 04"
+    },
+    "w500898793": {
+      "hours": "Su-Fr 10:00-18:00 Sat closed"
+    },
+    "w501374432": {
+      "hours": "Mo-Fr 09:00-14:00"
+    },
+    "w502037353": {
+      "hours": "10:00-17:00"
+    },
+    "w502282832": {
+      "hours": "10:00-17:00"
+    },
+    "w502283777": {
+      "hours": "10:00-17:00"
+    },
+    "w508114683": {
+      "address": "756 Ring Road"
+    },
+    "w577658893": {
+      "hours": "Mo-Sa 07:00-20:00"
+    },
+    "w650007489": {
+      "address": "104 बागदुरबार मार्ग"
+    },
+    "w673546437": {
+      "hours": "Mo-Su 11:00-19:00"
+    },
+    "w903077959": {
+      "hours": "Su-Fr 09:00-17:00"
+    },
+    "w903401706": {
+      "address": "Public Toilet Building Ashok Galli",
+      "hours": "Mo-Su 09:00-02:00"
+    }
+  }
+}
