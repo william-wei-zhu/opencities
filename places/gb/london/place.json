@@ -45,9 +45,9 @@
   "counts": {
     "mapped": 238100,
     "drawn": 41727,
-    "recorded": 409,
+    "recorded": 22655,
     "floors": 18267,
-    "guessed": 23051,
+    "guessed": 805,
     "sections": 12628,
     "bridges": 479,
     "trees": 173499,
@@ -101,7 +101,7 @@
       "name": "Environment Agency, National LIDAR Programme",
       "license": "Open Government Licence v3.0",
       "url": "https://environment.data.gov.uk/survey",
-      "used": "Shapes of The Oval, Lambeth Palace and Kensington Palace, and a check on where trees stand in parks"
+      "used": "Shapes of The Oval, Lambeth Palace and Kensington Palace, a check on where trees stand in parks, and heights of buildings that nobody recorded"
     },
     {
       "name": "Greater London Authority and GiGL, London Public Realm Trees, November 2025",

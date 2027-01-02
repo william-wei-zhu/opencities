@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decksIn, flight, squareOf, toGrid } from "../src/builder/england.mjs";
+import { decksIn, flight, roofIn, squareOf, toGrid } from "../src/builder/england.mjs";
 import { fitRoofs, levelsOf, linesOf } from "../src/builder/prague.mjs";
 import { buildScene, withinAny } from "../src/builder/scene.mjs";
 
@@ -120,4 +120,18 @@ test("a scanned height of an overpass goes before the usual one", () => {
   const usual = top(), scanned = top(Object.assign((x, y) => (Math.abs(y) < 90 ? 14 : null), { doubt: true }));
   assert.ok(usual < 10, `${usual}`);
   assert.ok(Math.abs(scanned - 14) < 1.5, `${scanned}`);
+});
+
+test("a roof is read from the scan without its courtyard, and a small house ends near its gutter", () => {
+  // A grid of 100 m around the center, in whole decimeters: a house of 10 by 10 m that rises from 5 to 9 m, and a block of 30 by 30 m around an open yard.
+  const n = 100, up = new Int16Array(n * n), center = [51.5, -0.1], half = 50, M = 111320, kx = M * Math.cos((51.5 * Math.PI) / 180);
+  const fill = (c0, r0, w, h, z) => { for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) up[r * n + c] = z(c - c0, r - r0); };
+  const ring = (c, r, w, h) => [[c, r], [c + w, r], [c + w, r + h], [c, r + h], [c, r]].map(([x, y]) => [center[1] + (x - half) / kx, center[0] + (half - y) / M]);
+  fill(5, 5, 10, 10, (x) => 50 + Math.min(x, 9 - x) * 10);
+  fill(40, 40, 30, 30, () => 200);
+  fill(50, 50, 10, 10, () => 0);
+  const read = (...at) => roofIn(ring(...at), { up, n, half }, center);
+  assert.ok(read(5, 5, 10, 10) >= 6 && read(5, 5, 10, 10) <= 7, String(read(5, 5, 10, 10)));
+  assert.equal(read(40, 40, 30, 30), 20);
+  assert.equal(read(80, 5, 10, 10), null, "nothing stood there when the scan was flown");
 });
