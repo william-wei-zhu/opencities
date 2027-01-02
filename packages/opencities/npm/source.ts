@@ -37,7 +37,7 @@ export type Box = [west: number, south: number, east: number, north: number];
 
 /** The names and links come from contributors, so nothing in them may turn into HTML. */
 const safe = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-function creditOf({ sources }: Place): Credit {
+export function creditOf({ sources }: Place): Credit {
   const seen = new Set<string>(), listed = sources.filter((s) => !/public domain/i.test(s.license) && !seen.has(s.name) && seen.add(s.name));
   const link = (text: string, url: string) => (/^https?:\/\//i.test(url) ? `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(text)}</a>` : safe(text));
   const ODBL = "https://opendatacommons.org/licenses/odbl/1-0/";

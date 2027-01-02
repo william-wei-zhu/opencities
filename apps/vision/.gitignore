@@ -1,0 +1,7 @@
+.build/
+.derived/
+.swiftpm/
+xcuserdata/
+Local.xcconfig
+OpenCitiesKit/Sources/OpenCitiesKit/GroundGrain.png
+OpenCitiesKit/Sources/OpenCitiesKit/WallGrain.png

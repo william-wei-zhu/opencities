@@ -102,7 +102,7 @@ export function aboard({ boats }: BoatFile, ground: Ground) {
 }
 
 /** Draws the boats of a place. All of one kind in a square are drawn together. */
-export function buildBoats(all: BoatFile, ground: Ground, skin: Skin, small = false) {
+export function buildBoats(all: BoatFile, ground: Ground, skin: Skin, small = false, hulls?: (mesh: THREE.InstancedMesh, list: BoatFile["boats"]) => void) {
   // Where the map's water climbs a steep hill, no boat could lie.
   const file = { boats: all.boats.filter(([x, y]) => { const e = x / 10, z = -y / 10; return ground(e, z) < waterAt(ground, e, z) + 2; }) };
   const group = new THREE.Group(), paint = new THREE.ShaderMaterial({ defines: skin.defines, uniforms: skin.uniforms, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide }), disposable: { dispose(): void }[] = [paint], rigs: THREE.Object3D[] = [];
@@ -124,6 +124,7 @@ export function buildBoats(all: BoatFile, ground: Ground, skin: Skin, small = fa
     for (const shape of rig ? [hull, rig] : [hull]) {
       const g = sameShape(shape).setAttribute("aOwn", new THREE.InstancedBufferAttribute(own, 2)), mesh = new THREE.InstancedMesh(g, paint, list.length);
       list.forEach((b, i) => mesh.setMatrixAt(i, place(b)));
+      if (shape === hull) hulls?.(mesh, list);
       mesh.computeBoundingSphere(); mesh.renderOrder = 11;
       if (shape === rig) rigs.push(mesh);
       disposable.push(g, mesh); group.add(mesh);

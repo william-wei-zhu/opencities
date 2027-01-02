@@ -1,0 +1,106 @@
+{
+  "version": 2,
+  "place": "us/test",
+  "origin": [
+    37.800018586073634,
+    -122.41928100585938
+  ],
+  "elevation": 13,
+  "spawn": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "facing": 0
+  },
+  "credit": "Map: OpenCities (opencities.dev), © OpenStreetMap contributors, data under the ODbL (https://opendatacommons.org/licenses/odbl/1-0/)",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Example"
+    }
+  ],
+  "overviewBudgetSkips": [],
+  "materials": {
+    "water": {
+      "color": "#3d6278",
+      "roughness": 0.35
+    },
+    "glass": [
+      1,
+      -9
+    ],
+    "lamp": [
+      6,
+      -10
+    ],
+    "flood": [
+      7
+    ],
+    "neon": [
+      -13
+    ],
+    "windows": {
+      "floorHeight": 3.3,
+      "facades": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "buildings": {
+    "file": "buildings.json",
+    "bytes": 16,
+    "gzipBytes": 36,
+    "sha256": "c04eef6bb059e07213a03a3fd26f9e5feb2dbd64e9dcb984629da4358309058a"
+  },
+  "treeShapes": [
+    "usual",
+    "round",
+    "cone",
+    "palm",
+    "column",
+    "slender",
+    "spreading",
+    "oval",
+    "layered",
+    "open",
+    "red",
+    "umbrella",
+    "parasol",
+    "banyan",
+    "liveoak",
+    "cherry",
+    "kanzan",
+    "evergreen",
+    "olive",
+    "bottlebrush",
+    "weeping",
+    "strawberry",
+    "jacaranda",
+    "ipe"
+  ],
+  "prototypes": {},
+  "tiles": [
+    {
+      "tier": "street",
+      "file": "street/17_20964_50650.glb",
+      "bytes": 14420,
+      "gzipBytes": 3167,
+      "sha256": "4b4e5f5a1fdd0d5b8b879f7490e42e8cb1555e2a4e2db49c659639da8187ebc2",
+      "bounds": [
+        -80,
+        -80,
+        80,
+        80
+      ],
+      "vertices": 222,
+      "triangles": 242,
+      "treeCount": 1
+    }
+  ],
+  "bakeId": "fe46b8e5d5b6e2b9227e614ba048fa344ab73cd9d63ed21aa3ceb8b752d3c609"
+}

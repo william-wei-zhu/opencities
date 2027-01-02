@@ -162,7 +162,7 @@ export function gondolas(lines: NonNullable<Rails["gondolas"]>, ground: Ground, 
   const thread = new THREE.ShaderMaterial({ uniforms: skin.uniforms, vertexShader: ropeVertex, fragmentShader: ropeFragment, transparent: true, depthWrite: false });
   /** A rope with its cabins. On a line that goes around, one rope is all of it. */
   type Side = { path: THREE.Vector3[]; distances: number[]; length: number; way: number; movers: Mover[]; first: number };
-  const drawn: { lift: Lift; mesh: THREE.InstancedMesh; sides: Side[]; cars: number; row: number; apart: number; time: ReturnType<typeof timeline> | null }[] = [];
+  const drawn: { lift: Lift; hang: number; mesh: THREE.InstancedMesh; sides: Side[]; cars: number; row: number; apart: number; time: ReturnType<typeof timeline> | null }[] = [];
   for (const lift of lines) {
     if (lift.points.length < 2) continue;
     const size = cabinOf(lift), hangAt = (slope: number) => Math.max(1.4, size.long * slope + 0.45), { stops, steepest, down } = supportsOf(lift, ground, (slope) => hangAt(slope) + size.tall), hang = hangAt(steepest), side = Math.max(2.6, size.wide + 1.2);
@@ -234,18 +234,19 @@ export function gondolas(lines: NonNullable<Rails["gondolas"]>, ground: Ground, 
     disposable.push(shape, mesh);
     // A row of cabins needs its own length less of the way.
     const time = lift.shuttle ? timeline({ long: Math.max(1, Math.min(...sides.map((s) => s.length)) - (cars - 1) * apart), stops: [], starts: true, ends: true }, 0, lift.speed ?? SHUTTLE) : null;
-    drawn.push({ lift, mesh, sides, cars, row, apart, time });
+    drawn.push({ lift, hang, mesh, sides, cars, row, apart, time });
   }
   const still = fixed.done(), towers = new THREE.Mesh(still, paint), ropes = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(wire, 3)), cables = new THREE.LineSegments(ropes, thread);
   group.add(towers, cables, ...drawn.map((d) => d.mesh));
   disposable.push(still, ropes, paint, thread);
   const seat = new THREE.Object3D();
   let previous = -Infinity;
+  let observe: ((m: Mover, mesh: THREE.InstancedMesh, slot: number, lift: Lift, color: string, hang: number) => void) | undefined;
   function move(clock: number) {
     // At 5 m/s a cabin moves at most 20 cm between these updates.
     if (!group.visible || Math.abs(clock - previous) < 0.04) return;
     previous = clock;
-    for (const { mesh, sides, cars, row, apart, time, lift } of drawn) {
+    for (const { mesh, sides, cars, row, apart, time, lift, hang } of drawn) {
       for (const { path, distances, length, way, movers, first } of sides) {
         const gap = (length * row) / cars, going = (lift.speed ?? SPEED) * way * clock, gone = Math.floor(going / gap), offset = going - gone * gap;
         let head = 0;
@@ -262,11 +263,12 @@ export function gondolas(lines: NonNullable<Rails["gondolas"]>, ground: Ground, 
           // A cabin that has gone one gap farther is drawn as the next one, and people stay on theirs.
           const m = movers[time ? k : (((k - gone * row) % cars) + cars) % cars], p = seat.position;
           m.x = p.x; m.y = p.y; m.z = p.z; m.sin = Math.sin(yaw); m.cos = Math.cos(yaw);
+          observe?.(m, mesh, first + k, lift, lift.paint ?? PAINT, hang);
         }
       }
       mesh.instanceMatrix.needsUpdate = true;
     }
   }
   move(0);
-  return { group, move, movers: drawn.flatMap((d) => d.sides.flatMap((s) => s.movers)), dispose() { for (const item of disposable) item.dispose(); } };
+  return { group, move, observeCabins(fn: typeof observe) { observe = fn; previous = -Infinity; }, movers: drawn.flatMap((d) => d.sides.flatMap((s) => s.movers)), dispose() { for (const item of disposable) item.dispose(); } };
 }

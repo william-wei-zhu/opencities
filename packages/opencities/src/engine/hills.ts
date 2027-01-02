@@ -140,9 +140,11 @@ const stoneDefines = (stone?: Stone, small = false) => (stone ? { STONE: STONES[
 /** How many pixels show where wild grass grows: 8 to 16 meters each. The ground reads it four times coarser, so the edge is soft from the air too. */
 export const softSize = (half: number) => Math.min(2048, 2 ** Math.ceil(Math.log2((2 * half) / 16)));
 
+export const gridOf = (hills: Hills) => terrainGrid(hills, heightsOf(hills), hills.fine && finerFor(hills));
+
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
 export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string, close?: { /** Meters from the center. */ half: number; paint: Paint; walk: string }, small = false, stone?: Stone, bare = false) {
-  const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills), hills.fine && finerFor(hills));
+  const { half, across } = hills, grid = gridOf(hills);
   const straw = paint.find((p) => p.wild), grown = { value: null as THREE.Texture | null }, map = { value: null as THREE.Texture | null }, middle = { value: null as THREE.Texture | null };
   const cliff = stone ? sheerPicture(heightsOf(hills), across, half) : null;
   // Only from above, so whoever is in a cutting sees the sky.
