@@ -15,6 +15,12 @@ const pairs = (flat) => Array.from({ length: flat.length >> 1 }, (_, i) => [flat
 const ringsIn = (list = []) => list.map(pairs).map((r) => [boxOf(r), insideOf(r, 32)]);
 const within = (rings, q) => rings.some(([b, is]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && is(q));
 
+/** Open water in meters east and north, excluding solid piers and islands. */
+export function openWater(scene) {
+  const land = scene.inland || !scene.land?.length ? null : ringsIn(scene.land), water = ringsIn(scene.water), dry = [...ringsIn(scene.islands), ...ringsIn(scene.piers)];
+  return (q) => (within(water, q) || (land !== null && !within(land, q))) && !within(dry, q);
+}
+
 /** A box that lies any way: its middle, which way it points, and half its length and width. */
 const boxAt = (x, y, ux, uy, long, wide) => ({ x, y, ux, uy, long, wide });
 function apart(a, b) {
@@ -32,13 +38,15 @@ function crowd() {
 }
 
 /** The boats of a place: [east, north, which way the bow points in degrees from the east, length, kind, color] for each, in whole decimeters. */
-export function boatsOf({ piers, marinas }, scene, { center }) {
+export function boatsOf({ piers, marinas }, scene, { center }, moorings = []) {
   if (!marinas.length) return [];
   const { exact } = project(center), meters = (steps) => unpack(steps).map(([lat, lon]) => exact({ lat, lon }).map((v) => v / 2));
-  const harbors = marinas.map(([, r]) => meters(r)).map((r) => [boxOf(r), insideOf(r, 32)]), land = scene.inland || !scene.land?.length ? null : ringsIn(scene.land), water = ringsIn(scene.water), dry = [...ringsIn(scene.islands), ...ringsIn(scene.piers)];
+  const harbors = marinas.map(([, r]) => meters(r)).map((r) => [boxOf(r), insideOf(r, 32)]), water = openWater(scene);
+  // A museum vessel replaced its building, but its berth is still occupied.
+  const dry = ringsIn(moorings);
   // Houses on the water, and boats that someone put on the map as a building.
   for (const r of [...(scene.buildings ?? []).map((b) => b.slice(2)), ...(scene.parts ?? []).map((p) => p.slice(10))]) { const q = [r[0] / 2, r[1] / 2]; if (harbors.some(([b]) => q[0] >= b[0] - 30 && q[0] <= b[2] + 30 && q[1] >= b[1] - 30 && q[1] <= b[3] + 30)) dry.push(...ringsIn([r])); }
-  const wet = (q) => (within(water, q) || (land && !within(land, q))) && !within(dry, q);
+  const wet = (q) => water(q) && !within(dry, q);
   const docks = crowd(), boats = crowd(), out = [], sides = [];
   const put = (a, b, half) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l > 0.05) docks.add(boxAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, dx / l, dy / l, l / 2, half)); return l; };
   const ends = new Map(), key = (p) => p.map((v) => Math.round(v)).join(), lines = piers.map(([id, kind, line, wide]) => ({ id, kind, line: meters(line), wide }));

@@ -1,5 +1,13 @@
 // Flat map math. Scenes use whole half meters east and north of the place's center.
 export const METERS = 111320, EARTH = 6378137;
+const compass = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
+/** An OpenStreetMap direction, in degrees clockwise from north. */
+export function direction(value) {
+  const s = String(value).trim().toUpperCase(), i = compass.indexOf(s);
+  if (i >= 0) return i * 22.5;
+  return /^\d+(\.\d+)?$/.test(s) && +s < 360 ? +s : null;
+}
+
 export const project = ([lat0, lon0]) => {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180);
   return {

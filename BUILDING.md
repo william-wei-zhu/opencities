@@ -492,6 +492,15 @@ The wild animals of national parks are our own shapes, drawn from a skeleton in 
 - **To refresh all cities**, run `npm run airports -- all`. It reads the catalog once and asks OpenStreetMap in batches, sharing ways between neighboring maps. If the free service is busy, missing maps still get catalog runways and previous files keep their detail. The command reports incomplete batches and exits with an error. Rerun it later. Both downloads and map queries are cached for 12 hours.
 - **To plan more maps**, `npm run --silent airports -- coverage > airports.tsv` lists 500 airports with scheduled service by total recorded paved runway length, not passenger count. It compares both ends of every supported strip to each city square. The extra reach is in meters from the same center, up to the 15 km limit. It flags incomplete runway data separately. The report never limits which airports get drawn.
 
+### Hangars and outdoor exhibits
+
+`npm run new` and `npm run layers -- places/pl/krakow --only exhibits` read the layer. To refresh it, run `npm run exhibits -- places/pl/krakow`, optionally with `--extract city.osm.pbf`. A failed lookup keeps the previous file. A successful empty one removes it.
+
+- **Never fill a base from its boundary.** The fences layer already follows mapped barriers and cuts openings at gates. The airports layer draws the pavement and the piers layer draws the docks. A hangar keeps the building's outline, roof and height, but gets plain walls instead of guessed windows. A stand, apron, slip or berth never supplies an aircraft, vehicle or ship.
+- **Only public displays.** Look for `tourism=attraction` or `tourism=museum` with `historic=aircraft`, `tank`, `vehicle` or `ship` on OpenStreetMap. Skip restricted and indoor objects. Ground displays must stand on land and clear the map's buildings and streets. A naval museum ship needs a recognized `ship:type` and a closed hull centered on mapped water, not a pin. The hull replaces only its own map block and keeps that id for taps and tours. A contributor's model or sections take precedence.
+- **What is estimated.** `exhibits.json` stores the hangar ids and `[map id, kind, east, north, heading, length, width]` for each display, in decimeters and tenths of degrees clockwise from north. Outlines give the span and axis; the narrower end suggests the bow. A point uses recorded dimensions and direction where available, otherwise typical sizes and a north-facing illustration. Shapes, heights and colors are generic, without insignia. The site makes the models on the prepared ground or dock water level, not in the source `scene.json`.
+- **Shared tiles** carry only the id, kind, heading, size and tile-local center. The full tile draws the same shape on its own ground, once even where maps overlap.
+
 ### Trains
 
 `npm run trains` writes `rails.json` (`builder/trains.mjs`). It reads a place's tracks, platforms and route relations from OpenStreetMap, and the ground and roads from `scene.json`, which it never changes. The map gives where everything is. It doesn't give heights, and rarely how often a train comes, so those are estimates.

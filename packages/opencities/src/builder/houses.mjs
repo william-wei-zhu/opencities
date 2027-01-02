@@ -137,7 +137,9 @@ export async function squaresOf(folder, scene) {
   const open = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), mapped = open("place.json"), { STREAMED } = await import("../streamed.mjs");
   if (!STREAMED.has(mapped.id)) return 0;
   const { cut } = await import("../engine/squares.ts"), { applyEdits } = await import("../engine/data.ts"), { lookOf } = await import("../engine/styles.ts"), { withLook } = await import("../look.mjs"), { tilesOf } = await import("../engine/house-roofs.ts"), { addSites } = await import("./sites.mjs"), { groundOf } = await import("../engine/hills.ts");
-  const kept = join(folder, "buildings"), edits = (existsSync(kept) ? readdirSync(kept).filter((f) => f.endsWith(".json")) : []).map((f) => open(join("buildings", f))), drawn = { ...scene, models: [...(scene.models ?? [])] };
+  const { withExhibits } = await import("./exhibits.mjs");
+  const kept = join(folder, "buildings"), edits = (existsSync(kept) ? readdirSync(kept).filter((f) => f.endsWith(".json")) : []).map((f) => open(join("buildings", f)));
+  const drawn = withExhibits(folder, mapped, { ...scene, models: [...(scene.models ?? [])] });
   addSites(folder, mapped, drawn, groundOf);
   return cut(applyEdits(drawn, { buildings: Object.fromEntries(edits.map((b) => [b.id, b])), businesses: [] }, mapped.center), mapped.center, tilesOf(lookOf(withLook(folder, mapped))), undefined, true).spots.length;
 }

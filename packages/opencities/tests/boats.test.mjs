@@ -34,6 +34,7 @@ test("there are none outside a marina, on land, on an island or in a house", () 
   assert.equal(boats(comb, { inland: true, water: [] }).length, 0);
   assert.equal(boats(comb, { ...sea, islands: sea.water }).length, 0);
   assert.equal(boats(comb, { ...sea, buildings: [["w1", 5, -100, -100, 500, -100, 500, 100, -100, 100]] }).length, 0);
+  assert.equal(boatsOf(piersFrom(comb, place), sea, place, [[-100, -100, 500, -100, 500, 100, -100, 100]]).length, 0, "a museum ship still occupies its berth");
   // By the sea, everything that isn't land is water.
   assert.ok(boats(comb, { water: [], land: [[2000, 2000, 2200, 2000, 2200, 2200]] }).length > 0);
   assert.equal(boats(comb, { water: [], land: sea.water }).length, 0);

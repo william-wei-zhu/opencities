@@ -1,16 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inside, METERS } from "./geo.mjs";
+import { direction, inside, METERS } from "./geo.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { binsIn, furnishedIn, furnitureIn } from "./records.mjs";
 
 export const KINDS = ["hydrant", "bin", "bench", "planter", "wallace"];
-const compass = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
-function direction(value) {
-  const s = String(value).trim().toUpperCase(), i = compass.indexOf(s);
-  if (i >= 0) return i * 22.5;
-  return /^\d+(\.\d+)?$/.test(s) && +s < 360 ? +s : null;
-}
 
 function localDirection(value) {
   return Number.isFinite(value) ? ((value % 360) + 360) % 360 : null;
