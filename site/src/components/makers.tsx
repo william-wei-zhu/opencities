@@ -9,6 +9,7 @@ import type { Makers } from "@/lib/makers";
 import { EACH, pagesIn } from "@/lib/paging";
 import { useDid } from "./did";
 import { Pages } from "./pages";
+import { PetLink } from "./take";
 import { useText } from "./text";
 
 const asked = new Map<string, Promise<Makers | null>>();
@@ -94,6 +95,7 @@ export function MakersPanel({ place, onAdd }: { place: Listed; onAdd: () => void
       ))}</ul>}
       {makers && <Pages page={page} count={pagesIn(makers.people.length)} onPage={(to) => { setPage(to); top.current?.scrollIntoView(); }} />}
       <Link href="/contributors" className="group flex min-h-16 items-center justify-between gap-3 rounded-lg bg-[#f3c56b] px-4 text-xl font-semibold text-black hover:brightness-105">{t("people.all")}<Go /></Link>
+      {place.kind === "city" && <PetLink place={place.id} className="flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 text-lg font-semibold hover:border-muted" />}
       <button onClick={onAdd} className="min-h-12 rounded-lg bg-[#0b5cad] px-4 text-lg font-semibold text-white hover:brightness-110">{t("makers.add")}</button>
     </>
   );

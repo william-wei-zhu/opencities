@@ -1,19 +1,52 @@
 // Bark array adapted from Jetpack City, flora/skin.ts.
 // Copyright (c) 2026 dannomayernotabot, MIT (see DATA-LICENSE.md).
 import * as THREE from "three";
+import { grains } from "../grains.ts";
+
+/** Mix three sizes of gaps once. The smaller mipmaps soften them along the ground. */
+async function dapple() {
+  const side = 128, pixels = new Uint8Array(side * side);
+  const { data, width } = grains().uniforms.uGrains.value.image;
+  if (!(data instanceof Uint8Array)) throw new Error("Missing grain pixels");
+  const layer = (x: number, y: number, cells: number) => {
+    const u = x * cells / side, v = y * cells / side, i = Math.floor(u), j = Math.floor(v);
+    const next = (i + 1) % cells, a = j * width, b = (j + 1) % cells * width;
+    const top = THREE.MathUtils.lerp(data[a + i], data[a + next], u - i);
+    const bottom = THREE.MathUtils.lerp(data[b + i], data[b + next], u - i);
+    return THREE.MathUtils.lerp(top, bottom, v - j);
+  };
+  const rest = pause();
+  for (let y = 0; y < side; y++) {
+    if (!(y % 8)) await rest();
+    for (let x = 0; x < side; x++) {
+      const light = 0.31 * layer(x, y, 10) + 0.40 * layer(y, x, 27) + 0.29 * layer(x, y, 59);
+      pixels[y * side + x] = Math.round(255 * THREE.MathUtils.smoothstep(light, 135, 190));
+    }
+  }
+  const map = new THREE.DataTexture(pixels, side, side, THREE.RedFormat);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = map.needsUpdate = true;
+  return map;
+}
 
 const CUT = 128;
 type Level = { data: Uint8Array; width: number; height: number };
 
-/** At each size, let as much light through each twig as through the original. */
-export async function levelsOf(pixels: Uint8Array, size: number) {
-  const levels: Level[] = [{ data: pixels, width: size, height: size }];
+function pause() {
   let since = performance.now();
-  const rest = async () => {
+  return async () => {
     if (performance.now() - since < 3) return;
     await new Promise((go) => setTimeout(go, 0));
     since = performance.now();
   };
+}
+
+/** At each size, let as much light through each twig as through the original. */
+export async function levelsOf(pixels: Uint8Array, size: number) {
+  const levels: Level[] = [{ data: pixels, width: size, height: size }];
+  const rest = pause();
   // Average only the colors of leaves, not the black in the gaps. Keep the original alpha until all sizes are made.
   for (let w = size / 2; w >= 1; w /= 2) {
     const before = levels[levels.length - 1].data, data = new Uint8Array(w * w * 4), step = w * 8;
@@ -100,5 +133,6 @@ export async function twigs(small: boolean) {
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.needsUpdate = true;
   }
-  return { sheet, bumps, bark, dispose() { sheet.dispose(); bumps.dispose(); bark.dispose(); } };
+  const gaps = small ? null : await dapple();
+  return { sheet, bumps, bark, gaps, dispose() { sheet.dispose(); bumps.dispose(); bark.dispose(); gaps?.dispose(); } };
 }

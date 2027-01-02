@@ -105,9 +105,9 @@
   "counts": {
     "mapped": 37946,
     "drawn": 26000,
-    "recorded": 1,
+    "recorded": 20753,
     "floors": 1029,
-    "guessed": 24970,
+    "guessed": 4218,
     "sections": 27,
     "bridges": 0,
     "trees": 44737,
@@ -130,6 +130,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
     }
   ],
   "landmarks": [

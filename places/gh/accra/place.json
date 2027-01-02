@@ -105,9 +105,9 @@
   "counts": {
     "mapped": 75493,
     "drawn": 26000,
-    "recorded": 19,
+    "recorded": 17832,
     "floors": 5068,
-    "guessed": 20913,
+    "guessed": 3100,
     "sections": 5186,
     "bridges": 213,
     "trees": 13404,
@@ -136,6 +136,12 @@
       "license": "CC0-1.0",
       "url": "https://github.com/dickinsonre/opencities",
       "used": "Shape of Independence Arch"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
     }
   ],
   "landmarks": [

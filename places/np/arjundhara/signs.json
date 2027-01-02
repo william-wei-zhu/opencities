@@ -1,0 +1,40 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","style":"generic",
+"names":[
+["Shanischare Road"],
+["Shanischare-Milldanda"],
+["Salbari Road"],
+["Shanischare-Jaypur Road"],
+["Territory road across Adhuwa Khola"],
+["Setipani"],
+["Budhabare - Jaypur Road"],
+["Sanischare-Hoksey Road"],
+["Buddha Marg Road"],
+["Sanischare Road"],
+["Katardanda Road"],
+["Devithan marga"],
+["Khuduna bari Road"],
+["Harihar Marg"],
+["महेन्द्र राज्मार्ग्","Mahendra Highway"]
+],
+"nodes":[
+2928753292,
+2928753411,
+3048702851,
+3586245198,
+3586994437,
+4101886197,
+4321289048,
+4565230552,
+5035993291
+],
+"corners":[
+[26.685120,87.991426,0,9.1,1,106.2],
+[26.686403,87.995761,2,120.3,3,64.1],
+[26.684339,88.001083,2,115.7,4,4.9],
+[26.706572,88.017336,5,100,3,13.6],
+[26.719184,88.021805,6,91.8,7,19.4],
+[26.649388,87.993511,8,90.6,9,12.5],
+[26.688036,87.999693,10,141.8,3,62.5],
+[26.701842,87.988903,11,75.9,12,162.1],
+[26.649294,88.015929,13,5.7,14,87.9]
+]}

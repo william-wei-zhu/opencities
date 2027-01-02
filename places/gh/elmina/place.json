@@ -105,9 +105,9 @@
   "counts": {
     "mapped": 2322,
     "drawn": 2322,
-    "recorded": 0,
+    "recorded": 1719,
     "floors": 2,
-    "guessed": 2320,
+    "guessed": 601,
     "sections": 3,
     "bridges": 0,
     "trees": 16,
@@ -134,6 +134,12 @@
       "license": "CC0-1.0",
       "url": "https://github.com/dickinsonre/opencities",
       "used": "Shape of Elmina Castle"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
     }
   ],
   "landmarks": [

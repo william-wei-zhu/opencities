@@ -1,0 +1,24 @@
+name: Leave a pet
+description: Everyone who built something in a city can have one pet there
+labels: [pet]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ![Four of the pets](https://opencities.dev/drive/pets/together.webp)
+
+        **Choose your pet on [opencities.dev/pets](https://opencities.dev/pets).** It fills in this form, so you only press the button below.
+
+        Nobody has to approve it. Press the button, then go back to OpenCities, and your pet moves in.
+  - type: input
+    id: pet
+    attributes: { label: Pet, description: "chicken, corgi, duck, frog, cat, turtle, pig or capybara. Write none to take your pet home" }
+    validations: { required: true }
+  - type: input
+    id: place
+    attributes: { label: City, description: "The last part of its address, such as bath for opencities.dev/bath" }
+    validations: { required: true }
+  - type: input
+    id: beside
+    attributes: { label: Beside, description: "The map id of a building that you made, such as w39333604. Whoever added the city can write start, for where visitors come in" }
+    validations: { required: true }

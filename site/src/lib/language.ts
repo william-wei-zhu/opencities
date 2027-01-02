@@ -33,7 +33,7 @@ export const choose = (reads: readonly (string | null | undefined)[]): Language 
 /** The pages that open beside the map. */
 export const MAPS = ["contribute", "use", "explore"] as const;
 /** Pages with an address in every language. So do the home page and each place. */
-export const PAGES = [...MAPS, "passport"] as const;
+export const PAGES = [...MAPS, "passport", "pets"] as const;
 /** The project's own pages, which only link to each other. The first lists the rest. They have an address in every language too, as in /zh/dev/approvals-queue. */
 export const DEV = ["dev", "dev/merge-queue", "dev/approvals-queue", "dev/metrics"] as const;
 /** Project pages with language addresses that don't belong in the row of tabs or the list on /dev. */

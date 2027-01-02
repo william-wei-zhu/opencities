@@ -92,4 +92,4 @@ A new push makes a new version, so earlier clearance no longer counts. Push only
 
 ## 7. Finish
 
-When it is merged, give the person the live link and their certificate, then follow "After a merge" in `AGENTS.md`. Suggest one thing they could do next.
+When it is merged, give the person the live link and their certificate, then follow "After a merge" in `AGENTS.md`. Suggest one thing they could do next. Once a city or a building of theirs is live, they can also leave a pet beside it, at https://opencities.dev/pets.

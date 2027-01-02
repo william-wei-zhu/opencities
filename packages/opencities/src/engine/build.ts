@@ -310,6 +310,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
   const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown: { value: number }) => {
     const shadow = makeShadow(vertexShader, geometry, uGrown);
+    if (!detail.small) {
+      const { uWind, uWalker, uDapple } = detail.grove;
+      shadow.material.defines.DAPPLED = 1;
+      Object.assign(shadow.material.uniforms, { uWind, uWalker, uDapple });
+      // A solid building's shade wins the stencil before any light can come through the leaves.
+      shadow.renderOrder = 6.01;
+    }
     scene.add(shadow);
     return shadow;
   };
