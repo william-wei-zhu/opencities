@@ -1,4 +1,4 @@
-# Macs that test OpenCities
+# Computers that test OpenCities
 
 Andy wants no one person to be indispensable. Other maintainers must be able
 to release the worker. This is the plan as of January 1, 2027. Update it as
@@ -20,6 +20,50 @@ not an administrator. A hand-run queue outside git has its own runner and
 shares the timer's lock. `LEFT.md` in that Mac's tools folder lists the
 instructions and outstanding jobs. Until workers share claims, do not
 start a second timer.
+
+## Run a check on your Linux computer
+
+Linux runs one local job at a time from the command line. It does not join the
+Mac queue, register a runner, post results or produce speed measurements.
+Software graphics are fine for a still; that picture is not speed evidence.
+
+Use reviewed `main` for the launcher and its Playwright dependency, and a
+separate, disposable checkout or exported tree of the exact commit to check.
+Do not run anything from the candidate checkout on the host. Do not put secrets,
+personal files or mounted directories inside it. Supply only the files the job
+needs, with the selected places and their neighbors materialized for a build or
+still. The worker will not download missing files.
+
+You need Node 26 with npm, GNU coreutils and tar, util-linux, and Bubblewrap
+with working unprivileged user namespaces. With a distro-packaged Node, set
+`NPM_CLI` to the trusted installation's `npm-cli.js` if it is not found. For
+stills, install `playwright-core` from the reviewed worker checkout's lockfile
+and use system Chromium (`CHROMIUM` can select another executable under `/usr`,
+not `/usr/local`). Chromium must be able to start with its own sandbox on.
+If dependencies need administrator access, have the computer's owner install
+them; do not work around the sandbox.
+
+Give the launcher an npm cache containing the candidate's locked dependencies
+for this OS and CPU. For example, seed a dedicated cache with `npm ci
+--ignore-scripts --cache /path/to/worker-cache` from a **reviewed** checkout
+with the same lockfile. Missing packages fail the job. Do not run that command
+on an unreviewed candidate on the host or give the worker your normal cache.
+
+```sh
+node site/scripts/worker/linux.mjs test ../candidate /path/to/worker-cache
+node site/scripts/worker/linux.mjs test ../candidate /path/to/worker-cache site/tests/frames.test.mjs
+node site/scripts/worker/linux.mjs build ../candidate /path/to/worker-cache us/hanover
+node site/scripts/worker/linux.mjs still ../candidate /path/to/worker-cache us/hanover > hanover.png
+```
+
+For the full test suite, supply all of its map fixtures. The default work area
+is 1792 MiB; on a machine with sufficient room, set `WORKER_TMP_MIB` to a
+larger bound (at most 12288 MiB). Use focused test files in a slim checkout.
+
+The worker drops the host environment, isolates the network and processes, and
+copies source into bounded temporary storage. Inputs are not changed. No host
+home, GPU devices or credential sockets are mounted. Jobs fail rather than
+retry on the host. Test/build results and PNGs are untrusted local output.
 
 ## What to do next
 
