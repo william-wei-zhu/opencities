@@ -1,0 +1,110 @@
+{
+  "id": "np/gaidakot",
+  "name": "Gaidakot",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.7,
+    84.3833
+  ],
+  "reach": 4000,
+  "population": 79349,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/nawalpur/7605__gaindakot/",
+  "qualifies": "Gaidakot has about 79,349 people.",
+  "osm": "node/3480075072",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 30164,
+    "drawn": 26000,
+    "recorded": 29,
+    "floors": 1262,
+    "guessed": 24709,
+    "sections": 1236,
+    "bridges": 3,
+    "trees": 43168,
+    "mappedTrees": 177
+  },
+  "relief": 419,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w327556553",
+    "w329749284",
+    "w332084128",
+    "w341131987",
+    "w341131995",
+    "w341131998",
+    "w341132006",
+    "w341139520",
+    "w343768854",
+    "w344812672",
+    "w348410502",
+    "w348414448",
+    "w349495678",
+    "w399035798",
+    "w583843990",
+    "w777434287",
+    "w779046699",
+    "w780407777",
+    "w887057041",
+    "w912384743",
+    "w964908030",
+    "w1228874577"
+  ],
+  "view": {
+    "at": [
+      27.7,
+      84.3833
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w398866647",
+      "name": "Lumbini ICT College"
+    },
+    {
+      "id": "w344533675",
+      "name": "Narayani Vidya Mandir Secondary School"
+    },
+    {
+      "id": "w649777179",
+      "name": "Shivaghat Ayurved Hospital"
+    },
+    {
+      "id": "w485787405",
+      "name": "Shree Ram Party Palace"
+    },
+    {
+      "id": "w356352343",
+      "name": "Family Restaurant and Party Palace - Cafe"
+    }
+  ]
+}

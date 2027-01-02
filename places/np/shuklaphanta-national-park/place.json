@@ -1,0 +1,85 @@
+{
+  "id": "np/shuklaphanta-national-park",
+  "name": "Shuklaphanta National Park",
+  "region": "Sudurpashchim Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "शुक्लाफाँट राष्ट्रिय निकुञ्‍ज",
+      "region": "सुदूरपश्चिम प्रदेश"
+    },
+    "ne": {
+      "name": "शुक्लाफाँट राष्ट्रिय निकुञ्‍ज",
+      "region": "सुदूरपश्चिम प्रदेश"
+    }
+  },
+  "kind": "park",
+  "center": [
+    28.89396,
+    80.20905
+  ],
+  "reach": 5000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Shuklaphanta National Park is a protected national or major park.",
+  "osm": "relation/10458351",
+  "wikidata": null,
+  "style": "park",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 6545,
+    "drawn": 6545,
+    "recorded": 3060,
+    "floors": 0,
+    "guessed": 3485,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44949,
+    "mappedTrees": 142
+  },
+  "relief": 34,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w1030045173",
+    "w1030045231"
+  ],
+  "view": {
+    "at": [
+      28.89396,
+      80.20905
+    ],
+    "facing": 35,
+    "distance": 900,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w506728343",
+      "name": "Hunainath Bal Vidyalaya"
+    }
+  ]
+}

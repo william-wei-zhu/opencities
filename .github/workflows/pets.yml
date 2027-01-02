@@ -1,0 +1,22 @@
+name: Pets
+# Closes the issue that somebody's pet comes from, so these don't fill the list of open issues. The site reads closed ones too, see site/src/lib/pets.ts.
+# It runs nothing from the issue. To take a pet away, a maintainer closes its issue as "not planned".
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  close:
+    # GitHub leaves the form's label off while the repository doesn't have it, so the form's own words count too.
+    if: github.repository == 'william-wei-zhu/opencities' && (contains(github.event.issue.labels.*.name, 'pet') || (startsWith(github.event.issue.title, 'Pet: ') && contains(github.event.issue.body, '### Beside')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          gh label create pet --repo "$GITHUB_REPOSITORY" --color f3c56b --description "Somebody's pet in a city" || true
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label pet
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --reason completed --comment "Thank you! Go back to https://opencities.dev/pets, and your pet moves in within seconds. Otherwise the map reads this by itself a little later. If your pet isn't there after an hour, choose again: use the GitHub account that built the place, or choose another building, because a few have no room beside them."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}

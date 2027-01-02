@@ -2,7 +2,8 @@ Simulated pedestrians in OpenCities
 
 The Rocketbox figures and recorded walks were adapted from Jetpack City's
 src/assets/folk. The poses, pedestrian behaviors and companions are adapted
-from src/scene/poses.ts, people.ts, walkers.ts, animals.ts and wear.ts.
+from src/scene/poses.ts, people.ts, walkers.ts, sitting.ts, animals.ts and
+wear.ts.
 OpenCities uses simplified meshes and precomputed poses, not a live crowd feed.
 
 Jetpack City behavior: https://github.com/dannomayernotabot/jetpack-city/tree/b0eb1f97a2008b0d39672a3f0fdc9518da6f2669

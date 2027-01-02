@@ -39,6 +39,7 @@ import { FREEWAY, type Walks } from "./freeways.ts";
 import type { Lifts } from "./gondolas.ts";
 import type { Gate } from "./gates.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
+import { withRoads } from "./level.ts";
 import { MEADOW, wildColor } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
 import { BOX, fallBox, floorOf, MELT, snowLine } from "./weather.ts";
@@ -310,6 +311,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
   const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown: { value: number }) => {
     const shadow = makeShadow(vertexShader, geometry, uGrown);
+    if (!detail.small) {
+      const { uWind, uWalker, uDapple } = detail.grove;
+      shadow.material.defines.DAPPLED = 1;
+      Object.assign(shadow.material.uniforms, { uWind, uWalker, uDapple });
+      // A solid building's shade wins the stencil before any light can come through the leaves.
+      shadow.renderOrder = 6.01;
+    }
     scene.add(shadow);
     return shadow;
   };
@@ -340,7 +348,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   /** Tells which streets are only for walking, once the footpaths are there. */
   const walkways = new Promise<((road: number[]) => boolean) | null>((done) => { paveWalks = done; });
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null, ports: ReturnType<typeof buildPorts> | null = null, footpaths: Awaited<ReturnType<typeof buildFootpaths>> | null = null, pools: Pools | null = null, solar: ReturnType<typeof buildSolar> | null = null;
-  const ground = groundOf(data.hills), decks = data.decks ?? [];
+  const ground = groundOf(withRoads(data.hills, data.roads)), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers, scrub: look.scrub || look.stone === "tuff", cushions: look.scrub }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
 
@@ -367,7 +375,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   }
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
-  const farms = [...FIELDS, wildColor(data.rain), wildColor(data.rain, true)].map((color, k) => ({ color, wild: k >= FIELDS.length, rings: (data.fields ?? []).filter(([shade]) => shade === k).map(([, ...r]) => r) })).filter(({ rings }) => rings.length);
+  const farms = [...FIELDS, wildColor(data.rain, false, Boolean(extras.photos)), wildColor(data.rain, true)].map((color, k) => ({ color, wild: k >= FIELDS.length, rings: (data.fields ?? []).filter(([shade]) => shade === k).map(([, ...r]) => r) })).filter(({ rings }) => rings.length);
   if (data.hills) {
     let since = performance.now();
     const pause = () => (performance.now() - since > 25 ? rest().then(() => { since = performance.now(); }) : undefined);
@@ -383,6 +391,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     // Bare rock is drawn without a photo too, in the map's own colors.
     const bare = Boolean(look.stone) && !extras.photos;
     hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) }, uGroundColor: { value: new THREE.Color(look.ground) }, ...(look.water && { uWaterColor: { value: new THREE.Color(wet) } }) }, Boolean(data.beyond || look.stone), Boolean(look.country), extras.stream, look.rock, close, detail.small, look.stone, bare);
+    // Finish the meshes before lending them the backdrop's colors or exposing the scene.
+    for (const piece of hills.pieces) { const wait = pause(); if (wait) await wait; piece(); }
     scene.add(hills.mesh);
     // From low down, a rim of the flat land shows between the hills and the water. On a beach it is sand too.
     // The sea never looks at it, but with the same settings the graphics chip needs only one program for both.
@@ -1002,7 +1012,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     nightLights: () => nightLights,
     /** What a landmark's detailed version needs from the city. */
     closeUp: {
-      scene, small: detail.small, turf: new Set<(x: number, z: number) => number>(), skin: { defines: { ...extra.defines, ...dark }, uniforms: { ...lit, ...extra.uniforms } },
+      scene, small: detail.small, photo: Boolean(extras.photos), turf: new Set<(x: number, z: number) => number>(), skin: { defines: { ...extra.defines, ...dark }, uniforms: { ...lit, ...extra.uniforms } },
       swap(index: number, detailed: boolean) { if (closed) return; if (detailed) hidden.add(index); else hidden.delete(index); const m = landmarks.get(index); if (m) m.visible = !detailed; },
       /** Puts up all sections of a building in place of its simple version. */
       sections(index: number, parts: Part[], known: number) {

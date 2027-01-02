@@ -1,0 +1,1656 @@
+{
+  "w179746755": {
+    "name": "Village Development Community, Mahankal",
+    "use": "office"
+  },
+  "w184253586": {
+    "name": "Guard House"
+  },
+  "w184253587": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w184253591": {
+    "name": "Kadoorie Clinic"
+  },
+  "w184253596": {
+    "name": "Pricipal's Office"
+  },
+  "w184253597": {
+    "name": "Accounts"
+  },
+  "w184390565": {
+    "name": "Learning Resource Centre"
+  },
+  "w184390567": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w184390572": {
+    "name": "guard house"
+  },
+  "w184390574": {
+    "name": "Saipal Day Room",
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w184390575": {
+    "name": "Hiunchuli Day Room",
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w206050404": {
+    "name": "Golfutar Party Palace",
+    "use": "community_centre"
+  },
+  "w206052276": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206067374": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w206067394": {
+    "name": "Nepal Telecom",
+    "use": "government"
+  },
+  "w206067460": {
+    "name": "Happydent Dental Service Center Pvt. Ltd.",
+    "use": "clinic"
+  },
+  "w206069342": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w206069381": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206069384": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206877715": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206881907": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206881948": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w206885215": {
+    "name": "Poultry Farm"
+  },
+  "w206885218": {
+    "name": "Carpet Factory"
+  },
+  "w206885241": {
+    "name": "Shooting Place for Mahajodi"
+  },
+  "w206886194": {
+    "name": "Hamilton House",
+    "height": 14.2,
+    "use": "hotel"
+  },
+  "w206902721": {
+    "name": "Nepal Modern Handicraft"
+  },
+  "w206904073": {
+    "name": "Srijana Samajik Sewa Samamj"
+  },
+  "w206904983": {
+    "name": "Hokkaido Ramen House",
+    "use": "restaurant"
+  },
+  "w206904994": {
+    "name": "Nalanda"
+  },
+  "w206938169": {
+    "name": "Nagi Gompa",
+    "use": "place_of_worship"
+  },
+  "w207073703": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w207073740": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w207098120": {
+    "name": "Turning Point Rehabitation Center"
+  },
+  "w207260678": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w207707544": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w208659166": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w208659377": {
+    "name": "Deurali-Janta Pharmaceutical"
+  },
+  "w208723519": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w208723538": {
+    "name": "shree phaimalchuli karuneshwor durga mandir",
+    "use": "place_of_worship"
+  },
+  "w208723541": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w209428703": {
+    "name": "Dhyan Yog Prayogshala"
+  },
+  "w209432894": {
+    "name": "Church",
+    "use": "place_of_worship"
+  },
+  "w209537728": {
+    "name": "Unati Mahila BachatTatha Rin Sahakari"
+  },
+  "w209539001": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w209539986": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w209539992": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w209543828": {
+    "name": "Haai Sancho Saving and Credit Co-operative Pvt. Ltd."
+  },
+  "w209610809": {
+    "name": "Naba Gyanbhumi Boarding High School",
+    "use": "school"
+  },
+  "w209610826": {
+    "name": "Poultry Farm"
+  },
+  "w209610917": {
+    "name": "Mahila Tatha Bal Balika Sewa Kendra"
+  },
+  "w209815629": {
+    "name": "Grande Apartments",
+    "use": "apartments"
+  },
+  "w209815631": {
+    "name": "Grande Tower",
+    "use": "apartments"
+  },
+  "w209815632": {
+    "name": "Grande Apartments",
+    "use": "apartments"
+  },
+  "w209960804": {
+    "name": "Nepal Disabled Welfare Center"
+  },
+  "w216703645": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w216703647": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w218698254": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w218698260": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w218698264": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w218698268": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219511635": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219524520": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219524521": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219526151": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "college"
+  },
+  "w219526152": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "college"
+  },
+  "w219616189": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219616191": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w219616604": {
+    "name": "Arsadi Wine shop",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219627309": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219627310": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219627311": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219627314": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219627315": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "hospital"
+  },
+  "w219627319": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219627327": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219627328": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w219627330": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w219627331": {
+    "name": "Shree Ganesh Madhyamik Bidhyalaya",
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220113393": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w220118017": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220118018": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220118019": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220118020": {
+    "height": 4,
+    "year": "1990..2000",
+    "use": "health_post"
+  },
+  "w220118023": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "commercial"
+  },
+  "w220118024": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220118025": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220118026": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220118027": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220118028": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220118029": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220118030": {
+    "height": 10.8,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w220118031": {
+    "height": 7.4,
+    "year": "1960..1990",
+    "use": "school"
+  },
+  "w220118032": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220244749": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220244752": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244754": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244756": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244758": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244761": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244763": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244765": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220244767": {
+    "height": 14.2,
+    "year": "1990-2000"
+  },
+  "w220244770": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220244772": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247523": {
+    "name": "Chapali Bhadrakali upa swastha choki"
+  },
+  "w220247531": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220247532": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220247533": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247534": {
+    "height": 10.8,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w220247535": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247536": {
+    "height": 7.4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w220247537": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220247538": {
+    "height": 4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w220247539": {
+    "height": 4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w220247540": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247541": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247542": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w220247544": {
+    "height": 7.4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w220247545": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247546": {
+    "height": 4,
+    "year": "1960..1990",
+    "use": "school"
+  },
+  "w220247547": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w220247548": {
+    "height": 4,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w221194670": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221194671": {
+    "height": 14.2,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w221194672": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194673": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221194674": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194675": {
+    "height": 14.2,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221194676": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194677": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194678": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194680": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194683": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194684": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194686": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194687": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194688": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194689": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194690": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194691": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221194692": {
+    "height": 14.2,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w221194693": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221194694": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221290655": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290656": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290657": {
+    "height": 17.6,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290658": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290659": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290660": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290661": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290663": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290665": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290667": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290669": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290671": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290674": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221290676": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221290678": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221295263": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221295264": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w221295265": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w221295269": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221295270": {
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w221295273": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222753152": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w222753153": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w222753164": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "kindergarten"
+  },
+  "w222864250": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222864252": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222864254": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222864261": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w222867618": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w222867619": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w223518696": {
+    "name": "Aalapot Health Post",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "health_post"
+  },
+  "w224604279": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224604281": {
+    "height": 7.4,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w224604284": {
+    "height": 4,
+    "year": "1960..1990",
+    "use": "school"
+  },
+  "w224604288": {
+    "height": 7.4,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w224604291": {
+    "height": 4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w224604293": {
+    "height": 4,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w224632281": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224632282": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "kindergarten"
+  },
+  "w224701086": {
+    "name": "Jhor Mahankal Upa Swasthya Chowki",
+    "height": 4,
+    "year": "1990..2000",
+    "use": "health_post"
+  },
+  "w224701909": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w224701910": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w224701911": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225065594": {
+    "height": 7.4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w225065595": {
+    "height": 7.4,
+    "year": "2000..2013",
+    "use": "school"
+  },
+  "w225517956": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225517957": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225518102": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225518103": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225518104": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225518105": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225518203": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225518204": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225518205": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225518413": {
+    "name": "Baluwa Upa Swasthya Chowki",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w225518671": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225518672": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w225518768": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "clinic"
+  },
+  "w225519092": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225519312": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225519313": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225519314": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225519315": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225519316": {
+    "height": 10.8,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225584523": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225584524": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225652025": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652026": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652027": {
+    "height": 14.2,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w225652414": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652415": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652416": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w225652613": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652614": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w225652615": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w225653151": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w225653152": {
+    "height": 7.4,
+    "year": "2000-2013",
+    "use": "health_post"
+  },
+  "w225653631": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226050018": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226050020": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226050022": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226050023": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w226050024": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226057357": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226057358": {
+    "height": 10.8,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226057359": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226057360": {
+    "height": 4,
+    "year": "1990..2000",
+    "use": "school"
+  },
+  "w226057361": {
+    "height": 4,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226057362": {
+    "height": 7.4,
+    "year": "1960..1990",
+    "use": "school"
+  },
+  "w226057363": {
+    "height": 14.2,
+    "year": "2000-2013",
+    "use": "school"
+  },
+  "w226057364": {
+    "height": 7.4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w226509349": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "health_post"
+  },
+  "w226936958": {
+    "height": 4,
+    "year": "1960-1990",
+    "use": "health_post"
+  },
+  "w227754551": {
+    "name": "Choyu",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227754552": {
+    "name": "Hiunchuli",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227754553": {
+    "name": "Hiunchuli",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227754554": {
+    "name": "Ratnachuli",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227754555": {
+    "name": "Saipal",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227754556": {
+    "name": "Saipal",
+    "height": 10.8,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762442": {
+    "name": "Nilgiri",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762445": {
+    "name": "Nilgiri",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762446": {
+    "name": "Pumori",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762448": {
+    "name": "Nilgiri",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762450": {
+    "name": "Gaurishankar - Vyasrishi",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762451": {
+    "name": "Pumori",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762453": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762456": {
+    "name": "Gaurishankar - Vyasrishi",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762458": {
+    "name": "Gaurishankar - Vyasrishi",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762460": {
+    "name": "Pumori",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762462": {
+    "name": "Gaurishankar - Vyasrishi",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w227762464": {
+    "name": "Gaurishankar - Vyasrishi",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195201": {
+    "name": "Annapurna",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195202": {
+    "name": "Makalu",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195203": {
+    "name": "Kanchanjungha",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195204": {
+    "name": "Annapurna",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195205": {
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195206": {
+    "name": "Kanchanjungha",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195207": {
+    "name": "Dhaulagiri",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195208": {
+    "name": "Dhaulagiri",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195209": {
+    "name": "Annapurna",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195210": {
+    "name": "Makalu",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228195211": {
+    "name": "Kanchanjungha",
+    "height": 7.4,
+    "year": "1960-1990",
+    "use": "school"
+  },
+  "w228482560": {
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w228482743": {
+    "name": "Sundarijal Sub Health Post",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "health_post"
+  },
+  "w228483628": {
+    "name": "Shree Tarevir Primary School",
+    "height": 4,
+    "year": "1990-2000",
+    "use": "school"
+  },
+  "w244352965": {
+    "name": "Global Peace Youth Club"
+  },
+  "w244353808": {
+    "name": "Bhadrakali English Medium School",
+    "use": "school"
+  },
+  "w244357472": {
+    "name": "Hattigauda Commercial Complex",
+    "height": 10.8
+  },
+  "w244366603": {
+    "name": "Sunrise Bank",
+    "use": "bank"
+  },
+  "w244366850": {
+    "name": "Prithivi Construct"
+  },
+  "w245201604": {
+    "name": "Chandra Ban Eco Resort",
+    "use": "hotel",
+    "website": "http://www.kathmanduecoresort.com/"
+  },
+  "w274932874": {
+    "name": "Poor and Orphan Children Relief Center",
+    "use": "social_facility",
+    "website": "https://paorc.org.np/"
+  },
+  "w340488936": {
+    "name": "Shivapuri Heights Cottage",
+    "use": "hotel"
+  },
+  "w340488938": {
+    "name": "Chhahari Boutique Lodge",
+    "website": "https://chhahari-retreat.com/"
+  },
+  "w340497416": {
+    "name": "Sun Tower",
+    "use": "apartments"
+  },
+  "w340544321": {
+    "name": "Shiva Mandir",
+    "use": "place_of_worship"
+  },
+  "w340915996": {
+    "name": "Nabapur Kantipur Bahuwudeshya Sahakari Sansthan"
+  },
+  "w340916008": {
+    "name": "Diamond Clinic"
+  },
+  "w341444717": {
+    "name": "Sakar Catering"
+  },
+  "w341444785": {
+    "name": "Ward 2 office",
+    "use": "government"
+  },
+  "w341581371": {
+    "name": "Sundarijal Cafe",
+    "use": "cafe"
+  },
+  "w341644360": {
+    "name": "Indrayani",
+    "use": "place_of_worship"
+  },
+  "w341841827": {
+    "name": "Sundarijal Power House",
+    "use": "government"
+  },
+  "w341914977": {
+    "name": "Budhanilakantha swasthi chowki",
+    "use": "health_post"
+  },
+  "w342058294": {
+    "name": "Bhadrakali Garrage"
+  },
+  "w342062263": {
+    "name": "ward 1",
+    "use": "public_office"
+  },
+  "w342353652": {
+    "name": "Bank of Kathmandu",
+    "use": "bank"
+  },
+  "w342353658": {
+    "name": "Sharmila Furniture Udhyog"
+  },
+  "w343045535": {
+    "name": "Chapali Community Center",
+    "use": "community_centre"
+  },
+  "w343580002": {
+    "name": "Bhadrakali Multi-Prpose Co-operative Institution"
+  },
+  "w410999455": {
+    "name": "Tokha Ganesh",
+    "use": "place_of_worship"
+  },
+  "w410999716": {
+    "name": "Chandeswori Temple",
+    "use": "place_of_worship"
+  },
+  "w517142149": {
+    "name": "Children Care Club"
+  },
+  "w522361501": {
+    "name": "Naya Patrika"
+  },
+  "w522368031": {
+    "name": "Shree Krishna Mahila Sipbikash Kendra"
+  },
+  "w534839490": {
+    "name": "Janata Multipurpose Agriculture Farm Pvt. Ltd."
+  },
+  "w646680393": {
+    "name": "Birbahadur Furniture",
+    "use": "industrial"
+  },
+  "w668429504": {
+    "name": "Beeflux",
+    "use": "company",
+    "website": "Beeflux.com"
+  },
+  "w686731984": {
+    "name": "Tilicho House",
+    "use": "hostel"
+  },
+  "w705922418": {
+    "name": "Classic view resort | Resort hotel | Yarsa Rooms",
+    "use": "hotel"
+  },
+  "w705922429": {
+    "name": "Green Valley Resort, Shivapuri 09, Yarsa Rooms",
+    "use": "hotel"
+  },
+  "w705922484": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w745624451": {
+    "name": "Budhanilkhantha Municipality office",
+    "website": "https://www.budhanilkanthamun.gov.np/"
+  },
+  "w948015288": {
+    "name": "Big Mart"
+  },
+  "w960145183": {
+    "name": "De' Gym"
+  },
+  "w1159381970": {
+    "name": "Temporary building",
+    "height": 3.5
+  },
+  "w1160322217": {
+    "name": "Magnolia House",
+    "height": 10.8
+  },
+  "w1181256888": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1181256890": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118460": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118461": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118462": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118463": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118464": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197118465": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197120920": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1197120921": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1271921320": {
+    "name": "Nepal Investment Bank ATM",
+    "use": "bank"
+  },
+  "w1422572838": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422572840": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422572842": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422572846": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422572847": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573176": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573177": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573178": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573179": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573180": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573339": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573340": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573348": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573349": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573350": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573351": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573352": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422573410": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422577392": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422577661": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422577662": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422578255": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422615984": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422615985": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1422615986": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423046848": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423046849": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423046850": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423211050": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423211055": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1423983160": {
+    "name": "Poly House",
+    "use": "farm_auxiliary"
+  },
+  "w1516952478": {
+    "name": "panchakanya marga bridge"
+  }
+}

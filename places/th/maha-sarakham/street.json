@@ -1,10 +1,11 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-27","timeZone":"Asia/Bangkok","raised":{},"buried":[],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Bangkok","raised":{},"buried":[],"shops":[
 {"id":"n12154726830","name":"Zhu Cha","kind":"cafe","at":[16.19273,103.29313],"cuisine":"bubble_tea","hours":"Mo-Su 16:00-00:00","checked":"2025-12-22"},
-{"id":"n13925611547","name":"Somphot Photchana","kind":"restaurant","at":[16.19267,103.29307],"cuisine":"thai","address":"213 Nakhon Sawan Rd","hours":"Mo-Su 11:00-01:00","checked":"2026-06-10"},
+{"id":"n12620905701","name":"7-Eleven","kind":"supermarket","at":[16.181,103.30166],"hours":"24/7"},
+{"id":"n13925611547","name":"Somphot Photchana","signName":"สมโภช โภชนา","kind":"restaurant","at":[16.19267,103.29307],"cuisine":"thai","address":"213 Nakhon Sawan Rd","hours":"Mo-Su 11:00-01:00","checked":"2026-06-10"},
 {"id":"n13983501750","name":"FUKURO NABE","kind":"restaurant","at":[16.19571,103.28318],"cuisine":"ชาบู","address":"24/1 ถนนนครสวรรค์ ซอย 4","hours":"17.00 - 23.00"},
-{"id":"n5549194121","name":"Krua Kao Kang Mahasarakham","kind":"restaurant","at":[16.19417,103.2911]},
-{"id":"n5549540123","name":"Krungthai Bank","kind":"bank","at":[16.19284,103.29278]},
+{"id":"n5549194121","name":"Krua Kao Kang Mahasarakham","signName":"ครัวข้าวแกง","kind":"restaurant","at":[16.19417,103.2911]},
+{"id":"n5549540123","name":"Krungthai Bank","signName":"ธนาคารกรุงไทย","kind":"bank","at":[16.19284,103.29278]},
 {"id":"n9364353364","name":"TheSalengShop","kind":"clothes","at":[16.17942,103.3015]},
 {"id":"w1442259510","name":"คุณโหน่งปลาร้าบอง","kind":"yes","at":[16.18491,103.30625]},
-{"id":"w657892000","name":"I found you dessert n home cafe","kind":"cafe","at":[16.18874,103.29594],"address":"6 นครสวรรค์"}
+{"id":"w657892000","name":"I found you dessert n home cafe","kind":"cafe","at":[16.18874,103.29594],"address":"6 น���รสวรรค์"}
 ]}

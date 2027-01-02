@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { asks, brakeOf, byAuthor, CHOICES, claudeReads, firstContext, firstWords, kindsIf, kindsOf, knownContext, readRules, readTakenBack, ruleContext, RULES_AT, RULES_URL, rulesOf as read, ruleWords, sentenceOf, textAsks, waitsForClaude } from "../scripts/kinds.mjs";
+import { asks, brakeOf, byAuthor, CHOICES, claudeReads, decides, firstContext, firstWords, kindsIf, kindsOf, knownContext, readRules, readTakenBack, ruleContext, RULES_AT, RULES_URL, rulesOf as read, ruleWords, sentenceOf, textAsks, waitsForClaude } from "../scripts/kinds.mjs";
 
 const people = new Map([["andyszy", "all"], ["mia", "places"]]), live = (id) => id === "us/boston";
 const kinds = (files, author = "andyszy") => kindsOf(files, { author, people, live });
@@ -9,6 +9,12 @@ const rule = (kind, on, more = {}) => ({ context: ruleContext(kind), state: on ?
 /** As the trains read them, with who can merge. */
 const rulesOf = (statuses, who = people) => read(statuses, who);
 const all = (more) => rulesOf(CHOICES.map((k) => rule(k, true, more)));
+
+test("the hold-release helper always asks a person", () => {
+  const file = "site/src/lib/lifts.ts";
+  assert.deepEqual(kinds([file]), ["always"]);
+  assert.ok(decides(file));
+});
 
 test("the kind comes from the files, and whatever isn't known asks a person", () => {
   for (const [file, kind] of [

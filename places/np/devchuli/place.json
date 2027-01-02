@@ -1,0 +1,91 @@
+{
+  "id": "np/devchuli",
+  "name": "Devchuli",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.6833,
+    84.2167
+  ],
+  "reach": 4000,
+  "population": 58003,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/nawalpur/7604__devchuli/",
+  "qualifies": "Devchuli has about 58,003 people.",
+  "osm": "relation/10534403",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13576,
+    "drawn": 13576,
+    "recorded": 6,
+    "floors": 42,
+    "guessed": 13528,
+    "sections": 8,
+    "bridges": 1,
+    "trees": 44585,
+    "mappedTrees": 72
+  },
+  "relief": 565,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "private": [
+    "w1091660389",
+    "w1091661365",
+    "w348313234",
+    "w348314200",
+    "w350987494",
+    "w354606680",
+    "w354606751",
+    "w354606795",
+    "w354607073"
+  ],
+  "view": {
+    "at": [
+      27.6833,
+      84.2167
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w348322375",
+      "name": "Nawalpur Hospital"
+    },
+    {
+      "id": "w354558368",
+      "name": "Devchuli Municipaliy, Ward 7 Office"
+    },
+    {
+      "id": "w348312855",
+      "name": "Kushal corporate office"
+    },
+    {
+      "id": "w354607079",
+      "name": "Bhimsen Adarsha Secondary School"
+    },
+    {
+      "id": "w343725227",
+      "name": "sishwar chitwan tiger resort"
+    }
+  ]
+}

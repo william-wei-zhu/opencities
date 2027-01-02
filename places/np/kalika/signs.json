@@ -1,0 +1,18 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","style":"generic",
+"names":[
+["Bakhular - Shaktikhor Road"],
+["Padampur Road No: 1"],
+["Kalika Municipality Road No: 1"],
+["padampur road no. 2"],
+["Padampur Road No: 4"]
+],
+"nodes":[
+1978133942,
+3453475230,
+3455299342
+],
+"corners":[
+[27.682317,84.536116,0,30.3,1,107.7],
+[27.682432,84.530743,2,39,3,107.8],
+[27.683517,84.531320,2,166.4,4,106.8]
+]}

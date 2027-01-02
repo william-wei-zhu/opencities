@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { backOf, ORBIT, PITCH, pulled, spinFrom, tilted, turned, zoomed, roomy } from "../src/engine/explore/views.ts";
+import { backOf, ORBIT, PITCH, pulled, spinFrom, tilted, turned, zoomed, roomy, skyward, standing } from "../src/engine/explore/views.ts";
 
 test("a picture starts with what they were seeing", () => {
   const up = spinFrom("first", 1, -1.1, 4.6);
@@ -18,9 +18,15 @@ test("a picture through their eyes stays there until they zoom out, and then cir
   assert.equal(turned(out, 0, 1000).pitch, PITCH.orbit[1]);
 });
 
-test("through their own eyes they look up higher than from behind", () => {
-  assert.equal(tilted("first", -5), PITCH.first[0]);
-  assert.ok(PITCH.first[0] < PITCH.behind[0]);
+test("outdoors they can look nearly straight up, and the camera stays low behind them", () => {
+  for (const v of ["first", "behind"]) assert.ok(tilted(v, -5) <= -1.5 && tilted(v, -5) > -Math.PI / 2);
+  // A guided flight tilts up by 0.35 at most, and looks as it did before.
+  for (const pitch of [1.2, 0.12, -0.35]) { assert.equal(skyward(pitch), 0); assert.equal(standing(pitch, 4.6), pitch); }
+  assert.equal(skyward(PITCH.behind[0]), 1);
+  for (const far of [4.6, 8, 14]) for (let pitch = -0.35; pitch > -1.5; pitch -= 0.01) {
+    assert.ok(Math.abs(standing(pitch, far) - standing(pitch - 0.01, far)) < 0.05);
+    if (skyward(pitch) === 1) assert.ok(Math.abs(Math.sin(standing(pitch, far)) * far + 1.2) < 1e-9);
+  }
   assert.equal(tilted("behind", 0.3), 0.3);
 });
 

@@ -9,7 +9,7 @@ decisions change or work lands. A merge does not update an installed Mac.
 GitHub builds the [pull request](../.github/workflows/frames.yml) and
 [daily](../.github/workflows/daily-round.yml) bundles. On Andy's Mac mini,
 [the timer](../site/scripts/mini/fetch.mjs) looks every ten minutes for a
-pull request, then for a daily round of `main`. The signed-in account brings
+daily round of `main`, then for a pull request. The signed-in account brings
 the files. [A separate account](../site/scripts/mini/run.mjs) unpacks them
 and runs sandboxed Chromium. [Speed result](../.github/workflows/speed-result.yml)
 posts numbers on the pull request or saves the daily round for
@@ -27,7 +27,16 @@ The picker from [#1951](https://github.com/william-wei-zhu/opencities/pull/1951)
 is on `main`. It waits ten minutes from the newest bundle for a head.
 It skips conflicts and unknown mergeability for that turn. Ready pull
 requests go before drafts, with `hold` last. Within each group the
-oldest goes first. Putting the daily round first is a separate change.
+oldest goes first.
+
+After an administrator updates the worker with `mini/worker.sh join`, the picker checks
+each eligible pull request for a [speed decision](reviewing.md#3-speed)
+before downloading the bundle. A verified waiver or joint test for that
+exact commit lets the next pull request run in the same turn. The picker
+logs the decision and its link, not a test result. It checks again next
+turn, so withdrawing the decision restores the job. If verification fails,
+the ordinary test runs. This never changes the daily round, fork approval,
+or jobs added by hand.
 
 Also on `main`: [#1952](https://github.com/william-wei-zhu/opencities/pull/1952)
 documents [the speed rule](reviewing.md#3-speed).
@@ -71,10 +80,11 @@ or a simple app, to check the Mac, ask once for administrator permission,
 install, verify and print status. Nothing to edit. Eventually one versioned
 bundle with pinned Node should work without a checkout.
 
-**Do not install or upgrade until #1958 merges and its
-[second-Mac rehearsal](https://github.com/william-wei-zhu/opencities/blob/f7d1a1baf3dafdc54041fd204f01c60edb6cabd3/docs/worker-install.md)
-passes.** Leave the original Mac alone during rehearsal. Never install
-from a pull request or use the old installer on another Mac.
+**Rehearsal gates rollout, not merge.** No live install or upgrade until
+#1958 merges and maintainers record a passing [offline second-Mac
+rehearsal](../.agents/skills/rehearse-mac-worker/SKILL.md). Leave the
+original Mac alone during rehearsal. Never install a live worker from a
+pull request or use the old installer outside the isolated rehearsal.
 
 After both steps, #1958 will use a clean checkout of reviewed, current
 `main` on a plugged-in Apple silicon Mac with 8 GB free and your own `gh`

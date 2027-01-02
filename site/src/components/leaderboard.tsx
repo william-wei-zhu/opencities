@@ -13,6 +13,7 @@ import { useDid } from "./did";
 import { Footer, Header } from "./header";
 import { Pages } from "./pages";
 import { Back, usePlaces, useText } from "./text";
+import { PetBanner } from "./take";
 import { Ticket } from "./ticket";
 import { Tool } from "./tool";
 
@@ -125,6 +126,7 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
         </div>
         <main className="mx-auto grid w-full max-w-3xl min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 px-5 py-7 text-lg min-[900px]:px-8 min-[900px]:py-9">
           <h1 className="text-[clamp(2.75rem,5vw,3.75rem)] leading-none">{t("contributors")}</h1>
+          {!one && <PetBanner />}
           <div ref={top} className="grid scroll-mt-[46svh] grid-cols-[minmax(0,1fr)] gap-4 min-[900px]:scroll-mt-20">
             {one ? <>
               <button onClick={leave} className="-my-1 flex min-h-11 items-center gap-1.5 justify-self-start font-medium text-link"><Back /> {t("people.all")}</button>

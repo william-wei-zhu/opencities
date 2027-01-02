@@ -90,7 +90,7 @@ export function companions() {
       case "push":
         stroller(o, y - 0.035, z - 0.075);
         break;
-      case "sip": case "drink": case "lawnCup": {
+      case "sip": case "drink": case "lawnCup": case "sitCup": {
         const lift = pose === "sip" ? 0 : THREE.MathUtils.smoothstep((pose === "drink" ? 1.6 : 1.7) - Math.abs(phase - 0.5) * 9, 0, 1);
         const tilt = 0.7 * lift, a = x - 0.075, b = y + 0.018 + 0.04 * lift, c = z - 0.075 + 0.05 * lift;
         part(tube, o, 0xeee7d9, a, b, c, 0.034, 0.1, 0.034, tilt);
@@ -98,7 +98,7 @@ export function companions() {
         part(tube, o, DARK, a, b + 0.055 * Math.cos(tilt), c + 0.055 * Math.sin(tilt), 0.039, 0.012, 0.039, tilt);
         break;
       }
-      case "text": case "read": case "lawnPhone": case "snap": {
+      case "text": case "read": case "lawnPhone": case "sitText": case "snap": {
         const snap = pose === "snap", tilt = snap ? -0.1 : -0.95;
         const a = x - 0.04, b = y + (snap ? 0.095 : 0.075), c = z - (snap ? 0.01 : 0.065);
         part(box, o, DARK, a, b, c, 0.072, 0.148, 0.01, tilt);

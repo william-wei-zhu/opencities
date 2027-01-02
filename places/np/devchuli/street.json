@@ -1,0 +1,595 @@
+{
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "timeZone": "Asia/Kathmandu",
+  "raised": {},
+  "buried": [
+    "w961249364",
+    "w961249368",
+    "w961249392"
+  ],
+  "shops": [
+    {
+      "id": "n11991191580",
+      "name": "Divya Medical Hall",
+      "kind": "pharmacy",
+      "at": [
+        27.67314,
+        84.20526
+      ]
+    },
+    {
+      "id": "n4208306092",
+      "name": "Good Luck hotel and Tass Ghar",
+      "kind": "restaurant",
+      "at": [
+        27.66697,
+        84.17867
+      ],
+      "cuisine": "chicken;coffee_shop;curry;fish;indian;noodles;tea;sandwich;burger;breakfast;asian",
+      "address": "3537 Mahendra Highway",
+      "hours": "24/7"
+    },
+    {
+      "id": "n4244725496",
+      "name": "Rubi bakery",
+      "kind": "bakery",
+      "at": [
+        27.66784,
+        84.18144
+      ],
+      "hours": "24/7"
+    },
+    {
+      "id": "n4244726190",
+      "name": "AZ cool store",
+      "kind": "wine",
+      "at": [
+        27.66852,
+        84.17892
+      ],
+      "address": "pragatinagar ",
+      "hours": "24/7"
+    },
+    {
+      "id": "n4244726292",
+      "name": "Lamsal pharmacy",
+      "kind": "pharmacy",
+      "at": [
+        27.66672,
+        84.18003
+      ],
+      "address": "Pragatinagar ",
+      "hours": "24/7"
+    },
+    {
+      "id": "n4244739590",
+      "name": "kamana Bank",
+      "kind": "bank",
+      "at": [
+        27.66683,
+        84.18042
+      ],
+      "address": "2343 Mahendra Highway",
+      "hours": "Su-Fr"
+    },
+    {
+      "id": "n4244739591",
+      "name": "E-ku Department",
+      "kind": "department_store",
+      "at": [
+        27.66669,
+        84.17997
+      ]
+    },
+    {
+      "id": "n4422681489",
+      "name": "Nawapragati bachat sahakari sasta",
+      "kind": "bank",
+      "at": [
+        27.66652,
+        84.17916
+      ]
+    },
+    {
+      "id": "n4422681889",
+      "name": "arbaj bicycle shop",
+      "kind": "bicycle",
+      "at": [
+        27.66725,
+        84.18002
+      ]
+    },
+    {
+      "id": "n4422682189",
+      "name": "chotu barber shop",
+      "kind": "hairdresser",
+      "at": [
+        27.66723,
+        84.18007
+      ]
+    },
+    {
+      "id": "n4422682190",
+      "name": "Mina pustak pasal",
+      "kind": "books",
+      "at": [
+        27.66712,
+        84.17956
+      ]
+    },
+    {
+      "id": "n4423167292",
+      "name": "once more restaurant",
+      "kind": "restaurant",
+      "at": [
+        27.66706,
+        84.18167
+      ],
+      "cuisine": "curry;fish;fish_and_chips;grill;indian",
+      "address": "Mahendra Highway"
+    },
+    {
+      "id": "n4423184293",
+      "name": "lumbini sunchadi pasal",
+      "kind": "jewelry",
+      "at": [
+        27.66667,
+        84.17987
+      ]
+    },
+    {
+      "id": "n4423203690",
+      "name": "wine shop",
+      "kind": "wine",
+      "at": [
+        27.66737,
+        84.18046
+      ],
+      "address": "Mahendra Highway"
+    },
+    {
+      "id": "n4423928389",
+      "name": "Nirdhan Bank",
+      "kind": "bank",
+      "at": [
+        27.66708,
+        84.17924
+      ]
+    },
+    {
+      "id": "n4424502892",
+      "name": "mukti workshop",
+      "kind": "bicycle",
+      "at": [
+        27.66673,
+        84.17734
+      ]
+    },
+    {
+      "id": "n4426098892",
+      "name": "Devcholi Bakery",
+      "kind": "bakery",
+      "at": [
+        27.67042,
+        84.19163
+      ]
+    },
+    {
+      "id": "n4426115090",
+      "name": "Meat shop",
+      "kind": "seafood",
+      "at": [
+        27.68867,
+        84.18422
+      ],
+      "address": "Dharapani"
+    },
+    {
+      "id": "n4426125090",
+      "name": "sahara party",
+      "kind": "beverages",
+      "at": [
+        27.66912,
+        84.19435
+      ]
+    },
+    {
+      "id": "n4456223994",
+      "name": "miteri hotel",
+      "kind": "restaurant",
+      "at": [
+        27.66641,
+        84.17842
+      ],
+      "address": "Mahendra Highway"
+    },
+    {
+      "id": "n4456257689",
+      "name": "Tiwari restaurant",
+      "kind": "restaurant",
+      "at": [
+        27.66647,
+        84.17869
+      ],
+      "address": "Mahendra Highway"
+    },
+    {
+      "id": "n4463630489",
+      "name": "New Devcholi electronics",
+      "kind": "electronics",
+      "at": [
+        27.6665,
+        84.17891
+      ]
+    },
+    {
+      "id": "n4463630689",
+      "name": "lumbini hardware store",
+      "kind": "hardware",
+      "at": [
+        27.66693,
+        84.17855
+      ],
+      "address": "Mahendra Highway",
+      "hours": "24:00,06:00"
+    },
+    {
+      "id": "n4467473395",
+      "name": "Sapkota Kirana pasal",
+      "kind": "department_store",
+      "at": [
+        27.66853,
+        84.17872
+      ]
+    },
+    {
+      "id": "n4470979791",
+      "name": "pragati meat 🍖 market",
+      "kind": "seafood",
+      "at": [
+        27.66783,
+        84.17945
+      ]
+    },
+    {
+      "id": "n4470999316",
+      "name": "pradhan plastic pasal",
+      "kind": "beauty",
+      "at": [
+        27.66775,
+        84.17929
+      ]
+    },
+    {
+      "id": "n4641649692",
+      "name": "tulsi pustak pasal tul",
+      "kind": "books",
+      "at": [
+        27.66983,
+        84.17973
+      ]
+    },
+    {
+      "id": "n4710311089",
+      "name": "FSA Game Zone",
+      "kind": "sports",
+      "at": [
+        27.66815,
+        84.17953
+      ],
+      "address": "gamezone way",
+      "hours": "Mo-Su 08:00-21:00"
+    },
+    {
+      "id": "n5237416621",
+      "name": "Dynamic IT Solution",
+      "kind": "computer",
+      "at": [
+        27.66955,
+        84.17781
+      ],
+      "address": "Pragatinagar",
+      "hours": "Sa-Th 09:00-17:00"
+    },
+    {
+      "id": "n5385078321",
+      "name": "parwat",
+      "kind": "restaurant",
+      "at": [
+        27.66648,
+        84.17871
+      ],
+      "address": "Mahendra Highway"
+    },
+    {
+      "id": "n5385085622",
+      "name": "Nawapragati saving & Credit co-operative Ltd.",
+      "kind": "bank",
+      "at": [
+        27.66652,
+        84.17897
+      ]
+    },
+    {
+      "id": "n5433602621",
+      "name": "I cook",
+      "kind": "restaurant",
+      "at": [
+        27.66849,
+        84.17873
+      ],
+      "cuisine": "indian;asian"
+    },
+    {
+      "id": "n5476880121",
+      "name": "Dhirghayu Medical Hall",
+      "kind": "pharmacy",
+      "at": [
+        27.66589,
+        84.18095
+      ],
+      "address": "Dhirghayu Marga",
+      "hours": "24/7"
+    },
+    {
+      "id": "n6031180185",
+      "name": "Laxmi Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68123,
+        84.22638
+      ]
+    },
+    {
+      "id": "n6031180186",
+      "name": "Agricultural D Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68105,
+        84.22548
+      ]
+    },
+    {
+      "id": "n6031180285",
+      "name": "Megha Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68111,
+        84.22568
+      ]
+    },
+    {
+      "id": "n6031865385",
+      "name": "Laxmi Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68174,
+        84.22762
+      ]
+    },
+    {
+      "id": "n6031865386",
+      "name": "Agricultural Development Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68154,
+        84.22695
+      ]
+    },
+    {
+      "id": "n6031865387",
+      "name": "Rastriya Banijya Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.68388,
+        84.23599
+      ]
+    },
+    {
+      "id": "n6031865485",
+      "name": "Megha Bank Rajahar",
+      "kind": "bank",
+      "at": [
+        27.6816,
+        84.22719
+      ]
+    },
+    {
+      "id": "n6086955786",
+      "name": "suraz gome",
+      "kind": "wine",
+      "at": [
+        27.67807,
+        84.22707
+      ]
+    },
+    {
+      "id": "n6521169102",
+      "name": "rama bike shop",
+      "kind": "bicycle",
+      "at": [
+        27.68919,
+        84.18383
+      ],
+      "website": "https://www.rama.org,np/"
+    },
+    {
+      "id": "n6521192245",
+      "name": "jayshree cafe",
+      "kind": "cafe",
+      "at": [
+        27.68922,
+        84.18445
+      ]
+    },
+    {
+      "id": "n7087529985",
+      "name": "Alisa",
+      "kind": "restaurant",
+      "at": [
+        27.66258,
+        84.21618
+      ]
+    },
+    {
+      "id": "n7217883385",
+      "name": "Cafe Wonderland",
+      "kind": "cafe",
+      "at": [
+        27.67607,
+        84.21252
+      ]
+    },
+    {
+      "id": "n7572466585",
+      "name": "Sharda-Bishnu Niwas",
+      "kind": "variety_store",
+      "at": [
+        27.66797,
+        84.17906
+      ],
+      "address": "3 Amar path"
+    },
+    {
+      "id": "n7705577807",
+      "name": "Subedi clothes center",
+      "kind": "clothes",
+      "at": [
+        27.69228,
+        84.18165
+      ]
+    },
+    {
+      "id": "n8896913530",
+      "name": "Mansarovar Hotel & Restaurant",
+      "kind": "restaurant",
+      "at": [
+        27.67699,
+        84.2134
+      ]
+    },
+    {
+      "id": "n8896913531",
+      "name": "Adhikari Cold Store",
+      "kind": "beverages",
+      "at": [
+        27.67687,
+        84.21312
+      ]
+    },
+    {
+      "id": "n8897171653",
+      "name": "CG Fast-Food",
+      "kind": "fast_food",
+      "at": [
+        27.67657,
+        84.21195
+      ]
+    },
+    {
+      "id": "n8897203396",
+      "name": "Diamond Hair Salon",
+      "kind": "hairdresser",
+      "at": [
+        27.67772,
+        84.21524
+      ]
+    },
+    {
+      "id": "n8906420939",
+      "name": "Sigma and Sirjan Enterprises",
+      "kind": "supermarket",
+      "at": [
+        27.68051,
+        84.21564
+      ]
+    },
+    {
+      "id": "n8906420945",
+      "name": "Puspanjali Wood & Steel Furniture",
+      "kind": "furniture",
+      "at": [
+        27.67849,
+        84.21551
+      ]
+    },
+    {
+      "id": "n8906420946",
+      "name": "Adhikari Enterprises",
+      "kind": "houseware",
+      "at": [
+        27.67842,
+        84.2155
+      ]
+    },
+    {
+      "id": "n8906420947",
+      "name": "Lumbini Dairy",
+      "kind": "dairy",
+      "at": [
+        27.67858,
+        84.21535
+      ]
+    },
+    {
+      "id": "n8906420948",
+      "name": "Laxmi Fancy Store",
+      "kind": "clothes",
+      "at": [
+        27.67861,
+        84.21537
+      ]
+    },
+    {
+      "id": "n8906420949",
+      "name": "Binod Cold Store",
+      "kind": "beverages",
+      "at": [
+        27.67854,
+        84.21534
+      ]
+    },
+    {
+      "id": "n8911557971",
+      "name": "Ma Saraswati Vegetable Shop",
+      "kind": "greengrocer",
+      "at": [
+        27.67041,
+        84.19738
+      ]
+    },
+    {
+      "id": "n9840566560",
+      "name": "Sishwar Chitwan Tiger Resort",
+      "kind": "restaurant",
+      "at": [
+        27.66371,
+        84.23627
+      ],
+      "cuisine": "pizza;chinese;italian;chicken",
+      "website": "https://www.chitwantigerresort.com/",
+      "hours": "24/7"
+    },
+    {
+      "id": "w354606818",
+      "name": "Hira subedi grocery store",
+      "kind": "mall",
+      "at": [
+        27.69335,
+        84.18088
+      ],
+      "address": "ward no.11 daldale-dhobadi road"
+    },
+    {
+      "id": "w961816504",
+      "name": "Life Boat Restaurant & Bar",
+      "kind": "restaurant",
+      "at": [
+        27.67608,
+        84.21083
+      ]
+    }
+  ]
+}

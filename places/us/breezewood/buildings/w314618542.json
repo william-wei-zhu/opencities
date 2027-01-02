@@ -1,0 +1,27 @@
+{
+  "id": "w314618542",
+  "name": "Travelers’ Oasis",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/314618542",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_19_25_View_west_along_the_non-freeway_portion_of_Interstate_70_and_east_along_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood_Pennsylvania_As_Seen_From_Inside_a_Car.jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania_(2024).jpg"
+  ],
+  "notes": "Setback front, tall middle entry and service projection from the building outline. 2019 laser returns cluster around 5.58 m with a central high patch. Canopy and pylon are independent. Estimated colors, entrance trim and pane divisions.",
+  "sections": [
+    {"outline":[[39.9987668,-78.23548188],[39.9987668,-78.23589606],[39.99856989,-78.23589606],[39.99856989,-78.23548188]],"top":5.58,"wall":"#d6c8a6","windows":"bands","roofColor":"#b5b2a9"},
+    {"outline":[[39.99878692,-78.23565239],[39.99878692,-78.23572368],[39.99873518,-78.23572368],[39.99873518,-78.23565239]],"top":6.13,"wall":"#d9caaf","windows":"glass","roofColor":"#83765c"},
+    {"outline":[[39.99878755,-78.23565051],[39.99878755,-78.23572556],[39.99871245,-78.23572556],[39.99871245,-78.23565051]],"top":8.1,"wall":"#d2bf9c","windows":"none","roofColor":"#558169","base":6.1,"roof":"gable","roofHeight":1.92},
+    {"outline":[[39.99877151,-78.2354847],[39.99877151,-78.23565192],[39.99876532,-78.23565192],[39.99876532,-78.2354847]],"top":4.41,"wall":"#cc784f","windows":"none","base":3.81},
+    {"outline":[[39.99876851,-78.23549959],[39.99876851,-78.23550569],[39.99876527,-78.23550569],[39.99876527,-78.23549959]],"top":3.95,"wall":"#ab785f","windows":"none"},
+    {"outline":[[39.99876851,-78.23556526],[39.99876851,-78.23557136],[39.99876527,-78.23557136],[39.99876527,-78.23556526]],"top":3.95,"wall":"#ab785f","windows":"none"},
+    {"outline":[[39.99876851,-78.23563046],[39.99876851,-78.23563656],[39.99876527,-78.23563656],[39.99876527,-78.23563046]],"top":3.95,"wall":"#ab785f","windows":"none"},
+    {"outline":[[39.99877151,-78.2357265],[39.99877151,-78.23589372],[39.99876532,-78.23589372],[39.99876532,-78.2357265]],"top":4.41,"wall":"#cc784f","windows":"none","base":3.81},
+    {"outline":[[39.99876851,-78.23574139],[39.99876851,-78.23574749],[39.99876527,-78.23574749],[39.99876527,-78.23574139]],"top":3.95,"wall":"#ab785f","windows":"none"},
+    {"outline":[[39.99876851,-78.23580706],[39.99876851,-78.23581316],[39.99876527,-78.23581316],[39.99876527,-78.23580706]],"top":3.95,"wall":"#ab785f","windows":"none"},
+    {"outline":[[39.99876851,-78.23587226],[39.99876851,-78.23587836],[39.99876527,-78.23587836],[39.99876527,-78.23587226]],"top":3.95,"wall":"#ab785f","windows":"none"}
+  ]
+}

@@ -1,0 +1,15 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Kathmandu","raised":{},"buried":["w1113748733","w1113751695","w1223357839","w1223358375","w1223358397","w1223358437","w1223358508","w1223358785","w1223362721","w1223362851","w1223363086","w1223363233","w1223363629","w1223363848","w1223363898","w1223364572","w1223364658","w1256973415","w1256973440","w1256973446","w1318525171"],"shops":[
+{"id":"n3054927711","name":"MRF Tyre Showroom","kind":"car_parts","at":[26.82885,86.25549]},
+{"id":"n4570443200","name":"S.Shopping Centre","kind":"clothes","at":[26.82968,86.25337],"address":"Katari Chowk,Mirchaiya"},
+{"id":"n4570513389","name":"Big Bazar Department Store","kind":"department_store","at":[26.83064,86.24987]},
+{"id":"n4951224121","name":"Siddhartha Mobile and Electronics Repairing Center","kind":"electronics","at":[26.83047,86.25006],"address":"महेन्द्र राज्मार्ग्","hours":"Fr-We 08:30-19:30"},
+{"id":"n5342872623","name":"Sri Shiv jewellers","kind":"jewelry","at":[26.83065,86.24854]},
+{"id":"n7261584289","name":"Mirchya","kind":"electronics","at":[26.83105,86.25094]},
+{"id":"w311220963","name":"Agriculture Developmental Bank","kind":"bank","at":[26.82944,86.25513],"hours":"Su 10:00+"},
+{"id":"w311220965","name":"Global Bank","kind":"bank","at":[26.83045,86.25075]},
+{"id":"w311220966","name":"Hero","kind":"motorcycle","at":[26.8288,86.25576],"hours":"Su 10:00+"},
+{"id":"w311220969","name":"Macha Puchare Bank","kind":"bank","at":[26.8305,86.25054]},
+{"id":"w311220972","name":"Mungaria Sweets","kind":"fast_food","at":[26.83038,86.25097]},
+{"id":"w311220973","name":"NIC Asia Bank","kind":"bank","at":[26.83008,86.25042]},
+{"id":"w311220977","name":"Restaurant Area","kind":"restaurant","at":[26.83079,86.25342],"cuisine":"regional"}
+]}

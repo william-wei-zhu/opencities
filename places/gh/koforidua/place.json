@@ -1,0 +1,206 @@
+{
+  "id": "gh/koforidua",
+  "name": "Koforidua",
+  "region": "Eastern Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "Koforidua",
+      "region": "東部大區"
+    },
+    "es": {
+      "name": "Koforidua",
+      "region": "Región Oriental"
+    },
+    "fr": {
+      "name": "Koforidua",
+      "region": "Région Orientale"
+    },
+    "ja": {
+      "name": "Koforidua",
+      "region": "イースタン州"
+    },
+    "de": {
+      "name": "Koforidua",
+      "region": "Ostregion"
+    },
+    "pt": {
+      "name": "Koforidua",
+      "region": "Região Oriental"
+    },
+    "it": {
+      "name": "Koforidua",
+      "region": "Regione Orientale"
+    },
+    "ko": {
+      "name": "코포리두아",
+      "region": "동부주"
+    },
+    "hi": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    },
+    "pl": {
+      "name": "Koforidua",
+      "region": "Region Wschodni"
+    },
+    "ru": {
+      "name": "Кофоридуа",
+      "region": "Восточный регион"
+    },
+    "he": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    },
+    "fi": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    },
+    "ar": {
+      "name": "كوفوريدوا",
+      "region": "الإقليم الشرقي"
+    },
+    "id": {
+      "name": "Koforidua",
+      "region": "Region Timur"
+    },
+    "tr": {
+      "name": "Koforidua",
+      "region": "Doğu Bölgesi"
+    },
+    "vi": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    },
+    "ne": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    },
+    "th": {
+      "name": "Koforidua",
+      "region": "Eastern Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    6.09,
+    -0.259
+  ],
+  "reach": 3500,
+  "population": 130000,
+  "populationSource": "https://www.openstreetmap.org/node/892162451",
+  "qualifies": "Koforidua has about 130,000 people.",
+  "osm": "node/892162451",
+  "wikidata": "Q406358",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/892162451",
+    "checked": "2027-01-01"
+  },
+  "style": "koforidua",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 37946,
+    "drawn": 26000,
+    "recorded": 20753,
+    "floors": 1029,
+    "guessed": 4218,
+    "sections": 27,
+    "bridges": 0,
+    "trees": 44737,
+    "mappedTrees": 216,
+    "joined": 11946,
+    "blocks": 8460
+  },
+  "relief": 276,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "w615877162",
+      "name": "Ascension Presbyterian Church"
+    },
+    {
+      "id": "w557620276",
+      "name": "St George's Catholic Church"
+    },
+    {
+      "id": "w615885926",
+      "name": "Koforidua Central Mosque"
+    },
+    {
+      "id": "w615302533",
+      "name": "Koforidua Sports Stadium",
+      "shape": [
+        {
+          "ends": [
+            [
+              6.0711,
+              -0.2522
+            ],
+            [
+              6.0723,
+              -0.2522
+            ]
+          ],
+          "width": 130,
+          "low": 52,
+          "high": 64
+        }
+      ]
+    },
+    {
+      "id": "w1312185511",
+      "name": "Town Hall"
+    }
+  ],
+  "view": {
+    "at": [
+      6.08686,
+      -0.26119
+    ],
+    "facing": 70,
+    "distance": 165,
+    "rise": 0.32
+  },
+  "walk": {
+    "at": [
+      6.08691,
+      -0.26107
+    ],
+    "facing": 70,
+    "rise": 0.1
+  },
+  "private": [
+    "w556296240",
+    "w607940063",
+    "w615490717",
+    "w615856822",
+    "w621626267",
+    "w717249046",
+    "w742156364"
+  ]
+}

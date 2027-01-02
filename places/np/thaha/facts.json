@@ -1,0 +1,113 @@
+{
+  "w233426709": {
+    "name": "Pandukeshwor Mahadev Mandir",
+    "use": "temple"
+  },
+  "w313924662": {
+    "name": "Bajarabarahi Health Post",
+    "use": "hospital"
+  },
+  "w313924663": {
+    "name": "Birthing Center",
+    "use": "hospital"
+  },
+  "w313925150": {
+    "name": "Police Station"
+  },
+  "w314064105": {
+    "name": "Small Farmers' Agriculture Cooperatives"
+  },
+  "w314064695": {
+    "name": "D.S. Furniture"
+  },
+  "w314067174": {
+    "name": "Bajrabarahi School",
+    "use": "school"
+  },
+  "w314076964": {
+    "name": "Alpine Development Bank",
+    "use": "bank"
+  },
+  "w314076966": {
+    "name": "Pacific Saving & credit Cooperative ltd.",
+    "use": "cooperative"
+  },
+  "w314079037": {
+    "use": "residential"
+  },
+  "w314264792": {
+    "height": 7.4
+  },
+  "w314269561": {
+    "name": "Training Centre"
+  },
+  "w314372567": {
+    "name": "Army Hospital",
+    "use": "hospital"
+  },
+  "w314372568": {
+    "name": "army health post",
+    "use": "hospital"
+  },
+  "w314392444": {
+    "name": "Ganesh Mandir",
+    "use": "place_of_worship"
+  },
+  "w341751551": {
+    "name": "rice mill"
+  },
+  "w342133384": {
+    "name": "Shree Bageshwori Community Forest office"
+  },
+  "w342612999": {
+    "name": "New Shankar hotel",
+    "height": 10.8
+  },
+  "w343775976": {
+    "name": "Sanam hotel and guest house",
+    "height": 7.4,
+    "use": "house"
+  },
+  "w343776007": {
+    "name": "Pradhan guest house"
+  },
+  "w502523436": {
+    "name": "Kabin guest house",
+    "use": "commercial"
+  },
+  "w504561400": {
+    "name": "Taha Municipality Ward no 2. office",
+    "use": "government"
+  },
+  "w504562276": {
+    "name": "Palung Health Post",
+    "use": "hospital"
+  },
+  "w509405761": {
+    "name": "Gorakhnath Temple",
+    "use": "place_of_worship"
+  },
+  "w906960986": {
+    "name": "Thaha Municipality office",
+    "website": "https://www.thahamun.gov.np/"
+  },
+  "w1096508792": {
+    "name": "Thaha Municipality"
+  },
+  "w1096509998": {
+    "name": "Thaha Municipality",
+    "website": "https://www.thahamun.gov.np/"
+  },
+  "w1096510702": {
+    "name": "Indrayani Temple",
+    "use": "place_of_worship"
+  },
+  "w1096511793": {
+    "name": "Thaha Stadium",
+    "use": "commercial"
+  },
+  "w1096515023": {
+    "name": "Jesis Hall",
+    "height": 4
+  }
+}

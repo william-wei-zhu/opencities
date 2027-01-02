@@ -1,18 +1,19 @@
 "use client";
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { SignIn, useAccount } from "@/components/account";
+import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SignIn, signOut, useAccount } from "@/components/account";
 import { ago, LINK, MARK, number, TONE, user } from "@/components/dev";
 import { Dot, Fresh, landedLive, Main, Pull, Spot, Status, useClock, useLive, useTrains } from "@/components/pulls";
 import { distinctRules, kindsText, undoRule, useRules, type RulePlan, type RuleResult } from "@/components/rules";
-import { Because, Confirm, decide, First, Ids, MAIN, Name, SECOND, UndoIt, type One as Decided, type Sent } from "@/components/submit";
+import { Because, Confirm, First, HoldBlocked, Ids, MAIN, Name, SECOND, UndoIt, type One as Decided, type Sent } from "@/components/submit";
 import { Swipe } from "@/components/swipe";
 import { T, useText } from "@/components/text";
-import { Count, NotSent, NotUndone, Toast } from "@/components/toast";
-import { alone, ask as request, undo } from "@/lib/ask";
+import { NotSent, NotUndone, Toast } from "@/components/toast";
+import { alone, decide, saveRules, sendLifts, undo, type CheckedLift } from "@/lib/ask";
 import { REPO } from "@/lib/brand";
-import { aged, doesOf, doneGo, goOf, isSent, saidOf, withoutGo, type Answer, type No, type Outcome, type Release } from "@/lib/decide";
+import { aged, doesOf, doneGo, goOf, isSent, saidOf, type Answer, type No, type Outcome } from "@/lib/decide";
 import { answers, approvedBefore, barred, canRelease, cardKeyOf, clashes, backOf, copied, frontOf, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
 import { addressIn, type Key } from "@/lib/language";
+import { afterBack, heldPicks, holdNote, keepsLift, liftOf, submitProgress, type Held, type Lift } from "@/lib/lifts";
 import { GITHUB } from "@/lib/logos";
 import { isGone, type Merged, type Tab, TABS } from "@/lib/queue";
 import { FIXED, kindsBy, mayChoose, offers, offersRule, rulesTab, standsNow, type Changed, type Choice as RuleChoice, type RuleItem, type RulesNow } from "@/lib/rules";
@@ -20,65 +21,51 @@ import { againTab, placeOf, type Trains } from "@/lib/trains";
 
 // The list of /dev/approvals-queue: what needs a person as short rows in five parts, each of which opens to its card, and everything else as rows that fold open to one. While the page is open, it asks /api/queue where each one stands now, and /api/trains which approvals no longer count.
 // Everything a card says came from a comment on GitHub, so it is shown as plain text, never as Markdown or HTML, and in the language its agent wrote it in.
-// The choices and notes stay in this browser's storage until the reader submits or forgets them. Somebody who is signed in and in "Who can merge" can submit them (submit.tsx), and everybody can copy them.
+// Choices and notes can be kept and copied, but choices about a hold stay on this page only. Somebody who is signed in and in "Who can merge" can submit them (submit.tsx).
 // The whole list is `ph-no-capture`, and analytics.ts doesn't start on this page at all.
 
 const KEY = "opencities.decisions", WHO = "opencities.decisions.who", OLD = "opencities.decisions.answered";
 
-function Holds({ items, b, me, since, again }: { items: Item[]; b: Review; me: string | null; since: string; again: () => void }) {
-  const { t, language } = useText(), [busy, setBusy] = useState(0), [result, setResult] = useState<{ n: number; sha: string; out: Outcome } | null>(null);
+type HoldResult = Held & { out: Outcome | null };
+const sameHold = (lift: Lift, i: Item) => lift.number === i.number && lift.event === i.hold?.id && lift.head === i.head;
+function Holds({ items, b, me, since, picks, results, busy, choose, undone }: { items: Item[]; b: Review; me: string | null; since: string; picks: Record<number, Lift>; results: Record<number, HoldResult>; busy: boolean; choose: (lift: Lift) => void; undone: (a: Answer) => void }) {
+  const { t, language } = useText();
   const held = items.filter((i) => i.state === "hold");
-  async function lift(i: Item, approve: boolean) {
-    if (!i.hold || busy) return;
-    const choice = approve ? goOf(i) : "Go";
-    if (!choice) return;
-    const n = i.number, sha = i.head, decision = { number: n, head: sha, sha, read: b.at, main: b.queue.tip ?? "", card: cardKeyOf(i), choice, note: "" };
-    const note = i.record?.event === i.hold.id ? i.record : null;
-    const release: Release = { decision, approve, event: i.hold.id, record: note?.key ?? "", confirmed: false };
-    const send = async (): Promise<Outcome> => {
-      const r = await request({ release });
-      if (r?.ok) return r.json();
-      return { released: r?.status === 401 || !release.confirmed ? false : null, blocked: { why: r?.status === 401 ? "signin" : "look" } };
-    };
-    setBusy(n);
-    setResult(null);
-    try {
-      const check = await send();
-      if (check.blocked) return setResult({ n, sha, out: check });
-      const action = t(approve ? "dev.hold.approve" : "dev.hold.release");
-      const first = approve && i.card?.first ? `\n${t("dev.decisions.first")} ${i.card.first}` : "";
-      const details = [note?.reason || t("dev.hold.none"), note?.owner && `${t("dev.hold.owner")} ${note.owner}`, note?.condition && `${t("dev.hold.when")} ${note.condition}`].filter(Boolean).join("\n");
-      if (!window.confirm(`${action} #${n} · ${i.head}\n${i.title}\n${details}\n${approve ? decision.choice : ""}${first}\n${t("dev.hold.warn")}\n${t("dev.submit.public", { who: `@${me}` })}`)) return;
-      release.confirmed = true;
-      setResult({ n, sha, out: await alone(send) });
-    } catch {
-      setResult({ n, sha, out: { released: null } });
-    } finally { setBusy(0); again(); }
-  }
-  const out = result?.out, a = out?.approval;
+  const byNumber = new Map(held.map((i) => [i.number, i]));
+  const past = Object.values(results).filter(({ lift }) => { const i = byNumber.get(lift.number); return !i || !sameHold(lift, i); });
+  const resultOf = ({ lift, out }: HoldResult) => {
+    const a = out?.approval;
+    return <div role="status">{!out ? t("dev.submit.sending") : out.released === null ? t("dev.hold.unknown") : <>
+      {out.released && t("dev.hold.done")} {out.blocked && <HoldBlocked blocked={out.blocked} />}
+      {a && ("why" in a ? <Because no={a} /> : t(a.ok === "train" ? "dev.toast.approved" : "dev.submit.taken"))}
+      {a && (("ok" in a && a.ok === "train") || ("why" in a && a.why === "still")) && <> <UndoIt key={lift.head} u={{ number: a.number, sha: lift.head, what: "back" }} done={undone} /></>}
+    </>}</div>;
+  };
   return (
     <section className="rounded-xl border border-line bg-surface px-4 py-3 text-base">
       <h2 className="font-semibold">{t("dev.state.hold")} · {number(language, held.length)}{b.cut && "+"}</h2>
       {held.map((i) => {
-        const h = i.hold, note = h && i.record?.event === h.id ? i.record : null;
-        const can = canRelease(i, me, b.full);
+        const h = i.hold, note = holdNote(i), result = results[i.number], here = result && sameHold(result.lift, i) ? result : null;
+        const can = canRelease(i, me, b.full), locked = result && result.lift.event === h?.id && result.out?.released !== false;
+        const button = (l: Lift | null) => {
+          if (!l) return null;
+          const pressed = picks[i.number]?.approve === l.approve;
+          return <button type="button" className={`${SECOND} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page`} aria-pressed={pressed} disabled={busy || locked} onClick={() => choose(l)}>{t(l.approve ? "dev.hold.approve" : "dev.hold.release")}</button>;
+        };
         return <div key={i.number} className="mt-3 grid gap-1 border-t border-line pt-3">
           <p><Pull n={i.number} /> <bdi>{i.title}</bdi> · {h?.by ? user(h.by) : "?"} · {h ? <time dateTime={h.at} title={h.at}>{ago(language, h.at, since)}</time> : "?"} {h && Date.parse(since) - Date.parse(h.at) > 86_400_000 && <strong className="text-unsure">{t("dev.hold.old")}</strong>}</p>
           <p dir="auto">{note?.reason || t("dev.hold.none")}</p>
           {note?.owner && <p>{t("dev.hold.owner")} <bdi>{note.owner}</bdi></p>}
           {note?.condition && <p>{t("dev.hold.when")} <bdi>{note.condition}</bdi></p>}
-          {i.cleared ? <div>{t("dev.hold.marked")} {can && <UndoIt u={{ number: i.number, sha: i.head, what: "back" }} done={again} />}</div>
+          {i.cleared ? <div>{t("dev.hold.marked")} {can && <UndoIt u={{ number: i.number, sha: i.head, what: "back" }} done={undone} />}</div>
             : !h ? <p>{t("dev.cannot.look")}</p> : can && <div className="flex flex-wrap gap-2">
-              <button type="button" className={SECOND} disabled={!!busy} onClick={() => void lift(i, false)}>{t("dev.hold.release")}</button>
-              {b.queue.tip && goOf(i) && !barred({ ...i, state: "reviewer" }, me, b.full) && <button type="button" className={SECOND} disabled={!!busy} onClick={() => void lift(i, true)}>{t("dev.hold.approve")}</button>}
+              {button(liftOf(i, b, me, false))}
+              {button(liftOf(i, b, me, true))}
             </div>}
+          {here && resultOf(here)}
         </div>;
       })}
-      <p role="status">{busy ? `#${busy} · ${t("dev.submit.checking")}` : result && out && <>#{result.n} · {out.released === null ? t("dev.hold.unknown") : <>
-        {out.released && t("dev.hold.done")} {out.blocked === "marked" ? t("dev.hold.marked") : out.blocked && <Because no={out.blocked} />}
-        {a && ("why" in a ? <Because no={a} /> : t(a.ok === "train" ? "dev.toast.approved" : "dev.submit.taken"))}
-        {a && (("ok" in a && a.ok === "train") || ("why" in a && a.why === "still")) && <UndoIt key={result.sha} u={{ number: a.number, sha: result.sha, what: "back" }} done={again} />}
-      </>}</>}</p>
+      {past.map((result) => <div key={`${result.lift.number}@${result.lift.event}`} className="mt-3 grid gap-1 border-t border-line pt-3"><p><Pull n={result.lift.number} /> <bdi>{result.i.title}</bdi></p>{resultOf(result)}</div>)}
     </section>
   );
 }
@@ -316,12 +303,15 @@ const NEW = 90_000;
 
 export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const { t, count, language } = useText(), { live, down, again } = useLive(b.queue.at, b.queue.at < b.at ? b.queue.at : b.at), { trains } = useTrains(first), account = useAccount(), { now: rulesNow, off: rulesOff, set: setRule } = useRules(), may = !!account?.who?.may && !!b.queue.tip;
-  const [asking, setAsking] = useState<Decided[] | null>(null), [sent, setSent] = useState<Sent[]>([]);
+  const me = may ? account!.who!.login : null;
+  const [asking, setAsking] = useState<{ list: Decided[]; lifts: Held[]; me: string } | null>(null), [sent, setSent] = useState<Sent[]>([]);
+  const [lifts, setLifts] = useState<Record<number, Lift>>({}), [holdResults, setHoldResults] = useState<Record<number, HoldResult>>({}), [batch, setBatch] = useState<{ pulls: number[]; holds: number[]; ordinary: boolean } | null>(null), inFlight = useRef(false);
   const [stored, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [old, setOld] = useState(false), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
   const [picked, setPicked] = useState<Shown | "">("person"), [open, setOpen] = useState(0), [stay, setStay] = useState<Record<number, Tab>>({}), [toast, setToast] = useState<{ pulls: number[]; rules: string[]; undoing?: boolean } | null>(null);
   const at = live?.at ?? b.queue.at, since = useClock(at), clock = Date.parse(since);
   const [rulePicks, setRulePicks] = useState<Record<string, RulePick>>({}), [ruleSent, setRuleSent] = useState<RuleResult[]>([]), [ruleActions, setRuleActions] = useState<Record<string, RuleAction>>({}), alive = useRef(true);
-  const sending = sent.some((s) => !s.answer) || ruleSent.some((r) => !r.answer);
+  const submitting = !!batch;
+  const progress = submitProgress(sent.filter((s) => (batch?.pulls ?? toast?.pulls)?.includes(s.said.number)), batch?.holds.map((n) => holdResults[n]?.out ?? null) ?? [], !!batch?.ordinary);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   // What this browser kept. Read after the first paint, so the server's page and the browser's agree. Where storage is blocked, a new reading of the list keeps what is on the page.
   useEffect(() => { setChoices((all) => aged(restore(b.items, { ...all, ...read(KEY, {}) }), b.at)); setWho(String(read(WHO, ""))); setOld(read<unknown>(OLD, false) === true); }, [b.items]);
@@ -336,15 +326,24 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
 
   const undoing = !!toast?.undoing;
   useEffect(() => {
-    if (!sending && !undoing) return;
+    if (!submitting && !undoing) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
-  }, [sending, undoing]);
+  }, [submitting, undoing]);
 
   const all = useMemo(() => b.items.filter((i) => !isGone(live, i.number, b.queue.at)).map((i) => againTab(rulesTab(refreshed(i, live?.pulls[i.number]), rulesNow, Date.parse(live?.at ?? b.queue.at)), trains, b.queue.at)), [b.items, b.queue.at, live, rulesNow, trains]);
   // A Go for a commit that is cleared already is done, so it neither brings that pull request back to Needs a person nor is sent again. It stays kept, because the list can be minutes old: once the pull request needs a person again, its Go is back.
   const choices = useMemo(() => Object.fromEntries(Object.entries(stored).filter(([n]) => { const i = all.find((x) => x.number === +n); return !i || !doneGo(stored[+n], i); })) as Record<number, Choice>, [stored, all]);
+  const byNumber = useMemo(() => new Map(all.map((i) => [i.number, i])), [all]), validLift = (l: Lift) => lifts[l.number] === l && keepsLift(l, byNumber.get(l.number), b, me);
+  const latestLift = useRef(validLift);
+  useLayoutEffect(() => { latestLift.current = (l) => lifts[l.number] === l && keepsLift(l, byNumber.get(l.number), b, me); }, [lifts, byNumber, b, me]);
+  useEffect(() => {
+    setLifts((old) => {
+      const good = Object.values(old).filter((l) => keepsLift(l, byNumber.get(l.number), b, me));
+      return good.length === Object.keys(old).length ? old : Object.fromEntries(good.map((l) => [l.number, l]));
+    });
+  }, [byNumber, b, me]);
   // One that is being sent, or was a moment ago, is in the merge queue and not a question again.
   const items = useMemo(() => all.filter((i) => {
     const s = sent.find((x) => x.said.number === i.number), a = s?.answer;
@@ -384,10 +383,15 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const saidIn = (list: Decided[], a: Answer) => list.find((o) => o.said.number === a.number)!.said;
   // One that is about an older card, or a main of long ago, has to be chosen again beside what is on the page now. Its note stays.
   const told = (a: Answer, list: Decided[]) => { const s = saidIn(list, a); if ("why" in a && (a.why === "card" || a.why === "old")) setChoices((all) => { if (!isSent(all[a.number], s)) return all; const next = { ...all, [a.number]: { ...all[a.number], card: a.why === "old" ? "old" : "?" } }; keep(KEY, next); return next; }); };
-  const undone = (a: NonNullable<Sent["answer"]>) => { if ("ok" in a && a.ok === "back") setChoices((all) => { if (!all[a.number]) return all; const next = { ...all, [a.number]: withoutGo(all[a.number]) }; keep(KEY, next); return next; }); };
+  const undone = (a: Answer) => setChoices((all) => { const next = afterBack(all, a); if (next !== all) keep(KEY, next); return next; });
   // Somebody who opened what was said since they chose has seen it, so it no longer stands in the way.
   const saw = (n: number, at: number) => setChoices((all) => { if (!all[n] || !at) return all; const next = { ...all, [n]: { ...all[n], read: new Date(at).toISOString() } }; keep(KEY, next); return next; });
   const forgetOne = <V,>(all: Record<number, V>, n: number) => Object.fromEntries(Object.entries(all).filter(([k]) => +k !== n)) as Record<number, V>;
+  const chooseLift = (l: Lift) => {
+    if (inFlight.current) return;
+    setLifts((old) => old[l.number]?.approve === l.approve && validLift(old[l.number]) ? forgetOne(old, l.number) : { ...old, [l.number]: l });
+    setHoldResults((old) => old[l.number]?.out?.released === false ? forgetOne(old, l.number) : old);
+  };
   const plansFor = (i: Item): RulePlan[] => {
     const pick = rulePicks[rulePickKey(i)];
     if (!rulesNow || !pick?.checked) return [];
@@ -399,9 +403,15 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
     return offered.map((kind) => ({ source: i.number, change: { kind, on: true } }));
   };
   const sentOf = (i: RuleItem): Decided => ({ i, said: saidOf(i, choices[i.number], b.at), rules: plansFor(i) });
-  const send = async (list: Decided[], asked: number) => {
+  const send = async (list: Decided[], asked: number | null, checked: CheckedLift[]) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const releasing = checked.flatMap(({ lift }) => { const i = byNumber.get(lift.number); return i && validLift(lift) ? [{ lift, i, out: null }] : []; });
+    const releaseNumbers = new Set(releasing.map((r) => r.lift.number));
+    setHoldResults((old) => ({ ...old, ...Object.fromEntries(releasing.map((r) => [r.lift.number, r])) }));
+    let ended = false;
     const numbers = new Set(list.map((o) => o.said.number)), answersNow = new Map<number, Answer>(), work = async () => {
-      await decide(asked, list.map((o) => o.said), (a, heard) => {
+      ended = await decide(asked, list.map((o) => o.said), (a, heard) => {
         answersNow.set(a.number, a);
         if (!alive.current) return;
         setSent((old) => old.map((s) => (s.said.number === a.number ? { ...s, answer: a, at: Date.now(), heard } : s)));
@@ -414,30 +424,42 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
         }
       }, { wrote: (n) => { if (alive.current) setSent((old) => old.map((s) => (s.said.number === n ? { ...s, wrote: true } : s))); } });
       const works = distinctRules(list.flatMap((o) => o.rules)).filter((rule) => rule.sources.some((n) => { const answer = answersNow.get(n); return !!answer && "ok" in answer && answer.ok === "train"; }));
-      for (const rule of works) {
-        if (!alive.current) return;
-        setRuleSent((old) => [...old.filter((r) => r.key !== rule.key), { ...rule, answer: null }]);
-        const answer = await setRule(rule.change);
-        if (alive.current) setRuleSent((old) => old.map((r) => r.key === rule.key ? { ...r, answer } : r));
-      }
+      ended = await saveRules(works, (rule) => alive.current ? setRule(rule.change) : Promise.resolve(null), (rule, answer) => {
+        if (alive.current) setRuleSent((old) => [...old.filter((r) => r.key !== rule.key), { ...rule, answer }]);
+      }, ended);
     };
+    setBatch({ pulls: [...numbers], holds: [...releaseNumbers], ordinary: list.length > 0 });
     setSent((old) => [...list.map((o) => ({ ...o, answer: null, at: 0, heard: 0 })), ...old.filter((s) => !numbers.has(s.said.number))]);
     setSaid(""); setText("");
-    setToast({ pulls: [...numbers], rules: distinctRules(list.flatMap((o) => o.rules)).map((r) => r.key) });
-    // Another tab that never ends its own Submit would keep this one waiting for good. Nothing was sent then.
-    await alone(work).catch(() => { if (alive.current) setSent((old) => old.map((s) => (numbers.has(s.said.number) && !s.answer ? { ...s, answer: { number: s.said.number, why: "down" }, at: Date.now() } : s))); });
-    again();
+    setToast(list.length ? { pulls: [...numbers], rules: distinctRules(list.flatMap((o) => o.rules)).map((r) => r.key) } : null);
+    try {
+      // A tab that never ends its own Submit can't keep this one waiting for good.
+      if (list.length) await alone(work).catch(() => { if (alive.current) setSent((old) => old.map((s) => (numbers.has(s.said.number) && !s.answer ? { ...s, answer: { number: s.said.number, why: "down" }, at: Date.now() } : s))); });
+      if (alive.current) setBatch((old) => old && { ...old, ordinary: false });
+      ended = await sendLifts(checked.filter(({ lift }) => releaseNumbers.has(lift.number)), (lift, out) => {
+        if (alive.current) {
+          setLifts((old) => old[lift.number] === lift ? forgetOne(old, lift.number) : old);
+          setHoldResults((old) => ({ ...old, [lift.number]: { ...old[lift.number], out } }));
+        }
+      }, { ended, valid: (l) => latestLift.current(l) });
+      if (ended) await signOut();
+    } finally {
+      inFlight.current = false;
+      if (alive.current) { setBatch(null); again(); }
+    }
   };
   const shown = items.filter((i) => !filter || theirs(i)), decided = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
   const inTab = (x: Tab) => shown.filter((i) => home(i) === x);
   // What can't be approved yet is nobody's turn here, so it waits under All, with the reason, until it can. One that is open, or has an answer to what is on the page now, stays.
-  const kept = (i: Item) => answers(choices[i.number], i) && !!(choices[i.number].choice || choices[i.number].note), me = may ? account!.who!.login : null, no = (i: Item) => barred(i, me, b.full), waiting = (i: Item) => !!no(i) && !kept(i) && i.number !== open;
+  const kept = (i: Item) => answers(choices[i.number], i) && !!(choices[i.number].choice || choices[i.number].note), no = (i: Item) => barred(i, me, b.full), waiting = (i: Item) => !!no(i) && !kept(i) && i.number !== open;
   // Those that a maintainer has answered wait for their author, so they stay out of the list until somebody asks for them. One that is open, or was answered here later than that, shows anyway.
   const waits = inTab("person").filter((i) => i.section === "answered"), later = (i: Item) => answered(i) && (choices[i.number].read ?? "") > (i.spoke?.at ?? ""), aside = (i: Item) => !old && waits.includes(i) && !later(i) && !stay[i.number] && i.number !== open;
   const persons = inTab("person").filter((i) => !aside(i) && !waiting(i)), mine = shown.filter((i) => !waiting(i) && !aside(i) && (home(i) === "person" || answered(i))), done = mine.filter(decided).length;
   const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
-  const sends = (i: Item) => { const does = doesOf(choices[i.number].choice); return does === "go" ? !no(i) : !toAuthor(choices[i.number].choice) || !!choices[i.number].note.trim() || i.author?.toLowerCase() === me?.toLowerCase(); }, stuck = may ? mine.filter((i) => decided(i) && !sends(i)) : [], ready = done - stuck.length;
+  const releases = Object.fromEntries(Object.values(lifts).filter(validLift).map((l) => [l.number, l]));
+  const sends = (i: Item) => { const does = doesOf(choices[i.number].choice); return does === "go" ? !no(i) : !toAuthor(choices[i.number].choice) || !!choices[i.number].note.trim() || i.author?.toLowerCase() === me?.toLowerCase(); };
+  const ordinary = mine.filter((i) => decided(i) && !releases[i.number]), stuck = may ? ordinary.filter((i) => !sends(i)) : [], releaseCount = Object.keys(releases).length, ready = ordinary.length - stuck.length + releaseCount;
   const parts = SECTIONS.map((x) => ({ x, some: persons.filter((i) => i.section === x)})).filter((p) => p.some.length), order = parts.flatMap((p) => p.some);
   const turn = (i: Item) => { hold(i); setPicked(tab); setOpen(open === i.number ? 0 : i.number); };
   // After a choice: the next one that still waits for one. Those that a maintainer has answered wait for their author, so the way doesn't lead into them.
@@ -452,7 +474,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
     setRulePicks((all) => Object.fromEntries(Object.entries(all).filter(([k]) => !k.startsWith(`${n}@`))));
     setChoices((all) => { const next = before ? { ...all, [n]: before } : forgetOne(all, n); keep(KEY, next); return next; });
   };
-  const ask = () => setAsking(mine.filter((i) => decided(i) && sends(i)).map(sentOf));
+  const ask = () => { if (me && !inFlight.current) setAsking({ list: ordinary.filter(sends).map(sentOf), lifts: heldPicks(releases, byNumber), me }); };
   const take = () => setChoices((all) => {
     const next = { ...all };
     for (const i of mine) if (i.card?.recommendation && taken(i) && !(answers(next[i.number], i) && next[i.number].choice)) next[i.number] = { sha: shaOf(i), card: cardKeyOf(i), head: i.head, read: b.at, main: b.queue.tip ?? "", choice: i.card.recommendation, note: may ? noteFor(i, i.card.recommendation, next[i.number]?.note ?? "") : next[i.number]?.note ?? "" };
@@ -464,7 +486,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
     setText(json);
     try { await navigator.clipboard.writeText(json); setSaid("copied"); setTimeout(() => setSaid((now) => (now === "copied" ? "" : now)), 6000); } catch { setSaid("manual"); }
   };
-  const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage is blocked */ } setChoices({}); setRulePicks({}); setText(""); setSaid(""); };
+  const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage is blocked */ } setChoices({}); setLifts({}); setRulePicks({}); setText(""); setSaid(""); };
   const main = may ? "submit" : account?.on && !account.who && b.queue.tip ? "signin" : "copy";
   const people = [...new Set([...b.trusted, ...b.items.flatMap((i) => i.assigned.map((a) => a.toLowerCase()))])].sort();
   const extra = landed.length - b.queue.merged.length, counts: Record<Tab | "all", number> = { person: persons.length, auto: inTab("auto").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: shown.length + b.queue.mergedCount + extra };
@@ -506,7 +528,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const refused = sent.filter((s) => !!s.answer && "why" in s.answer && !landed.some((m) => m.number === s.said.number)), badRules = ruleSent.filter((r) => !!r.answer && !rulesChanged(r.answer));
   const unmade = sent.filter((s) => s.stuck && !landed.some((m) => m.number === s.said.number)), stuckRules = ruleSent.filter((r) => r.error && !r.undone);
   const unsure = (s: Sent) => !!s.answer && "why" in s.answer && s.answer.why === "still";
-  const retry = (s: Sent) => { const i = all.find((x) => x.number === s.said.number); if (i && answers(choices[i.number], i)) setAsking([sentOf(i)]); };
+  const retry = (s: Sent) => { const i = byNumber.get(s.said.number); if (submitting || undoing || !me || !i) return; const lifts = heldPicks(releases, byNumber, i.number); if (lifts.length) setAsking({ list: [], lifts, me }); else if (answers(choices[i.number], i)) setAsking({ list: [sentOf(i)], lifts: [], me }); };
   const laneOf = (s: Sent) => { const i = b.items.find((x) => x.number === s.said.number); return i ? placeOf({ ...i, cleared: { who: "", at: "~" } }, null)?.lane ?? null : null; };
   const writes = mayChoose(account?.who, rulesNow, false), rulesAllowed = mayChoose(account?.who, rulesNow) && !!account?.who?.may;
   const oneProps = (i: RuleItem) => ({ i, at, c: choices[i.number], set: (c: Choice) => change(i, c), now: rulesNow, writes, rulesAllowed, rule: rulePicks[rulePickKey(i)], setRule: (pick: RulePick) => setRulePicks((all) => ({ ...all, [rulePickKey(i)]: pick })) });
@@ -524,15 +546,15 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
       {/* Those that GitHub may have, although nobody can say, never stand under "Not sent". */}
       {[{ some: refused.filter((s) => !unsure(s)), rules: badRules }, { some: refused.filter(unsure), rules: [] }].map(({ some, rules }, n) => (some.length > 0 || rules.length > 0) && <NotSent key={n} sent={some} rules={rules} head={(n) => all.find((x) => x.number === n)?.head} saw={(s) => saw(s.said.number, s.heard)} retry={retry} undone={(s, a) => { undoneOne(s, a); again(); }} close={() => { setSent((old) => old.filter((s) => !some.includes(s))); setRuleSent((old) => old.filter((r) => !rules.includes(r))); }} />)}
       {(unmade.length > 0 || stuckRules.length > 0) && <NotUndone sent={unmade} rules={stuckRules} undone={(s, a) => { undoneOne(s, a); again(); }} undoRule={(r) => void undoRuleResult(r)} close={() => { setSent((old) => old.map((s) => (s.stuck ? { ...s, stuck: undefined } : s))); setRuleSent((old) => old.map((r) => (r.error ? { ...r, error: "" } : r))); }} />}
-      {toast && <Toast key={toast.pulls.join()} sent={sent.filter((s) => toast.pulls.includes(s.said.number))} rules={ruleSent.filter((r) => toast.rules.includes(r.key))} busy={sending || !!toast.undoing} high={more} lane={laneOf} can={undos(toast).pulls.length + undos(toast).rules.length > 0} undo={() => void undoAll(toast)} close={() => setToast(null)} />}
-      {asking && account?.who && <Confirm list={asking} me={account.who.login} now={rulesNow} needs={inTab("person")} close={() => setAsking(null)} saw={(d, at) => saw(d.number, at)} told={(a) => told(a, asking)} undone={undone} send={(list, asked) => void send(list, asked)} />}
+      {toast && <Toast key={toast.pulls.join()} sent={sent.filter((s) => toast.pulls.includes(s.said.number))} rules={ruleSent.filter((r) => toast.rules.includes(r.key))} busy={progress.ordinaryBusy || !!toast.undoing} high={more} lane={laneOf} can={undos(toast).pulls.length + undos(toast).rules.length > 0} undo={() => void undoAll(toast)} close={() => setToast(null)} />}
+      {asking && <Confirm {...asking} valid={validLift} active={me === asking.me} now={rulesNow} needs={inTab("person")} close={() => setAsking(null)} saw={(d, at) => saw(d.number, at)} told={(a) => told(a, asking.list)} undone={undone} send={(list, asked, lifts) => void send(list, asked, lifts)} />}
       {tab === "person" && !wide && left > 0 && <a href="#swipe" onClick={swipe} className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.swipe", { n: number(language, left) })}</a>}
       <nav aria-label={t("dev.approvals-queue")} className="flex flex-wrap gap-2">
         {SHOWN.map((x) => <a key={x} href={`#${x}`} aria-current={x === tab} className={PILL} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", `#${x}`); show(x); }}>{t(`dev.tab.${x}`)} <b className="font-normal opacity-70">{number(language, counts[x])}</b></a>)}
       </nav>
-      <Holds items={all} b={b} me={me} since={since} again={again} />
+      <Holds items={all} b={b} me={me} since={since} picks={releases} results={holdResults} busy={submitting || undoing} choose={chooseLift} undone={(a) => { undone(a); again(); }} />
       {swiping ? <Swipe {...swipes} close={stop}
-        send={main === "submit" ? <button type="button" className={`min-h-14 w-full text-lg ${MAIN}`} disabled={!ready || sending || undoing} onClick={() => { stop(); ask(); }}>{count("dev.submit", ready)}</button> : main === "signin" ? <SignIn className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.submit.signin")}</SignIn> : null} />
+        send={main === "submit" ? <button type="button" className={`min-h-14 w-full text-lg ${MAIN}`} disabled={!ready || submitting || undoing} onClick={() => { stop(); ask(); }}>{count("dev.submit", ready)}</button> : main === "signin" ? <SignIn className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.submit.signin")}</SignIn> : null} />
         : wide && tab === "person" && deck.length > 0 && (
           <div className="mx-[calc(50%-50vw)] overflow-x-clip px-[max(2rem,calc(50vw-44rem))]">
             <Swipe key={filter} {...swipes} send={null} close={() => {}} wide={{ line: (i) => { const words = i.pictures.length ? i.card?.summary : ""; return !no(i) && words ? <><Before i={i} c={choices[i.number]} /><span className="line-clamp-6" dir="auto"><Ids says={words} /></span></> : swipes.line(i); }, about: (i) => <Facts i={i} at={at} />, says: (i) => <Says i={i} /> }} />
@@ -570,18 +592,19 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
         </section>
       ))}
       {said === "manual" && <textarea readOnly dir="ltr" className="h-64 w-full rounded-lg border border-line bg-surface p-3 font-mono text-sm" value={text} onFocus={(e) => e.target.select()} aria-label={t("dev.decisions.manual")} />}
-      {mine.length > 0 && (tab === "person" || done > 0) && (
+      {((mine.length > 0 && (tab === "person" || done > 0)) || releaseCount > 0 || submitting) && (
         <div className="fixed inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-3 border-t border-line bg-surface px-4 py-3 text-base max-sm:justify-between max-sm:py-1.5">
-          <span className="text-muted sm:min-w-36"><span className="max-sm:sr-only">{t("dev.decisions.decided", { done: number(language, done), all: number(language, mine.length) })}</span><span className="sm:hidden" aria-hidden="true">{number(language, done)}/{number(language, mine.length)}</span></span>
+          {mine.length > 0 && <span className="text-muted sm:min-w-36"><span className="max-sm:sr-only">{t("dev.decisions.decided", { done: number(language, done), all: number(language, mine.length) })}</span><span className="sm:hidden" aria-hidden="true">{number(language, done)}/{number(language, mine.length)}</span></span>}
           {/* One line on a phone: the rest is behind a button. */}
           <div className={`contents max-sm:order-last max-sm:w-full max-sm:flex-wrap max-sm:gap-x-4 ${more ? "max-sm:flex" : "max-sm:hidden"}`}>
             {mine.some(taken) && <button type="button" className={`max-sm:min-h-11 max-sm:border-0 max-sm:px-0 ${SECOND}`} onClick={take}><T k="dev.decisions.take" /></button>}
             {main !== "copy" && <button type="button" className="order-3 min-h-11 px-2 text-muted underline max-sm:px-0" onClick={copy}><T k="dev.decisions.copy" /></button>}
-            {Object.keys(choices).length > 0 && <button type="button" className="order-3 min-h-11 px-2 text-muted underline max-sm:px-0" onClick={forget}><T k="dev.decisions.forget" /></button>}
+            {(Object.keys(choices).length > 0 || releaseCount > 0) && <button type="button" className="order-3 min-h-11 px-2 text-muted underline disabled:opacity-50 max-sm:px-0" disabled={submitting} onClick={forget}><T k="dev.decisions.forget" /></button>}
           </div>
           {stuck.length > 0 && <button type="button" className="min-h-11 px-2 text-ink underline max-sm:px-0" onClick={() => { const [first] = stuck; hold(first); setPicked("person"); setOpen(first.number); setTimeout(() => (document.querySelector(`#pr-${first.number} textarea`) ?? document.getElementById(`pr-${first.number}`))?.scrollIntoView({ block: "center" }), 50); }}>{t("dev.submit.stuck", { n: number(language, stuck.length) })}</button>}
           <div className="flex items-center gap-1">
-            {main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || sending || undoing} onClick={ask}>{sending && toast ? <>{t("dev.submit.sending")} <Count sent={sent.filter((s) => toast.pulls.includes(s.said.number))} /></> : count("dev.submit", ready)}</button>
+            {submitting ? <button type="button" className={`min-h-11 ${MAIN}`} disabled>{t("dev.submit.sending")} {progress.total > 0 && <bdi className="tabular-nums">{number(language, progress.done)}/{number(language, progress.total)}</bdi>}</button>
+              : main === "submit" ? <button type="button" className={`min-h-11 ${MAIN}`} disabled={!ready || undoing} onClick={ask}>{count("dev.submit", ready)}</button>
               : main === "signin" ? <SignIn className={`flex min-h-11 items-center gap-2 no-underline ${MAIN}`}><svg className="max-sm:hidden" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d={GITHUB} /></svg>{t("dev.submit.signin")}</SignIn>
               : <button type="button" className={`min-h-11 ${MAIN}`} onClick={copy}><T k="dev.decisions.copy" /></button>}
             <button type="button" aria-expanded={more} aria-label={t("dev.decisions.more")} title={t("dev.decisions.more")} className="flex size-11 items-center justify-center text-xl text-muted sm:hidden" onClick={() => setMore(!more)}>⋯</button>

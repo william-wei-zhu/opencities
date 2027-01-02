@@ -1,0 +1,6 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Kathmandu","raised":{},"buried":[],"shops":[
+{"id":"n1657866072","name":"Flim Hall","kind":"cinema","at":[27.45674,84.32053]},
+{"id":"n4481562391","name":"Madi Flex & Computers","kind":"computer","at":[27.45575,84.32061],"address":"Madi-Thori","website":"http://www.madiflex.com.np/","hours":"Mo-Su 19:00-10:00"},
+{"id":"n4999495422","name":"Struggler's Chock","kind":"cinema","at":[27.45591,84.31766],"address":"Madi-Thori"},
+{"id":"n6772682185","name":"Janata Bank","kind":"bank","at":[27.45499,84.31856]}
+]}

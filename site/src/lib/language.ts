@@ -33,14 +33,14 @@ export const choose = (reads: readonly (string | null | undefined)[]): Language 
 /** The pages that open beside the map. */
 export const MAPS = ["contribute", "use", "explore"] as const;
 /** Pages with an address in every language. So do the home page and each place. */
-export const PAGES = [...MAPS, "passport"] as const;
+export const PAGES = [...MAPS, "passport", "pets"] as const;
 /** The project's own pages, which only link to each other. The first lists the rest. They have an address in every language too, as in /zh/dev/approvals-queue. */
 export const DEV = ["dev", "dev/merge-queue", "dev/approvals-queue", "dev/metrics"] as const;
 /** Project pages with language addresses that don't belong in the row of tabs or the list on /dev. */
 const DEV_MORE = ["dev/approvals-queue/rules"] as const, DEV_ADDRESSES = [...DEV, ...DEV_MORE] as const;
 export const OTHERS = (Object.keys(LANGUAGES) as Language[]).filter((l) => l !== "en");
 /** The site's other pages and folders. No place may be called one of these. `npm run check` has the same list, and the tests compare them. */
-export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contributors", "dev", "drive", "music", "places", "privacy", "share", "shared-map", "tours", "viewer", "wish"] as const;
+export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contributors", "dev", "drive", "llms.txt", "music", "places", "privacy", "share", "shared-map", "tours", "viewer", "wish"] as const;
 // A language comes before a page, as in /zh/use, and after a place, as in /boston/zh. Before a place it would look like a country: old links such as /fr/paris mean Paris in English.
 const ADDRESS = `^(?:(?:/(${OTHERS.join("|")}))?(/|/(?:${[...PAGES, ...DEV_ADDRESSES].join("|")}))?|(/(?!(?:${[...PAGES, ...TAKEN].join("|")})(?:/|$))[a-z][a-z0-9-]{2,})(?:/(${OTHERS.join("|")}))?)/?$`;
 /** Where a place is on the site: `us/boston` is at /boston. Its country stays out of the address. */

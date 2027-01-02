@@ -1,0 +1,91 @@
+{
+  "id": "np/madhyabindu",
+  "name": "Madhyabindu",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.6167,
+    84.0333
+  ],
+  "reach": 4000,
+  "population": 61091,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/nawalpur/7608__madhyabindu/",
+  "qualifies": "Madhyabindu has about 61,091 people.",
+  "osm": "relation/10534408",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 6700,
+    "drawn": 6700,
+    "recorded": 2821,
+    "floors": 1,
+    "guessed": 3878,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44406,
+    "mappedTrees": 0
+  },
+  "relief": 145,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w343200612",
+    "w940873775",
+    "w940874255"
+  ],
+  "view": {
+    "at": [
+      27.6167,
+      84.0333
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w712520507",
+      "name": "cafeteria"
+    },
+    {
+      "id": "w712520532",
+      "name": "nawajagaran school"
+    },
+    {
+      "id": "w742516064",
+      "name": "Madhyebindu Municipality"
+    },
+    {
+      "id": "w712520536",
+      "name": "Nawa Jagaran Higher Secondary School"
+    },
+    {
+      "id": "w712520510",
+      "name": "Nawalpur Boarding School"
+    }
+  ]
+}

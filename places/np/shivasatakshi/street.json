@@ -1,0 +1,18 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Kathmandu","raised":{},"buried":[],"shops":[
+{"id":"n3081379023","name":"Gopal Nursery","kind":"garden_centre","at":[26.64256,87.78775],"hours":"06:00-22:00"},
+{"id":"n4377925190","name":"NMB Bank","kind":"bank","at":[26.64819,87.82604]},
+{"id":"n9800748686","name":"Excel, DUDHE BRANCH","kind":"bank","at":[26.64855,87.82872]},
+{"id":"n9800748687","name":"NMB, Dudhe","kind":"bank","at":[26.64806,87.82626]},
+{"id":"n9800748688","name":"Sabaiko, Dudhe Branch","kind":"bank","at":[26.64774,87.83287]},
+{"id":"n9800748689","name":"CBL, Dudhe Branch","kind":"bank","at":[26.6477,87.82599]},
+{"id":"n9800748690","name":"ForwardMF, Dudhe","kind":"bank","at":[26.64641,87.82699]},
+{"id":"n9800748691","name":"MeroMF, JHILJHILE BRANCH","kind":"bank","at":[26.64462,87.81231]},
+{"id":"n9800748692","name":"Jeevan, Dharampur","kind":"bank","at":[26.64281,87.78782]},
+{"id":"n9800748693","name":"NIC, Jhiljhile","kind":"bank","at":[26.64155,87.81321]},
+{"id":"n9800748694","name":"NERUDE, Jhiljhile","kind":"bank","at":[26.6402,87.81277]},
+{"id":"n9800748695","name":"NEPALGBB, Branch Office Jhiljhile","kind":"bank","at":[26.62814,87.83539]},
+{"id":"n9800748696","name":"Mirmire, Panchgachhi Jhapa","kind":"bank","at":[26.61863,87.83539]},
+{"id":"n9800748697","name":"Jeevan, Shivaganj","kind":"bank","at":[26.61713,87.83461]},
+{"id":"n9800748698","name":"LaxmiMF, Shiva Satakshi Branch","kind":"bank","at":[26.61147,87.84445]},
+{"id":"n9800748699","name":"SWomi, Dharampur","kind":"bank","at":[26.60944,87.83962]}
+]}

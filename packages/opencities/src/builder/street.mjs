@@ -12,11 +12,14 @@ const AMENITY = "restaurant|cafe|fast_food|bar|pub|ice_cream|food_court|pharmacy
 const web = (v) => { try { const u = new URL(/^https?:/i.test(v) ? v : `https://${v}`); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") && !u.username && !CLOSED.test(u.hostname) ? u.href : undefined; } catch { return undefined; } };
 const said = (v) => v !== undefined && v !== "no";
 
+/** A name fit to show: no phone number or email address, and no longer than `npm run check` allows, so text pasted in by mistake stays out. */
+const shown = (raw) => { const n = nameOnly(raw?.trim() ?? ""); return n.length <= 200 ? n : ""; };
+
 /** The shops, restaurants and services with a name. Nothing is guessed, so a missing field stays missing. */
 export function shopsFrom(elements) {
   const seen = new Set(), shops = [];
   for (const { type, id, tags: t = {}, ...e } of elements) {
-    const at = e.center ?? e, local = nameOnly(t.name?.trim() ?? ""), name = nameOnly(t["name:en"]?.trim() ?? "") || local, kind = ISSHOP.test(t.amenity ?? "") ? t.amenity : t.shop;
+    const at = e.center ?? e, local = shown(t.name), name = shown(t["name:en"]) || local, kind = ISSHOP.test(t.amenity ?? "") ? t.amenity : t.shop;
     if (!name || !kind || /^(vacant|no)$/.test(kind) || !Number.isFinite(at.lat) || t.opening_hours === "closed") continue;
     if (Object.keys(t).some((k) => /^(disused|abandoned|demolished|closed):(shop|amenity)$/.test(k))) continue;
     // The same shop is sometimes drawn twice, as a point and as a building.

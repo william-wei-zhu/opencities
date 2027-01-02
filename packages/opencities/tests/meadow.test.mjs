@@ -89,6 +89,10 @@ test("the ground under tall grass has its color, once, and farmland stays", () =
   assert.ok(hill.rain === 583 && hill.fields.length > 1 && hill.fields.slice(1).every(([shade]) => shade === 4));
   assert.deepEqual(paintTall(hill, [], place.center), { green: [], fields: [farm] });
   assert.notEqual(wildColor(300), wildColor(1300));
+  // Dry grass is paler where no aerial photo lightens it, and green grass stays the same.
+  const colorful = (c) => { const v = c.match(/[\da-f]{2}/g).map((x) => parseInt(x, 16)); return Math.max(...v) - Math.min(...v); };
+  assert.ok(colorful(wildColor(591, false, false)) < 0.8 * colorful(wildColor(591)));
+  assert.equal(wildColor(1300, false, false), wildColor(1300));
   // The tropics have a shade of their own, which is greener than elsewhere with as little rain, and never straw.
   const shore = paintTall({ green: [] }, file.plants.map(([id, , ...r]) => [id, "tropic", ...r]), place.center, 361);
   assert.ok(shore.rain === 361 && shore.fields.every(([shade]) => shade === 5));
@@ -122,6 +126,13 @@ test("grass that satellites see grows wild on a hill, but not on flat ground, a 
   const less = await wildFrom([mapped(1, { landuse: "grass" }, 0), mapped(2, { leisure: "park" }, -250), mapped(3, { leisure: "park" }, 600)], { ...place, wildGrass: { ...dry, parks: ["w3"] } }, { ...seen, homes: [[[1100, -700], [1300, -700], [1300, -500], [1100, -500]]] });
   assert.deepEqual([[0, 0], [-250, 0], [0, 300], [600, 0], [600, 300]].map(([x, y]) => covers(less, x, y)), [false, false, true, true, false]);
 });
+test("grass grows between the low bushes of an unmown park, which satellites take for trees", async () => {
+  const up = ([x]) => x * 0.1, woods = { up, cover: () => 10 }, park = (id, tags) => ({ type: "way", id, tags, geometry: square(0, 0, 200) });
+  const grown = async (tags) => (await wildFrom([park(3, tags)], { ...place, wildGrass: { ...dry, parks: ["w3"] } }, woods)).length;
+  assert.equal(await grown({ leisure: "park", natural: "scrub" }), 1);
+  assert.equal(await grown({ leisure: "park" }), 0);
+  assert.equal((await wildFrom([park(4, { leisure: "park", natural: "scrub" })], { ...place, wildGrass: dry }, woods)).length, 0);
+});
 test("only a dry summer counts, on both sides of the equator", () => {
   const turned = [...dry.rain.slice(6), ...dry.rain.slice(0, 6)];
   assert.ok(drySummer(dry.rain, 37.8) && drySummer(turned, -33.9));
@@ -133,6 +144,8 @@ test("the climate chooses the grass: thin in a dry summer, broad and higher in t
   assert.deepEqual(wildIn({ rain: wet, warm: hot }, 1.3), { kind: "tropic", high: 1.4, hills: true });
   assert.deepEqual(wildIn({ rain: Array(12).fill(30), warm: hot }, 21.3), { kind: "tropic", high: 0.6, hills: true });
   assert.equal(wildIn({ rain: Array(12).fill(60), warm: mild }, 51.5).hills, false);
+  // Petra is a desert, where satellites take scrub for grass. Honolulu is dry, but grass covers its hills.
+  assert.equal(wildIn({ rain: [22, 20, 16, 6, 2, 0, 0, 0, 0, 4, 9, 17], warm: [8, 9, 13, 18, 22, 25, 27, 27, 25, 20, 14, 9] }, 30.3).hills, false);
   const climate = async () => ({ rain: wet, warm: hot }), up = ([x]) => x * 0.1, found = [{ type: "way", id: 9, tags: { natural: "grassland" }, geometry: square(0, 0, 100) }];
   const all = await wildFrom(found, { ...place, wildGrass: await wildOf(place, climate) }, { up, cover: () => 30 });
   assert.ok(all.length > 1 && all.every(([, kind, , high]) => kind === "tropic" && high === 1.4));
@@ -172,6 +185,9 @@ test("a trail that is mixed with wild grass in the painted ground still counts a
   // The same steps as pavedOn in shaders.ts, because no shader runs here.
   const { terrainFragment } = await import("../src/engine/shaders.ts");
   assert.match(terrainFragment, /#ifdef STRAW[^#]*pavedOn\(uWildColor, plain\.rgb\)/);
+  // The map's own colors show through the photo, so they blend at the edge of the grass as well, or it ends at a sharp line.
+  assert.match(terrainFragment, /textureLod\(uStraw, [^;]*, 2\.0\)/);
+  assert.match(terrainFragment, /c = mix\(c, uGroundColor \+ turf \* straw, turfy\);/);
   assert.ok(terrainFragment.indexOf("uniform vec3 uRoadColor") < terrainFragment.indexOf("float pavedOn(vec3 ground, vec3 plain)"), "the shader has its own pavedOn, after the colors");
   assert.ok(terrainFragment.includes("float pavedOn(vec3 ground, vec3 plain)"));
   const soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -179,9 +195,10 @@ test("a trail that is mixed with wild grass in the painted ground still counts a
   const road = rgb("#67676b"), land = rgb("#a19d96"), lawn = rgb("#647b4c");
   const pavedOn = (ground, plain) => { const across = less(road, ground), part = Math.min(1, Math.max(0, dot(less(plain, ground), across) / dot(across, across))); return soft(0.08, 0.4, part) * (1 - soft(0.04, 0.09, Math.hypot(...less(plain, mix(ground, road, part))) / Math.max(part, 0.08))); };
   for (const rain of [200, 583, 900, 1500]) {
-    const wild = rgb(wildColor(rain));
-    assert.ok(pavedOn(wild, mix(wild, road, 0.4)) > 0.9, `${rain}: a trail`);
-    for (const beside of [land, lawn]) for (const t of [0, 0.25, 0.5, 0.75, 1]) assert.ok(pavedOn(wild, mix(wild, beside, t)) < 0.05, `${rain}: no trail along the edge`);
+    for (const wild of [rgb(wildColor(rain)), rgb(wildColor(rain, false, false))]) {
+      assert.ok(pavedOn(wild, mix(wild, road, 0.4)) > 0.9, `${rain}: a trail`);
+      for (const beside of [land, lawn]) for (const t of [0, 0.25, 0.5, 0.75, 1]) assert.ok(pavedOn(wild, mix(wild, beside, t)) < 0.05, `${rain}: no trail along the edge`);
+    }
   }
 });
 

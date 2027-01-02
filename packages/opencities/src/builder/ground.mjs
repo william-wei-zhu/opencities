@@ -23,6 +23,7 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
 import { HACHIJO, HACHIJO_PHOTO, hachijoPhoto } from "./hachijo.mjs";
 import { HAMILTON_PHOTO } from "./hamilton.mjs";
+import { WARKWORTH_PHOTO } from "./warkworth.mjs";
 import { SAINT_MARTIN, SAINT_MARTIN_PHOTO, saintMartinPhoto } from "./saintmartin.mjs";
 import { SACHSEN_PHOTO } from "./sachsen.mjs";
 import { paintLawns } from "./lawns.mjs";
@@ -298,6 +299,8 @@ export const PHOTOS = {
   },
   // Only around Hamilton, from the city council's own photos.
   hamilton: HAMILTON_PHOTO,
+  // Only around Warkworth, north of Auckland's own photos.
+  warkworth: WARKWORTH_PHOTO,
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
   // Only around Auckland.
@@ -501,6 +504,12 @@ export const PHOTOS = {
   },
   // Only around Punalur and Thenmala in Kerala, for the forest hills and the lake.
   punalur: { country: "in", area: PUNALUR, roads: { strength: 1 }, read: punalurPhoto, source: PUNALUR_PHOTO },
+  // Only around Sun Moon Lake. On April 16, 2025 there were no clouds, the hills were green and the sun stood high enough to light every slope.
+  sunMoonLake: {
+    country: "tw", area: [23.78, 120.84, 23.94, 121.01], roads: { strength: 1 },
+    at: satellite(["S2A_MSIL2A_20250416T023131_R046_T51QTG_20250416T070916"], { range: "1000,5000", gamma: 1.75 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around Exmoor. June 23, 2020 had no clouds, the fields were green and the heather was dark. In a dry August the fields are brown.
   exmoor: {
     country: "gb", area: [51.0, -3.9, 51.3, -3.4],

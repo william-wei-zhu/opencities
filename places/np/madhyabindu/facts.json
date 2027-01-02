@@ -1,0 +1,39 @@
+{
+  "w343200612": {
+    "height": 16
+  },
+  "w712520507": {
+    "name": "cafeteria",
+    "use": "college"
+  },
+  "w712520508": {
+    "name": "Nawalpur Secondary Boarding School"
+  },
+  "w712520510": {
+    "name": "Nawalpur Boarding School",
+    "use": "school"
+  },
+  "w712520511": {
+    "name": "Nawalpur Boarding School",
+    "use": "school"
+  },
+  "w712520532": {
+    "name": "nawajagaran school",
+    "use": "college"
+  },
+  "w712520536": {
+    "name": "Nawa Jagaran Higher Secondary School",
+    "use": "school"
+  },
+  "w742516064": {
+    "name": "Madhyebindu Municipality"
+  },
+  "w885739194": {
+    "name": "lali guras school",
+    "use": "educational_institution"
+  },
+  "w1140720698": {
+    "name": "Radha Krishna Cosmetic",
+    "height": 7.4
+  }
+}

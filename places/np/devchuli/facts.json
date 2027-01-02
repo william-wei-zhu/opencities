@@ -1,0 +1,63 @@
+{
+  "w343725227": {
+    "name": "sishwar chitwan tiger resort",
+    "use": "residential"
+  },
+  "w348312855": {
+    "name": "Kushal corporate office",
+    "height": 10.8
+  },
+  "w348314200": {
+    "height": 10.8
+  },
+  "w348322375": {
+    "name": "Nawalpur Hospital",
+    "use": "hospital"
+  },
+  "w353071310": {
+    "name": "Pramesh's homestay",
+    "height": 4,
+    "use": "detached"
+  },
+  "w354558368": {
+    "name": "Devchuli Municipaliy, Ward 7 Office",
+    "use": "commercial"
+  },
+  "w354606672": {
+    "name": "Subedi clothes centre",
+    "height": 6,
+    "architect": "two storey RCC building",
+    "use": "residential"
+  },
+  "w354606795": {
+    "height": 3
+  },
+  "w354606818": {
+    "name": "Hira subedi grocery store",
+    "height": 6
+  },
+  "w354607079": {
+    "name": "Bhimsen Adarsha Secondary School",
+    "use": "school"
+  },
+  "w760027331": {
+    "name": "lumbini hardware store",
+    "use": "house"
+  },
+  "w825236404": {
+    "name": "aaroshi hotel",
+    "height": 4
+  },
+  "w961249369": {
+    "name": "Shashwath Dham",
+    "use": "temple"
+  },
+  "w961816504": {
+    "name": "Life Boat Restaurant & Bar",
+    "use": "restaurant"
+  },
+  "w962570498": {
+    "name": "Buddhist Temple",
+    "use": "temple"
+  }
+}

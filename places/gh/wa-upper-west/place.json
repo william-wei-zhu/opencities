@@ -1,0 +1,180 @@
+{
+  "id": "gh/wa-upper-west",
+  "name": "Wa",
+  "region": "Upper West Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "Wa",
+      "region": "上西部大区"
+    },
+    "es": {
+      "name": "Wa",
+      "region": "Región Alta Occidental"
+    },
+    "fr": {
+      "name": "Wa",
+      "region": "Haut-Occidental"
+    },
+    "ja": {
+      "name": "Wa",
+      "region": "アッパー・ウエスト州"
+    },
+    "de": {
+      "name": "Wa",
+      "region": "Obere Westregion"
+    },
+    "pt": {
+      "name": "Wa",
+      "region": "Alto Ocidental"
+    },
+    "it": {
+      "name": "Wa",
+      "region": "Regione Occidentale Superiore"
+    },
+    "ko": {
+      "name": "와",
+      "region": "어퍼웨스트주"
+    },
+    "hi": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    },
+    "pl": {
+      "name": "Wa",
+      "region": "Region Północno-Zachodni"
+    },
+    "ru": {
+      "name": "Ва",
+      "region": "Верхний Западный регион"
+    },
+    "he": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    },
+    "fi": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    },
+    "ar": {
+      "name": "وا",
+      "region": "الإقليم الغربي الأعلى"
+    },
+    "id": {
+      "name": "Wa",
+      "region": "Region Barat Atas"
+    },
+    "tr": {
+      "name": "Wa",
+      "region": "Yukarı Batı Bölgesi"
+    },
+    "vi": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    },
+    "ne": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    },
+    "th": {
+      "name": "Wa",
+      "region": "Upper West Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    10.063,
+    -2.503
+  ],
+  "reach": 3500,
+  "population": 105000,
+  "populationSource": "https://www.openstreetmap.org/node/330058453",
+  "qualifies": "Wa has about 105,000 people.",
+  "osm": "node/330058453",
+  "wikidata": "Q250733",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/330058453",
+    "checked": "2027-01-01"
+  },
+  "style": "wa-upper-west",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 31213,
+    "drawn": 26000,
+    "recorded": 20063,
+    "floors": 3,
+    "guessed": 5934,
+    "sections": 13,
+    "bridges": 0,
+    "trees": 20176,
+    "mappedTrees": 403,
+    "joined": 5213,
+    "blocks": 3005
+  },
+  "relief": 62,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "dickinsonre",
+      "license": "CC0-1.0",
+      "url": "https://github.com/dickinsonre/opencities",
+      "used": "Shape of Dondoli Mosque"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "landmarks": [
+    {"id":"w932408086","name":"Wa Central Mosque"},
+    {"id":"w1106416592","name":"Dondoli Mosque","wikidata":"Q42432905","names":{"ar":"مسجد دوندولي"}},
+    {"id":"w884282870","name":"St Andrew's Cathedral"},
+    {"id":"w453539968","name":"Wa Regional Library"},
+    {"id":"w372875307","name":"Wa Sports Stadium","shape":[{"ends":[[10.077,-2.5132],[10.0784,-2.5132]],"width":130,"low":42,"high":52}]}
+  ],
+  "view": {
+    "at": [
+      10.0642,
+      -2.50167
+    ],
+    "facing": 310,
+    "distance": 130,
+    "rise": 0.32
+  },
+  "walk": {
+    "at": [
+      10.06428,
+      -2.50177
+    ],
+    "facing": 310,
+    "rise": 0.1
+  },
+  "private": [
+    "n11510559050",
+    "n13176744131",
+    "n13420241299",
+    "w1073798289",
+    "w1087424153",
+    "w606832570",
+    "w888454351"
+  ]
+}

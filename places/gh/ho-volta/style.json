@@ -1,0 +1,10 @@
+{
+  "about": "Cream, salmon and white plaster and bare blocks, with brown, rusty and gray metal roofs on green ground below hills.",
+  "walls": ["#e6dbc1", "#d9c8a6", "#ece6d9", "#c9bba2", "#dcb295", "#b8ae9d", "#dfc890"],
+  "roofs": ["#97674f", "#8c8d8a", "#a59e92", "#7c5444"],
+  "ground": "#a89a6e",
+  "road": "#676567",
+  "green": "#658548",
+  "tiles": ["#98563e", "#85463a", "#5f7c8a", "#757d78"],
+  "glass": 0.3
+}

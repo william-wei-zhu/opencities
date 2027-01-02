@@ -254,7 +254,13 @@
       "name": "Photographers on Wikimedia Commons",
       "license": "Open licenses, listed for each photo",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/sg/singapore/SOURCES.md",
-      "used": "Photos that twelve landmarks, such as Lau Pa Sat and Raffles Hotel, are drawn after"
+      "used": "Photos that eighteen landmarks, such as Lau Pa Sat and Raffles Hotel, are drawn after"
+    },
+    {
+      "name": "Grab and KartaView Contributors",
+      "license": "CC BY-SA 4.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/sg/singapore/SOURCES.md",
+      "used": "Street photos that six landmarks, such as The Arts House and Jinrikisha Station, are measured from"
     },
     {
       "name": "Bob T",

@@ -185,6 +185,150 @@
       "license": "CC BY 4.0",
       "url": "https://esa-worldcover.org/en/data-access",
       "used": "Where the ground is green and trees stand, and where there is farmland"
+    },
+    {
+      "name": "OpenStreetMap contributors and original geometry by MoNav26",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/810454622",
+      "used": "Shape of Rawalpindi Railway Station"
+    },
+    {
+      "name": "Rana Usman Shakoor",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rawalpindi_Railway_Station_-_01.jpg",
+      "used": "Public façade and gable geometry; visual reference only (2016-10-02), no image reproduced"
+    },
+    {
+      "name": "Ayathere19",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rawalpindi_railway_St.jpg",
+      "used": "Public façade and segmental arches; visual reference only (2021-03-01), no image reproduced"
+    },
+    {
+      "name": "Abdul Rehman Amjad",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rawalpindi_Railway_Station.jpg",
+      "used": "Nighttime station track context; visual reference only (2016-08-28), no image reproduced"
+    },
+    {
+      "name": "Mazahirshah",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rawalpindi_Railway_Station_2.jpg",
+      "used": "Platform-side architecture; visual reference only (2021-07-09), no image reproduced"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/23494272",
+      "used": "Mapped footprint and alignment of Markazi Jamia Masjid"
+    },
+    {
+      "name": "MoNav26 (original Markazi Jamia Masjid geometry)",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/MoNav26/opencities/blob/a426c7a842b5193d76e8c4518f920d2e1ec8d4bf/places/pk/rawalpindi/models/markazi-jamia-masjid.json",
+      "used": "Original 3D model geometry (copyright 2027 MoNav26); separate from ODbL map data"
+    },
+    {
+      "name": "Fahads1982 — Markazi Jamia Masjid, Rawalpindi.jpg (28 July 2023)",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Markazi_Jamia_Masjid,_Rawalpindi.jpg",
+      "used": "Factual photo reference for the original Markazi Jamia Masjid facade, domes and turrets; no image pixels distributed"
+    },
+    {
+      "name": "Fahads1982 — Markazi Jamia Masjid, Rawalpindi 1.jpg (28 July 2023)",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Markazi_Jamia_Masjid,_Rawalpindi_1.jpg",
+      "used": "Factual photo reference for the original Markazi Jamia Masjid facade, domes and turrets; no image pixels distributed"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/782097539",
+      "used": "Mapped footprint and alignment of Sujan Singh Haveli"
+    },
+    {
+      "name": "MoNav26 (original Sujan Singh Haveli geometry)",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/MoNav26/opencities/blob/stage3c-sujan-singh-haveli/places/pk/rawalpindi/models/sujan-singh-haveli.json",
+      "used": "Original 3D model geometry (copyright 2027 MoNav26); separate from ODbL map data"
+    },
+    {
+      "name": "Marym1718 — Haveli Sujan Singh first floor.jpg (26 Sep 2025)",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Haveli_Sujan_Singh_first_floor.jpg",
+      "used": "Factual reference for original upper verandas and window canopies; no photo pixels or photo-derived mesh"
+    },
+    {
+      "name": "Marym1718 — Haveli Sujan Singh overgrown walls.jpg (26 Sep 2025)",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Haveli_Sujan_Singh_overgrown_walls.jpg",
+      "used": "Factual reference for weathered brick and arcade arches; no photo pixels or photo-derived mesh"
+    },
+    {
+      "name": "Marym1718 — Haveli Sujan Singh view of roof.jpg (26 Sep 2025)",
+      "license": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Haveli_Sujan_Singh_view_of_roof.jpg",
+      "used": "Factual reference for roof parapet and recessed openings; no photo pixels or photo-derived mesh"
+    },
+    {
+      "name": "Marym1718 — Haveli Sujan Singh.jpg (26 Sep 2025)",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Haveli_Sujan_Singh.jpg",
+      "used": "Factual reference for present-day open courtyard and weathered masonry; no photo pixels or photo-derived mesh"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/230171999",
+      "used": "Mapped footprint and alignment of Christ Church"
+    },
+    {
+      "name": "MoNav26 (original Christ Church geometry)",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/MoNav26/opencities/blob/stage3d-christ-church/places/pk/rawalpindi/models/christ-church.json",
+      "used": "Original 3D model geometry (copyright 2027 MoNav26); separate from ODbL map data"
+    },
+    {
+      "name": "Muhammad Bin Naveed — Perspective view from main gate - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Perspective_view_from_main_gate_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Overall red-brick exterior, pitched roofs and bellcote; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — View of right elevation - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_right_elevation_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Right nave windows, door and stepped buttresses; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — View of left elevation - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_left_elevation_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Left nave clerestory and arcade rhythm; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — View of Front Elevation of entrance - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Front_Elevation_of_entrance_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Front lancets, rose and pointed doorway; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — View of rear elevation - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_rear_elevation_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Rear gable, central tall lancet and cross; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — Close up of buttresses - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Close_up_of_buttresses_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Cream stepped masonry buttress proportions; factual reference only, no reproduced photo pixels or artwork"
+    },
+    {
+      "name": "Muhammad Bin Naveed — Ceiling construction - Christ Church, Rawalpindi.jpg (15 April 2014)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Ceiling_construction_-_Christ_Church,_Rawalpindi.jpg",
+      "used": "Same-session geotag verified inside mapped footprint; identity only; factual reference only, no reproduced photo pixels or artwork"
     }
   ]
 }

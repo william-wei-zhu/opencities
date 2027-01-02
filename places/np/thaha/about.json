@@ -1,0 +1,13 @@
+{
+  "source": "OpenStreetMap contributors and Wikidata",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "buildings": {
+    "w1096509998": {
+      "address": "Thaha-3 Tribhuvan Highway"
+    },
+    "w314076966": {
+      "hours": "Su-Fr 09:00-17:00"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "about": "Pale rendered walls and tan brick with mostly grey, silver, green-grey and occasional terracotta pitched roofs. The colours and share of pitched roofs are estimates from the lakeside views in SOURCES.md.",
+  "walls": ["#e0d3bc", "#c89976", "#ece3d3", "#bd8a6c", "#d3bb9f", "#dfdcd1", "#b77f65", "#e5ddd0"],
+  "roofs": ["#b5b7b4", "#a09e96", "#cacac3", "#999d9d"],
+  "tiles": ["#686d71", "#868783", "#a8abad", "#7e8a83", "#a45d47", "#5f6466"],
+  "clay": ["#62696e", "#868687", "#b0b3af", "#838e83", "#9f5944", "#746b61"],
+  "pitched": 0.94,
+  "ground": "#998f7f",
+  "road": "#616266",
+  "green": "#6c884d",
+  "wild": "#587346",
+  "water": "#416f73",
+  "glass": 0.3,
+  "photo": 0.46,
+  "clear": 18000
+}

@@ -1,0 +1,35 @@
+{
+  "id": "w153005958",
+  "name": "Taco Bell",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/153005958",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_19_25_View_west_along_the_non-freeway_portion_of_Interstate_70_and_east_along_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood_Pennsylvania_As_Seen_From_Inside_a_Car.jpg"
+  ],
+  "notes": "The retail shell uses its mapped outline and 2019 roof sections. Most returns lie near 4.2 m, with a broad lower skirt, a small central projection toward the highway and isolated higher returns. The light finishes are estimates. The 2015 and 2024 views show changes on this block. The map name is retained for identification and does not confirm occupancy.",
+  "sections": [
+    {"outline":[[39.999946,-78.2358864],[39.9997687,-78.2358822],[39.9997707,-78.2357402],[39.999948,-78.2357444]],"top":4.21,"wall":"#d2b59a","windows":"none","roofColor":"#a4a294"},
+    {"outline":[[39.99975957,-78.23589378],[39.99976187,-78.23572813],[39.99995711,-78.23573276],[39.9999548,-78.23589841]],"top":3.553,"wall":"#b79674","windows":"none","base":3.299,"roofColor":"#897664"},
+    {"outline":[[39.99976774,-78.2358835],[39.99976975,-78.23573879],[39.99994894,-78.23574304],[39.99994692,-78.23588775]],"top":3.84,"wall":"#e4d1b5","windows":"none","base":3.426,"roofColor":"#b7a394"},
+    {"outline":[[39.99977526,-78.23588358],[39.99977529,-78.23588098],[39.99994807,-78.23588507],[39.99994803,-78.23588768]],"top":4.409,"wall":"#cfb498","windows":"none","base":3.671,"roofColor":"#e7cdb2"},
+    {"outline":[[39.99983825,-78.23588511],[39.99983828,-78.23588244],[39.99985562,-78.23588285],[39.99985558,-78.23588552]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99981231,-78.2358845],[39.99981234,-78.23588182],[39.99982968,-78.23588223],[39.99982964,-78.23588491]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99978633,-78.23588388],[39.99978637,-78.23588121],[39.9998037,-78.23588162],[39.99980367,-78.23588429]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99977723,-78.23574167],[39.99977727,-78.23573907],[39.99995004,-78.23574316],[39.99995,-78.23574576]],"top":4.409,"wall":"#cfb498","windows":"none","base":3.671,"roofColor":"#e7cdb2"},
+    {"outline":[[39.99984022,-78.2357432],[39.99984026,-78.23574052],[39.99985759,-78.23574093],[39.99985755,-78.23574361]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99981428,-78.23574258],[39.99981432,-78.23573991],[39.99983165,-78.23574032],[39.99983162,-78.23574299]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99978831,-78.23574197],[39.99978834,-78.23573929],[39.99980568,-78.2357397],[39.99980564,-78.23574238]],"top":2.879,"wall":"#49474a","windows":"glass","base":0.495},
+    {"outline":[[39.99976117,-78.23583259],[39.99976178,-78.23578936],[39.99978183,-78.23578983],[39.99978123,-78.23583306]],"top":4.828,"wall":"#dcc09c","windows":"none","roofColor":"#ae9778"},
+    {"outline":[[39.99976016,-78.23583402],[39.9997608,-78.23578788],[39.99978285,-78.2357884],[39.99978221,-78.23583454]],"top":5.035,"wall":"#b58a68","windows":"none","base":4.712,"roofColor":"#d2ae85"},
+    {"outline":[[39.99975976,-78.23582476],[39.99976016,-78.23579615],[39.99976269,-78.23579621],[39.99976229,-78.23582482]],"top":2.981,"wall":"#524f4b","windows":"glass","base":0.014},
+    {"outline":[[39.9997667,-78.23587487],[39.99976716,-78.2358417],[39.99976955,-78.23584176],[39.99976909,-78.23587493]],"top":2.871,"wall":"#565248","windows":"glass","base":0.487},
+    {"outline":[[39.99976801,-78.2357805],[39.99976847,-78.23574733],[39.99977086,-78.23574739],[39.9997704,-78.23578056]],"top":2.871,"wall":"#565248","windows":"glass","base":0.487},
+    {"outline":[[39.99982554,-78.23583096],[39.99982582,-78.23581021],[39.99984037,-78.23581056],[39.99984008,-78.23583131]],"top":5.566,"wall":"#a7a69c","windows":"none","base":4.176,"roofColor":"#86877e"},
+    {"outline":[[39.99982791,-78.2358278],[39.99982811,-78.23581348],[39.99983799,-78.23581372],[39.9998378,-78.23582804]],"top":5.651,"wall":"#5d625f","windows":"none","base":5.49,"roofColor":"#636864"},
+    {"outline":[[39.9998834,-78.23585867],[39.99988369,-78.23583791],[39.99989823,-78.23583826],[39.99989794,-78.23585901]],"top":5.566,"wall":"#a7a69c","windows":"none","base":4.176,"roofColor":"#86877e"},
+    {"outline":[[39.99988577,-78.2358555],[39.99988597,-78.23584119],[39.99989586,-78.23584142],[39.99989566,-78.23585574]],"top":5.651,"wall":"#5d625f","windows":"none","base":5.49,"roofColor":"#636864"}
+  ]
+}

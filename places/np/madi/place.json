@@ -1,0 +1,88 @@
+{
+  "id": "np/madi",
+  "name": "Madi",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.4667,
+    84.3333
+  ],
+  "reach": 4000,
+  "population": 38295,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/chitwan/3505__madi/",
+  "qualifies": "Madi has about 38,295 people.",
+  "osm": "relation/10543809",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 6550,
+    "drawn": 6550,
+    "recorded": 2925,
+    "floors": 2,
+    "guessed": 3623,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44995,
+    "mappedTrees": 0
+  },
+  "relief": 259,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w367466245",
+    "w1178219607"
+  ],
+  "view": {
+    "at": [
+      27.4667,
+      84.3333
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w906112055",
+      "name": "Madi Municipal Office"
+    },
+    {
+      "id": "w1009518917",
+      "name": "Survey Office Madi"
+    },
+    {
+      "id": "w346955042",
+      "name": "Community Building"
+    }
+  ]
+}

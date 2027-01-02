@@ -1,0 +1,127 @@
+{
+  "id": "np/shivapuri-nagarjun-national-park",
+  "name": "Shivapuri Nagarjun National Park",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "शिवपुरी नागार्जुन राष्ट्रिय निकुञ्‍ज",
+      "region": "बागमती प्रदेश"
+    },
+    "ne": {
+      "name": "शिवपुरी नागार्जुन राष्ट्रिय निकुञ्ज",
+      "region": "बागमती प्रदेश"
+    }
+  },
+  "kind": "park",
+  "center": [
+    27.79504,
+    85.37729
+  ],
+  "reach": 5000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Shivapuri Nagarjun National Park is a protected national or major park.",
+  "osm": "relation/4860664",
+  "wikidata": null,
+  "style": "park",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 18827,
+    "drawn": 18827,
+    "recorded": 13540,
+    "floors": 403,
+    "guessed": 4884,
+    "sections": 247,
+    "bridges": 1,
+    "trees": 43869,
+    "mappedTrees": 7
+  },
+  "relief": 1284,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w184390564",
+    "w184390579",
+    "w184390580",
+    "w206885208",
+    "w207707542",
+    "w209322161",
+    "w209452405",
+    "w244353124",
+    "w247087842",
+    "w288209211",
+    "w340916003",
+    "w342155969",
+    "w343600868",
+    "w432329252",
+    "w1042120597",
+    "w1109987340",
+    "w1419941059",
+    "w1424839295",
+    "w1535738441",
+    "w1536082895",
+    "w206907964",
+    "w208412867",
+    "w208663789",
+    "w209611018",
+    "w1377696157",
+    "w1502450579",
+    "n5582156221",
+    "n6389894287"
+  ],
+  "view": {
+    "at": [
+      27.79504,
+      85.37729
+    ],
+    "facing": 35,
+    "distance": 900,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w206938169",
+      "name": "Nagi Gompa"
+    },
+    {
+      "id": "w410999716",
+      "name": "Chandeswori Temple"
+    },
+    {
+      "id": "w208723538",
+      "name": "shree phaimalchuli karuneshwor durga mandir"
+    },
+    {
+      "id": "w228483628",
+      "name": "Shree Tarevir Primary School"
+    },
+    {
+      "id": "w340544321",
+      "name": "Shiva Mandir"
+    }
+  ]
+}

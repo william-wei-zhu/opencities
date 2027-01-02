@@ -1,4 +1,5 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-29","timeZone":"Asia/Bangkok","raised":{},"buried":["w1010918894"],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Bangkok","raised":{},"buried":["w1010918894"],"shops":[
+{"id":"n10172983717","name":"RNK Coffee","kind":"cafe","at":[6.61871,100.06683],"cuisine":"cake;coffee_shop;tea","hours":"Mo-Fr 07:30-19:30; Sa-Su 08:00-19:30"},
 {"id":"n1180044813","name":"On's The Living Room","kind":"restaurant","at":[6.6136,100.065]},
 {"id":"n12291443602","name":"7-Eleven","kind":"supermarket","at":[6.62048,100.06712]},
 {"id":"n14452135261","name":"ALNUR BRAND(อัลนูร แบรนด์)","kind":"clothes","at":[6.61819,100.06573],"address":"57/8 ถนนเรืองฤทธิ์จรูญ","website":"https://www.facebook.com/profile.php?id=100035121164872&mibextid=wwXIfr&rdid=1FzeXpAkC1cE6ZbD&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1AJRZWJPG3%2F%3Fmibextid%3DwwXIfr#","hours":"10:00-20:00"},
@@ -10,11 +11,17 @@
 {"id":"n3318088546","name":"Hollywood Pub","kind":"bar","at":[6.61619,100.0743]},
 {"id":"n3318093795","name":"Ruan Thong Cafe","kind":"cafe","at":[6.62218,100.06552]},
 {"id":"n3318094854","name":"Paradise Complex","kind":"bar","at":[6.63955,100.07054]},
+{"id":"n4531718790","name":"Ikhwan Fried Chicken Satun","kind":"restaurant","at":[6.61218,100.07204]},
+{"id":"n4532186489","name":"Ikhwan Fried Chicken Satun","kind":"restaurant","at":[6.61253,100.07133]},
+{"id":"n4551777989","name":"A.P. coffee Arabica","kind":"cafe","at":[6.61088,100.06905]},
 {"id":"n5300510783","name":"7-Eleven","kind":"convenience","at":[6.61625,100.06639]},
 {"id":"n5300596363","name":"Coffee","kind":"restaurant","at":[6.61615,100.06579]},
 {"id":"n5301462335","name":"7-Eleven","kind":"convenience","at":[6.60914,100.06461]},
-{"id":"n5348561421","name":"Wimonwan Optometry Clinic(KlangWan shop)","kind":"optician","at":[6.6135,100.06649],"address":"147-149 สตูลธานี","hours":"Mo-Sa 09:00-19:00"},
+{"id":"n5348561421","name":"Wimonwan Optometry Clinic(KlangWan shop)","signName":"คลังแว่นสตูล คลินิกสายตาและระบบการเห็น ดร.วิมลวรรณ","kind":"optician","at":[6.6135,100.06649],"address":"147-149 สตูลธานี","hours":"Mo-Sa 09:00-19:00"},
+{"id":"n6373377086","name":"Jae vegan Restaurant","kind":"restaurant","at":[6.61198,100.06356],"cuisine":"thai","hours":"Mo-Su 07:00-14:00"},
+{"id":"n7111469287","name":"Bobby's pizza","kind":"restaurant","at":[6.6131,100.06626]},
 {"id":"n7273556485","name":"Restaurant","kind":"restaurant","at":[6.61023,100.06742]},
 {"id":"n7273562285","name":"Nong Ni Restaurant Santun Thailand","kind":"restaurant","at":[6.61022,100.0674]},
+{"id":"n9701779017","name":"HALAL DIMSUN","kind":"restaurant","at":[6.61922,100.07468]},
 {"id":"w1014065297","name":"โรงอาหาร","kind":"restaurant","at":[6.62486,100.06744],"level":"1"}
 ]}

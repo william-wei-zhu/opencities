@@ -1,0 +1,90 @@
+{
+  "id": "np/shuklagandaki",
+  "name": "Shuklagandaki",
+  "region": "Gandaki Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    28.0333,
+    84.0833
+  ],
+  "reach": 4000,
+  "population": 55620,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/tanahun/3810__shuklagandaki/",
+  "qualifies": "Shuklagandaki has about 55,620 people.",
+  "osm": "relation/12405042",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 8320,
+    "drawn": 8320,
+    "recorded": 1,
+    "floors": 6,
+    "guessed": 8313,
+    "sections": 7,
+    "bridges": 2,
+    "trees": 44116,
+    "mappedTrees": 9
+  },
+  "relief": 516,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w343995216",
+    "w344866326"
+  ],
+  "view": {
+    "at": [
+      28.0333,
+      84.0833
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w345653781",
+      "name": "G.P Koirala Hospital"
+    },
+    {
+      "id": "w346257095",
+      "name": "Health Post"
+    },
+    {
+      "id": "w346674574",
+      "name": "Ward No. 5 Health Post"
+    },
+    {
+      "id": "w1075698139",
+      "name": "Ward Office 5"
+    },
+    {
+      "id": "w347774601",
+      "name": "Adwaita Satsang Bhawan"
+    }
+  ]
+}

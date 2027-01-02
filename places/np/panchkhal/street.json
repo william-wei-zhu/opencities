@@ -1,0 +1,810 @@
+{
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "timeZone": "Asia/Kathmandu",
+  "raised": {},
+  "buried": [
+    "w908585386"
+  ],
+  "shops": [
+    {
+      "id": "n10703343194",
+      "name": "Ballu and bandhu khaja ghar",
+      "kind": "cafe",
+      "at": [
+        27.64464,
+        85.61917
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10703344693",
+      "name": "Kumar dai ko Thakali bhancha ghar",
+      "kind": "restaurant",
+      "at": [
+        27.64358,
+        85.61927
+      ],
+      "address": "Tamaghat,Pachkhal 5"
+    },
+    {
+      "id": "n10703346770",
+      "name": "Thiku traders",
+      "kind": "beverages",
+      "at": [
+        27.6435,
+        85.61963
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10703369767",
+      "name": "Jya Ma Ugrachandi Electronics",
+      "kind": "electronics",
+      "at": [
+        27.64743,
+        85.62042
+      ],
+      "address": "Panchkhal-4, Kavre"
+    },
+    {
+      "id": "n10703732984",
+      "name": "S.R. Motorcycle Spare Parts & Suppliers",
+      "kind": "motorcycle_parts",
+      "at": [
+        27.6435,
+        85.6186
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10703734490",
+      "name": "New Saraswati Books and Stationary",
+      "kind": "books",
+      "at": [
+        27.64464,
+        85.61922
+      ],
+      "address": "Khatri Tol"
+    },
+    {
+      "id": "n10703747165",
+      "name": "Rishav & Rijana Traders",
+      "kind": "alcohol",
+      "at": [
+        27.64477,
+        85.6193
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10703748465",
+      "name": "Pachkhal Agro Center",
+      "kind": "agrarian",
+      "at": [
+        27.64602,
+        85.61961
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10703758184",
+      "name": "Rajan Hardware",
+      "kind": "hardware",
+      "at": [
+        27.64359,
+        85.6191
+      ]
+    },
+    {
+      "id": "n10703878856",
+      "name": "Mamata house",
+      "kind": "houseware",
+      "at": [
+        27.6572,
+        85.60369
+      ],
+      "address": "bagaldihi"
+    },
+    {
+      "id": "n10703921138",
+      "name": "Mamata house",
+      "kind": "houseware",
+      "at": [
+        27.6573,
+        85.60372
+      ],
+      "address": "1 bagaldihi"
+    },
+    {
+      "id": "n10704352168",
+      "name": "Sanima Bank Limited",
+      "kind": "bank",
+      "at": [
+        27.64666,
+        85.62013
+      ],
+      "address": "Tamaghat, Panckhal",
+      "website": "https://www.sanimabank.com/",
+      "hours": "Mo-Fr, Su 10:00-05:00"
+    },
+    {
+      "id": "n10704352169",
+      "name": "Pizza and Mitho Jhol Momo",
+      "kind": "restaurant",
+      "at": [
+        27.64698,
+        85.62026
+      ],
+      "address": "Tamaghat, Panckhal"
+    },
+    {
+      "id": "n10704382840",
+      "name": "Jai Shree Krishna Dairy Udhyog Private Limited",
+      "kind": "dairy",
+      "at": [
+        27.64605,
+        85.61959
+      ],
+      "address": "Tamaghat, Panchkhal"
+    },
+    {
+      "id": "n10704382841",
+      "name": "Sapkota Stationery and Desktop Service",
+      "kind": "stationery",
+      "at": [
+        27.64894,
+        85.61957
+      ],
+      "address": "Samaj Kalyan Street, Panchkhal"
+    },
+    {
+      "id": "n10704393604",
+      "name": "Rajan Hardware",
+      "kind": "hardware",
+      "at": [
+        27.64361,
+        85.61928
+      ],
+      "address": "Panchkhal"
+    },
+    {
+      "id": "n10704395252",
+      "name": "Palanchowk Bhagwati Shopping Mart",
+      "kind": "department_store",
+      "at": [
+        27.6486,
+        85.61951
+      ],
+      "address": "Samaj Kalyan Street, Panchkhal"
+    },
+    {
+      "id": "n10704396533",
+      "name": "B and K Furniture Udhyog",
+      "kind": "furniture",
+      "at": [
+        27.65109,
+        85.62223
+      ],
+      "address": "Tamaghat, Panckhal"
+    },
+    {
+      "id": "n10704405454",
+      "name": "Saroj Maskey Kirana Store",
+      "kind": "greengrocer",
+      "at": [
+        27.64354,
+        85.61947
+      ],
+      "address": "Tamaghat, Panchkhal"
+    },
+    {
+      "id": "n10704407556",
+      "name": "Nepal Bank Limited",
+      "kind": "bank",
+      "at": [
+        27.64892,
+        85.61966
+      ],
+      "address": "Samaj Kalyan Street, Panchkhal",
+      "website": "https://www.nepalbank.com.np/",
+      "hours": "Mo-Fr, Su 10:00-05:00"
+    },
+    {
+      "id": "n10704548993",
+      "name": "Karki rice mill",
+      "kind": "rice",
+      "at": [
+        27.64686,
+        85.61986
+      ]
+    },
+    {
+      "id": "n10704556820",
+      "name": "Om aluminium workshop",
+      "kind": "hardware",
+      "at": [
+        27.64674,
+        85.6199
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704562372",
+      "name": "Rijan Fresh Bakery",
+      "kind": "bakery",
+      "at": [
+        27.64751,
+        85.62012
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704562373",
+      "name": "Panchkhal furnishing and furniture house",
+      "kind": "furniture",
+      "at": [
+        27.64813,
+        85.62075
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704563867",
+      "name": "Kumari Bank Ltd.",
+      "kind": "bank",
+      "at": [
+        27.64503,
+        85.61943
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704565291",
+      "name": "Heaven Palace Newa House",
+      "kind": "restaurant",
+      "at": [
+        27.64788,
+        85.62044
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704566316",
+      "name": "Nawa Durga Hardware",
+      "kind": "hardware",
+      "at": [
+        27.64682,
+        85.61983
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704572025",
+      "name": "Jaya Shree Krishna Dairy",
+      "kind": "dairy",
+      "at": [
+        27.64559,
+        85.61958
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704575193",
+      "name": "Royal Tandoori and Momo palace",
+      "kind": "restaurant",
+      "at": [
+        27.64709,
+        85.62004
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704575345",
+      "name": "Kriti Comouter",
+      "kind": "photo_studio",
+      "at": [
+        27.648,
+        85.62062
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704576961",
+      "name": "A1 hair dresser",
+      "kind": "hairdresser",
+      "at": [
+        27.64806,
+        85.62066
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704577025",
+      "name": "Bablu and Bandu Khaja ghar",
+      "kind": "restaurant",
+      "at": [
+        27.6447,
+        85.61934
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704577124",
+      "name": "Golka Devi bhanda Pasal",
+      "kind": "yes",
+      "at": [
+        27.64714,
+        85.62006
+      ]
+    },
+    {
+      "id": "n10704577125",
+      "name": "Local. Bhale fast food and sekuwa corner",
+      "kind": "restaurant",
+      "at": [
+        27.64811,
+        85.6207
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704578019",
+      "name": "Paanchkhal Been bhandai and Agro Center",
+      "kind": "agrarian",
+      "at": [
+        27.64591,
+        85.61963
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704586139",
+      "name": "N B 3 paanchkhal Khaja ghar",
+      "kind": "restaurant",
+      "at": [
+        27.64733,
+        85.62008
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704586140",
+      "name": "Dipsan met shop",
+      "kind": "butcher",
+      "at": [
+        27.6481,
+        85.6207
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704588314",
+      "name": "S and S Kiran Pasal",
+      "kind": "convenience",
+      "at": [
+        27.64506,
+        85.61946
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704588938",
+      "name": "Bijuli Pasal",
+      "kind": "electrical",
+      "at": [
+        27.64708,
+        85.62002
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704588939",
+      "name": "Pass Momo center and newri Khaja ghar",
+      "kind": "restaurant",
+      "at": [
+        27.64785,
+        85.62044
+      ],
+      "address": "Samajh Kalyan Chowk"
+    },
+    {
+      "id": "n10704589678",
+      "name": "Swajina Cold Store",
+      "kind": "butcher",
+      "at": [
+        27.64734,
+        85.62012
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704589679",
+      "name": "Nabil Bank",
+      "kind": "bank",
+      "at": [
+        27.64811,
+        85.62073
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704591515",
+      "name": "Shringar Cosmetic Beauty Parlour",
+      "kind": "beauty",
+      "at": [
+        27.64753,
+        85.62016
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704591516",
+      "name": "Kali Devi poultry suppliers",
+      "kind": "yes",
+      "at": [
+        27.64793,
+        85.62053
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704591611",
+      "name": "Nepal Digital Photo Studio",
+      "kind": "photo_studio",
+      "at": [
+        27.64752,
+        85.62014
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704592444",
+      "name": "New Namaste Cosmetic and beauty parlor",
+      "kind": "cosmetics",
+      "at": [
+        27.64796,
+        85.62051
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704592816",
+      "name": "Raju Fresh Meat Shop",
+      "kind": "butcher",
+      "at": [
+        27.64508,
+        85.61947
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704600484",
+      "name": "Ma Durga Sweet and Chat",
+      "kind": "restaurant",
+      "at": [
+        27.64798,
+        85.6206
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704603029",
+      "name": "Satyasai Tractor and Machinery Trade",
+      "kind": "car_repair",
+      "at": [
+        27.64795,
+        85.62052
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704603030",
+      "name": "G H furniture",
+      "kind": "furniture",
+      "at": [
+        27.64813,
+        85.62077
+      ],
+      "address": "Samajh Kalyan Chowk"
+    },
+    {
+      "id": "n10704603637",
+      "name": "Sneha medical hall",
+      "kind": "pharmacy",
+      "at": [
+        27.64728,
+        85.62009
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704603638",
+      "name": "Shrestha Kiran and Fruit shop",
+      "kind": "yes",
+      "at": [
+        27.64794,
+        85.62055
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704604629",
+      "name": "Lungba Cosmetic Shop",
+      "kind": "cosmetics",
+      "at": [
+        27.64734,
+        85.6201
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10704604630",
+      "name": "M S computer institute",
+      "kind": "computer",
+      "at": [
+        27.64755,
+        85.62014
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10704605610",
+      "name": "Pihu Paan Pasal",
+      "kind": "yes",
+      "at": [
+        27.64787,
+        85.62047
+      ],
+      "address": "Samaj Kalyan chowk"
+    },
+    {
+      "id": "n10704606994",
+      "name": "New Sampurna Fancy Store",
+      "kind": "clothes",
+      "at": [
+        27.64795,
+        85.62051
+      ],
+      "address": "Tamaghat"
+    },
+    {
+      "id": "n10705645076",
+      "name": "Sahuji Department Store",
+      "kind": "yes",
+      "at": [
+        27.64381,
+        85.61948
+      ]
+    },
+    {
+      "id": "n10705650419",
+      "name": "Royal Tandoori andd Momo",
+      "kind": "restaurant",
+      "at": [
+        27.64722,
+        85.62004
+      ],
+      "address": "Panchkhal 4"
+    },
+    {
+      "id": "n10705650508",
+      "name": "Gorkha strong",
+      "kind": "food_court",
+      "at": [
+        27.64412,
+        85.61898
+      ],
+      "address": "tamaghat"
+    },
+    {
+      "id": "n10705660593",
+      "name": "Tattoo Inn",
+      "kind": "tattoo",
+      "at": [
+        27.64584,
+        85.61959
+      ]
+    },
+    {
+      "id": "n10705663753",
+      "name": "Rice Mill",
+      "kind": "rice",
+      "at": [
+        27.64694,
+        85.61993
+      ],
+      "address": "Panchkhal - 4"
+    },
+    {
+      "id": "n10705670006",
+      "name": "Panchkhal Biz Bhandar and Agro Centre",
+      "kind": "agrarian",
+      "at": [
+        27.64612,
+        85.61964
+      ]
+    },
+    {
+      "id": "n10705670359",
+      "name": "Mata Palanchowk Bhagwati Real Estate Pvt. Ltd.",
+      "kind": "estate_agent",
+      "at": [
+        27.64678,
+        85.61983
+      ],
+      "address": "Panckhal -4"
+    },
+    {
+      "id": "n10705672038",
+      "name": "Mata Laxmi Sun Chandi Pasal",
+      "kind": "jewelry",
+      "at": [
+        27.64367,
+        85.61955
+      ]
+    },
+    {
+      "id": "n11455002570",
+      "name": "Krishi bikash bank",
+      "kind": "bank",
+      "at": [
+        27.64752,
+        85.62075
+      ]
+    },
+    {
+      "id": "n1399444021",
+      "name": "Hira ko bhatti pasal",
+      "signName": "Teahouse",
+      "kind": "cafe",
+      "at": [
+        27.6001,
+        85.57644
+      ],
+      "cuisine": "local"
+    },
+    {
+      "id": "n1399444053",
+      "name": "Teahouse",
+      "kind": "cafe",
+      "at": [
+        27.59974,
+        85.57652
+      ],
+      "cuisine": "teahouse"
+    },
+    {
+      "id": "n1833834974",
+      "name": "Ram Bhai Tea House",
+      "signName": "Teahouse",
+      "kind": "cafe",
+      "at": [
+        27.60001,
+        85.57665
+      ],
+      "cuisine": "teahouse"
+    },
+    {
+      "id": "n4119093889",
+      "name": "Rajan Tea Cafe",
+      "kind": "cafe",
+      "at": [
+        27.63414,
+        85.63834
+      ],
+      "address": "Shree Ram Pati "
+    },
+    {
+      "id": "n4119093989",
+      "name": "Bhetwal General Store",
+      "kind": "electronics",
+      "at": [
+        27.63417,
+        85.63827
+      ],
+      "address": "Shree Ram Pati"
+    },
+    {
+      "id": "n4674697689",
+      "name": "Hamro Gaule Khaja Ghar",
+      "kind": "restaurant",
+      "at": [
+        27.63499,
+        85.59055
+      ]
+    },
+    {
+      "id": "n4674698789",
+      "name": "Hilltop Restaurant",
+      "kind": "restaurant",
+      "at": [
+        27.63527,
+        85.59091
+      ]
+    },
+    {
+      "id": "n4678211589",
+      "name": "Nawadurga Newari Khaja Ghar",
+      "kind": "restaurant",
+      "at": [
+        27.64787,
+        85.62041
+      ]
+    },
+    {
+      "id": "n5139552947",
+      "name": "Khawa Organic Lassi",
+      "kind": "cafe",
+      "at": [
+        27.63011,
+        85.60579
+      ],
+      "address": "Araniko Rajmarga"
+    },
+    {
+      "id": "n5818425255",
+      "name": "mahendra lal sth",
+      "kind": "bank",
+      "at": [
+        27.66872,
+        85.62826
+      ]
+    },
+    {
+      "id": "n5818453153",
+      "name": "nth",
+      "kind": "bank",
+      "at": [
+        27.62304,
+        85.62728
+      ]
+    },
+    {
+      "id": "n9557617017",
+      "name": "Kumari Bank Limited",
+      "kind": "bank",
+      "at": [
+        27.64552,
+        85.61952
+      ]
+    },
+    {
+      "id": "w1150363864",
+      "name": "saili ko vatti",
+      "kind": "cafe",
+      "at": [
+        27.61341,
+        85.61059
+      ]
+    },
+    {
+      "id": "w333104599",
+      "name": "Lassi shop",
+      "kind": "cafe",
+      "at": [
+        27.63582,
+        85.58842
+      ]
+    },
+    {
+      "id": "w333105443",
+      "name": "momo shop",
+      "kind": "cafe",
+      "at": [
+        27.63475,
+        85.58644
+      ]
+    },
+    {
+      "id": "w333112827",
+      "name": "Lassi shop",
+      "kind": "restaurant",
+      "at": [
+        27.63543,
+        85.58708
+      ]
+    }
+  ]
+}

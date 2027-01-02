@@ -1,0 +1,21 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","style":"generic",
+"names":[
+["Siddhartha Highway"],
+["nayabazzar"],
+["waling to saundi"],
+["waling-huwas"],
+["Mirdi - Jagat Bhanjyang Road"],
+["Triyasi-Manakamana Road"]
+],
+"nodes":[
+2981836439,
+3151650988,
+3421205839,
+3534445391
+],
+"corners":[
+[27.984003,83.762527,0,29,1,115.9],
+[27.977813,83.746914,2,175.2,3,89.9],
+[27.986748,83.771834,4,156.1,0,42.8],
+[27.998843,83.784351,0,179.2,5,101.4]
+]}

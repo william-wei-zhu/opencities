@@ -13,12 +13,13 @@ const PLACE = /^[a-z]{2}\/[a-z0-9-]{1,60}$/, SHA = /^[0-9a-f]{40}$/;
 export function clean(raw) {
   const no = (what) => { throw new Error(`The result has a wrong ${what}`); };
   if (!raw || typeof raw !== "object") no("form");
-  const { pr, head, base, night, places } = raw;
+  const { pr, head, base, night, places, revision } = raw;
+  if (revision !== undefined && (typeof revision !== "string" || !SHA.test(revision))) no("worker revision");
   if (!Number.isSafeInteger(pr) || pr < 1) no("number");
   if (typeof head !== "string" || typeof base !== "string" || !SHA.test(head) || !SHA.test(base)) no("commit");
   if (typeof night !== "boolean") no("time of day");
   if (!Array.isArray(places) || !places.length || places.length > 4) no("list of places");
-  return { pr, head, base, night, places: places.map((p) => {
+  return { pr, head, base, night, ...(revision && { revision }), places: places.map((p) => {
     if (typeof p?.place !== "string" || !PLACE.test(p.place)) no("place");
     const parts = {};
     for (const part of Object.keys(PARTS)) {
@@ -41,7 +42,7 @@ export function clean(raw) {
 const worse = ({ a, b }, least) => Boolean(a) && slower(a.map((n) => n || 1), b.map((n) => n || 1), least);
 
 /** The comment. The first bold words also stand on the decision card, which leaves out a comment about any commit but the newest. */
-export function comment({ head, base, night, places }, newest = head) {
+export function comment({ head, base, night, places, revision }, newest = head) {
   const rows = [], slow = [];
   for (const { place, parts } of places) for (const [part, times] of Object.entries(parts)) {
     const [name, least] = PARTS[part], bad = worse(times, least), ms = (list) => middle(list).toFixed(least > 1 ? 0 : 1);
@@ -50,7 +51,8 @@ export function comment({ head, base, night, places }, newest = head) {
   }
   return [MARK, `**${slow.length ? `Slower in ${slow.slice(0, 3).join(", ")}${slow.length > 3 ? ` and ${slow.length - 3} more` : ""}` : "No slowdown found"}${newest === head ? "" : ", in an earlier version"}.** Timed on a Mac mini${night ? ", after dark" : ""}, taking turns between both versions.`, "",
     "| Place | Milliseconds | Main | This | |", "| --- | --- | --- | --- | --- |", ...rows, "",
-    `Main \`${base}\`, head \`${head}\`. "Slower" means at least a tenth, in four of five pairs. A page can fake its own times, so this is advice and never an approval.`].join("\n");
+    `Main \`${base}\`, head \`${head}\`. "Slower" means at least a tenth, in four of five pairs. A page can fake its own times, so this is advice and never an approval.`,
+    ...(revision ? [`Worker revision: \`${revision}\`.`] : [])].join("\n");
 }
 
 async function post(result) {

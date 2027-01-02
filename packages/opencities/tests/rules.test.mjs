@@ -11,7 +11,8 @@ import { area, project, tidy } from "../src/builder/geo.mjs";
 import { leaves, treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
-import { meaning } from "../src/engine/gesture.ts";
+import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
+import { meaning, zoomAt } from "../src/engine/gesture.ts";
 import { checkBridge, checkBuilding, checkBusiness, downloadOf } from "../src/check.mjs";
 
 test("every real place gets the nearer of the engine's two kinds, and none is refused", () => {
@@ -162,6 +163,31 @@ test("contributed businesses", () => {
   assert.match(checkBusiness({ ...shop, phone: "1" }, "shop.json", about).join(), /Phone numbers/);
   assert.match(checkBusiness({ ...shop, source: "https://www.yelp.com/biz/shop" }, "shop.json", about).join(), /yelp/);
   assert.match(checkBusiness({ ...shop, at: [41, -75] }, "shop.json", about).join(), /outside/);
+});
+
+test("wheel and pinch keep a map point under the cursor or moving midpoint", () => {
+  for (const [width, height, fov] of [[1200, 700, 38], [390, 800, 54]]) {
+    const rect = { left: 65, top: 48, width, height }, camera = new PerspectiveCamera(fov, width / height, 4, 60000);
+    camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
+    const goal = { x: 100, z: -20, rise: 0.45, angle: 1.2, distance: 950 };
+    const under = ([x, y]) => {
+      const { x: cx, z, rise, angle, distance } = goal, across = Math.cos(rise) * distance;
+      camera.position.set(cx + Math.sin(angle) * across, 40 + Math.sin(rise) * distance, z + Math.cos(angle) * across);
+      camera.lookAt(cx, 40, z);
+      camera.updateMatrixWorld();
+      const caster = new Raycaster();
+      caster.setFromCamera(new Vector2(2 * (x - rect.left) / width - 1, 1 - 2 * (y - rect.top) / height), camera);
+      return caster.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -40), new Vector3());
+    };
+    const cursor = [rect.left + width * 0.8, rect.top + height * 0.4], point = under(cursor);
+    for (const distance of [450, 1200]) {
+      zoomAt(goal, camera, rect, distance, cursor);
+      assert.ok(under(cursor).distanceTo(point) < 1e-8);
+    }
+    const moved = [cursor[0] - 35, cursor[1] + 60];
+    zoomAt(goal, camera, rect, 600, cursor, moved, 0.3);
+    assert.ok(under(moved).distanceTo(point) < 1e-8);
+  }
 });
 
 test("what two fingers mean", () => {

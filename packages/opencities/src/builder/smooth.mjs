@@ -6,6 +6,7 @@
 // So the ground under wide roads is graded, as road builders do, and every raised road then becomes the smoothest line that stays close to its heights, above the ground, and as far from the roads over and under it as before.
 
 import { METERS } from "./geo.mjs";
+import { levelRoads } from "./level.mjs";
 
 /** Roads at least this wide, in meters, are freeways and trunk roads, which are never steep or uneven. A city street follows its hill. */
 const GRADED = 14;
@@ -319,7 +320,10 @@ function smoothRoads(scene, groundOf, { rails, lines = [], seam } = {}) {
   const roof = (x, y) => { let top = Infinity; for (const { ax, ay, bx, by, what: [low, high] } of tracks.at(x, y, BANK * 2)) { const [far, t] = toLine(x, y, ax, ay, bx, by); if (far < BANK * 2) top = Math.min(top, low + (high - low) * t - 0.5 + Math.max(0, far - BANK) / 1.5); } return top; };
   const met = seam && scene.hills && seam.meet(scene.hills, free, roof);
   if (met) scene.hills = met;
-  if (!decks.length) return Boolean(hills || met);
+  // A road along a slope is cut into it. Only the squares are named here, and the engine works out their heights. Beside the line with another map the ground stays as `meet` left it, because the two maps have different squares.
+  const leveled = scene.hills && levelRoads(scene.hills, scene.roads, groundOf(scene.hills), (x, z) => near(firm, x, -z, 4) || close(tracks, x, -z, 6) || close(shores, x, -z, 6) || close(cables, x, -z, 6) || close(set, x, -z, 12) || seam?.near(x, -z, 0)), level = leveled !== scene.hills;
+  if (level) scene.hills = leveled;
+  if (!decks.length) return Boolean(hills || met || level);
   const now = groundOf(scene.hills), at = (g) => (x, y) => g(x, -y), smooth = smoothDecks(decks, scene.roads, at(now), at(before), held);
   // Posts reach up to the road that they hold.
   const tops = finder();

@@ -1,0 +1,85 @@
+name: Pictures
+# Takes the card and share pictures of places that came without them, so that their certificates show the place. The rules are in docs/reviewing.md, "Pictures of new places".
+# It looks after each "Live check", so soon after a release. Git says whether a picture is missing, and most runs stop there. The pictures go live with the next release, so they start no build of the site.
+# It runs only the code on main. The job with the browser has no key, and the job with the key runs no browser and no package.
+on:
+  workflow_run:
+    workflows: [Live check]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pictures
+jobs:
+  due:
+    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      places: ${{ steps.due.outputs.places }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: site/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: due
+        run: node site/scripts/missing-pictures.mjs --due
+  take:
+    needs: due
+    if: needs.due.outputs.places != ''
+    runs-on: macos-15 # Its graphics chip draws the map as a visitor sees it
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            site/scripts
+            site/src/lib
+            packages/opencities
+            live
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: mkdir -p places && node site/scripts/pictures.mjs $PLACES
+        env:
+          PLACES: ${{ needs.due.outputs.places }}
+          SITE: https://opencities.dev
+          OUT: ${{ runner.temp }}/pictures
+          CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 7
+  send:
+    needs: take
+    environment: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          ssh-key: ${{ secrets.MERGE_KEY }}
+          filter: blob:none
+          sparse-checkout: site/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # None when no picture worked. The next run tries again
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+      - run: mkdir -p "$RUNNER_TEMP/pictures" && node site/scripts/missing-pictures.mjs --send "$RUNNER_TEMP/pictures"

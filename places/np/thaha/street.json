@@ -1,0 +1,613 @@
+{
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "timeZone": "Asia/Kathmandu",
+  "raised": {},
+  "buried": [],
+  "shops": [
+    {
+      "id": "n11015502631",
+      "name": "Hotel Deepshikha",
+      "kind": "restaurant",
+      "at": [
+        27.6243,
+        85.07493
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "Mo-Su 09:00-21:00"
+    },
+    {
+      "id": "n11685139169",
+      "name": "Prabhu Bank Limited -Daman Branch",
+      "kind": "bank",
+      "at": [
+        27.6239,
+        85.07663
+      ],
+      "hours": "Sa-We 09:45-05:00; Th 09:45-02:00"
+    },
+    {
+      "id": "n3201053715",
+      "name": "sukesh karmacharya",
+      "kind": "convenience",
+      "at": [
+        27.6507,
+        85.12186
+      ]
+    },
+    {
+      "id": "n3201067574",
+      "name": "subin bhakta shrestha",
+      "kind": "convenience",
+      "at": [
+        27.65188,
+        85.12173
+      ]
+    },
+    {
+      "id": "n3201187118",
+      "name": "Biran Fast Food",
+      "kind": "fast_food",
+      "at": [
+        27.64911,
+        85.12295
+      ],
+      "address": "Bajrabarahi"
+    },
+    {
+      "id": "n3201187119",
+      "name": "BHIM kirana store",
+      "kind": "convenience",
+      "at": [
+        27.64912,
+        85.12299
+      ]
+    },
+    {
+      "id": "n3201187121",
+      "name": "Bajrabarahi Hardware",
+      "kind": "hardware",
+      "at": [
+        27.64942,
+        85.12368
+      ]
+    },
+    {
+      "id": "n3201187122",
+      "name": "Balami Medical Hall",
+      "kind": "pharmacy",
+      "at": [
+        27.64912,
+        85.12303
+      ],
+      "hours": "24/7"
+    },
+    {
+      "id": "n3201187123",
+      "name": "Fancy Store",
+      "kind": "shoes",
+      "at": [
+        27.6492,
+        85.1238
+      ]
+    },
+    {
+      "id": "n3201187125",
+      "name": "Frens Egle Tailor",
+      "kind": "tailor",
+      "at": [
+        27.64926,
+        85.12395
+      ]
+    },
+    {
+      "id": "n3201187127",
+      "name": "Jitendra Khaja Ghar",
+      "kind": "fast_food",
+      "at": [
+        27.64913,
+        85.12316
+      ],
+      "address": "Kunchhal Kulekhani Sadak"
+    },
+    {
+      "id": "n3201188194",
+      "name": "joshi auto works",
+      "kind": "car_repair",
+      "at": [
+        27.64915,
+        85.12277
+      ]
+    },
+    {
+      "id": "n3201188195",
+      "name": "joshi newari khaja ghar",
+      "kind": "fast_food",
+      "at": [
+        27.64915,
+        85.1228
+      ]
+    },
+    {
+      "id": "n3201201030",
+      "name": "R R fancy shop",
+      "kind": "clothes",
+      "at": [
+        27.64434,
+        85.11353
+      ]
+    },
+    {
+      "id": "n3201205608",
+      "name": "smaran gopali",
+      "kind": "convenience",
+      "at": [
+        27.64428,
+        85.11362
+      ]
+    },
+    {
+      "id": "n3201255912",
+      "name": "B & P auto workshop",
+      "kind": "car_repair",
+      "at": [
+        27.64942,
+        85.12308
+      ]
+    },
+    {
+      "id": "n3201255913",
+      "name": "B69 Mobile Shop",
+      "kind": "mobile_phone",
+      "at": [
+        27.64943,
+        85.12244
+      ]
+    },
+    {
+      "id": "n3201255916",
+      "name": "Bhatta shopping center",
+      "kind": "shoes",
+      "at": [
+        27.64939,
+        85.1229
+      ]
+    },
+    {
+      "id": "n3201255917",
+      "name": "Pradip fast food center &resturant",
+      "kind": "fast_food",
+      "at": [
+        27.64943,
+        85.12297
+      ]
+    },
+    {
+      "id": "n3201255919",
+      "name": "Subedi Mobile Center",
+      "kind": "mobile_phone",
+      "at": [
+        27.64943,
+        85.12301
+      ]
+    },
+    {
+      "id": "n3201255920",
+      "name": "aswi beauty parlour",
+      "kind": "beauty",
+      "at": [
+        27.64947,
+        85.12342
+      ]
+    },
+    {
+      "id": "n3201255921",
+      "name": "gopali kirana store",
+      "kind": "convenience",
+      "at": [
+        27.64914,
+        85.1227
+      ]
+    },
+    {
+      "id": "n3201255923",
+      "name": "joshi kirana store",
+      "kind": "convenience",
+      "at": [
+        27.64911,
+        85.12288
+      ]
+    },
+    {
+      "id": "n3201255925",
+      "name": "joshi shoping center",
+      "kind": "shoes",
+      "at": [
+        27.64943,
+        85.1232
+      ]
+    },
+    {
+      "id": "n3201255926",
+      "name": "js electronices & mobile center",
+      "kind": "mobile_phone",
+      "at": [
+        27.64938,
+        85.12279
+      ]
+    },
+    {
+      "id": "n3201255927",
+      "name": "kanhaiya hair dresser",
+      "kind": "hairdresser",
+      "at": [
+        27.64937,
+        85.12274
+      ]
+    },
+    {
+      "id": "n3201255928",
+      "name": "madan tailoring center",
+      "kind": "tailor",
+      "at": [
+        27.64902,
+        85.12262
+      ]
+    },
+    {
+      "id": "n3201256277",
+      "name": "rb tailors",
+      "kind": "tailor",
+      "at": [
+        27.64933,
+        85.12263
+      ]
+    },
+    {
+      "id": "n3201256278",
+      "name": "shoes center",
+      "kind": "shoes",
+      "at": [
+        27.64896,
+        85.12261
+      ]
+    },
+    {
+      "id": "n3201256279",
+      "name": "sunchadi pasal",
+      "kind": "jewelry",
+      "at": [
+        27.6491,
+        85.12254
+      ]
+    },
+    {
+      "id": "n3201256280",
+      "name": "surya sun chadi pasal",
+      "kind": "jewelry",
+      "at": [
+        27.64938,
+        85.12281
+      ]
+    },
+    {
+      "id": "n3202601692",
+      "name": "Bhatta chiya center",
+      "kind": "cafe",
+      "at": [
+        27.64922,
+        85.12327
+      ]
+    },
+    {
+      "id": "n3202601693",
+      "name": "Bikram fresh meat house",
+      "kind": "butcher",
+      "at": [
+        27.64921,
+        85.12332
+      ]
+    },
+    {
+      "id": "n3202601694",
+      "name": "Lamichane vegetable store",
+      "kind": "greengrocer",
+      "at": [
+        27.64916,
+        85.12342
+      ]
+    },
+    {
+      "id": "n3202601695",
+      "name": "Mahendra meat shop",
+      "kind": "butcher",
+      "at": [
+        27.64915,
+        85.12354
+      ]
+    },
+    {
+      "id": "n3202977623",
+      "name": "Krishna Meat Shop",
+      "kind": "butcher",
+      "at": [
+        27.6495,
+        85.12229
+      ]
+    },
+    {
+      "id": "n3204247205",
+      "name": "shree bajeko tarkari pasal",
+      "kind": "greengrocer",
+      "at": [
+        27.64956,
+        85.1244
+      ]
+    },
+    {
+      "id": "n4440371991",
+      "name": "ओखरबजार",
+      "kind": "supermarket",
+      "at": [
+        27.63405,
+        85.09424
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "24/7"
+    },
+    {
+      "id": "n4440373290",
+      "name": "J.B. Books & Stationery Suppliers",
+      "kind": "books",
+      "at": [
+        27.63397,
+        85.09409
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "Mo-Su 18:00-08:00"
+    },
+    {
+      "id": "n4440378290",
+      "name": "M.S. Electronics and Photo Studio",
+      "kind": "electronics",
+      "at": [
+        27.63417,
+        85.0946
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "Mo-Su 06:00-19:00"
+    },
+    {
+      "id": "n4464339032",
+      "name": "Radhe Fresh Meat House",
+      "kind": "butcher",
+      "at": [
+        27.64891,
+        85.12218
+      ]
+    },
+    {
+      "id": "n4947111288",
+      "name": "Safal Vegetable producer commitee",
+      "kind": "greengrocer",
+      "at": [
+        27.6239,
+        85.07685
+      ]
+    },
+    {
+      "id": "n4947123166",
+      "name": "Mustak vegetable shop",
+      "kind": "greengrocer",
+      "at": [
+        27.62408,
+        85.07588
+      ]
+    },
+    {
+      "id": "n4947131180",
+      "name": "Shri Daman corporative Society",
+      "kind": "greengrocer",
+      "at": [
+        27.62547,
+        85.07575
+      ]
+    },
+    {
+      "id": "n4991756788",
+      "name": "Nirdhan Uthan bank",
+      "kind": "bank",
+      "at": [
+        27.63527,
+        85.09683
+      ],
+      "address": "Tha Muncipality"
+    },
+    {
+      "id": "n4995245177",
+      "name": "Daman Fresh Meat House",
+      "kind": "yes",
+      "at": [
+        27.61213,
+        85.09485
+      ]
+    },
+    {
+      "id": "n4995386021",
+      "name": "Star khaja ghar",
+      "kind": "restaurant",
+      "at": [
+        27.62068,
+        85.08349
+      ]
+    },
+    {
+      "id": "n4995386046",
+      "name": "New Lucky Wear Collection",
+      "kind": "yes",
+      "at": [
+        27.6248,
+        85.07604
+      ]
+    },
+    {
+      "id": "n5007486850",
+      "name": "Kantipur Suppliers",
+      "kind": "yes",
+      "at": [
+        27.64909,
+        85.12223
+      ]
+    },
+    {
+      "id": "n5007486851",
+      "name": "B59 Mobile Solution",
+      "kind": "mobile_phone",
+      "at": [
+        27.64906,
+        85.12213
+      ]
+    },
+    {
+      "id": "n5007486852",
+      "name": "Maharjan Newari Khaja Ghar",
+      "kind": "cafe",
+      "at": [
+        27.64917,
+        85.12256
+      ]
+    },
+    {
+      "id": "n5007582300",
+      "name": "SUN Balami Fancy Store",
+      "kind": "clothes",
+      "at": [
+        27.64947,
+        85.12526
+      ]
+    },
+    {
+      "id": "n5007582305",
+      "name": "Bhatta Clothing Store",
+      "kind": "clothes",
+      "at": [
+        27.64944,
+        85.12423
+      ]
+    },
+    {
+      "id": "n5007582307",
+      "name": "Grocery shop",
+      "kind": "yes",
+      "at": [
+        27.64956,
+        85.12577
+      ]
+    },
+    {
+      "id": "n5007582308",
+      "name": "Tailoring store",
+      "kind": "yes",
+      "at": [
+        27.64956,
+        85.12612
+      ]
+    },
+    {
+      "id": "n5007582309",
+      "name": "ARD Grocery store",
+      "kind": "yes",
+      "at": [
+        27.64945,
+        85.12862
+      ]
+    },
+    {
+      "id": "n5012399961",
+      "name": "Nava Durga Jewellary shop",
+      "kind": "jewelry",
+      "at": [
+        27.64908,
+        85.12245
+      ]
+    },
+    {
+      "id": "n5149712522",
+      "name": "Brothers Glass Shop",
+      "kind": "hardware",
+      "at": [
+        27.63243,
+        85.08491
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "Mo-Su 09:00-18:00"
+    },
+    {
+      "id": "n5154489521",
+      "name": "इन्द्रायणि बेकरी एण्ड क्याफे",
+      "kind": "bakery",
+      "at": [
+        27.63251,
+        85.08465
+      ],
+      "address": "Tribhuvan Highway",
+      "hours": "Mo-Su 05:00-20:00"
+    },
+    {
+      "id": "n6437503886",
+      "name": "Druk Namgyal Gonpa",
+      "kind": "nightclub",
+      "at": [
+        27.6464,
+        85.09435
+      ],
+      "address": "Khani Gaun"
+    },
+    {
+      "id": "w314064695",
+      "name": "D.S. Furniture",
+      "kind": "furniture",
+      "at": [
+        27.64869,
+        85.12255
+      ]
+    },
+    {
+      "id": "w314066611",
+      "name": "prerna tailoring and traianing centre",
+      "kind": "tailor",
+      "at": [
+        27.65064,
+        85.12184
+      ]
+    },
+    {
+      "id": "w314066896",
+      "name": "Kedar Mahat",
+      "kind": "clothes",
+      "at": [
+        27.65081,
+        85.12165
+      ]
+    },
+    {
+      "id": "w314076964",
+      "name": "Alpine Development Bank",
+      "kind": "bank",
+      "at": [
+        27.64951,
+        85.12407
+      ]
+    },
+    {
+      "id": "w510529013",
+      "name": "Mongolian Thakali Vancha Ghar",
+      "kind": "restaurant",
+      "at": [
+        27.6099,
+        85.09372
+      ]
+    }
+  ]
+}

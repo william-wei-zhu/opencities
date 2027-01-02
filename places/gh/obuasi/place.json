@@ -1,0 +1,167 @@
+{
+  "id": "gh/obuasi",
+  "name": "Obuasi",
+  "region": "Ashanti Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "Obuasi",
+      "region": "阿散蒂大區"
+    },
+    "es": {
+      "name": "Obuasi",
+      "region": "Ashanti"
+    },
+    "fr": {
+      "name": "Obuasi",
+      "region": "Région Ashanti"
+    },
+    "ja": {
+      "name": "Obuasi",
+      "region": "アシャンティ州"
+    },
+    "de": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    },
+    "pt": {
+      "name": "Obuasi",
+      "region": "Axante"
+    },
+    "it": {
+      "name": "Obuasi",
+      "region": "Regione di Ashanti"
+    },
+    "ko": {
+      "name": "Obuasi",
+      "region": "아샨티주"
+    },
+    "hi": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    },
+    "pl": {
+      "name": "Obuasi",
+      "region": "Region Aszanti"
+    },
+    "ru": {
+      "name": "Obuasi",
+      "region": "Ашанти"
+    },
+    "he": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    },
+    "fi": {
+      "name": "Obuasi",
+      "region": "Ashantin hallintoalue"
+    },
+    "ar": {
+      "name": "أوبواسي",
+      "region": "منطقة أشانتي"
+    },
+    "id": {
+      "name": "Obuasi",
+      "region": "Region Ashanti"
+    },
+    "tr": {
+      "name": "Obuasi",
+      "region": "Ashanti Bölgesi"
+    },
+    "vi": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    },
+    "ne": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    },
+    "th": {
+      "name": "Obuasi",
+      "region": "Ashanti Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    6.204,
+    -1.675
+  ],
+  "reach": 3000,
+  "population": 175000,
+  "populationSource": "https://www.openstreetmap.org/node/4293849752",
+  "qualifies": "Obuasi has about 175,000 people.",
+  "osm": "node/4293849752",
+  "wikidata": "Q1020901",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/4293849752",
+    "checked": "2027-01-01"
+  },
+  "style": "obuasi",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 10359,
+    "drawn": 10359,
+    "recorded": 8469,
+    "floors": 3,
+    "guessed": 1887,
+    "sections": 14,
+    "bridges": 0,
+    "trees": 43364,
+    "mappedTrees": 14
+  },
+  "relief": 205,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "landmarks": [
+    {"id":"w665922963","name":"Len Clay Stadium","wikidata":"Q6521726","shape":[{"ends":[[6.2088,-1.6778],[6.2103,-1.6778]],"width":130,"low":29,"high":41}],"names":{"zh":"朗克莱体育场","fr":"Len Clay Stadium","de":"Len Clay Stadium"}},
+    {"id":"w591385219","name":"Obuasi Central Mosque"},
+    {"id":"w721609692","name":"Obuasi Railway Station"},
+    {"id":"w591385226","name":"St Thomas Catholic Church"},
+    {"id":"w702235291","name":"St Paul's Anglican Church"}
+  ],
+  "view": {
+    "at": [
+      6.21071,
+      -1.6785
+    ],
+    "facing": 150,
+    "distance": 420,
+    "rise": 0.5
+  },
+  "walk": {
+    "at": [
+      6.21024,
+      -1.67823
+    ],
+    "facing": 150,
+    "rise": 0.05
+  },
+  "private": [
+    "w645686550",
+    "w691835371"
+  ]
+}

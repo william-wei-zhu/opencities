@@ -1,0 +1,10 @@
+{
+"w311220965":{"name":"Global Bank","use":"bank"},
+"w311220967":{"name":"Himal Guest House","use":"guest_house"},
+"w311220969":{"name":"Macha Puchare Bank","use":"bank"},
+"w311220972":{"name":"Mungaria Sweets","use":"fast_food"},
+"w311220973":{"name":"NIC Asia Bank","use":"bank"},
+"w916711484":{"name":"Mirchaiya Municipality","use":"government","website":"https://www.mirchaiyamun.gov.np/"},
+"w989913346":{"name":"Dibhar than","use":"place_of_worship"},
+"w989914663":{"name":"Shiv  mandir","use":"place_of_worship"}
+}
