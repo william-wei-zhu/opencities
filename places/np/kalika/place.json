@@ -1,0 +1,112 @@
+{
+  "id": "np/kalika",
+  "name": "Kalika",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.7167,
+    84.55
+  ],
+  "reach": 4000,
+  "population": 52164,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/chitwan/3503__kalika/",
+  "qualifies": "Kalika has about 52,164 people.",
+  "osm": "relation/10482040",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 10162,
+    "drawn": 10162,
+    "recorded": 4364,
+    "floors": 2,
+    "guessed": 5796,
+    "sections": 11,
+    "bridges": 0,
+    "trees": 44788,
+    "mappedTrees": 1
+  },
+  "relief": 491,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w338314636",
+    "w338447686",
+    "w338448231",
+    "w338448232",
+    "w338448233",
+    "w338567289",
+    "w338575503",
+    "w338575504",
+    "w338575533",
+    "w338575535",
+    "w338575536",
+    "w338575537",
+    "w338726113",
+    "w338726737",
+    "w338729187",
+    "w338764464",
+    "w338764465",
+    "w338769739"
+  ],
+  "view": {
+    "at": [
+      27.7167,
+      84.55
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w338314635",
+      "name": "Jivan Medical Hall"
+    },
+    {
+      "id": "w338630782",
+      "name": "Thang Khola Community Forest Office"
+    },
+    {
+      "id": "w338732353",
+      "name": "Range Post"
+    },
+    {
+      "id": "w338463118",
+      "name": "acharya mill"
+    },
+    {
+      "id": "w338630775",
+      "name": "amrit furniture"
+    }
+  ]
+}

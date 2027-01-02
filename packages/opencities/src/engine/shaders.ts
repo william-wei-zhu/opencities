@@ -907,9 +907,9 @@ const sand = /* glsl */ `
   vec3 sandy(vec3 color, vec3 real) { return color * clamp(0.62 + 0.6 * dot(real, vec3(0.3, 0.5, 0.2)), 0.7, 1.04); }
 `;
 
-/** Wild grass in the color that its rain gives it, with the light and dark of the photo: bushes, rocks and paths in it. */
+/** Wild grass in the color that its rain gives it, with the light and dark of the photo: bushes, rocks and paths in it. Where the photo is bright, golden grass is thin and bleached. In the tropics it stays green. */
 export const strawy = /* glsl */ `
-  vec3 strawy(vec3 color, vec3 real) { return color * clamp(0.5 + 1.1 * dot(real, vec3(0.3, 0.5, 0.2)), 0.55, 1.15); }
+  vec3 strawy(vec3 color, vec3 real) { float light = dot(real, vec3(0.3, 0.5, 0.2)); return mix(color, vec3(dot(color, vec3(0.3, 0.59, 0.11))), 0.65 * smoothstep(0.42, 0.62, light) * smoothstep(0.02, 0.08, color.r - color.g)) * clamp(0.5 + 1.1 * light, 0.55, 1.15); }
 `;
 
 /** Rain on the ground as seen from farther off: everything a little darker, and streets most, with the sky on them when they are seen from low down. A steep one sheds the water, so it shines less. */
@@ -1275,10 +1275,14 @@ export const terrainFragment = /* glsl */ `
     #endif
     #ifdef STRAW
     // A photo is put together from several seasons, so wild grass doesn't take its color from it.
-    // Where it grows is a coarse picture of its own, so it ends softly. Along the edge, bright ground turns to grass first and dark bushes last.
-    float straw = texture2D(uStraw, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5).r;
+    // Where it grows is a coarse picture of its own, read two sizes smaller, so it ends softly over some 50 meters. Along the edge, bright ground turns to grass first and dark bushes last.
+    float straw = textureLod(uStraw, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5, 2.0).r;
     straw = smoothstep(0.12, 0.7, straw + 0.5 * (dot(real, vec3(0.3, 0.5, 0.2)) - 0.35) * (1.0 - straw));
     real = mix(real, strawy(uWildColor, real), straw);
+    // The map's own colors show through a photo of a city. They would end the grass at a sharp line, so the open ground and the grass blend there too. Streets lie off the line between the two colors and stay.
+    vec3 turf = uWildColor - uGroundColor;
+    float turfy = 1.0 - smoothstep(0.02, 0.05, distance(plain.rgb, uGroundColor + turf * clamp(dot(plain.rgb - uGroundColor, turf) / dot(turf, turf), 0.0, 1.0)));
+    c = mix(c, uGroundColor + turf * straw, turfy);
     #endif
     #ifndef CLIFFS
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
@@ -1421,7 +1425,7 @@ export const terrainFragment = /* glsl */ `
     #endif
     town *= 1.0 - 0.75 * max(paved, 1.0 - smoothstep(0.04, 0.11, distance(plain.rgb, uRoadColor))) * smeared(vPos.xz);
     #endif
-    c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto * mix(town, 0.4 + 0.6 * town, max(1.0 - dry, smoothstep(1.02, 1.12, plain.g / max(plain.r, 0.001)))));
+    c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto * mix(town, 0.4 + 0.6 * town, max(1.0 - dry, smoothstep(1.02, 1.12, c.g / max(c.r, 0.001)))));
     #endif
     // Snow settles on land, and little of it holds on a rock face.
     float settled = frostAt(vPos.y) * dry;

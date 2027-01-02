@@ -137,7 +137,7 @@ const piecesOf = (across: number) => {
 /** What the ground's shader has to know about the rock. Phones leave out the treetops, which cost the most. */
 const stoneDefines = (stone?: Stone, small = false) => (stone ? { STONE: STONES[stone].kind, SHOWS: `vec2(${STONES[stone].shows.map((v) => v.toFixed(3)).join(", ")})`, ...(!small && { CANOPY: 1 }) } : {});
 
-/** How many pixels show where wild grass grows: 8 to 16 meters each, so its edge is about as wide. */
+/** How many pixels show where wild grass grows: 8 to 16 meters each. The ground reads it four times coarser, so the edge is soft from the air too. */
 export const softSize = (half: number) => Math.min(2048, 2 ** Math.ceil(Math.log2((2 * half) / 16)));
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */

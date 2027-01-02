@@ -2,7 +2,7 @@
   "name": "opencities",
   "version": "0.5.0",
   "private": true,
-  "description": "Open 3D cities and national parks, built from open map data.",
+  "description": "Real cities and national parks in 3D for your own game, app or map, with three.js, React Three Fiber or plain data. Free, open source, built from open map data.",
   "license": "MIT",
   "type": "module",
   "bin": { "opencities": "bin/opencities.mjs" },

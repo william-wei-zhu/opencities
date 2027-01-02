@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { offStreets, addHouses, clearTrees, loadOf, missing, roofsFrom, withHeights } from "../src/builder/houses.mjs";
+import { offStreets, addHouses, putIn, tracksOf, clearTrees, loadOf, missing, roofsFrom, withHeights } from "../src/builder/houses.mjs";
 import { listed, mappedOf } from "../src/builder/overture.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 
@@ -130,4 +130,16 @@ test("the share of its limits that a real map takes falls with its buildings", a
   const folder = fileURLToPath(new URL("../../../places/gb/aldershot/", import.meta.url)), scene = JSON.parse(readFileSync(join(folder, "scene.json"), "utf8"));
   const all = await loadOf(folder, scene), fewer = await loadOf(folder, { ...scene, buildings: scene.buildings.slice(0, scene.filled) });
   assert.ok(all < 1 && fewer > 0 && fewer < all, `${fewer} and ${all}`);
+});
+
+test("no added house stands on open tracks, and a block never closes over them", () => {
+  // A track along the north axis, 1 m over the ground, in the packed decimeters of rails.json.
+  const tracks = tracksOf({ tracks: [[1, 0, -5000, 10, 0, 10000, 0], [9, 100, -5000, -60, 0, 10000, 0]] }), at = (x, y) => ({ id: `w${x}`, ring: square(x, y, 20).map((q) => q.map((v) => v * 2)), c: [(x + 10) * 2, (y + 10) * 2], height: 8, size: 1600 });
+  assert.deepEqual(tracks, [[3, 0, -1000, 2, 0, 1000, 2]]);
+  const houses = [at(-10, 0), at(-23, 100), at(3, 100)], put = (more) => { const scene = { buildings: [], roads: [] }; putIn(scene, houses, { half: 1000, wanted: 1, ...more }); return scene.buildings; };
+  const crosses = (b) => { const x = b.slice(2).filter((_, i) => i % 2 === 0); return Math.min(...x) < 0 && Math.max(...x) > 0; };
+  assert.ok(put({}).some(crosses), "without the tracks, something closes over them");
+  const clear = put({ tracks });
+  assert.ok(clear.length >= 1 && !clear.some(crosses));
+  assert.deepEqual(tracksOf(undefined), []);
 });

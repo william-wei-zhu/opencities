@@ -30,14 +30,24 @@ export const ASKED = [
 const STEP = 12, CELL = 24;
 /** From a road up to the rails on a bridge over it, from rails to a road over them, and from a street to the rails of a viaduct. */
 const OVER = 6, VIADUCT = 7;
+/** The same over a road where a survey says how high both ends of a bridge are, and over water. `SHORT` is how long a short bridge is at most, and `DROP` how far the ground lies under tracks that need one. */
+const CAR = 4.4, LEAST = 2.8, SHORT = 220, DROP = 2.6;
 /** From the ground over a tunnel's mouth down to its tracks, where a bridge goes into a hillside. */
 const INTO = 5;
+/** Ground that rises this much within 12 m of a tunnel's mouth is its wall, and not a slope that the tracks lie on. */
+const STEP_UP = 0.8, BESIDE = 0.5;
+/** Tracks on the ground whose beds differ more than this have a wall between them, so they stay at two heights. */
+const WALLED = 2.5;
 /** Meters of climb for each meter of track. */
 const CLIMB = 0.03;
 /** Where the map's ground is steeper than any railway, a bank up to this high evens it out. */
 const STEEPEST = 0.045, BANK = 12;
 /** From the middle of a track to the edge of a platform, so a train has room on a bend too. */
 const ROOM = 1.7;
+/** Tracks this close lie on one bed, two on each side of a platform and two bridges of one railway a little farther apart. A track that lies this much lower than its neighbor is on another level. */
+const BED = 6.4, FLANK = 24, TWIN = 26, SPLIT = 4.6, EASE = 47;
+/** Two heights farther apart than this, with none between them, are two levels of a station. */
+const STOREY = 2.5;
 /** Light rail climbs like a tram. */
 const TRAM = 0.09;
 /** A rack railway climbs a mountain on a toothed rail, so it lies on slopes that others need a bank for. The Snowdon Mountain Railway climbs 1 in 5.5, and the map's coarser ground is a little steeper here and there. */
@@ -128,7 +138,7 @@ export function netOf(ways, flat, reach) {
     if (!l.tunnel || seen.has(l)) return;
     const group = [l]; let long = 0, open = 0; seen.add(l);
     for (const k of group) { long += k.long; for (const n of [k.a, k.b]) for (const i of nodes[n].links) { const o = links[i]; if (!o.tunnel) open++; else if (!seen.has(o)) { seen.add(o); group.push(o); } } }
-    if (long < 100 && open > 1) for (const k of group) { k.tunnel = false; k.passed = true; }
+    if (long < 100 && open > 1) for (const k of group) { k.tunnel = false; k.passed = k.short = true; }
   });
   return { nodes, links, parts };
 }
@@ -149,12 +159,19 @@ function roadsOf(scene) {
 }
 
 /** Works out how high every point of the net is. Bridges clear what the scene draws under them, long ones stay up between, and no track climbs faster than a train can. */
-export function raise({ nodes, links }, { ground, roads, bridges, wet, measured, modeled = () => false }) {
-  const level = (l) => (l.tunnel ? -9 : l.layer), need = new Float64Array(nodes.length).fill(-Infinity), cap = new Float64Array(nodes.length).fill(Infinity), most = new Map(), placed = new Set(), pairs = [];
+export function raise({ nodes, links }, { ground, roads, bridges, wet, measured, beds, modeled = () => false, platforms = [] }) {
+  // With a survey of the bare ground, a bridge only has to leave room for a car under it: its ends are known, so it is about as high as the real one.
+  const over = beds ? CAR : OVER;
+  const level = (l) => (l.tunnel ? -9 : l.layer), need = new Float64Array(nodes.length).fill(-Infinity), cap = new Float64Array(nodes.length).fill(Infinity), most = new Map(), placed = new Set(), pairs = [], beside = new Map(), lower = new Set();
+  // Where ramps lie side by side, the road nearest to a track is the one that shares its bridge.
+  const share = (n, up, off, below) => { if (off > (beside.get(n) ?? Infinity) - 0.01) return; beside.set(n, off); most.set(n, up); if (below) lower.add(n); else lower.delete(n); };
   for (const n of nodes) {
     n.under = ground(n.x, n.y);
-    n.low = max(n.under, ground(n.x + 2, n.y), ground(n.x - 2, n.y), ground(n.x, n.y + 2), ground(n.x, n.y - 2)) + 0.32;
+    // Ground that rises more than `BESIDE` within 2 m is a wall beside the tracks.
+    n.low = min(n.under + BESIDE, max(n.under, ground(n.x + 2, n.y), ground(n.x - 2, n.y), ground(n.x, n.y + 2), ground(n.x, n.y - 2))) + 0.32;
     n.tunnel = n.links.every((l) => links[l].tunnel); n.bridge = n.links.some((l) => links[l].bridge) && !n.links.some((l) => links[l].tunnel); n.inner = n.links.every((l) => links[l].bridge);
+    // The tracks at a tunnel's mouth lie as low as the open ground in front of it.
+    if (!n.tunnel && !n.bridge && n.links.some((l) => links[l].tunnel)) { const v = before(n, { nodes, links }, ground); if (n.low > v + STEP_UP) { n.under = min(n.under, v); n.low = v + 0.32; } }
     n.up = n.low;
   }
   const lift = (l, v) => { for (const n of [l.a, l.b]) need[n] = max(need[n], v); };
@@ -169,27 +186,50 @@ export function raise({ nodes, links }, { ground, roads, bridges, wet, measured,
     if (!l.bridge) { const A = nodes[l.a], B = nodes[l.b]; for (const r of roads.near(A.x, A.y, B.x, B.y)) { const c = r.up === undefined || own(r, A, B) ? null : cross(A.x, A.y, B.x, B.y, r.a, r.b, r.c, r.d); if (c) press(l, r.up + (r.to - r.up) * c[1] - UNDER); } return; }
     const A = nodes[l.a], B = nodes[l.b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
     for (const r of roads.near(A.x, A.y, B.x, B.y, 8)) {
+      if (beds && own(r, A, B)) continue;
       const up = r.up === undefined ? null : r.up, t = up === null ? null : toLine(mx, my, r.a, r.b, r.c, r.d), here = up === null ? 0 : r.up + (r.to - r.up) * t[1];
       if (up !== null && t[0] < r.width / 2 + 1 && along(B.x - A.x, B.y - A.y, r.c - r.a, r.d - r.b) && (own(r, A, B) || here > max(A.under, B.under) + 3)) {
         // One bridge for both. The map says when the tracks are on the lower deck.
         const layer = layerOf(bridges, mx, my, B.x - A.x, B.y - A.y);
-        if (own(r, A, B) || layer === null || layer <= l.layer) { l.shared = true; for (const n of [l.a, l.b]) { most.set(n, here + ON_ROAD); if (own(r, A, B)) placed.add(n); } } else for (const n of [l.a, l.b]) most.set(n, max(nodes[n].low, here - UNDER));
+        if (own(r, A, B) || layer === null || layer <= l.layer) { l.shared = true; for (const n of [l.a, l.b]) { share(n, here + ON_ROAD, own(r, A, B) ? -1 : t[0]); if (own(r, A, B)) placed.add(n); } } else for (const n of [l.a, l.b]) share(n, max(nodes[n].low, here - UNDER), t[0], true);
         continue;
       }
       const c = own(r, A, B) ? null : cross(A.x, A.y, B.x, B.y, r.a, r.b, r.c, r.d); if (!c) continue;
       const layer = layerOf(bridges, A.x + (B.x - A.x) * c[0], A.y + (B.y - A.y) * c[0], r.c - r.a, r.d - r.b);
       if (layer !== null && layer > l.layer) { if (r.up !== undefined) press(l, r.up + (r.to - r.up) * c[1] - UNDER); continue; }
       l.over = true;
-      lift(l, (r.up === undefined ? ground(A.x + (B.x - A.x) * c[0], A.y + (B.y - A.y) * c[0]) : r.up + (r.to - r.up) * c[1]) + OVER);
+      lift(l, (r.up === undefined ? ground(A.x + (B.x - A.x) * c[0], A.y + (B.y - A.y) * c[0]) : r.up + (r.to - r.up) * c[1]) + over);
     }
     for (const j of tracks.near(A.x, A.y, B.x, B.y)) {
       const o = links[j]; if (j === i || o.a === l.a || o.a === l.b || o.b === l.a || o.b === l.b || level(o) >= level(l)) continue;
       const P = nodes[o.a], Q = nodes[o.b], c = cross(A.x, A.y, B.x, B.y, P.x, P.y, Q.x, Q.y); if (c) { l.over = true; pairs.push([l, o]); }
     }
   });
+  /** Whether a platform lies within 5 m of a spot. */
+  const reaches = (ring, x, y) => ring.some(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return toLine(x, y, a, b, c, d)[0] < 5; });
+  const steepestOf = (l) => (l.rack ? RACK : l.kind === "light_rail" ? TRAM : STEEPEST);
+  // Where the tracks go from one road's bridge onto another's, the two heights can differ by meters in one step. They meet halfway, no steeper than a train can climb. Tracks on a lower deck stay at least as far under the road as they are.
+  const steps = links.filter((l) => l.bridge && [l.a, l.b].every((n) => most.has(n) && !placed.has(n)) && !(beds && lower.has(l.a) && lower.has(l.b)));
+  for (let k = 0; k < 3000; k++) { let moved = false; for (const l of steps) { const a = most.get(l.a), b = most.get(l.b), over = abs(a - b) - steepestOf(l) * l.long; if (over < 0.01) continue; const way = a > b ? 1 : -1, own = lower.has(l.a) && lower.has(l.b) ? (a > b ? 1 : 0) : lower.has(l.a) ? 0 : lower.has(l.b) ? 1 : 0.5; most.set(l.a, max(nodes[l.a].low, a - over * own * way)); most.set(l.b, max(nodes[l.b].low, b + over * (1 - own) * way)); moved = true; } if (!moved) break; }
   if (measured) for (const [n, up] of scanned({ nodes, links }, measured)) most.set(n, up);
+  if (beds) {
+    const own = surveyed({ nodes, links }, beds); for (const [n, up] of own) { most.set(n, up); lower.delete(n); placed.delete(n); nodes[n].low = nodes[n].up = up; }
+    // Where the ground drops away under the tracks, as over a street that the map calls a tunnel, they lie on a bridge.
+    for (const l of links) if (!l.tunnel && !l.bridge && own.has(l.a) && own.has(l.b)) { const A = nodes[l.a], B = nodes[l.b], up = (own.get(l.a) + own.get(l.b)) / 2, v = beds((A.x + B.x) / 2, (A.y + B.y) / 2); if (v !== null && v < up - DROP) l.bridge = l.shared = true; }
+    // A road's bridge that only runs beside a short one of the tracks can be much higher. The two ends decide then.
+    const seen = new Set(); for (const first of links) if (first.bridge && !seen.has(first)) {
+      const group = [first], at = new Set(); let long = 0; seen.add(first); for (const l of group) { long += l.long; for (const n of [l.a, l.b]) { at.add(n); if (!own.has(n)) for (const i of nodes[n].links) if (links[i].bridge && !seen.has(links[i])) { seen.add(links[i]); group.push(links[i]); } } }
+      const ends = [...at].filter((n) => own.has(n)).map((n) => own.get(n)), top = max(...ends); if (long > SHORT || !ends.length) continue;
+      if ([...at].some((n) => !own.has(n) && most.get(n) > top + 2)) for (const n of at) if (!own.has(n)) { most.delete(n); lower.delete(n); placed.delete(n); }
+    }
+  }
   // No posts under a bridge that has a model with piers of its own.
   for (const l of links) if (l.bridge && modeled((nodes[l.a].x + nodes[l.b].x) / 2, (nodes[l.a].y + nodes[l.b].y) / 2)) l.shared = true;
+  // From the lower deck of a bridge the tracks go straight on into the hill, and never up to the street on top of it.
+  nodes.forEach((n, i) => { if (n.tunnel || most.has(i) || !n.links.some((l) => links[l].tunnel)) return; const next = n.links.filter((l) => links[l].bridge).map((l) => (links[l].a === i ? links[l].b : links[l].a)).filter((m) => lower.has(m)).map((m) => most.get(m)); if (next.length) { const up = min(...next); if (n.low > up + STEP_UP) { n.under = min(n.under, up); n.low = n.up = up; } } });
+  // Near a height that is known, a road over the tracks, or the ground where it begins, a viaduct is only as high as the tracks can climb from there.
+  const room = nodes.map((n, i) => most.get(i) ?? min(cap[i], !n.inner && n.links.some((l) => links[l].bridge) && !n.links.some((l) => links[l].tunnel) ? n.low : Infinity)), tight = room.flatMap((v, i) => (v < Infinity ? [i] : []));
+  for (const i of tight) for (const k of nodes[i].links) { const l = links[k], o = l.a === i ? l.b : l.a, v = room[i] + steepestOf(l) * l.long; if (l.bridge && !most.has(o) && v < room[o] - 0.01) { room[o] = v; tight.push(o); } }
   // A bridge goes straight from one side of a valley to the other. A long one is a viaduct, and one over water is a little higher.
   const seen = new Uint8Array(nodes.length);
   nodes.forEach((n, i) => {
@@ -197,9 +237,11 @@ export function raise({ nodes, links }, { ground, roads, bridges, wet, measured,
     const group = [i]; seen[i] = 1;
     for (let k = 0; k < group.length; k++) for (const l of nodes[group[k]].links) for (const o of [links[l].a, links[l].b]) if (nodes[o].inner && !seen[o]) { seen[o] = 1; group.push(o); }
     if (group.some((k) => placed.has(k))) return;
+    // Where both ends are surveyed, the bridge between them is no higher than a train can climb from there, also when a road under it gets a little less room. One that shares a road's bridge follows that instead.
+    if (beds && !group.some((k) => most.has(k))) for (const k of group) cap[k] = min(cap[k], max(nodes[k].low, room[k]));
     const xs = group.map((k) => nodes[k].x), ys = group.map((k) => nodes[k].y), size = (v) => v.reduce((a, b) => max(a, b)) - v.reduce((a, b) => min(a, b)), long = hypot(size(xs), size(ys)), river = group.filter((k) => wet(nodes[k].x, nodes[k].y));
-    if (long >= 160) for (const k of group) need[k] = max(need[k], nodes[k].under + VIADUCT);
-    else if (river.length) for (const k of group) need[k] = max(need[k], nodes[k].under + min(VIADUCT, 2 + long * 0.05));
+    if (beds) { if (river.length) for (const k of group) need[k] = max(need[k], min(room[k], nodes[k].under + LEAST)); } else if (long >= 160) for (const k of group) need[k] = max(need[k], min(room[k], nodes[k].under + VIADUCT));
+    else if (river.length) for (const k of group) need[k] = max(need[k], min(room[k], nodes[k].under + min(VIADUCT, 2 + long * 0.05)));
   });
   // A bridge that ends in a hillside goes in with room for a train under the ground there, and comes down to it no steeper than a track can. A road that it crosses keeps its `OVER` meters wherever that slope leaves room. Closer to the hill the hill wins, and the road gets what is left, because a train that drives through a hillside looks worse than a low bridge.
   const low = [], ceiling = cap.slice();
@@ -243,7 +285,17 @@ export function raise({ nodes, links }, { ground, roads, bridges, wet, measured,
   for (const [n, v] of gentle) if (!most.has(n) && !hill.has(n)) cap[n] = min(ceiling[n], max(cap[n], v));
   nodes.forEach((_, i) => { need[i] = min(need[i], cap[i]); });
   const other = (n, l) => (links[l].a === n ? links[l].b : links[l].a);
-  for (let k = 0; k < 300; k++) for (let i = 0; i < nodes.length; i++) { const n = nodes[k % 2 ? nodes.length - 1 - i : i]; if (!n.inner) continue; let sum = 0, all = 0; for (const l of n.links) { const w = 1 / max(1, links[l].long), o = nodes[links[l].a] === n ? nodes[links[l].b] : nodes[links[l].a]; sum += o.up * w; all += w; } n.up = max(n.low - (n.bridge ? 0 : 99), sum / all); }
+  // Each step goes nearly twice as far as the spots beside it ask for. Without that, a bridge longer than about 500 m still hung many meters down in the middle after 300 rounds.
+  const inner = nodes.filter((n) => n.inner), FAR = 1.9;
+  for (let k = 0; k < 1500; k++) {
+    let most = 0;
+    for (let i = 0; i < inner.length; i++) {
+      const n = inner[k % 2 ? inner.length - 1 - i : i]; let sum = 0, all = 0;
+      for (const l of n.links) { const w = 1 / max(1, links[l].long), o = nodes[links[l].a] === n ? nodes[links[l].b] : nodes[links[l].a]; sum += o.up * w; all += w; }
+      const up = max(n.low - (n.bridge ? 0 : 99), n.up + (sum / all - n.up) * FAR); most = max(most, abs(up - n.up)); n.up = up;
+    }
+    if (most < 0.002) break;
+  }
   nodes.forEach((n, i) => { n.up = max(n.up, need[i]); if (most.has(i)) n.up = most.get(i); });
   // Tracks climb to their bridges, and a track over another waits until the lower one is known.
   const spread = (start) => {
@@ -251,17 +303,57 @@ export function raise({ nodes, links }, { ground, roads, bridges, wet, measured,
       const next = new Set();
       for (const i of edge) for (const l of nodes[i].links) {
         const o = other(i, l), p = nodes[i], q = nodes[o]; if (p.tunnel || q.tunnel || most.has(o)) continue;
-        const steepest = links[l].rack ? RACK : links[l].kind === "light_rail" ? TRAM : STEEPEST, v = max(p.up - max((steepest === TRAM ? 0.05 : CLIMB) * links[l].long, p.low - q.low + 0.01 * links[l].long), min(p.up - steepest * links[l].long, q.low + BANK));
+        // The ground under a bridge doesn't matter: it goes on as gently as its trains need.
+        const steepest = steepestOf(links[l]), v = links[l].bridge && q.inner ? p.up - (steepest === RACK ? RACK : steepest === TRAM ? 0.05 : CLIMB) * links[l].long : max(p.up - max((steepest === TRAM ? 0.05 : CLIMB) * links[l].long, p.low - q.low + 0.01 * links[l].long), min(p.up - steepest * links[l].long, q.low + BANK));
         if (v > q.up + 0.02 && q.up < cap[o]) { q.up = min(v, cap[o]); next.add(o); }
       }
       edge = next;
     }
   };
   spread(new Set(nodes.keys()));
-  for (let k = 0; k < 4; k++) { const moved = new Set(); for (const [hi, lo] of pairs) { const v = max(nodes[lo.a].up, nodes[lo.b].up) + OVER; for (const n of [hi.a, hi.b]) if (nodes[n].up < v - 0.05 && v - nodes[n].under < 30 && !most.has(n)) { nodes[n].up = v; moved.add(n); } } if (!moved.size) break; spread(moved); }
-  // Bumps and dips are rounded, but nothing comes closer to what it crosses.
+  for (let k = 0; k < 4; k++) { const moved = new Set(); for (const [hi, lo] of pairs) { const v = max(nodes[lo.a].up, nodes[lo.b].up) + over; for (const n of [hi.a, hi.b]) { const up = beds ? min(v, cap[n]) : v; if (nodes[n].up < up - 0.05 && v - nodes[n].under < 30 && !most.has(n)) { nodes[n].up = up; moved.add(n); } } } if (!moved.size) break; spread(moved); }
+  // What a bridge over other tracks has now, it keeps while the heights are evened out.
+  if (!beds) for (const [hi, lo] of pairs) { const v = max(nodes[lo.a].up, nodes[lo.b].up) + over; for (const n of [hi.a, hi.b]) if (!most.has(n)) need[n] = max(need[n], min(v, nodes[n].up)); for (const n of [lo.a, lo.b]) if (!nodes[n].tunnel && min(nodes[hi.a].up, nodes[hi.b].up) > nodes[n].up + LEAST) cap[n] = min(cap[n], nodes[n].up); }
+  // Bumps and dips are rounded, but nothing comes closer to what it crosses. A tunnel's mouth has a neighbor on one side only, which would pull it up out of its cutting.
   const floorOf = nodes.map((n, i) => (n.tunnel ? -Infinity : most.has(i) ? n.up : max(n.low, need[i])));
-  for (let k = 0; k < 24; k++) for (let i = 0; i < nodes.length; i++) { const j = k % 2 ? nodes.length - 1 - i : i, n = nodes[j]; if (n.tunnel || most.has(j) || n.links.length < 2) continue; let sum = 0, all = 0; for (const l of n.links) { const o = nodes[other(j, l)]; if (o.tunnel) continue; const w = 1 / max(1, links[l].long); sum += o.up * w; all += w; } if (all) n.up = min(cap[j], max(floorOf[j], n.up * 0.4 + (sum / all) * 0.6)); }
+  const round = () => { for (let k = 0; k < 24; k++) for (let i = 0; i < nodes.length; i++) { const j = k % 2 ? nodes.length - 1 - i : i, n = nodes[j]; if (n.tunnel || most.has(j) || n.links.filter((l) => !links[l].tunnel).length < 2) continue; let sum = 0, all = 0; for (const l of n.links) { const o = nodes[other(j, l)]; if (o.tunnel) continue; const w = 1 / max(1, links[l].long); sum += o.up * w; all += w; } if (all) n.up = min(cap[j], max(floorOf[j], n.up * 0.4 + (sum / all) * 0.6)); } };
+  round();
+  // Tracks side by side share a bed, or a platform between them, and two bridges of one railway lie a little farther apart. All of them meet at one height. Where they differ more, one is on its way over or under the rest.
+  const flanks = new Map();
+  links.forEach((l, i) => {
+    if (l.tunnel) return;
+    for (const [at, to] of [[l.a, l.b], [l.b, l.a]]) {
+      const n = nodes[at], m = nodes[to], stands = platforms.filter((r) => reaches(r, n.x, n.y));
+      for (const j of tracks.near(n.x, n.y, n.x, n.y, FLANK)) {
+        const o = links[j], A = nodes[o.a], B = nodes[o.b]; if (n.tunnel || A.tunnel || B.tunnel || o.a === at || o.b === at || !along(m.x - n.x, m.y - n.y, B.x - A.x, B.y - A.y)) continue;
+        const [d, t] = toLine(n.x, n.y, A.x, A.y, B.x, B.y), same = o.kind === l.kind && o.layer === l.layer, shared = stands.some((r) => reaches(r, A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t)), room = shared ? FLANK : !same ? 0 : l.bridge && o.bridge ? TWIN : BED;
+        if (d > 2 && d < room && abs(A.up + (B.up - A.up) * t - n.up) < SPLIT && (l.bridge || o.bridge || abs(A.under + (B.under - A.under) * t - n.under) < WALLED)) push(flanks, at, [A, B, t]);
+      }
+    }
+  });
+  // Tracks that cross on the ground, where the map has no switch, cross at one height.
+  if (!beds) links.forEach((l, i) => {
+    if (l.tunnel || l.bridge) return;
+    const A = nodes[l.a], B = nodes[l.b];
+    for (const j of tracks.near(A.x, A.y, B.x, B.y)) {
+      const o = links[j], P = nodes[o.a], Q = nodes[o.b]; if (j === i || o.bridge || o.layer !== l.layer || o.a === l.a || o.a === l.b || o.b === l.a || o.b === l.b) continue;
+      const c = cross(A.x, A.y, B.x, B.y, P.x, P.y, Q.x, Q.y); if (c && abs(A.up + (B.up - A.up) * c[0] - P.up - (Q.up - P.up) * c[1]) < SPLIT) for (const n of [l.a, l.b]) push(flanks, n, [P, Q, c[1]]);
+    }
+  });
+  // What each spot goes up or down is shared out along its track, over about `EASE` meters, so evening them out makes no slope steep.
+  const was = nodes.map((n) => n.up), long = nodes.map((n) => n.links.reduce((s, l) => s + links[l].long / 2, 0));
+  for (let k = 0; k < 400 && flanks.size; k++) {
+    let far = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const j = k % 2 ? nodes.length - 1 - i : i, n = nodes[j], by = flanks.get(j); if (n.tunnel || most.has(j)) continue;
+      let all = long[j] * 0.002, sum = 0;
+      for (const l of n.links) { const o = other(j, l); if (nodes[o].tunnel) continue; const w = EASE ** 2 / max(1, links[l].long); sum += (nodes[o].up - was[o]) * w; all += w; }
+      if (by) { for (const [a, b, t] of by) sum += ((a.up + (b.up - a.up) * t - was[j]) * long[j]) / by.length; all += long[j]; }
+      const up = min(cap[j], max(floorOf[j], n.up + (was[j] + sum / all - n.up) * 1.6)); far = max(far, abs(up - n.up)); n.up = up;
+    }
+    if (far < 0.003) break;
+  }
+  round();
   // A tunnel goes down from its mouth, so trains sink into the ground instead of vanishing.
   // The two nearest mouths of every spot in a tunnel, as [mouth, meters]. Of mouths equally far away the lowest counts first, so the order of the map's tracks doesn't matter.
   const first = ([m, d], [k, e]) => (abs(d - e) > 0.01 ? d - e : nodes[m].up - nodes[k].up || nodes[m].x - nodes[k].x || nodes[m].y - nodes[k].y);
@@ -289,12 +381,58 @@ export function raise({ nodes, links }, { ground, roads, bridges, wet, measured,
   even(mouths, -1);
   return tracks;
 }
+/**
+ * How high the tracks on the ground are, where the place has a survey of its bare ground: [point, height]. A railway's bed is part of that ground, so its heights are the real ones, and the bridges between them get theirs from both ends.
+ * No track is steeper than `STEEPEST`, so a single height that is odd doesn't count. The last meters before a bridge often lie on the shore, and those before a tunnel under the hill, so there the height farther back goes on.
+ */
+export function surveyed({ nodes, links }, beds) {
+  const RAIL = 0.4, NEAR = 45, GENTLE = 0.012, ALONG = 110, ODD = 1.8, SPAN = 60, other = (i, l) => (links[l].a === i ? links[l].b : links[l].a), steep = (l) => (links[l].rack ? RACK : links[l].kind === "light_rail" ? TRAM : STEEPEST);
+  // Over a bridge this short the tracks go straight on, so the heights at its two ends count together.
+  const small = new Set(), met = new Set(); for (const first of links) if (first.bridge && !met.has(first)) { const group = [first]; let long = 0; met.add(first); for (const l of group) { long += l.long; for (const n of [l.a, l.b]) for (const i of nodes[n].links) if (links[i].bridge && !met.has(links[i])) { met.add(links[i]); group.push(links[i]); } } if (long < SPAN) for (const l of group) small.add(l); }
+  const opened = (l) => l.uncovered || l.short || l.hall, on = (l) => !links[l].tunnel && (!links[l].bridge || small.has(links[l]));
+  const over = [], own = new Map(); nodes.forEach((n, i) => { if (n.edge && !n.links.length) return; if (!n.links.some((l) => !links[l].tunnel && !links[l].bridge)) { if (n.links.some(on)) over.push(i); return; } const v = beds(n.x, n.y); if (v !== null && v !== undefined) own.set(i, v + RAIL); });
+  // Under a street or a roof the survey can have the top of it. Such a spot counts only where it goes on from the open track beside it.
+  const known = new Map([...own].filter(([i]) => !nodes[i].links.some((l) => opened(links[l])))), edge = known.size ? [...known.keys()] : [];
+  for (const i of edge) for (const l of nodes[i].links) { const o = other(i, l); if (known.has(o) || !own.has(o) || !on(l)) continue; if (abs(own.get(o) - known.get(i)) < steep(l) * links[l].long + 0.4) { known.set(o, own.get(o)); edge.push(o); } }
+  // A street that dips under the tracks, or a hill or a lid over them, stands out from the heights along the track on both sides. Such spots have no height of their own.
+  const odd = [...known.keys()].filter((i) => {
+    const far = new Map([[i, 0]]), at = [i], near = []; for (const j of at) { near.push(known.get(j)); for (const l of nodes[j].links) { const o = other(j, l), d = far.get(j) + links[l].long; if (on(l) && known.has(o) && d < ALONG && !far.has(o)) { far.set(o, d); at.push(o); } } }
+    near.sort((p, q) => p - q); return near.length > 4 && abs(known.get(i) - near[near.length >> 1]) > ODD;
+  });
+  for (const i of odd) known.delete(i);
+  /** The highest line under all heights that is nowhere steeper than `limit`, or with `sign` -1 the lowest one over them. */
+  const bound = (v, sign, limit) => { const out = new Map(v); let todo = [...out.keys()]; while (todo.length) { const next = new Set(); for (const i of todo) for (const l of nodes[i].links) { if (!on(l)) continue; const o = other(i, l), h = out.get(o); if (h === undefined) continue; const most = out.get(i) + sign * (limit ?? steep(l)) * links[l].long; if ((h - most) * sign > 0.001) { out.set(o, most); next.add(o); } } todo = [...next]; } return out; };
+  const cut = (v) => bound(bound(v, 1), -1), fill = (v) => bound(bound(v, -1), 1), a = fill(cut(known)), b = cut(fill(known)), out = new Map([...known.keys()].map((i) => [i, (a.get(i) + b.get(i)) / 2]));
+  // What is under a roof and has no height of its own goes on level from the open tracks, or evenly between two of them.
+  const inside = [...own.keys(), ...over].filter((i) => !out.has(i)); let todo = [...out.keys()], found = new Set(inside);
+  while (todo.length) { const next = []; for (const i of todo) for (const l of nodes[i].links) { const o = other(i, l); if (on(l) && found.delete(o)) { out.set(o, out.get(i)); next.push(o); } } todo = next; }
+  for (let k = 0; k < 300; k++) for (const i of inside) { let sum = 0, all = 0; for (const l of nodes[i].links) { const o = other(i, l); if (!on(l) || !out.has(o)) continue; const w = 1 / max(1, links[l].long); sum += out.get(o) * w; all += w; } if (all) out.set(i, sum / all); }
+  // Before a bridge it doesn't fall much, and before a tunnel it doesn't rise much.
+  for (const [what, sign] of [["bridge", 1], ["tunnel", -1]]) {
+    const far = new Map(); let todo = [...out.keys()].filter((i) => nodes[i].links.some((l) => links[l][what] && !small.has(links[l]))); for (const i of todo) far.set(i, 0);
+    for (const i of todo) for (const l of nodes[i].links) { const o = other(i, l), d = far.get(i) + links[l].long; if (on(l) && out.has(o) && d < NEAR && d < (far.get(o) ?? Infinity) - 0.01) { far.set(o, d); todo.push(o); } }
+    // From the spots just past `NEAR`, the heights go on at a gentle slope.
+    const reach = new Map(); todo = [...far.keys()].filter((i) => nodes[i].links.some((l) => on(l) && out.has(other(i, l)) && !far.has(other(i, l))));
+    for (const i of todo) { const by = nodes[i].links.filter((l) => on(l) && out.has(other(i, l)) && !far.has(other(i, l))).map((l) => out.get(other(i, l)) - sign * GENTLE * links[l].long); reach.set(i, sign > 0 ? max(...by) : min(...by)); }
+    for (const i of todo) for (const l of nodes[i].links) { const o = other(i, l), v = reach.get(i) - sign * GENTLE * links[l].long; if (on(l) && far.has(o) && (!reach.has(o) || (v - reach.get(o)) * sign > 0.01)) { reach.set(o, v); todo.push(o); } }
+    for (const [i, v] of reach) if ((v - out.get(i)) * sign > 0) out.set(i, v);
+  }
+  for (let k = 0; k < 12; k++) for (const i of out.keys()) { let sum = 0, all = 0; for (const l of nodes[i].links) { const o = other(i, l); if (!on(l) || !out.has(o)) continue; const w = 1 / max(2, links[l].long); sum += out.get(o) * w; all += w; } if (nodes[i].links.filter((l) => on(l) && out.has(other(i, l))).length > 1) out.set(i, (out.get(i) + sum / all) / 2); }
+  return out;
+}
 /** How high the bridges are, where a laser scan of the place says so: [point, height]. The map can end a bridge a little before the ground is as high as the tracks, so it goes on along them until it is. */
 function scanned({ nodes, links }, measured) {
-  const RAIL = 0.35, next = (i) => nodes[i].links.filter((l) => !links[l].tunnel).map((l) => [links[l].a === i ? links[l].b : links[l].a, links[l]]), raw = new Map();
+  const RAIL = 0.35, STEP_OFF = 0.8, next = (i) => nodes[i].links.filter((l) => !links[l].tunnel).map((l) => [links[l].a === i ? links[l].b : links[l].a, links[l]]), raw = new Map();
   nodes.forEach((n, i) => { const up = n.bridge ? measured(n.x, n.y, n.under) : null; if (up !== null) raw.set(i, up + RAIL); });
   // A post for the wires, or a gap in the scan, is one odd height among its neighbors.
   const out = new Map([...raw].map(([i, up]) => { const by = [up, ...next(i).flatMap(([o]) => [o, ...next(o).map(([q]) => q)]).filter((o) => o !== i && raw.has(o)).map((o) => raw.get(o))].sort((a, b) => a - b); return [i, max(nodes[i].under + 0.32, by[by.length >> 1])]; }));
+  // A scan can see a station's roof, or the street through a gap. Where it goes up or down in a step, the shorter of the two stretches is wrong, and the tracks run evenly past it.
+  for (let turn = 0; turn < 400; turn++) {
+    const part = new Map(), long = [], steps = []; let n = 0;
+    for (const i of out.keys()) { if (part.has(i)) continue; const list = [i]; part.set(i, n); long[n] = 0; for (const j of list) for (const [o, link] of next(j)) if (out.has(o)) { if (abs(out.get(o) - out.get(j)) > STEP_OFF + (link.kind === "light_rail" ? TRAM : STEEPEST) * link.long) steps.push([j, o]); else { long[n] += link.long / 2; if (!part.has(o)) { part.set(o, n); list.push(o); } } } n++; }
+    const wrong = steps.map(([a, b]) => [part.get(a), part.get(b)]).filter(([a, b]) => a !== b).map(([a, b]) => (long[a] < long[b] ? a : b)).sort((a, b) => long[a] - long[b])[0]; if (wrong === undefined) break;
+    for (const [i, k] of part) if (k === wrong) out.delete(i);
+  }
   const edge = [...out.keys()];
   for (const i of edge) for (const [o, link] of next(i)) {
     const n = nodes[o]; if (n.bridge) continue;
@@ -356,11 +494,14 @@ export function chainsOf(members, net, { straight, route } = walker(net)) {
 const kindOf = (t, wired) => (t.route === "subway" ? "metro" : t.route === "light_rail" ? "light" : /long_distance|high_speed|night|international|national/.test(t.service ?? "") || /^(Amtrak|Eurostar|Avanti|LNER|SNCF Voyageurs|VIA Rail)/i.test(`${t.operator ?? ""}`) ? (wired ? "far" : "hauled") : wired ? "local" : "hauled");
 
 /** The net of a place's tracks, with how high everything is. */
-function groundwork(elements, { center, reach, id = "" }, scene, { measured, models = [] } = {}) {
+function groundwork(elements, { center, reach, id = "" }, scene, { measured, beds, models = [], halls = [] } = {}) {
   const [ways, , , , roadBridges, crossings = []] = elements, half = min(scene.hills?.half ?? Infinity, reach * 1.03), KX = METERS * Math.cos((center[0] * Math.PI) / 180), flat = ({ lat, lon }) => [(lon - center[1]) * KX, (lat - center[0]) * METERS];
   const net = netOf(ways.filter((w) => !/^(tourism|test|military)$/.test(w.tags.usage ?? "") || w.tags.usage === "tourism"), flat, half);
   systems(net, id.split("/")[0]);
   const level = new Set(crossings.map((c) => c.id)); for (const n of net.nodes) n.crossing = level.has(n.id);
+  const roofed = halls.map((h) => h.map(([lat, lon]) => flat({ lat, lon })));
+  // A hall has its own model above the tracks, not the ground's roof over a cutting.
+  for (const l of net.links) if (l.tunnel || l.short) { const A = net.nodes[l.a], B = net.nodes[l.b]; if (roofed.some((h) => inside([(A.x + B.x) / 2, (A.y + B.y) / 2], h))) { l.tunnel = l.passed = l.short = false; l.hall = true; } }
   const under = groundOf(scene.hills), ground = (x, y) => under(x, -y), roads = roadsOf(scene), bridges = new Squares();
   for (const w of roadBridges) { const layer = max(1, Number.parseInt(w.tags.layer ?? "", 10) || 0), line = (w.geometry ?? []).filter(Boolean).map(flat); for (let i = 0; i + 1 < line.length; i++) bridges.add(...line[i], ...line[i + 1], { a: line[i][0], b: line[i][1], c: line[i + 1][0], d: line[i + 1][1], layer }); }
   const ringsOf = (list) => (list ?? []).map((r) => { const ring = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2] / 2, r[i * 2 + 1] / 2]), xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]), low = (v) => v.reduce((a, b) => min(a, b)), top = (v) => v.reduce((a, b) => max(a, b)); return { box: [low(xs), low(ys), top(xs), top(ys)], in: insideOf(ring) }; });
@@ -371,34 +512,59 @@ function groundwork(elements, { center, reach, id = "" }, scene, { measured, mod
   const carriers = models.filter((m) => m.carries).map((m) => carrierOf(m, center));
   const modeled = (x, y) => [...spans.near(x, y, x, y, 12)].some((s) => toLine(x, y, ...s)[0] < 12) || carriers.some((on) => on([x * 2, y * 2]));
   uncover(net, ground, (box) => ringsOf([...scene.buildings ?? []].map((b) => b.slice(2)).concat(scene.green ?? [], scene.water ?? []).filter((r) => { for (let i = 0; i + 1 < r.length; i += 2) if (r[i] / 2 > box[0] && r[i] / 2 < box[2] && r[i + 1] / 2 > box[1] && r[i + 1] / 2 < box[3]) return true; return false; })));
-  const tracksNear = raise(net, { ground, roads, bridges, wet, measured, modeled });
-  return { net, roads, tracksNear, flat, half };
+  if (beds) cover(net, beds);
+  const platforms = elements[3].filter((e) => !(Number(e.tags?.layer) < 0) && !yes(e.tags?.tunnel)).flatMap((e) => outlines(e, flat));
+  const tracksNear = raise(net, { ground, roads, bridges, wet, measured, beds, modeled, platforms });
+  return { net, roads, tracksNear, roofed, flat, half };
+}
+/** How high the tracks beside a platform are at each spot of its outline. A platform is level from side to side, and one corner that lies nearer to a track on another level doesn't bend it: what most spots within `AROUND` meters along it say counts, and first those with a track right at the edge. `by` has how far each spot's nearest track is, and how high, whether it runs across the platform, and its layer on the map. `layer` is the platform's own. */
+export function flatTop(line, by, layer) {
+  const AROUND = 14, far = (p) => line.reduce((a, b) => (hypot(b[0] - p[0], b[1] - p[1]) > hypot(a[0] - p[0], a[1] - p[1]) ? b : a)), a = far(line[0]), b = far(a), l = hypot(b[0] - a[0], b[1] - a[1]) || 1, along = line.map(([x, y]) => ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / l), known = oneLevel(along.map((_, i) => i).filter((i) => by[i][0] < 7), by, layer);
+  const most = (i) => { const gap = known.map((k) => abs(along[k] - along[i])).reduce((x, y) => min(x, y)), here = known.filter((k) => abs(along[k] - along[i]) <= max(AROUND, gap + 1)), edge = here.filter((k) => by[k][0] < 3), v = (edge.length ? edge : here).map((k) => by[k][1]).sort((x, y) => x - y), h = v.length >> 1; return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2; };
+  const flat = along.map((_, i) => most(i)); return along.map((s) => { const v = flat.filter((_, k) => abs(along[k] - s) <= AROUND); return v.reduce((x, y) => x + y, 0) / v.length; });
+}
+/** The corners whose nearest track is on the platform's own level. Where tracks run one above the other, or cross under it, tracks along the platform count before those across it. The level where a third of the corners lie beside tracks on the platform's own layer of the map comes first, and then the one that most corners lie beside. */
+function oneLevel(known, by, layer) {
+  const along = known.filter((i) => !by[i][2]), all = (along.length ? along : known).sort((i, j) => by[i][1] - by[j][1]), levels = [];
+  all.forEach((i, k) => { if (k && by[i][1] - by[all[k - 1]][1] < STOREY) levels.at(-1).push(i); else levels.push([i]); });
+  const edge = (l) => l.filter((i) => by[i][0] < 3).length;
+  const same = (l) => { const n = layer > 0 ? l.filter((i) => by[i][3] === layer).length : 0; return n * 3 > all.length ? n : 0; };
+  return levels.reduce((a, b) => (same(b) - same(a) || edge(b) - edge(a) || b.length - a.length) > 0 ? b : a);
 }
 /** The railways of a place, ready for `rails.json`, or null when it has no track above the ground. `elements` are the answers to `ASKED`. */
-export function layRails(elements, { center, reach, id }, scene, say = () => {}, { measured, models = [] } = {}) {
-  const [ways, relations, spots, stands] = elements, laid = groundwork(elements, { center, reach, id }, scene, { measured, models });
+export function layRails(elements, { center, reach, id }, scene, say = () => {}, { measured, beds, models = [], halls = [] } = {}) {
+  const [ways, relations, spots, stands] = elements, laid = groundwork(elements, { center, reach, id }, scene, { measured, beds, models, halls });
   if (!laid.net.links.some((l) => !l.tunnel)) return null;
-  const { net, roads, tracksNear, flat, half } = laid, { nodes, links } = net;
+  const { net, roads, tracksNear, roofed, flat, half } = laid, { nodes, links } = net;
   inStreets(net, roads);
   // 2. The tracks, in long pieces with only the points that matter.
   const walk = walker(net), { straight, route } = walk, { tracks, names } = drawn(net, walk);
   if (!tracks.length) return null;
   // 3. Platforms beside them.
-  const nearest = (x, y) => { let best = [Infinity, 0]; for (const i of tracksNear.near(x, y, x, y, 12)) { const l = links[i], A = nodes[l.a], B = nodes[l.b], [d, t] = toLine(x, y, A.x, A.y, B.x, B.y); if (d < best[0]) best = [d, A.up + (B.up - A.up) * t]; } return best; };
+  /** How far the nearest track is, and how high there. With a direction `u`, `v`, tracks that cross it don't count. */
+  const nearest = (x, y, u, v) => { let best = [Infinity, 0, false]; for (const i of tracksNear.near(x, y, x, y, 12)) { const l = links[i], A = nodes[l.a], B = nodes[l.b]; if (u !== undefined && abs(u * (B.x - A.x) + v * (B.y - A.y)) < 0.7 * hypot(u, v) * hypot(B.x - A.x, B.y - A.y)) continue; const [d, t] = toLine(x, y, A.x, A.y, B.x, B.y); if (d < best[0]) best = [d, A.up + (B.up - A.up) * t, false, l.layer]; } return best; };
+  /** Whether the nearest track to most corners of a platform is one that `fits`, among all tracks, also those in tunnels. */
+  const beside = (ring, fits) => { let good = 0, all = 0; for (const [x, y] of ring) { let far = 5, near = null; for (const i of every.near(x, y, x, y, 5)) { const l = links[i], A = nodes[l.a], B = nodes[l.b], [d] = toLine(x, y, A.x, A.y, B.x, B.y); if (d < far) { far = d; near = l; } } if (near) { all++; if (fits(near)) good++; } } return good * 2 > all; };
+  const every = new Squares(); links.forEach((l, i) => every.add(nodes[l.a].x, nodes[l.a].y, nodes[l.b].x, nodes[l.b].y, i));
+  const middle = (ring) => [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length);
   const platforms = [], shapes = [];
   for (const e of stands) {
-    const t = e.tags ?? {}; if (Number(t.layer) < 0 || Number(t.level) < 0 || t.location === "underground" || yes(t.tunnel) || (t.bus === "yes" || t.tram === "yes") && t.train !== "yes") continue;
+    const t = e.tags ?? {}, street = (t.bus === "yes" || t.tram === "yes") && ![t.train, t.subway, t.light_rail].includes("yes");
     for (const ring of outlines(e, flat)) {
       if (ring.some(([x, y]) => max(abs(x), abs(y)) > half)) continue;
+      const hall = roofed.some((h) => inside(middle(ring), h)); if (!hall && (Number(t.layer) < 0 || t.location === "underground" || yes(t.tunnel))) continue;
+      // Some cities call their light rail a tram, and count the levels of a station from the street above its open tracks. The nearest track says whether that is so.
+      if (street && !beside(ring, (l) => l.kind === "light_rail")) continue;
+      if (!hall && Number(t.level) < 0 && !beside(ring, (l) => !l.tunnel)) continue;
       const close = ring.map(([x, y]) => nearest(x, y)).filter(([d]) => d < 5); if (close.length < 2 || close.length < ring.length * 0.25) continue;
       // Outlines on the map often reach over the tracks. The trains get their room back, all along every side.
       const ups = close.map(([, up]) => up), low = ups.reduce((a, b) => min(a, b)) - 3, high = ups.reduce((a, b) => max(a, b)) + 3, xs = ring.map(([x]) => x), ys = ring.map(([, y]) => y), ways = [];
       for (const i of tracksNear.near(xs.reduce((a, b) => min(a, b)), ys.reduce((a, b) => min(a, b)), xs.reduce((a, b) => max(a, b)), ys.reduce((a, b) => max(a, b)), ROOM)) { const A = nodes[links[i].a], B = nodes[links[i].b]; if (max(A.up, B.up) > low && min(A.up, B.up) < high) ways.push([A.x, A.y, B.x, B.y]); }
       for (const piece of cutFree(ring, ways, ROOM)) {
         // The top follows the tracks beside it, also between two corners that are far apart.
-        const line = piece.flatMap(([x, y], i) => { const [u, v] = piece[(i + 1) % piece.length], n = max(1, ceil(hypot(u - x, v - y) / STEP)); return Array.from({ length: n }, (_, k) => [x + ((u - x) * k) / n, y + ((v - y) * k) / n]); }), by = line.map(([x, y]) => nearest(x, y));
+        const line = piece.flatMap(([x, y], i) => { const [u, v] = piece[(i + 1) % piece.length], n = max(1, ceil(hypot(u - x, v - y) / STEP)); return Array.from({ length: n }, (_, k) => [x + ((u - x) * k) / n, y + ((v - y) * k) / n]); }), far = (p) => line.reduce((a, b) => (hypot(b[0] - p[0], b[1] - p[1]) > hypot(a[0] - p[0], a[1] - p[1]) ? b : a)), end = far(line[0]), start = far(end), by = line.map(([x, y]) => { const beside = nearest(x, y, end[0] - start[0], end[1] - start[1]); if (beside[0] < 7) return beside; const [d, up, , on] = nearest(x, y); return [d, up, true, on]; });
         if (!by.some(([d]) => d < 7)) continue;
-        const top = line.map(([x, y], i) => ({ x, y, up: 0.76 + (by[i][0] < 7 ? by[i][1] : line.map(([a, b], j) => [by[j][0] < 7 ? hypot(a - x, b - y) : Infinity, by[j][1]]).reduce((q, r) => (r[0] < q[0] ? r : q))[1]) }));
+        const ups = flatTop(line, by, Number(t.layer)), top = line.map(([x, y], i) => ({ x, y, up: 0.76 + ups[i] }));
         const kept = thin([...top, top[0]], 0.08).slice(0, -1); if (kept.length < 3) continue;
         platforms.push(packed(kept)); shapes.push(kept.map(({ x, y }) => [x, y]));
       }
@@ -433,6 +599,11 @@ export function systems({ nodes, links }, country) {
 /** Numbers the systems of tracks, for `rails.json`. */
 const listed = (names) => { const all = [...new Set(names)]; return { systems: all.map((n) => JSON.parse(n)), of: names.map((n) => all.indexOf(n)) }; };
 
+/** The ground in front of a tunnel's mouth, up to 12 m along its open tracks. Fine ground jumps up right at the mouth, and the map can begin the tunnel a little late. */
+const before = (n, { nodes, links }, ground) => n.links.reduce((least, i) => {
+  const l = links[i]; if (l.tunnel || l.bridge) return least; const m = nodes[l.a] === n ? nodes[l.b] : nodes[l.a];
+  return min(least, ...[4, 8, 12].map((s) => min(1, s / l.long)).map((t) => ground(n.x + (m.x - n.x) * t, n.y + (m.y - n.y) * t)));
+}, Infinity);
 /** The map can't cut the ground open, so a line that only dips under a junction or a freeway would stop and start again. Such a stretch is drawn as open track too, unless a hill, a building, a park or water lies over it. `over` gives the outlines of those that reach into a box. */
 export function uncover({ nodes, links }, ground, over) {
   const seen = new Set();
@@ -443,9 +614,27 @@ export function uncover({ nodes, links }, ground, over) {
     if (mouths.size < 2) continue;
     const spots = [...at].map((n) => nodes[n]), low = (k) => spots.reduce((m, p) => min(m, p[k]), Infinity), top = (k) => spots.reduce((m, p) => max(m, p[k]), -Infinity), box = [low("x"), low("y"), top("x"), top("y")];
     if (hypot(box[2] - box[0], box[3] - box[1]) > COVERED) continue;
-    const up = max(...[...mouths].map((n) => ground(nodes[n].x, nodes[n].y))); if (spots.some((p) => ground(p.x, p.y) > up + HILL)) continue;
+    const up = max(...[...mouths].map((n) => { const here = ground(nodes[n].x, nodes[n].y), low = before(nodes[n], { nodes, links }, ground); return here > low + STEP_UP ? low : here; })); if (spots.some((p) => ground(p.x, p.y) > up + HILL)) continue;
     const rings = over([box[0] - 200, box[1] - 200, box[2] + 200, box[3] + 200]); if (spots.some((p) => rings.some((r) => p.x >= r.box[0] && p.x <= r.box[2] && p.y >= r.box[1] && p.y <= r.box[3] && r.in([p.x, p.y])))) continue;
     for (const l of group) { l.tunnel = false; l.uncovered = true; }
+  }
+}
+/** Closes a short tunnel again where a survey of the bare ground shows what lies over it: more than half of it is `LID` meters or more over the tracks at both ends. */
+export function cover({ nodes, links }, beds) {
+  const LID = 3.4, seen = new Set(), loose = (l) => (l.short || l.uncovered) && !l.tunnel;
+  for (const first of links) {
+    if (!loose(first) || seen.has(first)) continue;
+    const group = [first], ends = new Set(), at = new Set(); seen.add(first);
+    for (const l of group) for (const n of [l.a, l.b]) { at.add(n); for (const i of nodes[n].links) { const o = links[i]; if (!loose(o)) ends.add(n); else if (!seen.has(o)) { seen.add(o); group.push(o); } } }
+    // The survey is a few meters blurred, so the height at an end is read a little out on the open track.
+    const low = [...ends].flatMap((n) => { const far = new Map([[n, 0]]), todo = [n], v = []; for (const i of todo) for (const k of nodes[i].links) { const l = links[k], o = l.a === i ? l.b : l.a, d = far.get(i) + l.long; if (loose(l) || l.tunnel || l.bridge || far.has(o) || d > 40) continue; far.set(o, d); todo.push(o); const h = beds(nodes[o].x, nodes[o].y); if (d > 5 && h !== null) v.push(h); } return v.length ? [v.sort((a, b) => a - b)[v.length >> 2]] : []; });
+    if (!low.length) continue;
+    const rail = max(...low), over = group.flatMap((l) => [0.25, 0.75].map((t) => { const A = nodes[l.a], B = nodes[l.b]; return [l.long, beds(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t)]; })).filter(([, h]) => h !== null), meters = (list) => list.reduce((s, [long]) => s + long, 0);
+    // It counts meters, because the map often has many short pieces right at a mouth.
+    const sampled = meters(over), lid = meters(over.filter(([, h]) => h > rail + LID));
+    if (lid * 2 > sampled) for (const l of group) { l.tunnel = true; l.passed = l.short = l.uncovered = false; }
+    // Missing samples don't prove that a tunnel is open. More than half of its length must be seen without a lid.
+    else if (sampled - lid > group.reduce((s, l) => s + l.long, 0)) for (const l of group) l.surveyOpen = true;
   }
 }
 /** Finds the light rail that runs in the street like a tram. */
@@ -716,8 +905,8 @@ async function mapOf({ center: [lat, lon], reach }, { extract, read }) {
 /** The tracks clear of the ground, and level with each other where they share a bed. */
 export const leveled = (rails, scene) => { const ground = groundOf(scene.hills); return level(rails, (x, y) => ground(x, -y)); };
 /** Takes tracks down where the map has them under a street or in a tunnel. */
-export function dug(rails, elements, place, scene) {
-  const { net, roads } = groundwork(elements, place, scene), { nodes, links } = net, under = groundOf(scene.hills), ground = (x, y) => under(x, -y), near = new Squares();
+export function dug(rails, elements, place, scene, options) {
+  const { net, roads } = groundwork(elements, place, scene, options), { nodes, links } = net, under = groundOf(scene.hills), ground = (x, y) => under(x, -y), near = new Squares();
   inStreets(net, roads);
   links.forEach((l, i) => { const A = nodes[l.a], B = nodes[l.b]; near.add(A.x, A.y, B.x, B.y, i); });
   /** The link under a piece of track. A viaduct can end right over a ramp, so a track on a bridge takes a bridge where there is one, and a track on the ground doesn't. */
@@ -731,6 +920,12 @@ export function clearTrees(folder, rails, scene) {
   const bytes = readFileSync(file), left = treesBeside(bytes, rails, groundOf(scene.hills)); if (left !== bytes) writeFileSync(file, left);
   return (bytes.length - left.length) / 6;
 }
+/** Reads a city's survey of the bare ground, if it has one, and the station halls with their own roofs. */
+async function railGround({ center: [lat, lon], reach }, scene, say) {
+  const { bedsIn, hallsIn } = await import("./records.mjs"), up = Math.round(reach * 1.05) / METERS, over = up / Math.cos((lat * Math.PI) / 180), p = project([lat, lon]), survey = await bedsIn([lat, lon])?.([lat - up, lon - over, lat + up, lon + over], say);
+  const beds = survey && ((x, y) => { const q = p.from([x * 2, y * 2]), v = survey(q.lat, q.lon); return v === null || v === undefined ? null : v - (scene.hills?.low ?? 0); });
+  return { beds, halls: hallsIn([lat, lon]) };
+}
 /** Reads the railways around a place and writes its `rails.json`. `extract` is a downloaded map, which saves asking at all. */
 export async function addTrains(folder, say, { extract, read } = {}) {
   const [place, scene] = ["place.json", "scene.json"].map((f) => JSON.parse(readFileSync(join(folder, f), "utf8"))), file = join(folder, "rails.json");
@@ -743,20 +938,20 @@ export async function addTrains(folder, say, { extract, read } = {}) {
   const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(folder, "models", f), "utf8"))) : [];
   // A contributed bridge that hangs from cables or an arch has no posts under its tracks either.
   if (existsSync(join(folder, "bridges"))) for (const f of readdirSync(join(folder, "bridges")).filter((f) => f.endsWith(".json"))) { const { ends } = JSON.parse(readFileSync(join(folder, "bridges", f), "utf8")); models.push({ road: { along: ends } }); }
-  const rails = layRails(elements, place, scene, (m) => say(`${folder}: ${m}`), { measured, models });
+  const options = { measured, models, ...await railGround(place, scene, say) }, rails = layRails(elements, place, scene, (m) => say(`${folder}: ${m}`), options);
   if (!rails) return say(`${folder} has no railway above the ground.`);
   writeFileSync(file, `${JSON.stringify({ made: "npm run trains", ...leveled(rails, scene) })}\n`);
   // Tracks lie on their bridges first, and then go down from there where a bridge ends at a tunnel.
   seatRails(folder);
-  const made = dug(JSON.parse(readFileSync(file, "utf8")), elements, place, scene);
+  const made = dug(JSON.parse(readFileSync(file, "utf8")), elements, place, scene, options);
   writeFileSync(file, `${JSON.stringify(made)}\n`);
   clearTrees(folder, made, scene);
   addViaducts(folder, say);
 }
 
 /** Reads what kind each track of a place is again, and leaves its trains, platforms and heights as they are, also where a script of its own set them. Light rail that lies in a street gets its rails there. */
-export function refit(rails, elements, place, scene) {
-  const { net, roads } = groundwork(elements, place, scene), { nodes, links } = net, near = new Squares(), had = new Set(), tracks = [], names = [];
+export function refit(rails, elements, place, scene, options) {
+  const { net, roads } = groundwork(elements, place, scene, options), { nodes, links } = net, near = new Squares(), had = new Set(), tracks = [], names = [];
   inStreets(net, roads);
   links.forEach((l, i) => { if (!l.tunnel) { const A = nodes[l.a], B = nodes[l.b]; near.add(A.x, A.y, B.x, B.y, i); } });
   /** The link that a piece of a track was drawn from. */
@@ -814,7 +1009,7 @@ function surfaced(routes, linkAt) {
 export async function addTracks(folder, say, { extract, read } = {}) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), file = join(folder, "rails.json");
   if (!existsSync(file)) return say(`${folder} has no rails.json. Run npm run trains first.`);
-  const place = json("place.json"), scene = json("scene.json"), elements = await mapOf(place, { extract, read }), rails = dug(leveled(refit(json("rails.json"), elements, place, scene), scene), elements, place, scene);
+  const place = json("place.json"), scene = json("scene.json"), elements = await mapOf(place, { extract, read }), options = await railGround(place, scene, say), rails = dug(leveled(refit(json("rails.json"), elements, place, scene, options), scene), elements, place, scene, options);
   writeFileSync(file, `${JSON.stringify(rails)}\n`);
   clearTrees(folder, rails, scene);
   say(`${folder}: ${rails.tracks.length} tracks of ${rails.systems.length} kinds.`);

@@ -28,7 +28,7 @@ const bones = BONES.filter((b) => !b.includes("Finger"));
 const joint = BONES.map((b) => bones.indexOf(b.replace(/Finger.*/, "Hand")));
 const clips = {};
 let width = 0;
-for (const name of ["walk", "run", "stroll", "sip", "text", "leash", "push", "shelter", "standL", "standR", "pockets", "folded", "talk", "read", "drink", "brolly", "snap", "crossLegged", "kneesUp", "lawnTalk", "lawnPhone", "lawnCup"]) {
+for (const name of ["walk", "run", "stroll", "sip", "text", "leash", "push", "shelter", "standL", "standR", "pockets", "folded", "talk", "read", "drink", "brolly", "snap", "crossLegged", "kneesUp", "lawnTalk", "lawnPhone", "lawnCup", "sit", "sitText", "sitCup", "sitTalk", "leanBack", "lieBack"]) {
   const { n, secs } = CLIPS[name], count = Math.min(n, secs ? 12 : 16);
   clips[name] = { first: width, count, secs };
   width += count + 1;

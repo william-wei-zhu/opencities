@@ -1,0 +1,74 @@
+{
+  "id": "np/rapti",
+  "name": "Rapti",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    27.5833,
+    84.6667
+  ],
+  "reach": 4000,
+  "population": 66617,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/chitwan/3506__rapti/",
+  "qualifies": "Rapti has about 66,617 people.",
+  "osm": "relation/12393264",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 9771,
+    "drawn": 9771,
+    "recorded": 5161,
+    "floors": 1,
+    "guessed": 4609,
+    "sections": 0,
+    "bridges": 1,
+    "trees": 44921,
+    "mappedTrees": 0
+  },
+  "relief": 593,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "view": {
+    "at": [
+      27.5833,
+      84.6667
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w351469016",
+      "name": "Rapti Municipality Office"
+    },
+    {
+      "id": "w1073480687",
+      "name": "Paribartan Nepal"
+    }
+  ]
+}

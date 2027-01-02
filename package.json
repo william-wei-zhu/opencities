@@ -40,6 +40,7 @@
     "pools": "node packages/opencities/bin/opencities.mjs pools",
     "stairs": "node packages/opencities/bin/opencities.mjs stairs",
     "footpaths": "node packages/opencities/bin/opencities.mjs footpaths",
+    "parks": "node packages/opencities/bin/opencities.mjs parks",
     "piers": "node packages/opencities/bin/opencities.mjs piers",
     "ports": "node packages/opencities/bin/opencities.mjs ports",
     "furniture": "node packages/opencities/bin/opencities.mjs furniture",

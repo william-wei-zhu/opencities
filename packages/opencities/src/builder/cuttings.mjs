@@ -28,7 +28,7 @@ const side = (l) => l.kind === "rail" && /^(yard|siding|spur)$/.test(l.tags?.ser
 export function dig({ nodes, links }, ground, streets) {
   const seen = new Set(), groups = [];
   for (const n of nodes) { n.over = ground(n.x, n.y); n.cap = Infinity; }
-  const other = (i, l) => (l.a === i ? l.b : l.a), under = (l) => l.tunnel || l.uncovered || l.passed;
+  const other = (i, l) => (l.a === i ? l.b : l.a), open = (l) => l.hall || l.surveyOpen, under = (l) => l.tunnel || !open(l) && (l.uncovered || l.passed);
   for (const first of links) {
     if (!under(first) || seen.has(first)) continue;
     const group = [first], at = new Set(), mouths = new Set(); seen.add(first);
@@ -38,8 +38,8 @@ export function dig({ nodes, links }, ground, streets) {
     if (mouths.size) groups.push({ group, at, mouths, long: group.some((l) => l.tunnel) });
   }
   // Tracks can't go down where a street crosses them or a bridge carries them.
-  const fixed = new Set(), crossed = [];
-  for (const l of links) { if (under(l)) continue; const street = !l.bridge && streets(nodes[l.a], nodes[l.b]); if (street) crossed.push([l, street]); else if (l.bridge) { fixed.add(l.a); fixed.add(l.b); } }
+  const fixed = new Set(), fitted = new Set(), crossed = [];
+  for (const l of links) { if (under(l)) continue; if (open(l)) { fitted.add(l.a); fitted.add(l.b); continue; } const street = !l.bridge && streets(nodes[l.a], nodes[l.b]); if (street) crossed.push([l, street]); else if (l.bridge) { fixed.add(l.a); fixed.add(l.b); } }
   const spread = (from, slope, better, go = () => true) => { const best = new Map(from); let edge = [...best.keys()]; while (edge.length) { const next = []; for (const i of edge) for (const k of nodes[i].links) { const l = links[k]; if (!go(l)) continue; const o = other(i, l), v = best.get(i) + slope(l) * l.long; if (better(v, best.get(o))) { best.set(o, v); next.push(o); } } edge = next; } return best; };
   // Beside a tunnel, a street that leaves no room to get down goes over the tracks. Trams and light rail do climb right up to a crossing.
   const near = spread(groups.flatMap((g) => [...g.mouths].map((n) => [n, 0])), () => 1, (v, had) => v < (had ?? 200), (l) => !under(l)), over = [];
@@ -48,7 +48,7 @@ export function dig({ nodes, links }, ground, streets) {
   for (const [l, street] of crossed) if (!level.has(l.a) && !level.has(l.b) && l.kind !== "light_rail" && min(near.get(l.a) ?? Infinity, near.get(l.b) ?? Infinity) * steep(l) < LEAST) over.push([l, street]); else { fixed.add(l.a); fixed.add(l.b); }
   // The other tracks of a yard stay up where the way down to the tunnel is long enough without them.
   for (const l of links) if (side(l) && !under(l) && !l.bridge) for (const n of [l.a, l.b]) if ((near.get(n) ?? Infinity) * steep(l) >= DEEP) fixed.add(n);
-  const floorOf = spread([...fixed].map((n) => [n, nodes[n].links.some((i) => links[i].bridge) ? max(nodes[n].over, nodes[n].up ?? -Infinity) : nodes[n].over]), (l) => -steep(l), (v, had) => v > (had ?? -Infinity) && v > -1e4, () => true);
+  const floorOf = spread([...fixed].map((n) => [n, nodes[n].links.some((i) => links[i].bridge) ? max(nodes[n].over, nodes[n].up ?? -Infinity) : nodes[n].over]).concat([...fitted].map((n) => [n, nodes[n].up])), (l) => -steep(l), (v, had) => v > (had ?? -Infinity) && v > -1e4, () => true);
   const kept = [];
   for (const g of groups) {
     // The first few meters of a tunnel are still under the slope of its hill.

@@ -1,0 +1,22 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Kathmandu","raised":{},"buried":[],"shops":[
+{"id":"n3453317801","name":"Namuna Fancy pasal","kind":"clothes","at":[27.6818,84.53573]},
+{"id":"n3453895581","name":"padampur fresh house","kind":"butcher","at":[27.68338,84.51421]},
+{"id":"n3453919523","name":"bharat","kind":"clothes","at":[27.68411,84.50956],"hours":"08:30-20:00"},
+{"id":"n3453919524","name":"chaudhary khaja ghar","kind":"tea","at":[27.68391,84.50985],"hours":"06:30-20:00"},
+{"id":"n3453919525","name":"dilip cycle store","kind":"bicycle","at":[27.68411,84.51001],"hours":"08:30-19:00"},
+{"id":"n3453919586","name":"rajkumar tailor","kind":"tailor","at":[27.6842,84.5097],"hours":"06:30-20:00"},
+{"id":"n3453919587","name":"ramkrishna store","kind":"convenience","at":[27.68411,84.50964],"hours":"06:30-20:00"},
+{"id":"n3453919589","name":"samjhana sun chadi pashal","kind":"jewelry","at":[27.68411,84.50999],"hours":"08:30-20:00"},
+{"id":"n3457367792","name":"raywati","kind":"convenience","at":[27.68376,84.51137],"hours":"06:00-20:00"},
+{"id":"n3458642318","name":"Alpine Development Bank","kind":"bank","at":[27.68257,84.53406]},
+{"id":"n3459081246","name":"Acharya Cosmetic","kind":"beauty","at":[27.69033,84.51917],"hours":"6:00 - 19:00"},
+{"id":"n9798132072","name":"AChautari, Shaktikhor Branch","kind":"bank","at":[27.71553,84.57884]},
+{"id":"n9798132073","name":"Global, KHOLESIMAL BRANCH","kind":"bank","at":[27.70424,84.57417]},
+{"id":"n9798132074","name":"Kumari, Kholesimal","kind":"bank","at":[27.68773,84.51173]},
+{"id":"n9798132075","name":"Chhimek, Kalika Branch Office","kind":"bank","at":[27.68756,84.53227]},
+{"id":"n9798132078","name":"VijayMF, Padampur","kind":"bank","at":[27.68255,84.53402]},
+{"id":"w338568783","name":"Padampur Dughda Utpadhak Sahakari Santha Ltd.","kind":"dairy","at":[27.6909,84.52074]},
+{"id":"w338575534","name":"padampur 2 dudh utpadan sansthan","kind":"dairy","at":[27.68885,84.51266]},
+{"id":"w338630775","name":"amrit furniture","kind":"furniture","at":[27.68569,84.51254],"hours":"08:30-12:30,15:30-20:00"},
+{"id":"w338770956","name":"arjun kirana","kind":"department_store","at":[27.68728,84.51916],"hours":"7:00 - 8:00"}
+]}

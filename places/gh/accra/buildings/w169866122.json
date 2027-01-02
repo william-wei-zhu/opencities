@@ -1,0 +1,167 @@
+{
+ "id": "w169866122",
+ "name": "Independence Arch",
+ "by": "dickinsonre",
+ "facts": {
+  "height": {
+   "value": 30,
+   "source": "https://www.openstreetmap.org/way/169866122",
+   "checked": "2027-01-01"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/169866122",
+  "https://commons.wikimedia.org/wiki/File:Independence_Arch_Accra_Ghana.jpg"
+ ],
+ "notes": "Plain blocks on purpose, because the arch is from 1961 and may still be protected by copyright. The length, the width and the height are from OpenStreetMap. The rest is estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     5.5465767,
+     -0.1922234
+    ],
+    [
+     5.546564,
+     -0.1922862
+    ],
+    [
+     5.5464394,
+     -0.1922608
+    ],
+    [
+     5.5464521,
+     -0.192198
+    ]
+   ],
+   "top": 11,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  },
+  {
+   "outline": [
+    [
+     5.5465095,
+     -0.1925554
+    ],
+    [
+     5.5464968,
+     -0.1926182
+    ],
+    [
+     5.5463722,
+     -0.1925928
+    ],
+    [
+     5.5463849,
+     -0.19253
+    ]
+   ],
+   "top": 11,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  },
+  {
+   "outline": [
+    [
+     5.5465977,
+     -0.1921997
+    ],
+    [
+     5.5465069,
+     -0.1926483
+    ],
+    [
+     5.5463512,
+     -0.1926165
+    ],
+    [
+     5.546442,
+     -0.1921679
+    ]
+   ],
+   "base": 11,
+   "top": 18,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  },
+  {
+   "outline": [
+    [
+     5.5465448,
+     -0.192301
+    ],
+    [
+     5.5465339,
+     -0.1923548
+    ],
+    [
+     5.5464405,
+     -0.1923358
+    ],
+    [
+     5.5464513,
+     -0.1922819
+    ]
+   ],
+   "base": 18,
+   "top": 26,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  },
+  {
+   "outline": [
+    [
+     5.5465084,
+     -0.1924804
+    ],
+    [
+     5.5464976,
+     -0.1925343
+    ],
+    [
+     5.5464041,
+     -0.1925152
+    ],
+    [
+     5.546415,
+     -0.1924614
+    ]
+   ],
+   "base": 18,
+   "top": 26,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  },
+  {
+   "outline": [
+    [
+     5.5465448,
+     -0.192301
+    ],
+    [
+     5.5464976,
+     -0.1925343
+    ],
+    [
+     5.5464041,
+     -0.1925152
+    ],
+    [
+     5.5464513,
+     -0.1922819
+    ]
+   ],
+   "base": 26,
+   "top": 30,
+   "wall": "#d3c6a6",
+   "windows": "none",
+   "roofColor": "#d3c6a6"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Vector2 } from "three";
-import { chainsOf, colorOf, cutFree, intervalOf, layRails, netOf, raise, refit } from "../src/builder/trains.mjs";
+import { chainsOf, colorOf, cover, cutFree, dug, flatTop, intervalOf, layRails, netOf, raise, refit, surveyed, unpacked } from "../src/builder/trains.mjs";
 import { checkRailGround, checkRails } from "../src/check.mjs";
 import { gatesOf } from "../src/engine/gates.ts";
 import { buildRails, lineOf } from "../src/engine/rails.ts";
@@ -84,6 +84,24 @@ test("a platform is cut back from the tracks along its whole side, and falls in 
   assert.deepEqual(sizes([[-20, 0, 50, 0], [50, 0, 120, 0]]), [[[0, 100], [2, 10]]]);
   assert.deepEqual(sizes([[-20, 5, 50, 5], [50, 5, 120, 5]]).sort((a, b) => a[1][0] - b[1][0]), [[[0, 100], [0, 3]], [[0, 100], [7, 10]]]);
   assert.deepEqual(sizes([[-20, 1.8, 120, 1.8], [-20, 5.5, 120, 5.5], [-20, 9, 120, 9]]), [], "nothing is left that is too narrow to stand on");
+});
+test("a platform beside light rail or a metro is drawn, also where the map calls it a tram's or counts its level from the street", () => {
+  const box = [[-60, 2], [60, 2], [60, 8], [-60, 8], [-60, 2]], drawn = (track, tags) => layRails([[way(1, { electrified: "contact_line", ...track }, [[-900, 0], [900, 0]]), way(2, { railway: "rail" }, [[-900, 400], [900, 400]])], [], [], [way(7, { railway: "platform", ...tags }, box)], []], { center, reach }, scene()).platforms.length;
+  const LIGHT = { railway: "light_rail" }, METRO = { railway: "subway" }, RAIL = { railway: "rail" };
+  assert.equal(drawn(LIGHT, { tram: "yes" }), 1, "light rail that the map calls a tram");
+  assert.equal(drawn(METRO, { tram: "yes", subway: "yes" }), 1, "shared with a metro");
+  assert.equal(drawn(RAIL, { tram: "yes" }), 0, "a tram stop that happens to lie beside a railway");
+  assert.equal(drawn(RAIL, { bus: "yes" }), 0, "a bus stop beside a railway");
+  assert.equal(drawn(METRO, { level: "-1" }), 1, "open tracks below the street");
+  assert.equal(drawn({ ...METRO, tunnel: "yes" }, { level: "-1" }), 0, "a station in a tunnel");
+  assert.equal(drawn(METRO, { level: "-1", tunnel: "yes" }), 0, "a platform in a tunnel under open tracks");
+});
+test("a station hall that a city names is open, though the map calls the tracks under its roof a tunnel", () => {
+  const under = [[-100, 0, 2], [100, 0, 3]], ways = [way(1, rail, [[-900, 0, 1], under[0]]), way(2, { ...rail, tunnel: "yes" }, under), way(3, { ...rail, tunnel: "yes" }, [under[1], [900, 0, 4]])], stand = way(7, { railway: "platform", tunnel: "yes", layer: "-1" }, [[-60, 2], [60, 2], [60, 8], [-60, 8], [-60, 2]]);
+  const lay = (halls) => layRails([ways, [], [], [stand], []], { center, reach }, scene(), undefined, { halls }), farthest = (rails) => Math.max(...rails.tracks.flatMap((t) => lineOf(t, 1).map((p) => p.x)));
+  const outline = [[-101, -20], [101, -20], [101, 20], [-101, 20]].map((p) => { const { lat, lon } = at(p); return [lat, lon]; }), without = lay([]), named = lay([outline]);
+  assert.equal(without.platforms.length, 0); assert.ok(farthest(without) < -99);
+  assert.equal(named.platforms.length, 1); assert.ok(Math.abs(farthest(named) - 100) < 1, "the tunnel beyond the hall stays one");
 });
 test("a platform that the map draws over a track is kept, with room for the trains", () => {
   const stand = way(7, { railway: "platform" }, [[-60, 0.5], [60, 0.5], [60, 8], [-60, 8], [-60, 0.5]]), rails = layRails([[way(1, rail, [[-900, 0], [900, 0]])], [], [], [stand], []], { center, reach }, scene());
@@ -224,6 +242,51 @@ test("a track that goes under a road stays under it on its way to a hillside", (
   assert.ok(under.length && under.every((n) => n.up < 1.5), under.map((n) => n.up.toFixed(1)).join(" "));
 });
 
+// The steepest piece of a net's tracks above the ground.
+const climbOf = ({ nodes, links }) => Math.max(...links.filter((l) => !l.tunnel).map((l) => Math.abs(nodes[l.a].up - nodes[l.b].up) / l.long));
+const roadsNear = (list) => ({ near: (ax, ay, bx, by) => list.filter((r) => Math.min(ax, bx) - 8 <= Math.max(r.a, r.c) && Math.max(ax, bx) + 8 >= Math.min(r.a, r.c) && Math.min(ay, by) - 8 <= Math.max(r.b, r.d) && Math.max(ay, by) + 8 >= Math.min(r.b, r.d)) });
+
+test("a high bridge over a valley is as high in the middle as at its ends, however long it is", () => {
+  // The banks are 30 m high, and the valley between them is at 0. A train may climb 4.5%.
+  for (const turned of [false, true]) {
+    const line = [[-700, 0, 7], [700, 0, 8]], net = raised([way(1, rail, [[-1200, 0], [-700, 0, 7]]), way(2, { ...rail, bridge: "yes", layer: "1" }, turned ? line.reverse() : line), way(3, rail, [[700, 0, 8], [1200, 0]])], (x) => (Math.abs(x) < 690 ? 0 : 30));
+    assert.ok(climbOf(net) < 0.05, `${climbOf(net)}`);
+    assert.ok(Math.min(...net.nodes.map((n) => n.up)) > 29);
+  }
+});
+
+test("a viaduct starts from a road bridge that it shares at that bridge's height", () => {
+  const deck = { a: -300, b: 0, c: 0, d: 0, up: 4, to: 4, width: 10 };
+  const net = raised([way(1, { ...rail, bridge: "yes", layer: "1" }, [[-300, 0], [0, 0, 7], [400, 0]])], () => 0, { roads: roadsNear([deck]) });
+  assert.ok(climbOf(net) < 0.05, `${climbOf(net)}`);
+  assert.ok(Math.max(...net.nodes.map((n) => n.up)) > 6.9);
+});
+
+test("tracks take the height of the nearest of two roads side by side, in any order, and go evenly from one bridge onto the next", () => {
+  const own = { a: -300, b: 1, c: 0, d: 1, up: 10, to: 10, width: 10 }, ramp = { a: -300, b: 5, c: 0, d: 5, up: 14, to: 14, width: 10 }, next = { a: 0, b: 1, c: 300, d: 1, up: 13, to: 13, width: 10 };
+  for (const list of [[own, ramp, next], [next, ramp, own]]) {
+    const net = raised([way(1, { ...rail, bridge: "yes", layer: "1" }, [[-300, 0], [300, 0]])], () => 0, { roads: roadsNear(list) }), at = (x) => net.nodes.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).up;
+    assert.ok(Math.abs(at(-200) - 10.35) < 0.1 && Math.abs(at(200) - 13.35) < 0.1, `${at(-200)} ${at(200)}`);
+    assert.ok(climbOf(net) < 0.05, `${climbOf(net)}`);
+  }
+});
+
+test("tracks on the lower deck of a road bridge stay under the road, also where it starts from a steep bank", () => {
+  const deck = { a: -300, b: 0, c: 300, d: 0, up: 16, to: 16, width: 10 };
+  const net = raised([way(1, { ...rail, bridge: "yes", layer: "1" }, [[-280, 0], [280, 0]])], (x) => (x < -270 ? 14 : 0), { roads: roadsNear([deck]), bridges: { near: () => [{ layer: 2, a: -300, b: 0, c: 300, d: 0 }] } });
+  const under = net.nodes.filter((n) => n.x > -250);
+  assert.ok(under.length && under.every((n) => n.up < 16 - 5.5), under.map((n) => n.up.toFixed(1)).join(" "));
+});
+
+test("tracks that leave the lower deck of one bridge for the road of the next climb evenly, and the lower deck stays", () => {
+  const over = { a: -300, b: 0, c: 0, d: 0, up: 16, to: 16, width: 10 }, next = { a: 0, b: 0, c: 300, d: 0, up: 16, to: 16, width: 10 };
+  for (const list of [[over, next], [next, over]]) {
+    const net = raised([way(1, { ...rail, bridge: "yes", layer: "1" }, [[-280, 0], [280, 0]])], () => 0, { roads: roadsNear(list), bridges: { near: (x) => [{ layer: x < 0 ? 2 : 1, a: -300, b: 0, c: 300, d: 0 }] } });
+    assert.ok(climbOf(net) < 0.05, `${climbOf(net)}`);
+    assert.ok(net.nodes.filter((n) => n.x < -20).every((n) => n.up < 10.5) && net.nodes.some((n) => n.x > 200 && n.up > 15));
+  }
+});
+
 test("tunnels that part and meet again give one mouth, whichever the map lists first", () => {
   const tunnel = { ...rail, tunnel: "yes" }, ground = (x, y) => (x < 2 ? 0 : x > 5 && x < 15 && y > 0.5 ? 6 : 10);
   const ways = [way(1, { ...rail, bridge: "yes", layer: "1" }, [[-300, 0], [0, 0, 7]]), way(2, tunnel, [[0, 0, 7], [10, 1], [20, 0, 8]]), way(3, tunnel, [[0, 0, 7], [10, -1], [20, 0, 8]]), way(4, tunnel, [[20, 0, 8], [300, 0]])];
@@ -245,4 +308,104 @@ test("the check lets tracks cross deep valleys on banks, as long as they touch t
   assert.deepEqual(checkRailGround(level(20), hills), []);
   assert.match(checkRailGround(level(24), hills)[0], /at least 4 m over the ground.*npm run trains/);
   assert.match(checkRailGround(level(-5), hills)[0], /under the ground/);
+});
+test("tracks side by side lie at one height, and so do the two sides of a platform", () => {
+  // The ground is 2 m higher a little north of the first track.
+  const hill = (x, y) => (y > 3 ? 2 : 0), ways = (off) => [way(1, rail, [[-900, 0], [900, 0]]), way(2, rail, [[-900, off], [900, off]])];
+  const apart = (off, order = [0, 1], platforms) => { const net = raised(order.map((i) => ways(off)[i]), hill, { platforms }), up = (y) => net.nodes.filter((n) => Math.abs(n.y - y) < 0.1 && Math.abs(n.x) < 50).map((n) => n.up); return Math.max(...up(off)) - Math.min(...up(0)); };
+  for (const order of [[0, 1], [1, 0]]) assert.ok(Math.abs(apart(5, order)) < 0.3, `${apart(5, order)}`);
+  assert.ok(apart(14) > 1.8, "with nothing between them each stays on its own ground");
+  assert.ok(Math.abs(apart(14, [0, 1], [[[-200, 2], [200, 2], [200, 12], [-200, 12]]])) < 0.3);
+  assert.ok(raised(ways(5), (x, y) => (y > 3 ? 7 : 0)).nodes.some((n) => n.up < 1), "a track far below is on another level");
+});
+test("a platform is level from side to side, and one corner near a track on another level doesn't bend it", () => {
+  const line = [0, 10, 20, 30, 40, 50, 60].flatMap((x) => [[x, 0], [x, 4]]), by = line.map(([x, y]) => [1.7, x === 60 && y === 4 ? 9 : 2 + x * 0.01]), up = flatTop(line, by);
+  assert.ok(up.every((v, i) => Math.abs(v - (2 + line[i][0] * 0.01)) < 0.15), `${up.map((v) => v.toFixed(2))}`);
+  line.forEach(([x], i) => { if (i % 2) assert.equal(up[i], up[i - 1], `level at ${x}`); });
+  // Trains stop on one side only, and the track behind the platform lies higher.
+  assert.ok(flatTop(line, line.map(([, y]) => (y ? [5, 8] : [1.7, 3]))).every((v) => v === 3), "the track at the edge decides");
+  assert.deepEqual(flatTop([[0, 0], [30, 0]], [[2, 5], [9, 40]]).map(Math.round), [5, 5], "a spot with no track beside it follows the nearest one that has");
+});
+test("a platform between two levels of a station lies on one of them", () => {
+  // Most of it lies beside the upper track, and a lower track crosses under its end.
+  const line = [0, 10, 20, 30, 40].flatMap((x) => [[x, 0], [x, 6]]), by = line.map(([x, y]) => (y ? [1.7, 7] : x < 20 ? [2, 0.3, true] : [2, 0.3]));
+  assert.deepEqual(flatTop(line, by.map(([d, up, across]) => (up < 1 ? [d, up, true] : [d, up, across]))), line.map(() => 7));
+  const half = line.map(([x]) => (x < 20 ? [2, 0.3] : [2, 7]));
+  assert.ok(new Set(flatTop(line, half)).size === 1 && [0.3, 7].includes(flatTop(line, half)[0]), "never halfway between them");
+});
+test("a platform lies on the level that the map gives it, when enough of it lies beside tracks there", () => {
+  const line = [0, 10, 20, 30, 40, 50].flatMap((x) => [[x, 0], [x, 6]]), by = (n) => line.map((_, i) => (i < n ? [2, 9, false, 2] : [2, 1, false, 1]));
+  assert.ok(flatTop(line, by(5)).every((v) => v === 1), "most corners decide without a layer");
+  assert.ok(flatTop(line, by(5), 2).every((v) => v === 9), "the map's layer decides");
+  assert.ok(flatTop(line, by(2), 2).every((v) => v === 1), "two corners are too few");
+  assert.ok(flatTop(line, by(5), NaN).every((v) => v === 1));
+});
+test("a scan that sees a station's roof, or the street, for a while doesn't put the tracks up or down there", () => {
+  for (const odd of [20, 2]) {
+    const ways = [way(1, { ...rail, bridge: "yes", layer: "1" }, [[-400, 0], [400, 0]])], measured = (x) => (Math.abs(x) < 50 ? odd : 9), { nodes } = raised(ways, () => 0, { measured });
+    const up = nodes.filter((n) => Math.abs(n.x) < 300).sort((a, b) => a.x - b.x).map((n) => n.up);
+    assert.ok(up.length > 20 && up.every((v) => Math.abs(v - 9.35) < 0.6), `${up.map((v) => v.toFixed(1))}`);
+  }
+});
+test("tracks that cross on the ground without a switch cross at one height, and a bridge over others keeps its room", () => {
+  const at = (net, y) => net.nodes.filter((n) => Math.abs(n.y - y) < 1 && Math.hypot(n.x, n.y) < 8), ground = (x, y) => (Math.abs(y) < 3 && Math.abs(x) > 14 ? 1.5 : 0);
+  const net = raised([way(1, rail, [[-600, 0], [600, 0]]), way(2, rail, [[-250, -120], [250, 120]])], ground), cross = net.nodes.filter((n) => Math.hypot(n.x, n.y) < 13).map((n) => n.up);
+  assert.ok(cross.length > 2 && Math.max(...cross) - Math.min(...cross) < 0.5, `${cross}`);
+  const over = raised([way(1, rail, [[-600, 0], [600, 0]]), way(2, { ...rail, bridge: "yes", layer: "1" }, [[0, -60], [0, 60]]), way(3, rail, [[0, -600], [0, -60]]), way(4, rail, [[0, 60], [0, 600]])], () => 0);
+  assert.ok(Math.min(...over.nodes.filter((n) => n.bridge && Math.abs(n.y) < 6).map((n) => n.up)) - Math.max(...at(over, 0).filter((n) => !n.bridge).map((n) => n.up)) > 5.5);
+});
+
+// Ground with a cutting 6 m deep and 8 m wide along the x axis, up to a tunnel's mouth at x = 0. Behind it the hill lies over the tracks.
+const cutting = (x, y) => (x < 0 && Math.abs(y) < 4 ? 0 : 6);
+test("tracks in a cutting with steep walls stay on its floor all the way into the tunnel", () => {
+  const { nodes, links } = raised([way(1, rail, [[-600, 0], [0, 0, 7]]), way(2, { ...rail, tunnel: "yes" }, [[0, 0, 7], [500, 0]])], cutting), open = nodes.filter((n) => n.links.some((l) => !links[l].tunnel));
+  assert.ok(open.length > 5 && open.every((n) => n.up < 1), `${Math.max(...open.map((n) => n.up))} m`);
+});
+test("two tracks with a wall between them keep their own heights, and two on one bed share theirs", () => {
+  const ways = [way(1, rail, [[-600, 0], [600, 0]]), way(2, rail, [[-600, 5], [600, 5]])], gap = (high) => { const { nodes } = raised(ways, (x, y) => (y > 2.4 ? high : 0)), mean = (y) => { const l = nodes.filter((n) => Math.abs(n.y - y) < 1); return l.reduce((a, n) => a + n.up, 0) / l.length; }; return mean(5) - mean(0); };
+  assert.ok(gap(3) > 2.6, `${gap(3)}`); assert.ok(gap(0.8) < 0.4, `${gap(0.8)}`);
+});
+test("tracks on a lower deck go straight into the hill, though the street on the hill is higher", () => {
+  const road = { a: -600, b: 0, c: 100, d: 0, up: 20, to: 20, width: 12 }, rows = [way(1, { ...rail, bridge: "yes", layer: "1" }, [[-300, 0], [0, 0, 7]]), way(2, { ...rail, tunnel: "yes" }, [[0, 0, 7], [400, 0]])], ground = (x) => (x < -4 ? 0 : 20);
+  const { nodes, links } = raised(rows, ground, { roads: roadsNear([road]), bridges: { near: () => [{ a: -600, b: 0, c: 100, d: 0, layer: 2 }] } }), mouth = nodes.find((n) => n.links.some((l) => links[l].tunnel) && n.links.some((l) => !links[l].tunnel));
+  assert.ok(mouth.up < 16, `${mouth.up} m`);
+});
+const net = (ways) => netOf(ways, ({ lat, lon }) => [lon * M, lat * M], reach), slope = ({ nodes, links }) => Math.max(...links.filter((l) => !l.tunnel && l.long > 1).map((l) => Math.abs(nodes[l.a].up - nodes[l.b].up) / l.long));
+test("where a city has a survey of its rail beds, the tracks lie on it, and a street that dips under them doesn't pull them down", () => {
+  const beds = (x) => (Math.abs(x) < 12 ? 4 : 10 + x / 100), rows = net([way(1, rail, [[-600, 0, 1], [600, 0, 2]])]), up = surveyed(rows, beds);
+  assert.ok(up.size > 20);
+  for (const [i, v] of up) assert.ok(Math.abs(v - 0.4 - 10 - rows.nodes[i].x / 100) < 0.5, `${v} m at ${rows.nodes[i].x}`);
+});
+test("tracks cross a short bridge straight between the surveyed banks, and no steeper than a train can climb", () => {
+  const ways = [way(1, rail, [[-500, 0], [-20, 0, 7]]), way(2, { ...rail, bridge: "yes", layer: "1" }, [[-20, 0, 7], [20, 0, 8]]), way(3, rail, [[20, 0, 8], [500, 0]])], beds = (x) => (Math.abs(x) < 18 ? 4 : 10);
+  const rows = raised(ways, beds, { beds });
+  for (const n of rows.nodes) assert.ok(Math.abs(n.up - 10.4) < 0.6, `${n.up} m at ${n.x}`);
+  assert.ok(slope(rows) < 0.045, `${slope(rows)}`);
+});
+test("a short tunnel stays one where the survey shows a lid over it, and is open where it shows the tracks", () => {
+  const make = (lid) => { const rows = net([way(1, rail, [[-400, 0], [-30, 0, 7]]), way(2, { ...rail, tunnel: "yes" }, [[-30, 0, 7], [30, 0, 8]]), way(3, rail, [[30, 0, 8], [400, 0]])]); for (const l of rows.links) if (l.tunnel) { l.tunnel = false; l.short = true; } cover(rows, (x) => (Math.abs(x) < 30 ? lid : 0)); return rows.links.filter((l) => l.tunnel).length; };
+  assert.ok(make(6) > 0); assert.equal(make(0.5), 0);
+});
+test("cuttings keep a surveyed short opening or station hall open, but still draw tunnel leads", () => {
+  const ways = [way(1, rail, [[-400, 0], [-30, 0, 7]]), way(2, { ...rail, tunnel: "yes" }, [[-30, 0, 7], [30, 0, 8]]), way(3, rail, [[30, 0, 8], [400, 0]])];
+  const elements = [ways, [], [], [], []], place = { center, reach }, map = scene(), build = (options) => dug(layRails(elements, place, map, undefined, options), elements, place, map, options);
+  const halls = [[[-31, -10], [31, -10], [31, 10], [-31, 10]].map((p) => { const { lat, lon } = at(p); return [lat, lon]; })];
+  const enclosed = (r) => r.tracks.filter(([kind]) => kind >= 8).flatMap(([, ...row]) => unpacked(row));
+  assert.ok(enclosed(build()).some((p) => p.up < -4), "without a survey or hall this is a cutting");
+  assert.ok(enclosed(build({ beds: (x) => (Math.abs(x) < 30 ? 6 : 0) })).some((p) => Math.abs(p.x) < 20), "a surveyed lid still gets tunnel leads");
+  for (const options of [{ beds: () => 0 }, { halls, beds: (x) => (Math.abs(x) < 30 ? 6 : 0) }]) {
+    const { tracks } = build(options), open = tracks.filter(([kind]) => kind < 8).map(([, ...row]) => unpacked(row));
+    assert.equal(enclosed({ tracks }).length, 0);
+    assert.ok(open.some((l) => l[0].x < -30 && l.at(-1).x > 30 && l.every((p) => Math.abs(p.up - 0.4) < 0.15)));
+  }
+});
+test("many short pieces at a tunnel's mouth don't outvote the long one under the hill", () => {
+  const rows = net([way(1, rail, [[-400, 0], [-30, 0, 7]]), way(2, { ...rail, tunnel: "yes" }, [[-30, 0, 7], [-28, 0], [-26, 0], [-24, 0], [-22, 0], [30, 0, 8]]), way(3, rail, [[30, 0, 8], [400, 0]])]);
+  for (const l of rows.links) if (l.tunnel) { l.tunnel = false; l.short = true; }
+  cover(rows, (x) => (x > -21 && x < 30 ? 8 : 0));
+  assert.ok(rows.links.some((l) => l.tunnel));
+});
+test("a place without a survey of its rail beds keeps the heights it had", () => {
+  const ways = [way(1, rail, [[-600, 0, 1], [600, 0, 2]])], ground = (x) => x / 100, a = raised(ways, ground), b = raised(ways, ground, { beds: undefined });
+  assert.deepEqual(a.nodes.map((n) => n.up), b.nodes.map((n) => n.up));
 });

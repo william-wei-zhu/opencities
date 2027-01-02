@@ -1,0 +1,94 @@
+{
+ "id": "w316143864",
+ "name": "Kwame Nkrumah Mausoleum",
+ "by": "dickinsonre",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/316143864",
+  "https://commons.wikimedia.org/wiki/File:Kwame_Nkrumah_Memorial_Park.jpg"
+ ],
+ "notes": "Plain blocks on purpose, because the mausoleum is recent and may still be protected by copyright. The outline is from OpenStreetMap. No source for a height was found, so the 14 m and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     5.5442572,
+     -0.2026911
+    ],
+    [
+     5.5442745,
+     -0.20267
+    ],
+    [
+     5.5443241,
+     -0.2026095
+    ],
+    [
+     5.5443392,
+     -0.202591
+    ],
+    [
+     5.5444473,
+     -0.2026757
+    ],
+    [
+     5.5444329,
+     -0.2026943
+    ],
+    [
+     5.5443862,
+     -0.2027561
+    ],
+    [
+     5.5443684,
+     -0.2027797
+    ]
+   ],
+   "top": 3,
+   "wall": "#c9c7c0",
+   "windows": "none",
+   "roofColor": "#c9c7c0"
+  },
+  {
+   "outline": [
+    [
+     5.5442958,
+     -0.202688
+    ],
+    [
+     5.5443062,
+     -0.2026754
+    ],
+    [
+     5.5443359,
+     -0.2026391
+    ],
+    [
+     5.544345,
+     -0.202628
+    ],
+    [
+     5.5444099,
+     -0.2026788
+    ],
+    [
+     5.5444012,
+     -0.2026899
+    ],
+    [
+     5.5443732,
+     -0.202727
+    ],
+    [
+     5.5443625,
+     -0.2027412
+    ]
+   ],
+   "base": 3,
+   "top": 14,
+   "wall": "#c9c7c0",
+   "windows": "none",
+   "roofColor": "#c9c7c0"
+  }
+ ]
+}
