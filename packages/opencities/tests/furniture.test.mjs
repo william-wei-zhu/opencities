@@ -8,10 +8,12 @@ import { AROUND, coversNear, facing, furniturePlan, inWalkway, nearCrossing, pla
 import { furnitureShape } from "../src/engine/explore/furniture-shapes.ts";
 import { postsOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
+import { stairsOf } from "../src/engine/explore/stairs.ts";
 import { streetFurniture } from "../src/engine/explore/street-furniture.ts";
 import { streetsOf } from "../src/engine/explore/streets.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
 import { footingOf } from "../src/engine/footing.ts";
+import { pack } from "../src/engine/garden-kinds.mjs";
 
 const place = { kind: "city", center: [0, 0], reach: 1000 };
 const node = (id, tags = {}) => ({ type: "node", id, lat: 0, lon: 0, tags: { amenity: "bench", ...tags } });
@@ -157,6 +159,29 @@ test("flat covers follow both slopes of the actual asphalt and sidewalk, without
   assert.ok(scene.children.every((mesh) => !mesh.count));
   drawn.dispose(); streets.dispose();
   assert.equal(scene.children.length, 0);
+});
+
+test("a sidewalk cover disappears when steps arrive over just its rim, without moving the walker", () => {
+  const hill = (x, z) => z * 0.12, lines = [[10, 0, 0, 240, 0]], roads = roadsOf(lines);
+  const streets = streetsOf(new THREE.Scene(), lines, [], hill, { defines: {}, uniforms: {} });
+  streets.follow(20, 0, []);
+  const { x, z } = coversNear(20, 0, 30, roads, streets, undefined, "us").find((p) => p.tread === "lugs");
+  const walls = [], world = worldOf(walls, hill, []), scene = new THREE.Scene();
+  const drawn = streetFurniture(scene, world, roads, thingsOf(hill, roads), file({}), spot, {}, false, { land, id: "us/san-francisco", rails: false }, false, []);
+  const line = pack([[x + 1.2, z], [x + 1.2, z + Math.sign(z) * 8]]);
+  const stairs = stairsOf(new THREE.Scene(), roads, world, {}, { flights: [["w1", "steps", line, 2]] }, spot, false);
+  const shown = () => {
+    drawn.follow(20, 0, walls, streets, undefined, stairs);
+    return scene.children.flatMap((mesh) => Array.from({ length: mesh.count }, (_, i) => mesh.instanceMatrix.array[16 * i + 12])).sort((a, b) => a - b);
+  };
+  const before = shown();
+  assert.ok(before.includes(x) && before.length > 1);
+  for (let i = 0; i < 5; i++) stairs.follow(20, 0, walls);
+  const y = hill(x, z) + 0.19;
+  assert.equal(stairs.floor(x, y, z, y), y);
+  assert.ok(stairs.floor(x + 0.35, y, z, y) > y);
+  assert.deepEqual(shown(), before.filter((at) => at !== x));
+  drawn.dispose(); stairs.dispose(); streets.dispose();
 });
 
 test("covers avoid lowered crossings, unmapped junction nodes, missing sidewalks and both kinds of rail bed", () => {

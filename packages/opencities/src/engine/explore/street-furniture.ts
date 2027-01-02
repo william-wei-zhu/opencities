@@ -9,6 +9,7 @@ import { coverShape, furnitureShape } from "./furniture-shapes.ts";
 import { paintOf } from "./posts.ts";
 import type { Roads } from "./roads.ts";
 import type { Shop } from "./shops.ts";
+import type { stairsOf } from "./stairs.ts";
 import type { streetsOf } from "./streets.ts";
 import type { Post, thingsOf } from "./things.ts";
 
@@ -85,15 +86,18 @@ export function streetFurniture(scene: THREE.Scene, world: World, roads: Roads, 
   const limit = small ? 8 : 16;
   let metal: THREE.ShaderMaterial | undefined, paving = -1, rail: Footing | undefined, px = Infinity, pz = 0;
   let spots: ReturnType<typeof coversNear> = [], obstacles = things.furniture, posts = -1, trees = -1, buildings: Solid[] | undefined;
-  function lay(x: number, z: number, walls: Solid[], streets: ReturnType<typeof streetsOf>, tracks?: Footing) {
+  let steps: number | undefined;
+  function lay(x: number, z: number, walls: Solid[], streets: ReturnType<typeof streetsOf>, tracks?: Footing, stairs?: ReturnType<typeof stairsOf>) {
     if (paving !== streets.revision || rail !== tracks || Math.hypot(x - px, z - pz) >= 4) {
       paving = streets.revision; rail = tracks; px = x; pz = z;
       spots = source.rails && !tracks ? [] : coversNear(x, z, close + 4, roads, streets, tracks, source.id.split("/")[0]);
-    } else if (obstacles === things.furniture && posts === things.changes && trees === things.planting && buildings === walls) return;
+    } else if (steps === stairs?.revision && obstacles === things.furniture && posts === things.changes && trees === things.planting && buildings === walls) return;
+    steps = stairs?.revision;
     obstacles = things.furniture; posts = things.changes; trees = things.planting; buildings = walls;
     for (const m of covers.values()) m.count = 0;
     let count = 0;
     for (const p of spots) {
+      if (stairs?.overlaps(p.x, p.z, COVER_RADIUS)) continue;
       if (!things.clear(p.x, p.z, COVER_RADIUS, true) || !world.fits(p.x, p.y, p.z, COVER_RADIUS, 0.1)) continue;
       if (obstacles.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.4)) continue;
       let mesh = covers.get(p.tread);
@@ -113,10 +117,10 @@ export function streetFurniture(scene: THREE.Scene, world: World, roads: Roads, 
     }
   }
   return {
-    follow(x: number, z: number, walls: Solid[], streets?: ReturnType<typeof streetsOf>, tracks?: Footing) {
+    follow(x: number, z: number, walls: Solid[], streets?: ReturnType<typeof streetsOf>, tracks?: Footing, stairs?: ReturnType<typeof stairsOf>) {
       // Allow for the last step, so a frame stays under 2 ms.
       const until = performance.now() + 1.4;
-      if (streets && !country) lay(x, z, walls, streets, tracks);
+      if (streets && !country) lay(x, z, walls, streets, tracks, stairs);
       if (!opening) { opening = begin(x, z); startX = x; startZ = z; }
       while (!open) {
         open = Boolean(opening.next().done);

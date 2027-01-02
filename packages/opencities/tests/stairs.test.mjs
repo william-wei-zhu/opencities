@@ -202,6 +202,8 @@ test("a wide staircase and its terrace are kept, drawn and climbed", () => {
   assert.ok(Math.abs(last - y) < 0.02);
   // Its side wall stops whoever stands below it, and nobody is lifted over it.
   const p = { x: 8.1, y: ground(0, -14), z: -14 };
+  assert.ok(s.overlaps(p.x, p.z, 0.37));
+  assert.ok(!s.overlaps(8.6, p.z, 0.37));
   assert.ok(s.push(p, 0.35) && p.x > 8.3, String(p.x));
   // The low wall keeps people on the terrace, walking or running at its closed sides, unless they jump over it.
   const walk = (x, z, dx, dz, high = 0, steps = 60) => { const me = { x, y: y + high, z }; for (let i = 0; i < steps; i++) { me.x += dx; me.z += dz; s.push(me, 0.35); } return me; };

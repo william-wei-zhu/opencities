@@ -334,7 +334,7 @@ function ontoOf(f: Flight, list: Stretch[], ground: Ground, roads: Pick<Roads, "
 }
 
 /** The height of the steps over a spot, or nothing beside them. */
-export function treadAt(s: Stretch, x: number, z: number) {
+export function treadAt(s: Stretch, x: number, z: number, margin = 0) {
   let from = 0, best = -Infinity;
   const long = s.halves ? track(s.line).long : 1;
   for (let i = 1; i < s.line.length; i++) {
@@ -342,7 +342,7 @@ export function treadAt(s: Stretch, x: number, z: number) {
     // Around a bend the next piece takes over, so the outer corner belongs to both.
     const slack = s.halves ? s.half * 0.35 : Math.min(s.half, 0.6), before = i > 1 ? slack : 0.05, after = i < s.line.length - 1 ? slack : 0.05;
     const p = from + Math.max(0, Math.min(l, t));
-    if (Math.abs(off) <= halfAt(s, p, long, off) && t >= -before && t <= l + after) {
+    if (Math.abs(off) <= halfAt(s, p, long, off) + margin && t >= -before - margin && t <= l + after + margin) {
       const tread = s.treads.find((q) => p <= q.to) ?? s.treads[s.treads.length - 1];
       best = Math.max(best, tread.low + ((tread.high - tread.low) * (p - tread.from)) / (tread.to - tread.from || 1));
     }
@@ -566,7 +566,8 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
   type Drawn = { mesh: THREE.Mesh | null; stretches: Stretch[]; walls: unknown; is: string };
   let near: Flight[] = [], todo: Flight[] = [], again: Terrace[] = [], cx = Infinity, cz = Infinity, walls: unknown = null, room: Room = () => 0;
   const look = (): Room => { const free = roomOf(roads, world); return laid ? (x, z) => (laid(x, z) ? 0 : free(x, z)) : free; };
-  const free = (d?: { mesh: THREE.Mesh | null }) => { if (d?.mesh) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); } };
+  let revision = 0;
+  const free = (d?: { mesh: THREE.Mesh | null }) => { if (d?.mesh) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); revision++; } };
   const terraces = terracesOf(file, spot), floors = new Map<Terrace, { mesh: THREE.Mesh; y: number; walls: Wall[] }>(), drawn = new Map<Flight, Drawn>(), tiled = new Map<Flight, { colors: Rgb[]; ribbons: Rgb[]; banks?: [Stretch, Bank][]; low: number; high: number }>(), planted: Plant[] = [];
   // The colors run over all flights of a mosaic together, and over the landings between them.
   for (const m of mosaics) {
@@ -600,7 +601,7 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
   const put = (sheet: Sheet, from: [number, number, number]) => {
     const g = new THREE.BufferGeometry(), mesh = new THREE.Mesh(g, material);
     for (const [name, a, n] of [["position", sheet.position, 3], ["normal", sheet.normal, 3], ["aColor", sheet.color, 3], ["aTile", sheet.tile, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
-    mesh.position.set(...from); mesh.renderOrder = 10; scene.add(mesh);
+    mesh.position.set(...from); mesh.renderOrder = 10; scene.add(mesh); revision++;
     return mesh;
   };
   /** A terrace gets its floor at once, and its low walls when the steps around it are known. */
@@ -637,6 +638,17 @@ export function stairsOf(scene: THREE.Scene, roads: Roads, world: World, uniform
   return {
     /** What grows beside tiled stairs, for the garden to draw. */
     planted,
+    /** Nearby flights can finish drawing over several frames, even while the walker stands still. */
+    get revision() { return revision; },
+    overlaps(x: number, z: number, radius: number) {
+      for (const t of floors.keys()) if (awayFrom(t, x, z) <= radius && (within([x, z], t.ring) || edgeOf([x, z], t.ring).off <= radius)) return true;
+      for (const [f, d] of drawn) {
+        if (awayFrom(f, x, z) > radius) continue;
+        const margin = radius + (tiled.has(f) ? OUT : 0);
+        for (const s of d.stretches) if (treadAt(s, x, z, margin) > -Infinity) return true;
+      }
+      return false;
+    },
     /** `contact` changes when walls around the person arrive or change. */
     follow(x: number, z: number, contact?: unknown) {
       if (Math.hypot(x - cx, z - cz) >= 12 || contact !== walls) {
