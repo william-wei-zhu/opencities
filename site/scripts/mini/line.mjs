@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { labeledSince, next } from "./fetch.mjs";
+import { verifiedSpeed } from "../speed-mark.mjs";
 
 const TOOLS = join(homedir(), "opencities/tools"), BOX = "/Library/OpenCitiesSpeed";
 const OURS = "william-wei-zhu/opencities", REPO = `repos/${OURS}`;
@@ -44,7 +45,7 @@ function read({ number, head }) {
     gh(`repos/${head.repo.full_name}/activity?per_page=1&ref=${encodeURIComponent(`refs/heads/${head.ref}`)}`));
 }
 
-export function automatic(artifacts, pulls, done, approved, detail, now = Date.now()) {
+export function automatic(artifacts, pulls, done, approved, detail, now = Date.now(), skip = () => false) {
   // Ask the picker repeatedly with the same answers and clock, as if each pick had finished.
   const details = new Map(), labels = new Map();
   // next skips a failed lookup. A count must instead say that the whole line is unknown.
@@ -83,9 +84,9 @@ export function automatic(artifacts, pulls, done, approved, detail, now = Date.n
     else if (live?.mergeable === null) why = "GitHub hasn't worked out whether it conflicts yet";
     else if (pull.head.repo.full_name !== OURS) why = "the fork needs the speed-test label for this commit";
     else why = "passed over for another reason: see next() in fetch.mjs";
-    waiting.push([pull.number, why]);
+    if (!skip(live ?? pull)) waiting.push([pull.number, why]);
   }
-  return { ready, waiting };
+  return { ready: ready.filter((number) => !skip(details.get(number))), waiting };
 }
 
 function optional(path) {
@@ -127,7 +128,9 @@ function remote() {
   github(["auth", "status", "--active", "--hostname", "github.com"]);
   const artifacts = pages(`${REPO}/actions/artifacts?name=speed-test`, (answer) => answer.artifacts, 5);
   const pulls = pages(`${REPO}/pulls?state=open`, (list) => list, 10);
-  const { ready, waiting } = automatic(artifacts, pulls.filter((p) => p.head.sha !== head), done, read, ({ number }) => gh(`${REPO}/pulls/${number}`));
+  const { ready, waiting } = automatic(artifacts, pulls.filter((p) => p.head.sha !== head), done, read,
+    ({ number }) => gh(`${REPO}/pulls/${number}`), Date.now(),
+    (p) => verifiedSpeed({ number: p.number, head: p.head.sha, get: gh }));
   const named = (number) => {
     const pull = pulls.find((p) => p.number === number);
     return `#${number}${pull.labels.some((l) => l.name === "hold") ? " (on hold)" : pull.draft ? " (draft)" : ""}`;

@@ -87,11 +87,11 @@ export const evened = (ground, tubes, half, clear = 0, grades = [], bank = Infin
   return up === undefined ? up : min(up, most);
 };
 
-/** Cuts the ground around `spots`, each [latitude, longitude, meters], into finer squares, beside the ones that are there. Only once: they also move the corners that they share with the ordinary squares, so a second reading would choose others. */
-export async function putGround(spots, read) {
+/** Cuts the ground around `spots`, each [latitude, longitude, meters], into finer squares, beside the ones that are there. Only once: they also move the corners that they share with the ordinary squares, so a second reading would choose others. `rough` is how far the ordinary ground may miss the real one, in meters. */
+export async function putGround(spots, read, rough) {
   const { fine, ...plain } = scene.hills, { half, across } = plain, cell = (2 * half) / (across - 1), list = (f) => { let k = 0, up = 0; return (f?.squares ?? []).map((s, n) => [(k += s), f.steps.slice(n * f.across ** 2, (n + 1) * f.across ** 2).map((v) => (up += v))]); }, had = list(fine);
   if (had.some(([k]) => { const [x, y] = [((k % across) + 0.5) * cell - half, half - (floor(k / across) + 0.5) * cell]; return spots.some(([lat, lon, r]) => { const p = at([lat, lon]); return hypot(p[0] - x, p[1] - y) <= r; }); })) return;
-  const now = await finerGround(plain, center, spots, ([lat, lon]) => { const [x0, y0] = at([lat, lon]); return (x, y) => read(x0 + x, y0 + y); }), all = [...had, ...list(now.fine)].sort((p, q) => p[0] - q[0]);
+  const now = await finerGround(plain, center, spots, ([lat, lon]) => { const [x0, y0] = at([lat, lon]); return (x, y) => read(x0 + x, y0 + y); }, { rough }), all = [...had, ...list(now.fine)].sort((p, q) => p[0] - q[0]);
   let square = 0, last = 0;
   scene.hills = { ...now, fine: { across: now.fine.across, squares: all.map(([k]) => { const s = k - square; square = k; return s; }), steps: all.flatMap(([, up]) => up.map((v) => { const s = v - last; last = v; return s; })) } };
 }
@@ -191,9 +191,13 @@ export function putModel(id, name, building, spot, { corners, faces }, notes, pa
 
 /** Writes the map, and each tunnel in place.json in place of the one that begins at the same spot. */
 export function save(tunnels) {
-  writeFileSync(`${folder}scene.json`, JSON.stringify(scene));
+  saveScene();
   const text = readFileSync(`${folder}place.json`, "utf8"), own = tunnels.map((t) => JSON.stringify(t.from.slice(0, 2))), rest = (JSON.parse(text).tunnels ?? []).filter((t) => !own.includes(JSON.stringify(t.from.slice(0, 2))));
   const all = [...rest, ...tunnels].sort((a, b) => a.from[0] - b.from[0] || a.from[1] - b.from[1]).map((t) => `    ${JSON.stringify(t)}`).join(",\n");
   writeFileSync(`${folder}place.json`, text.replace(/ {2}"tunnels": \[\n[^]*?\n {2}\],\n/, "").replace('  "sources": [', () => `  "tunnels": [\n${all}\n  ],\n  "sources": [`));
 }
+/** Writes only the map. */
+export const saveScene = () => writeFileSync(`${folder}scene.json`, JSON.stringify(scene));
+/** The map's own roads, each with its width in meters and then its corners in half meters. */
+export const roadsNow = () => scene.roads;
 export const meters = (v) => round(v * 100) / 100;
