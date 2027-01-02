@@ -4,7 +4,7 @@ import { useHere } from "./here";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isGear, isRide, type Landmark, type PaintName, PAINTS, type View, type Way, WAYS } from "opencities/engine";
-import { type CityView, type Drop, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
+import { type CityView, type Doing, type Drop, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
 import { fullName, type Listed } from "@/lib/brand";
 import { KINDS } from "@/lib/kind";
 import { type Key, localeOf, unitsOf } from "@/lib/language";
@@ -17,6 +17,7 @@ import { Hours, useOpen } from "./hours";
 import { CAMERA, PhotoTools } from "./photo";
 import { BAR, Down, ICON, Named } from "./bar";
 import { Back, useText } from "./text";
+import { TRAIN } from "./tool";
 
 const KEY = "opencities-avatar", NAME = "opencities-name-number", NAMELESS = "none", HIDDEN = "opencities-show-names", FOLDER = "/avatars", CAR = "/drive/car.bin", PEDESTRIANS = "/drive/people.bin";
 type Outfit = (typeof OUTFITS)[number];
@@ -176,6 +177,8 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
   wish.current = { way, coat };
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
+  const [train, setTrain] = useState<Doing["train"]>(null);
+  const passenger = train?.action === "ride" || train?.action === "exit";
   /** Skiing is for parks under snow. `run` is what the readout shows. */
   const canSki = snowy && at?.kind === "park";
   const [skiing, setSkiing] = useState(false), [run, setRun] = useState({ kmh: 0, meters: 0, out: false });
@@ -309,8 +312,15 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
     me.current?.setView("behind");
     area.current?.focus({ preventScroll: true });
   };
-  const inside = useRef({ goOut, goIn: () => void goIn(), can: false });
-  inside.current = { goOut, goIn: () => void goIn(), can: Boolean(door) && !driving && !hovering && !high && !ride.aboard };
+  const trainDoor = (train?.action === "board" || train?.action === "exit") && !big && !crowd && !ride.aboard && !ride.waiting && !ride.riders && car !== "loading" && entering !== "loading" ? train.action : null;
+  const useTrain = () => {
+    if (!trainDoor || !me.current?.train(trainDoor)) return;
+    setTray(false); setHelp(false);
+    area.current?.focus({ preventScroll: true });
+  };
+  const entry = { goOut, goIn: train ? useTrain : () => void goIn(), can: train ? Boolean(trainDoor) : Boolean(door) && !driving && !hovering && !high && !ride.aboard, passenger };
+  const inside = useRef(entry);
+  inside.current = entry;
   // Going in or out puts another layer over the picture, which takes the keys.
   useEffect(() => { area.current?.focus({ preventScroll: true }); }, [indoors]);
   /** Watches for the next city, and the map to leave when the roaming ends. */
@@ -361,7 +371,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       if (city.current) left.current(city.current);
       setWay("walk"); setTray(false); setCar("idle");
       if (pet && !arrive) { await walker.toPet(pet.by); if (request.signal.aborted) return; }
-      const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setSkiing(now.skiing); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); air.current(now.hovering || now.high); });
+      const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setSkiing(now.skiing); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); setTrain(now.train); air.current(now.hovering || now.high); });
       watch(walker);
       walker.name(called.current); walker.names(naming.current);
       if (bustle.current) void populate(walker);
@@ -490,6 +500,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       }
       // A focused button already answers to Enter.
       if (e.code === "Enter" && inside.current.can && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); if (!e.repeat) inside.current.goIn(); return; }
+      if (inside.current.passenger && e.code === "KeyF") return;
       const once = { Space: jump, KeyH: () => me.current?.hover(), /* Its key before it was called Hover. */ KeyG: () => me.current?.hover(), KeyF: () => { setEmoji(false); setTray((o) => !o); }, ...(live.current && { KeyE: () => { setTray(false); setEmoji((o) => !o); } }) }[e.code];
       const quick = /^Digit([1-8])$/.exec(e.code);
       if (quick && live.current) { e.preventDefault(); if (!e.repeat) { live.current.say(Number(quick[1]) - 1); setEmoji(false); } }
@@ -544,7 +555,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   const yes = () => live.current?.answer(true), no = () => live.current?.answer(false), off = () => live.current?.off();
   type Press = [label: string, press: () => void, main?: boolean];
   const offers: Press[] = close ? [...(close.ask ? [[t("ride.ask", { name: close.name }), () => live.current?.ask(close.id, "ask"), true] as Press] : []), ...(close.offer ? [[t("ride.offer", { name: close.name }), () => live.current?.ask(close.id, "offer"), !close.ask] as Press] : [])] : [];
-  const card: { text?: string; buttons: Press[] } | null = !LIVE ? null
+  const card: { text?: string; buttons: Press[] } | null = !LIVE || passenger ? null
     : ride.asked ? { text: t(ride.asked.does === "ask" ? "ride.asked" : "ride.offered", { name: ride.asked.name }), buttons: [[t("ride.yes"), yes, true], [t("ride.no"), no]] }
     : ride.aboard ? { text: t("ride.with", { name: ride.aboard.name }), buttons: [[t("ride.off"), off, true]] }
     : ride.waiting ? { text: t("ride.waiting", { name: ride.waiting.name }), buttons: [[t("ride.cancel"), no]] }
@@ -651,7 +662,13 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
         </button>}
       </div>, barSlot)}
       {dressing && chooser}
-      {door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
+      {train && !big && !crowd && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-14 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] max-lg:top-[30%] max-lg:bottom-auto">
+        {trainDoor ? <button onClick={useTrain} aria-keyshortcuts="Enter" className="pointer-events-auto flex min-h-12 touch-manipulation items-center gap-2 rounded-lg bg-[#f3c56b] px-4 text-base font-semibold text-black shadow-xl hover:brightness-105">
+          <Icon path={TRAIN} />{trainDoor === "board" ? t("train.board", { name: train.name }) : t("ride.off")}
+          <Press hint="Enter" />
+        </button> : (passenger || train.action === "find") && <span className="glass flex items-center gap-2 rounded-lg px-3 py-2 text-[15px] font-semibold"><Icon path={TRAIN} />{passenger ? <bdi>{train.name}</bdi> : t("train.find")}</span>}
+      </div>}
+      {!train && door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
       {door && entering === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
       {LIVE && crowd && <Crowd live={live} social={social} connected={here !== null} still={ride.aboard !== null} named={named} onNamed={showNames} onSocial={(on) => { if (on !== social) mingle(); }} onGo={join} onClose={() => { setCrowd(false); area.current?.focus({ preventScroll: true }); }} />}
       {/* The key starts the animation again on every press. */}
@@ -673,7 +690,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
         <button onClick={turnView} onMouseDown={(e) => e.preventDefault()} aria-pressed={view === "first"} aria-label={t("walk.view.first")} data-tip={`${t("walk.view.first")} (V)`} className={`grid size-11 touch-manipulation place-items-center ${view === "first" ? "bg-[#f3c56b]!" : ""}`}><Icon path={EYE} /></button>
         <button onClick={takePhoto} onMouseDown={(e) => e.preventDefault()} aria-label={t("walk.view.photo")} data-tip={`${t("walk.view.photo")} (P)`} className="grid size-11 touch-manipulation place-items-center"><Icon path={CAMERA} /></button>
       </>, vrSlot)}
-      {vr !== "none" && vrSlot && createPortal(<button onClick={() => void wear()} disabled={vr === "loading"} aria-label={t(vr === "loading" ? "walk.vr.loading" : "walk.vr")} data-tip={t("walk.vr")} className="grid size-11 place-items-center">
+      {!passenger && vr !== "none" && vrSlot && createPortal(<button onClick={() => void wear()} disabled={vr === "loading"} aria-label={t(vr === "loading" ? "walk.vr.loading" : "walk.vr")} data-tip={t("walk.vr")} className="grid size-11 place-items-center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={vr === "loading" ? "animate-pulse" : ""} aria-hidden><path d={VR} /></svg>
       </button>, vrSlot)}
       {vr === "ask" && <div className="absolute inset-x-4 top-1/4 z-40 mx-auto grid w-fit justify-items-center gap-2 rounded-xl bg-[#0a0a0a]/90 p-4 text-white shadow-2xl">
@@ -691,15 +708,15 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {/* One cluster of two columns, and each button keeps its spot when another comes or goes. Jump goes up and stands right over Down, which works only in the air. */}
       {!big && <div role="group" aria-label={t("walk.moves")} className="pointer-events-none absolute right-3 bottom-12 z-30 grid grid-cols-2 gap-2 *:pointer-events-auto pointer-coarse:right-4 pointer-coarse:bottom-14">
         {here !== null && <Move name={t("live.emoji")} hint="E" spot="col-start-1 row-start-1" on={emoji} onPress={() => { setTray(false); setEmoji(!emoji); }} icon="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14.500c.800 1.300 2 2 3.500 2s2.700-.700 3.500-2M9 9.500h.01M15 9.500h.01" />}
-        {!ride.aboard && !skiing && <Move name={t("walk.hover")} hint="H" spot="col-start-1 row-start-2" on={hovering} onPress={() => me.current?.hover()} icon={isGear(way) ? DRAWN[way] : HOVER} />}
-        {!ride.aboard && <Move name={t("walk.jump")} hint={t("walk.space")} spot="col-start-2 row-start-2" onPress={jump} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />}
-        {!ride.aboard && <button onClick={() => { setEmoji(false); setTray(!tray); }} onMouseDown={(e) => e.preventDefault()} aria-expanded={tray} aria-label={`${t("walk.ways")}: ${riding}`} title={t("walk.ways")} className={`${MOVE} relative col-start-1 row-start-3 ${tray ? "bg-[#f3c56b] text-black" : "glass"}`}>
+        {!passenger && !ride.aboard && !skiing && <Move name={t("walk.hover")} hint="H" spot="col-start-1 row-start-2" on={hovering} onPress={() => me.current?.hover()} icon={isGear(way) ? DRAWN[way] : HOVER} />}
+        {!passenger && !ride.aboard && <Move name={t("walk.jump")} hint={t("walk.space")} spot="col-start-2 row-start-2" onPress={jump} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />}
+        {!passenger && !ride.aboard && <button onClick={() => { setEmoji(false); setTray(!tray); }} onMouseDown={(e) => e.preventDefault()} aria-expanded={tray} aria-label={`${t("walk.ways")}: ${riding}`} title={t("walk.ways")} className={`${MOVE} relative col-start-1 row-start-3 ${tray ? "bg-[#f3c56b] text-black" : "glass"}`}>
           <Drawn icon={skiing ? SKI : DRAWN[way]} busy={car === "loading"} />
           <span className="max-w-full min-w-0 truncate">{riding}</span>
           <span className="pointer-coarse:absolute pointer-coarse:top-3 pointer-coarse:right-2"><Down open={!tray} /></span>
           <Press hint="F" on={tray} />
         </button>}
-        {(high || (!ride.aboard && !skiing)) && <Move name={t("walk.down")} hint={t("walk.shift")} spot="col-start-2 row-start-3" off={!high} on={high && diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
+        {!passenger && (high || (!ride.aboard && !skiing)) && <Move name={t("walk.down")} hint={t("walk.shift")} spot="col-start-2 row-start-3" off={!high} on={high && diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
       </div>}
       {!big && emoji && here !== null && <section aria-label={t("live.say")} className="ph-no-capture absolute right-3 bottom-54 z-40 w-[min(23rem,calc(100%-1.5rem))] max-h-[calc(100%-17.5rem)] overflow-y-auto rounded-xl bg-white p-2 text-black shadow-2xl pointer-coarse:bottom-65 pointer-coarse:max-h-[calc(100%-21rem)] landscape:pointer-coarse:bottom-3 landscape:pointer-coarse:max-h-[calc(100%-1.5rem)]">
         <div className="grid grid-cols-8">

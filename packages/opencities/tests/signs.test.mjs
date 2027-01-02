@@ -10,6 +10,8 @@ import { flatten, withoutBuildings } from "../src/engine/data.ts";
 import { groundOf } from "../src/engine/hills.ts";
 import { solidsOf } from "../src/engine/pick.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
+import { footingOf } from "../src/engine/footing.ts";
+import { stationStairs } from "../src/engine/station-stairs.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { postsOf, signalsNear } from "../src/engine/explore/posts.ts";
 import { fontsFor, measure, styleFor, toSVG } from "../src/engine/explore/signs/index.js";
@@ -696,6 +698,24 @@ test("station names fit by font size, and Tube signs wait for Transit Sans", asy
   assert.ok(text.every((row) => row.length === 4));
   signs.dispose();
   assert.equal(fonts.size, 0);
+});
+
+test("loading the real Roosevelt stair replaces its placeholder without hiding a nearby transfer", (t) => {
+  const { renderer, scene } = drawing(t), things = thingsOf(flat, roads), solids = [];
+  let rails = null;
+  const here = worldOf([], flat, [], undefined, [], [], undefined, () => rails);
+  const stations = [[16, 16, "chicago", "Roosevelt", 0, 1], [36, 16, "chicago", "Roosevelt", 0]];
+  const signs = streetSigns(scene, here, roads, things, { ...file, corners: [], stations }, (p) => p, {}, true, "/viewer/");
+  t.after(() => signs.dispose());
+  const hit = (x) => things.push({ x, y: 0, z: 16 }, 0.25, 1.6);
+  signs.follow(renderer, 0, 0, solids);
+  assert.ok(hit(15) && hit(35));
+  const access = stationStairs();
+  const edge = (x) => [-40, 60].map((z) => ({ x, y: -7.24, z }));
+  access.add(edge(24), edge(28).reverse(), { x: 14, y: 0, z: 16 }, 0, false, "Roosevelt");
+  rails = footingOf({ tracks: [], platforms: [] }, flat, access);
+  signs.follow(renderer, 0, 0, solids);
+  assert.ok(!hit(15) && hit(35));
 });
 
 test("stations share pictures only within a system and railings coexist with corner posts", async (t) => {

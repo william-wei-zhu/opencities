@@ -59,18 +59,33 @@ export function trainInView(ray: THREE.Ray, distance: number, solids: Solid[], g
   });
 }
 
+/** Look down the side of the selected coach, between its windows and the
+ * tunnel wall. At a bend the other side can have more room. */
+function tunnelFrame(m: Mover, reverse: boolean, footing: Footing) {
+  const { x, y, z, sin, cos } = m, cut = footing.cut(x, z, y);
+  if (!cut?.roofed || Math.abs(cut.y - y) > 1) return;
+  const back = (reverse ? -1 : 1) * Math.min(4, m.long * 0.6), slope = Math.tan(m.pitch);
+  const at = (along: number, off: number, up: number): [number, number, number] =>
+    [x + sin * along + cos * off, y + up + slope * along, z + cos * along - sin * off];
+  for (const sign of [1, -1]) {
+    const eye = at(back, sign * (m.wide + 0.4), 2.6), room = footing.cut(eye[0], eye[2], y);
+    if (room && Math.abs(room.y - cut.y) < 1) return { eye, look: at(-back, sign * (m.wide - 0.3), 2) };
+  }
+  return { eye: at(0, m.wide + 0.25, 2.6), look: at(-back, m.wide - 0.3, 2) };
+}
+
 /** Stay on one coach, even when several trains on the same line pass each other. */
-export function followTrain(mover: Mover, angle: number) {
+export function followTrain(mover: Mover, angle: number, footing?: Footing) {
   let { x, y, z } = mover;
   // Look along the tracks in whichever direction needs the smaller initial turn.
   const reverse = Math.sin(angle) * mover.sin + Math.cos(angle) * mover.cos < 0;
   return () => {
     const dx = mover.x - x, dz = mover.z - z;
-    // A tunnel, the end of a run, or a jump to another part of the timetable.
+    // An undrawn stretch, the end of a run, or a jump to another part of the timetable.
     if (mover.y <= -1e4 || Math.hypot(dx, mover.y - y, dz) > 100) return null;
     x = mover.x; y = mover.y; z = mover.z;
     const turn = Math.atan2(mover.sin, mover.cos) + (reverse ? Math.PI : 0) - angle;
     angle += Math.atan2(Math.sin(turn), Math.cos(turn));
-    return { x, y, z, angle, dx, dz };
+    return { x, y, z, angle, dx, dz, frame: footing && tunnelFrame(mover, reverse, footing) };
   };
 }

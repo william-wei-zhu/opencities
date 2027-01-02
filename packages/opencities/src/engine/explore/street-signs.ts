@@ -328,6 +328,7 @@ export function streetSigns(scene: THREE.Scene, world: World, roads: Roads, thin
   const cells = new Map<string, Site[]>(), cell = (x: number) => Math.floor(x / CELL);
   const point = (c: Site) => spot([c[0], c[1]]);
   const stations = file.stations ?? [];
+  let access = world.railway()?.stairs;
   let indexed = 0, lastX = Infinity, lastZ = 0, revision = -1, lastWalls: Solid[] | undefined;
   let todo: Site[] = [], next = new Map<Site, Mount[]>(), usedQuads = 0;
   const wanted = new Map<Key, Plate>();
@@ -352,10 +353,11 @@ export function streetSigns(scene: THREE.Scene, world: World, roads: Roads, thin
       }
       if (performance.now() >= startBy) return;
       const wallsChanged = walls !== lastWalls;
-      const changed = wallsChanged || things.revision !== revision;
+      const stairs = world.railway()?.stairs;
+      const changed = wallsChanged || things.revision !== revision || stairs !== access;
       const moved = Math.hypot(x - lastX, z - lastZ);
       if (moved > SEEN || (mounted === next && (changed || moved > 12))) {
-        lastX = x; lastZ = z; lastWalls = walls; revision = things.revision;
+        lastX = x; lastZ = z; lastWalls = walls; revision = things.revision; access = stairs;
         const near: [number, Site][] = [];
         const reach = Math.ceil((SEEN + 40) / CELL);
         for (let i = cell(x) - reach; i <= cell(x) + reach; i++) for (let j = cell(z) - reach; j <= cell(z) + reach; j++) for (const c of cells.get(`${i},${j}`) ?? []) {
@@ -375,6 +377,8 @@ export function streetSigns(scene: THREE.Scene, world: World, roads: Roads, thin
       while (todo.length && usedQuads < quads) {
         if (performance.now() >= startBy) return;
         const c = todo.pop()!;
+        // An actual railway stair supplies its own header and walking surface.
+        if (access && isStation(c) && access.atEntrance(c[3], ...point(c))) continue;
         let group = mounted.get(c);
         if (group?.some(({ post, legs, plates: [p] }) => post ? !clear(post.x, post.z) : legs ? !clear(p.x, p.z, p.wide / 2) : false)) group = undefined;
         if (!group || (group.length === 1 && group[0].post)) {

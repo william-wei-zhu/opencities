@@ -9,10 +9,11 @@ Condensed otherwise. Bengali, Chinese and Japanese
 street lettering uses device fonts. Seoul prefers local Seoul Namsan and other
 Korean plates prefer local Hangil, with Gothic A1 for Hangul when unavailable.
 
-Chicago's platform names use `chicago-platform.js` and its declaration from
-SheetMetalSigns revision `348cbdd392f66e3b60c81f877e6f8f304962a17b` (MIT, see
-[LICENSE](LICENSE)). The drawing uses the same local Helvetica/Arial stack as
-the station entrances. Platform placement and service lists stay in OpenCities.
+Platform names use `station-board.js`, `transit.js`, `chicago-platform.js` and
+their declarations from SheetMetalSigns revision `6aa8393400df248d87953bcc424a66ea441ec21a`
+(MIT, see [LICENSE](LICENSE)). BART and Chicago use device lettering; Muni uses
+the existing Barlow files. The board requests only the fonts for its own text.
+Platform placement, station names and service lists stay in OpenCities.
 
 Oakland, Redwood City and Bandung use the [a884461 layouts](https://github.com/andyszy/sheetmetalsigns/tree/a88446177fbd2036d17bba072ed59fdc7e84c9c9/src)
 with the existing Overpass, Barlow Condensed and DINish faces respectively.

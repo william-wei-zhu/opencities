@@ -108,6 +108,8 @@
   "train.pause": "Pausar",
   "train.paused": "Em pausa",
   "train.rate": "{rate}×",
+  "train.board": "Embarcar: {name}",
+  "train.find": "Siga pela plataforma até uma porta aberta",
   "tour": "Tour pelos pontos turísticos",
   "tour.intro": "Voe até estes cinco para ganhar uma medalha.",
   "tour.count": "{seen} de {all} visitados",

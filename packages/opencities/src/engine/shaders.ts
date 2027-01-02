@@ -1014,7 +1014,7 @@ export const terrainVertex = /* glsl */ `
   }
 `;
 
-const pitMask = /* glsl */ `
+export const pitMask = /* glsl */ `
   #ifdef PITS
   uniform vec4 uPit[PITS], uPitBox[PIT_BOXES]; uniform int uPitEnd[PIT_BOXES];
   void cutPits(vec2 p) {

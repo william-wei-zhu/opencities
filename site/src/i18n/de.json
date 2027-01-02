@@ -108,6 +108,8 @@
   "train.pause": "Pausieren",
   "train.paused": "Pausiert",
   "train.rate": "{rate}×",
+  "train.board": "Einsteigen: {name}",
+  "train.find": "Geh am Bahnsteig entlang zu einer offenen Tür",
   "tour": "Tour zu den Wahrzeichen",
   "tour.intro": "Fliege zu diesen fünf, um ein Abzeichen zu bekommen.",
   "tour.count": "{seen} von {all} besucht",

@@ -108,6 +108,8 @@
   "train.pause": "Tạm dừng",
   "train.paused": "Đã tạm dừng",
   "train.rate": "{rate}×",
+  "train.board": "Lên tàu: {name}",
+  "train.find": "Đi dọc sân ga đến một cửa đang mở",
   "tour": "Chuyến tham quan các điểm nổi tiếng",
   "tour.intro": "Bay đến năm nơi này để nhận huy hiệu.",
   "tour.count": "Đã thăm {seen} trên {all}",

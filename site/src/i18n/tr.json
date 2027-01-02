@@ -108,6 +108,8 @@
   "train.pause": "Duraklat",
   "train.paused": "Duraklatıldı",
   "train.rate": "{rate}×",
+  "train.board": "Trene bin: {name}",
+  "train.find": "Peron boyunca açık bir kapıya doğru yürü",
   "tour": "Simge yapılar turu",
   "tour.intro": "Rozet kazanmak için bu beş yere uç.",
   "tour.count": "Gezilen: {seen}/{all}",

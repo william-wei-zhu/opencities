@@ -86,12 +86,13 @@ export function thingsOf(ground: Ground, roads: Roads) {
       return true;
     },
     /** The traffic close enough to touch. */
-    drive(list: Block[], at?: Spot) {
+    drive(list: Block[], at?: Spot, coaches?: readonly Block[]) {
       cars.length = 0;
       for (const c of list) {
         const reach = 14 + Math.max(0, (c.long ?? CAR.long) - CAR.long);
         if (!at || (Math.abs(c.x - at.x) < reach && Math.abs(c.z - at.z) < reach)) cars.push(c);
       }
+      if (coaches && at) for (const c of coaches) if (Math.abs(c.x - at.x) < 40 && Math.abs(c.z - at.z) < 40) cars.push(c);
     },
     /** Moves a round body out of anything it is in. Returns whether it touched something. */
     push(p: Spot, radius: number, tall: number) {

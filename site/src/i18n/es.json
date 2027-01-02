@@ -108,6 +108,8 @@
   "train.pause": "Pausar",
   "train.paused": "En pausa",
   "train.rate": "{rate}×",
+  "train.board": "Subir al tren: {name}",
+  "train.find": "Avanza por el andén hasta una puerta abierta",
   "tour": "Ruta por los lugares emblemáticos",
   "tour.intro": "Vuela a estos cinco lugares para ganar una insignia.",
   "tour.count": "{seen} de {all} visitados",

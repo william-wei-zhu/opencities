@@ -3,7 +3,7 @@ import { roadsOf, type Piece } from "./explore/roads.ts";
 import { sidewalkWidth } from "./explore/sidewalk-width.ts";
 import { FREEWAY } from "./freeways.ts";
 import type { Ground } from "./hills.ts";
-import { lineOf, PROUD, STREET, type Point, type Rails } from "./rails.ts";
+import { deltas, lineOf, PROUD, STREET, type Point, type Rails } from "./rails.ts";
 
 /** `embedded[i]` is true from line[i] to line[i + 1] where only grooves in the street show. */
 type RailPoint = Point & { surveyY?: number };
@@ -47,7 +47,7 @@ export function embeddedRails(roads: SceneData["roads"], ground: Ground, atGrade
   const reach = local.reduce((r, road) => Math.max(r, road[0] / 2), 0);
   return (kind: number, line: Point[]): RailLine => {
     const plain = { line, embedded: [] };
-    // Tunnels have no drawn track, and kinds 2–6 have their own deck.
+    // Tunnels and bridges never share the pavement.
     if (kind > 1 || !local.length || line.length < 2) return plain;
     const net = streets ??= roadsOf(local);
     const points = [line[0]], embedded: boolean[] = [];
@@ -216,14 +216,7 @@ export function pavedTracks(data: Rails, roads: SceneData["roads"], ground: Grou
     for (let start = 0; start < embedded.length;) {
       let end = start + 1;
       while (end < embedded.length && embedded[end] === embedded[start]) end++;
-      const part = [embedded[start] ? STREET : track[0]];
-      let east = 0, north = 0, up = 0;
-      for (let i = start; i <= end; i++) {
-        // These deltas stay in memory. Rounding to survey precision would leave a step at the curb.
-        const x = line[i].x * 10, y = -line[i].z * 10, h = line[i].y * 10;
-        if (i === start || x !== east || y !== north) part.push(x - east, y - north, h - up);
-        east = x; north = y; up = h;
-      }
+      const part = [embedded[start] ? STREET : track[0], ...deltas(line.slice(start, end + 1))];
       if (part.length >= 7) {
         tracks.push(part);
         if (data.of) of.push(data.of[index]);

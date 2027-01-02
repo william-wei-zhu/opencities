@@ -779,7 +779,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     camera.lookAt(look);
     camera.updateMatrixWorld();
   };
-  const chase = (ride: VehicleFrame) => {
+  const chase = (ride: Pick<VehicleFrame, "eye" | "look">) => {
     camera.position.set(...ride.eye);
     camera.near = 0.3;
     camera.updateProjectionMatrix();
@@ -948,6 +948,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     // Trains and cars move first, so the view and whoever stands on one see the same position.
     city.update(still ? 0 : dt);
+    let tunnel: Pick<VehicleFrame, "eye" | "look"> | undefined;
     if (train) {
       const at = train.follow();
       if (!at) stopTrain();
@@ -956,6 +957,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         cam.x += at.dx; cam.z += at.dz;
         goal.x = at.x; goal.z = at.z; goal.angle = at.angle;
         framed = { aloft: at.y + 2 - level(at.x, at.z), distance: goal.distance, lone: true };
+        tunnel = at.frame;
         train.tag?.at.set(at.x, at.y + 16, at.z);
       }
     }
@@ -973,6 +975,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (releaseLanding) cancelLanding();
     }
     else if (vehicle?.frame) chase(vehicle.frame);
+    else if (tunnel) chase(tunnel);
     else { aim(); city.far.value = Math.max(hazeAt(cam.distance), seen()); city.follow(camera.position, look, cam.distance); }
     updateDemand();
     checkLanding();
@@ -1023,7 +1026,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       void city.surfaces.load(base, wake);
     }
     // A picture of the city, without names over it.
-    if (bare || person?.view() === "orbit") for (const t of tags) t.node.style.visibility = "hidden";
+    if (bare || tunnel || person?.view() === "orbit") for (const t of tags) t.node.style.visibility = "hidden";
     else placeTags();
     if ((!still || person) && visible && !resting && !worn && !frame && !gone()) frame = requestAnimationFrame(draw);
   };
@@ -1262,7 +1265,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     focusHeight = undefined;
     // Look steeply along the tracks to keep the train visible between towers on the Loop.
     goal.distance = 110; goal.rise = 1.32;
-    train = { follow: followTrain(car.mover, cam.angle), tag: car.name ? tagAt(car.name, new THREE.Vector3(), "#ffffff") : null };
+    train = { follow: followTrain(car.mover, cam.angle, rails.footing), tag: car.name ? tagAt(car.name, new THREE.Vector3(), "#ffffff") : null };
     return true;
   };
   if (place.id === "us/chicago") window.addEventListener("keydown", (e) => {
@@ -1484,7 +1487,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** Draws what was just added, and waits until the graphics chip is done with it. */
   const drawn = () => shown(renderer.getContext() as WebGL2RenderingContext, wake, () => !opened || resting || !visible || !!worn || gone());
   const railways = () => Promise.all([place.rails ? get<import("./rails.ts").Rails>("rails.json") : null, place.lifts ? get<import("./gondolas.ts").Lifts>("lifts.json").catch(() => null) : null])
-    .then(([rails, lifts]) => (rails || lifts) && city.addRails(rails, lifts, place.center, breath, prepare, place.id, drawn)).then(wake, () => {});
+    .then(([rails, lifts]) => (rails || lifts) && city.addRails(rails, lifts, place.center, breath, prepare, place.id, drawn, `${base}/../viewer/`)).then(wake, () => {});
   // Tracks and trains wait until the first view is up, so they never slow it down.
   let laying: Promise<void> | undefined;
   if (place.rails || place.lifts) {

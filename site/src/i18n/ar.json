@@ -116,6 +116,8 @@
   "train.pause": "إيقاف مؤقت",
   "train.paused": "متوقفة مؤقتًا",
   "train.rate": "{rate}×",
+  "train.board": "اركب القطار: {name}",
+  "train.find": "سر على طول الرصيف إلى باب مفتوح",
   "tour": "جولة أبرز المعالم",
   "tour.intro": "حلّق إلى هذه المعالم الخمسة لتحصل على شارة.",
   "tour.count": "زرت {seen} من {all}",

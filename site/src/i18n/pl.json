@@ -112,6 +112,8 @@
   "train.pause": "Wstrzymaj",
   "train.paused": "Wstrzymano",
   "train.rate": "{rate}×",
+  "train.board": "Wsiądź: {name}",
+  "train.find": "Przejdź peronem do otwartych drzwi",
   "tour": "Trasa po najważniejszych atrakcjach",
   "tour.intro": "Dolecisz do tych pięciu miejsc i zdobędziesz odznakę.",
   "tour.count": "Odwiedzone: {seen} z {all}",

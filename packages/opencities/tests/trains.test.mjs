@@ -72,6 +72,61 @@ test("trains run on the line's tracks in its color, and no two are ever in one p
     here.forEach((a, i) => here.slice(i + 1).forEach((b) => { if (a.track === b.track) assert.ok(a.front < b.front ? b.front - b.long > a.front : a.front - a.long > b.front, `two trains meet at ${t} s`); }));
   }
 });
+const subway = { railway: "subway", electrified: "rail" };
+const flushing = { route: "subway", network: "NYC Subway", operator: "New York City Transit", ref: "7", colour: "#9a38a1" };
+const southIsland = { route: "subway", network: "港鐵 MTR", operator: "香港鐵路有限公司 MTR Corporation", ref: "SIL", wikidata: "Q2041013", colour: "#b6bd00" };
+const carOf = (rails, key) => rails.cars[key.replace(/^-/, "")];
+const trainLength = (rails, train) => train.cars.reduce((sum, key) => sum + carOf(rails, key).long + 0.6, 0);
+
+test("Flushing local and express share R188s, not the generic trains of a conflicting operator", () => {
+  const track = way(1, subway, [[-1700, 0], [1700, 0]]);
+  const services = [flushing, { ...flushing, ref: "<7>" }, { ...flushing, operator: "PATH" }];
+  const rails = lay([track], services.map((tags, i) => ({ ...line(tags, [1], []), id: i + 1 })));
+  assert.deepEqual(checkRails(rails), []);
+  const byStock = new Map();
+  for (const [r, name] of rails.trips) {
+    if (!byStock.has(name)) byStock.set(name, new Set());
+    byStock.get(name).add(rails.routes[r].name);
+  }
+  assert.deepEqual(byStock, new Map([["NYCT R188", new Set(["7", "<7>"])], ["metro #9a38a1", new Set(["7"])]]));
+  const train = rails.trains["NYCT R188"];
+  assert.equal(train.cars.length, 11);
+  assert.deepEqual(train.cars.flatMap((key, i) => carOf(rails, key).nose ? [[i, key.startsWith("-")]] : []), [[0, false], [4, true], [5, false], [10, true]]);
+  assert.equal(Number((trainLength(rails, train) - 0.6).toFixed(2)), 172.11);
+  assert.deepEqual(carOf(rails, train.cars[0]), { fleet: "NYCT R188", long: 15.101, paint: ["#bfc2c4", "#b6babc", "#383b40", "#a2a7ac"], doors: "#adb1b4", middleDoor: true, nose: 0.35, front: "#25272e" });
+  assert.ok(train.cars.every((key) => carOf(rails, key).fleet === "NYCT R188"));
+  assert.equal(rails.trains["metro #9a38a1"].cars.length, 6);
+  assert.ok(carOf(rails, rails.trains["metro #9a38a1"].cars[0]).paint.includes(flushing.colour));
+  const running = rails.trips.map(([r, name, start]) => {
+    const train = rails.trains[name], long = trainLength(rails, train);
+    return { start, long, time: timeline(rails.routes[r], long, train.speed) };
+  });
+  for (let t = 0; t < rails.period; t++) {
+    const here = running.flatMap(({ start, long, time }) => {
+      const age = (t - start + rails.period) % rails.period;
+      return age < time.total ? [[time.at(age) - long, time.at(age)]] : [];
+    }).sort((a, b) => a[0] - b[0]);
+    assert.ok(here.every(([tail], i) => i === 0 || tail >= here[i - 1][1]), `trains overlap at ${t} s`);
+  }
+});
+
+test("South Island Line uses its three-car stock and its length when placing stops", () => {
+  const track = way(1, subway, [[-900, 0], [1700, 0]]), spots = [stop(11, -750), stop(12, 0)];
+  const forTags = (tags) => lay([track], [line(tags, [1], [11, 12])], spots);
+  const rails = forTags(southIsland), generic = forTags({ ...southIsland, operator: "Other operator" });
+  assert.deepEqual(checkRails(rails), []);
+  assert.deepEqual(generic, forTags({ route: "subway", ref: "SIL", colour: southIsland.colour }));
+  assert.ok(rails.trips.length);
+  assert.ok(rails.trips.every(([r, key]) => rails.routes[r].name === "SIL" && key.startsWith("MTR S-Train")));
+  const train = rails.trains["MTR S-Train"];
+  assert.deepEqual(train.cars, ["MTR S-Train cab", "MTR S-Train mid", "-MTR S-Train cab"]);
+  assert.deepEqual(train.cars.map((key) => carOf(rails, key).long), [22.37, 21.2, 22.37]);
+  assert.equal(Number((trainLength(rails, train) - 0.6).toFixed(2)), 67.14);
+  assert.deepEqual(carOf(rails, train.cars[0]), { fleet: "MTR S-Train", long: 22.37, paint: ["#e7e6e1", "#bd3440", "#c4c7c7", "#b8babb"], doors: "#42464b", middleDoor: true, nose: 1.4, front: "#e7e6e1" });
+  assert.ok(train.cars.every((key) => carOf(rails, key).fleet === "MTR S-Train"));
+  assert.ok(rails.routes.find((r) => r.starts).long < generic.routes.find((r) => r.starts).long, "shorter stock needs less track before the first platform");
+});
+
 test("a railway without a line on the map gets a train each way, for passengers where there is a station", () => {
   const track = [way(1, { railway: "rail" }, [[-1700, 0], [1700, 0]])], looks = (rails) => { assert.deepEqual(checkRails(rails), []); assert.equal(rails.trips.length, 2); return [...new Set(Object.values(rails.cars).map((c) => c.look))]; };
   assert.ok(looks(lay(track)).includes("wagon"));

@@ -26,7 +26,7 @@ export const sunken = (ground: Ground, p: Point, [u, v]: number[]) => Math.max(0
 /** How high the underside of a roof is over rails at `y`, with the ground at `land`. Under a street it is as low as it has to be. */
 export const roofAt = (y: number, land: number) => Math.max(y + LEAST, Math.min(y + HEADROOM, land - SLAB - 0.1));
 
-export type Edge = { wide: number; up: number; shared: boolean };
+export type Edge = { wide: number; up: number; shared: boolean; station?: boolean; roofRise?: number };
 type Four = [number, number, number, number];
 // Keep double precision at shared edges without retaining an object and two
 // arrays per bed or a separate buffer per wall while the whole city is laid.
@@ -35,7 +35,7 @@ const ROOM = 16;
 const cell = (x: number, z: number) => Math.floor(x / ROOM) * 1e5 + Math.floor(z / ROOM);
 /** Ground this narrow between two tracks in a cutting goes, in meters. */
 const SLIVER = 6.5;
-type Piece = { line: Point[]; edges: [Edge, Edge][]; sides: number[][]; mouths?: [boolean, boolean]; dark: number[]; gravel: number; floor?: number[] };
+type Piece = { line: Point[]; edges: [Edge, Edge][]; sides: number[][]; mouths?: [boolean, boolean]; joined?: boolean[]; dark: number[]; gravel: number; floor?: number[]; lamp?: (p: Point) => number };
 
 /** How dark it is along a track under a roof, which is open at its `mouths`. */
 export function darkness(line: Point[], mouths: [boolean, boolean]) {
@@ -133,7 +133,7 @@ export function cuttings(ground: Ground, solid: (p: Point) => Corners, flat = fa
   }
   return {
     get lids() { return lids.subarray(0, used); },
-    platform,
+    platform, open4,
     /** Close the exposed earth behind a lowered platform, never its boarding edge. */
     platformWall(a: Point, b: Point, out: [number, number, number], footing: Footing) {
       const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
@@ -160,7 +160,7 @@ export function cuttings(ground: Ground, solid: (p: Point) => Corners, flat = fa
       beds.clear();
       if (used !== lids.length) lids = lids.slice(0, used);
     },
-    add({ line, edges, sides, mouths, dark, gravel, floor }: Piece) {
+    add({ line, edges, sides, mouths, joined, dark, gravel, floor, lamp }: Piece) {
       track++;
       const roofed = Boolean(mouths), n = line.length, at = [0]; for (let i = 1; i < n; i++) at.push(at[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z));
       const beside = (i: number, off: number, y: number): Point => ({ x: line[i].x + sides[i][0] * off, y, z: line[i].z + sides[i][1] * off });
@@ -180,6 +180,8 @@ export function cuttings(ground: Ground, solid: (p: Point) => Corners, flat = fa
         const off = edge + way * (Math.max(0, top - land(i, edge)) * 1.8 + 0.3);
         return beside(i, off, toeHeight(Math.min(top, land(i, off))));
       };
+      const ceilingEdge = (i: number, way: number) => roof[i] === line[i].y + HEADROOM
+        ? roof[i] + (edges[i][way < 0 ? 0 : 1].roofRise ?? 0) : roof[i];
       /** A lid over half the bed from one point to the next, in as many pieces as the ground needs. */
       const lid = (i: number, way: number, from = 0, to = 1) => {
         // Over a tunnel only as far as its roof stands out of the ground, or someone could look past the end of the roof.
@@ -227,8 +229,9 @@ export function cuttings(ground: Ground, solid: (p: Point) => Corners, flat = fa
           const low = [bed[i] - 0.1, bed[j] - 0.1], edge = [i, j].map((k) => land(k, way * (wide(k, way) + THICK)));
           if (roofed) {
             const wide4 = [i, j, j, i].map((k) => way * wide(k, way)) as Four, over4 = [line[i].y, line[j].y, line[j].y, line[i].y];
-            if (lone) c.quad(beside(i, wide4[0], low[0]), beside(j, wide4[1], low[1]), beside(j, wide4[1], roof[j]), beside(i, wide4[0], roof[i]), back, wide4, v, kinds, [low[0], low[1], roof[j], roof[i]].map((y, k) => y - over4[k]));
-            c.quad(beside(i, 0, roof[i]), beside(j, 0, roof[j]), beside(j, way * wide(j, way), roof[j]), beside(i, way * wide(i, way), roof[i]), [0, -1, 0], [0, 0, wide4[1], wide4[0]], v, kinds, [roof[i], roof[j], roof[j], roof[i]].map((y, k) => y - over4[k]));
+            if (lone) c.quad(beside(i, wide4[0], low[0]), beside(j, wide4[1], low[1]), beside(j, wide4[1], roof[j]), beside(i, wide4[0], roof[i]), back, wide4, v, kinds, [low[0], low[1], roof[j], roof[i]].map((y, k) => y - over4[k]), lamp);
+            const rimI = ceilingEdge(i, way), rimJ = ceilingEdge(j, way);
+            c.quad(beside(i, 0, roof[i]), beside(j, 0, roof[j]), beside(j, wide4[1], rimJ), beside(i, wide4[0], rimI), [0, -1, 0], [0, 0, wide4[1], wide4[0]], v, kinds, [roof[i], roof[j], rimJ, rimI].map((y, k) => y - over4[k]), lamp);
             const top = [roof[i] + SLAB, roof[j] + SLAB];
             if (flat && earth) {
               if (Math.max(...top) <= 0.01) continue;
@@ -274,6 +277,8 @@ export function cuttings(ground: Ground, solid: (p: Point) => Corners, flat = fa
       }
       if (!mouths) return;
       for (const [k, last] of [[0, false], [n - 1, true]] as const) {
+        // A change of way underground is neither a portal nor the end of the tunnel.
+        if (joined?.[last ? 1 : 0]) continue;
         const c = solid(line[k]), a = last ? 1 : -1, out: [number, number, number] = [sides[k][1] * a, 0, -sides[k][0] * a], across = (y: number, way: number, more: number, off = 0): Point => { const p = beside(k, way * (wide(k, way) + more), y); return { x: p.x - out[0] * off, y, z: p.z - out[2] * off }; };
         const four: [number, number, number, number] = [0, 0, 0, 0];
         if (!mouths[last ? 1 : 0]) {
@@ -318,7 +323,7 @@ export function openGround(lids: Float32Array, flat: boolean) {
   // The first pass finds where a lid can be seen. On a map without hills nothing hides one yet when it is drawn. The second one takes away what was drawn there, and turns the number in the stencil around, into `OPENED`.
   const found = ink("gl_FragColor = vec4(1.0);", { colorWrite: false, depthWrite: false, depthTest: !flat, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, stencilRef: 255 - OPENED, stencilZPass: THREE.ReplaceStencilOp });
   const gone = ink("gl_FragColor = vec4(0.16, 0.155, 0.15, 1.0); gl_FragDepth = 1.0;", { depthFunc: THREE.AlwaysDepth, stencilFunc: THREE.EqualStencilFunc, stencilRef: 255 - OPENED, stencilZPass: THREE.InvertStencilOp });
-  const made = [found, gone].map((paint, i) => { const m = new THREE.Mesh(shape, paint); m.renderOrder = 6.9 + i * 0.02; m.frustumCulled = false; return m; });
+  const made = (lids.length ? [found, gone] : []).map((paint, i) => { const m = new THREE.Mesh(shape, paint); m.renderOrder = 6.9 + i * 0.02; m.frustumCulled = false; return m; });
   // A map without hills paints its ground without depth, so what lies below it would show everywhere.
   if (flat) {
     // Rings around the viewer, wider the farther they are. One plane that large has a depth that is off by meters close by, and hides walls and openings there.

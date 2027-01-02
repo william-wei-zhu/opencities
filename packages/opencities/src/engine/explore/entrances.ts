@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { ball, rod, shapesOf } from "./shapes.ts";
 import { transitFont, type TransitSystem } from "./signs/transit.js";
 
-const colors: Record<TransitSystem, string> = {
+const colors = {
   nyc: "#111315", tube: "#172e78", metro: "#153970", bart: "#08538b", muni: "#b72832", vta: "#006d83", skyline: "#183749",
   "tokyo-metro": "#009bc0", toei: "#00845d", mtr: "#174674", mrt: "#164d44", "mexico-city": "#d64d00",
   "sao-paulo": "#113b83", bangkok: "#133a88", stockholm: "#124692", prague: "#232628", chicago: "#24292c", washington: "#514139",
-};
-export type Station = [lat: number, lon: number, system: TransitSystem, name: string, bearing: number, stairs?: 1, shelter?: "abbesses" | "opportune" | "market" | "castro"];
+} satisfies Partial<Record<TransitSystem, string>>;
+export type Station = [lat: number, lon: number, system: keyof typeof colors, name: string, bearing: number, stairs?: 1, shelter?: "abbesses" | "opportune" | "market" | "castro"];
 
 // Hand-lettered from the enamel panel. In particular the R curls under the O,
 // the P rises above it and the two T's have different shoulders.
