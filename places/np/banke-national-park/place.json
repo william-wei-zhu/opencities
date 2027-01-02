@@ -1,0 +1,108 @@
+{
+  "id": "np/banke-national-park",
+  "name": "Banke National Park",
+  "region": "Lumbini Province",
+  "country": "Nepal",
+  "names": {
+    "zh": {
+      "name": "班克国家森林公园",
+      "region": "蓝毗尼省"
+    },
+    "hi": {
+      "name": "बाँके राष्ट्रिय निकुञ्‍ज",
+      "region": "लुम्बिनी प्रदेश"
+    },
+    "ne": {
+      "name": "बाँके राष्ट्रिय निकुञ्‍ज",
+      "region": "लुम्बिनी प्रदेश"
+    }
+  },
+  "kind": "park",
+  "center": [
+    28.188,
+    81.905
+  ],
+  "reach": 5000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Banke National Park is a protected national or major park.",
+  "osm": "way/1124634291",
+  "wikidata": null,
+  "style": "park",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 69,
+    "drawn": 69,
+    "recorded": 8,
+    "floors": 0,
+    "guessed": 61,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44663,
+    "mappedTrees": 0
+  },
+  "relief": 699,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      28.188,
+      81.905
+    ],
+    "facing": 35,
+    "distance": 900,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w328437087",
+      "name": "Muguwa Khola",
+      "shape": [
+        {
+          "ends": [
+            [
+              28.21953,
+              81.9026
+            ],
+            [
+              28.21953,
+              81.9046
+            ]
+          ],
+          "width": 40,
+          "low": 191,
+          "high": 205
+        }
+      ]
+    }
+  ]
+}
