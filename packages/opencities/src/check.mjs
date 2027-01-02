@@ -16,6 +16,7 @@ import { OSM, RUNWAYS } from "./builder/airports.mjs";
 import { groundOf } from "./engine/hills.ts";
 import { ROOF } from "./engine/parts.ts";
 import { systemsIn } from "./builder/stations.mjs";
+import { plainPlatformName } from "./builder/platform-names.mjs";
 import { checkPlants, plantOf } from "./builder/plants.mjs";
 import { BUSY } from "./builder/roads.mjs";
 import { LANGUAGES } from "./builder/languages.mjs";
@@ -683,6 +684,56 @@ export function checkLifts(file, { center, reach }) {
   return out;
 }
 
+const railId = (id, kinds) => typeof id === "string" && kinds.includes(id[0]) && /^[1-9]\d*$/.test(id.slice(1)) && Number.isSafeInteger(Number(id.slice(1)));
+
+function checkPlatformNames(names, platforms, say) {
+  if (!Array.isArray(names)) return say('"platformNames" must be a list of [platform index, map id, name]');
+  const indices = new Set(), namesById = new Map();
+  for (const [i, row] of names.entries()) {
+    const what = `platformNames row ${i + 1}`;
+    if (!Array.isArray(row) || row.length !== 3) { say(`${what} needs a platform index, map id and name`); continue; }
+    const [index, id, name] = row;
+    if (!Number.isInteger(index) || index < 0 || !Array.isArray(platforms) || index >= platforms.length || !Array.isArray(platforms[index])) say(`${what} needs an index in "platforms"`);
+    else if (indices.has(index)) say(`${what} lists the same platform twice`);
+    else indices.add(index);
+    if (!railId(id, "wr")) say(`${what} needs an OpenStreetMap way or relation id`);
+    else if (!plainPlatformName(name)) say(`${what} needs a plain, single-line name of up to 255 characters without surrounding spaces`);
+    else if (nameOnly(name) !== name) say(`${what} has a name holding a phone number or an email address. ${NUMBER}`);
+    // An outline can split into multiple platforms, but its map id still has one name.
+    else if (namesById.has(id) && namesById.get(id) !== name) say(`${what} gives another name to the same map id`);
+    else namesById.set(id, name);
+  }
+}
+
+function checkRailEquipment(equipment, say) {
+  const kinds = ["buffers", "signals", "crossings"];
+  if (!equipment || typeof equipment !== "object" || Array.isArray(equipment) || Object.keys(equipment).some((k) => !kinds.includes(k))) return say('"equipment" must be an object with only "buffers", "signals" and "crossings"');
+  const ids = new Set();
+  for (const [kind, rows] of Object.entries(equipment)) {
+    if (rows === undefined) continue;
+    if (!Array.isArray(rows)) { say(`equipment.${kind} must be a list`); continue; }
+    const buffer = kind === "buffers", crossing = kind === "crossings";
+    for (const [i, row] of rows.entries()) {
+      const what = `equipment.${kind} row ${i + 1}`;
+      if (!Array.isArray(row) || row.length !== (buffer ? 5 : 6)) {
+        say(`${what} needs a map node id, three coordinates and ${crossing ? "a street width and flags" : buffer ? "a bearing" : "a bearing and a side"}`);
+        continue;
+      }
+      const [id, east, north, up, value, flag] = row;
+      if (!railId(id, "n") || ids.has(id)) say(`${what} needs its own OpenStreetMap node id`);
+      else ids.add(id);
+      if (![east, north, up].every(Number.isSafeInteger)) say(`${what} needs whole east, north and up coordinates in decimeters`);
+      if (crossing) {
+        if (!Number.isFinite(value) || value <= 0 || value > 100) say(`${what} needs a street width greater than 0 and at most 100 m`);
+        if (![1, 2, 3].includes(flag)) say(`${what} needs flags of 1 for lights, 2 for barriers or 3 for both`);
+      } else {
+        if (!whole(value, 0, 359)) say(`${what} needs a whole bearing in degrees from 0 to 359`);
+        if (!buffer && flag !== -1 && flag !== 1) say(`${what} needs a side of -1 for left or 1 for right`);
+      }
+    }
+  }
+}
+
 /** The tracks, platforms and trains of a place. Lines are lists of changes in decimeters, so each has three numbers for every point. */
 export function checkRails(rails) {
   const out = [], say = (m) => out.push(m), whole = (v) => Array.isArray(v) && v.every(Number.isInteger), line = (v, least) => whole(v) && v.length % 3 === 0 && v.length >= least * 3, color = (v) => /^#[0-9a-f]{6}$/i.test(v);
@@ -702,9 +753,15 @@ export function checkRails(rails) {
       g.points.every(([x, y], i, a) => Math.abs(x) <= 100000 && Math.abs(y) <= 100000 && (!i || x !== a[i - 1][0] || y !== a[i - 1][1]))))
       say("gondolas need a way id and distinct consecutive supports [east, north, station flag]. " + LIFT_SAYS);
   }
+  if (rails.platformNames !== undefined) checkPlatformNames(rails.platformNames, platforms, say);
+  if (rails.equipment !== undefined) checkRailEquipment(rails.equipment, say);
   if (!trips.length) return out;
   if (!(period >= 60 && period <= 3600)) say("period must be 60 to 3600 seconds");
-  for (const [name, c] of Object.entries(cars ?? {})) if (!(c.long >= 5 && c.long <= 40) || !(Array.isArray(c.paint) && c.paint.length === 4 && [...c.paint, ...[c.low, c.doors, c.front].filter(Boolean)].every(color)) || (c.look && !["loco", "wagon"].includes(c.look)) || (c.nose ?? 0) > c.long / 2) say(`car ${name} needs a length of 5 to 40 meters and colors such as #1f4f9e`);
+  for (const [name, c] of Object.entries(cars ?? {})) {
+    if (!(c.long >= 5 && c.long <= 40) || !(Array.isArray(c.paint) && c.paint.length === 4 && [...c.paint, ...[c.low, c.doors, c.front].filter(Boolean)].every(color)) || (c.look && !["loco", "wagon"].includes(c.look)) || (c.nose ?? 0) > c.long / 2) say(`car ${name} needs a length of 5 to 40 meters and colors such as #1f4f9e`);
+    if (c.middleDoor !== undefined && (c.middleDoor !== true || c.look || c.long * 0.24 < Math.max(1.2, c.nose ?? 0) + 0.72)) say(`car ${name} can only have "middleDoor": true on a passenger coach with room for three doors`);
+    if (c.bilevel !== undefined && (c.bilevel !== true || c.look)) say(`car ${name} can only have "bilevel": true on a passenger coach`);
+  }
   for (const [name, t] of Object.entries(trains ?? {})) if (!t.cars?.length || !t.cars.every((c) => cars?.[c.replace(/^-/, "")]) || !(t.speed > 0 && t.speed <= 90)) say(`train ${name} needs cars from the list, and a speed up to 90 meters a second`);
   routes.forEach(({ name, long, speed, stops, line: path }) => { if (!line(path, 2) || !(long > 0) || (speed !== undefined && !(speed > 0)) || !Array.isArray(stops) || !stops.every(([at, wait], i) => at >= 0 && at <= long + 1 && wait >= 0 && (!i || at >= stops[i - 1][0]))) say(`route ${name} needs a line, a length, a speed and its stops in order`); });
   for (const [route, train, start] of trips) if (!routes[route] || !trains?.[train] || !(start >= 0)) say(`a trip needs a route and a train from the lists, not ${route} and ${train}`);

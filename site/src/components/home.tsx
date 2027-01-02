@@ -69,6 +69,11 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const [attempt, setAttempt] = useState(0);
   const retry = () => { setLoad({ id, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), /** The id of the page that is open, empty for a business. */ had = useRef<string | null>(null);
+  const [trainView, setTrainView] = useState<CityView | null>(null);
+  const showView = useCallback((view: CityView | null) => {
+    city.current = view;
+    setTrainView(view?.hasTrainService() ? view : null);
+  }, []);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
   // The weather and time of day stay the same from one city to the next.
   // Shown once, the first time someone touches the map.
@@ -310,6 +315,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     trafficUrl: "/drive/traffic",
     pets: async (place) => { const r = await fetch("/api/pets"); return { list: r.ok ? ((await r.json()) as Record<string, Pet[]>)[place] ?? [] : [], ...words.current(place) }; },
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
+    onTrainService: (available) => { if (layer.current?.node === node) setTrainView(available ? city.current : null); },
     onEdge: (to) => enter(node, to),
     // A gold pin flies people there, and a checked one opens its page.
     onStop: (stop) => { if (layer.current?.node !== node || !city.current || progress.read()[city.current.place.id]?.seen[stop.id] || (!strolling.current && settled.current)) return false; leadNow.current(stop); return true; },
@@ -332,7 +338,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
 
   useEffect(() => {
     if (!seen) return;
-    const close = () => { if (passed.current !== null || (idNow.current !== id && courseNow.current(idNow.current) !== "open")) return; ahead.current?.stop(); city.current = null; layer.current?.remove(); layer.current?.node.remove(); layer.current = null; };
+    const close = () => { if (passed.current !== null || (idNow.current !== id && courseNow.current(idNow.current) !== "open")) return; ahead.current?.stop(); showView(null); layer.current?.remove(); layer.current?.node.remove(); layer.current = null; };
     // The map of this city is already here, because someone roamed into it.
     if (passed.current === id) { passed.current = null; return close; }
     // Someone in avatar mode goes there from the map on the screen, which stays until they arrive.
@@ -355,16 +361,16 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     document.documentElement.setAttribute(HERE, "");
     layer.current.remove = mountCity(node, {
       ...listen(node), place: id, base: "/places", preloaded: true, label: said.current,
-      onReady: (c) => { if (!mine()) return; city.current = c; setLoad((l) => ({ ...l, state: "ready" })); setTour({ id: c.place.id, stops: c.place.landmarks }); setAim(null); dress(c); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onReady: (c) => { if (!mine()) return; showView(c); setLoad((l) => ({ ...l, state: "ready" })); setTour({ id: c.place.id, stops: c.place.landmarks }); setAim(null); dress(c); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => { if (mine()) setLoad({ id, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
     });
     return close;
-  }, [id, seen, listen, dress, attempt]);
+  }, [id, seen, listen, dress, attempt, showView]);
 
   /** Someone roamed out of one map and into the next. */
   const cross = useCallback((to: Region, shown: Shown) => {
     layer.current = shown;
-    city.current = shown.view;
+    showView(shown.view);
     setTour({ id: shown.view.place.id, stops: shown.view.place.landmarks }); setAim(null);
     setPicked(null); had.current = null;
     setArea(to);
@@ -374,7 +380,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     if (own === idNow.current) return;
     passed.current = own;
     changed.current(own, { replace: true });
-  }, []);
+  }, [showView]);
   crossNow.current = cross; listenNow.current = listen; dressNow.current = dress; strolling.current = walk === "walk";
   useEffect(() => { if (walk === "walk") ahead.current?.stop(); }, [walk]);
   // Between two cities there is no map to come back to, so leaving opens the last city again. On the way to a city, it opens that one.
@@ -489,7 +495,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
     <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
     </>}
-    {state === "ready" && under.id === "us/chicago" && <TrainSpeed below={walk === "walk"} trainSpeed={(rate) => city.current?.trainSpeed(rate)} />}
+    {!away && state === "ready" && trainView && <TrainSpeed key={trainView.place.id} below={walk === "walk"} trainSpeed={trainView.trainSpeed} />}
     {!walk && !world && state === "ready" && <Tool name={t("walk.view.photo")} d={CAMERA} onClick={() => { setFound(null); city.current?.select(null); setPhoto(true); }} />}
     {headset.ready && !walk && !world && state === "ready" && <Tool name={t("walk.vr")} d={VR} onClick={() => { setIntoVr(true); setWalk("pick"); }} />}
     <span ref={setVrSlot} className="contents" />

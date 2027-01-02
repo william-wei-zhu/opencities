@@ -9,6 +9,7 @@ export { isGear, isRide, PAINTS, SEATS, shared, wayOf, WAYS } from "./explore/ki
 export type { PaintName, Seen, Way } from "./explore/kit.ts";
 export { ME } from "./explore/others.ts";
 export type { View } from "./explore/views.ts";
+export type { Doing } from "./explore/index.ts";
 export { neighborsOf, regions, type Region, type Shown } from "./regions.ts";
 export { type Time } from "./light.ts";
 export { STYLES } from "./styles.ts";

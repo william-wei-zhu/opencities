@@ -124,11 +124,41 @@ export function leaveOut(shader: { vertexShader: string; fragmentShader: string 
   if (/attribute\s+vec4\s+aTree\b/.test(shader.vertexShader)) shader.vertexShader = `${shader.vertexShader.replace(MAIN, "void wholeTree() {")}\n${WHOLE}\nvoid main() { if (elsewhere(aTree.xy)) gl_Position = vec4(0.0, 0.0, 2.0, 1.0); else wholeTree(); }`;
   else shader.fragmentShader = shader.fragmentShader.replace(MAIN, `${UNCUT}\nvoid main() { cutOut();`);
 }
+const overlapAt = (w: number) => OVERLAP + (WIDER - OVERLAP) * Math.max(0, Math.min(1, w));
+/** Train taps and following must see the same open map as pastLine, including whole houses on the border. */
+export function masked(mask: THREE.DataTexture, grid: ReturnType<typeof maskGrid>, dots: number, x: number, z: number) {
+  const { cols, rows, x0, z0, dx, dz } = grid, { data, width } = mask.image;
+  const u = (x - x0) / dx, v = (z - z0) / dz;
+  if (!data || u < 0 || u > cols || v < 0 || v > rows) return false;
+  const layer = rows * width * 4;
+  const sample = (parts: ReturnType<typeof blendAt>, across: number, start: number) => {
+    const rgba = [0, 0, 0, 0];
+    for (const [at, weight] of parts) {
+      const pixel = start + 4 * (Math.floor(at / across) * width + at % across);
+      for (let k = 0; k < 4; k++) rgba[k] += data[pixel + k] * weight;
+    }
+    return rgba;
+  };
+  const parts = blendAt(grid, x, z), [r, g, b, tile] = sample(parts, cols, 0);
+  if (tile > 0.2 * 255) {
+    const i = Math.min(Math.floor(u), cols - 1), j = Math.min(Math.floor(v), rows - 1), at = layer + 4 * (j * width + i);
+    if (data[at + 2]) {
+      const side = dots + 1, start = 2 * layer + 4 * side * (data[at + 1] * width + data[at]);
+      const points = blendAt({ x0: -0.5, z0: -0.5, dx: 1, dz: 1, cols: side, rows: side }, (u - i) * dots, (v - j) * dots);
+      const [a, b, c, own] = sample(points, side, start), other = Math.max(a, b, c);
+      if (own > 0.49 * 255 && own >= other) return false;
+      if (other > 0.51 * 255) return true;
+    }
+  }
+  const share = Math.max(r, g, b);
+  if (share <= (0.5 + OVERLAP) * 255) return false;
+  if (share > (0.5 + WIDER) * 255) return true;
+  return share > (0.5 + overlapAt((sample(parts, cols, layer)[3] - 128) / 127)) * 255;
+}
 /** People stand on the highest ground that they see. `shares` says how much of a spot belongs to each neighbor, as the mask blends it, and `wide` whether this map goes on past the line (1) or its neighbor (-1). Has to match `cutOut`. */
 export function standing(own: number, shares: [share: number, height: () => number][], wide = 0) {
-  const past = (w: number) => OVERLAP + (WIDER - OVERLAP) * Math.max(0, Math.min(1, w));
-  let up = Math.max(0, ...shares.map(([share]) => share)) <= 0.5 + past(wide) ? own : -Infinity;
-  for (const [share, height] of shares) if (share > 0.5 - past(-wide)) up = Math.max(up, height());
+  let up = Math.max(0, ...shares.map(([share]) => share)) <= 0.5 + overlapAt(wide) ? own : -Infinity;
+  for (const [share, height] of shares) if (share > 0.5 - overlapAt(-wide)) up = Math.max(up, height());
   return Number.isFinite(up) ? up : own;
 }
 type Height = (x: number, z: number) => number;
@@ -180,7 +210,7 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
   let tiles: Tiles | null = null;
   const owned = near.map(() => new THREE.Box3());
   const shared = {
-    uCutMap: { value: null as THREE.Texture | null }, uCutBox: { value: new THREE.Vector4(x0, z0, cols * dx, rows * dz) }, uCutTiles: { value: new THREE.Vector4(cols, rows, 1, 1) },
+    uCutMap: { value: null as THREE.DataTexture | null }, uCutBox: { value: new THREE.Vector4(x0, z0, cols * dx, rows * dz) }, uCutTiles: { value: new THREE.Vector4(cols, rows, 1, 1) },
     uCutView: { value: new THREE.Matrix4() }, uCutEye: { value: new THREE.Vector3() }, uCutSize: { value: new THREE.Vector2(1, 1) }, uCutOn: { value: 0 },
   };
   /** Its color on the mask, and how far its middle is from this map's. */
@@ -336,6 +366,10 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
     },
     /** The neighbor a spot belongs to, or null where it is this city's own. */
     owner(x: number, z: number) { const who = ownerOf(areas, latLon(x, z)); return who ? near[who - 1] : null; },
+    hides(x: number, z: number) {
+      const mask = shared.uCutMap.value;
+      return !!mask && open.some(Boolean) && masked(mask, grid, shared.uCutTiles.value.z, x, z);
+    },
     /** Whether someone who roams to a spot is still on this map there. */
     keeps: (x: number, z: number) => mapFor(areas, areas[0], latLon(x, z)) === place.id,
     /** How far a spot is inside what the neighbors cover, or null where this map ends. */
@@ -441,7 +475,7 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
   }
   /** Leaves out only the neighbors that are here, each in its own color, and marks where their ground doesn't meet the next one's. */
   function cutFor() {
-    const slots = open.map((o) => o?.slot ?? -1), key = `${slots.join()} ${!!tiles}`, old = shared.uCutMap.value as THREE.DataTexture | null;
+    const slots = open.map((o) => o?.slot ?? -1), key = `${slots.join()} ${!!tiles}`, old = shared.uCutMap.value;
     if (old?.userData.key === key) return;
     // The mask is on top, then which tile each square has and whether the two grounds meet there, then the tiles in rows.
     const side = tiles ? tiles.dots + 1 : 1, count = tiles?.at.size ?? 0, line = Math.max(1, Math.floor(cols / side), Math.ceil(count / Math.floor((4096 - 2 * rows) / side)));

@@ -1,0 +1,20 @@
+{
+  "id": "w89028748",
+  "name": "Atre Akihabara 1",
+  "by": "andyszy",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/89028748",
+    "https://www.openstreetmap.org/way/60538892",
+    "https://www.openstreetmap.org/way/89028742",
+    "https://www.atre.co.jp/akihabara/",
+    "https://commons.wikimedia.org/wiki/File:JRE_Akihabara-STA_Platform5-6.jpg",
+    "https://commons.wikimedia.org/wiki/File:JR_Akihabara_Station_Ch%C5%AB%C5%8D-S%C5%8Dbu_Line_platform_at_late_night,_view_from_Remm_Akihabara_Hotel_(2010-09-22_23.37.42_by_Takashi_Ota).jpg"
+  ],
+  "notes": "Keep the shops below the railway and a cover above it, with the upper platforms and tracks open through the building. Overall height from the existing PLATEAU map. Floor heights, openings, colors and roof details estimated.",
+  "sections": [
+    {"outline":[[35.6985212,139.772385],[35.6985425,139.7723876],[35.698582,139.7724473],[35.6985772,139.7725251],[35.698561,139.7727858],[35.6982304,139.7727403],[35.6982342,139.7726314],[35.6982481,139.7726299],[35.698249,139.7725901],[35.6982621,139.7725881],[35.6982636,139.772506],[35.6982698,139.7721753],[35.6982727,139.7720199],[35.6982749,139.7718993],[35.698561,139.7719344],[35.6985369,139.7722076]],"top":9.6,"wall":"#c3b9a9","windows":"bands","roofColor":"#928e89"},
+    {"outline":[[35.6983267,139.7719491],[35.6982598,139.7727345],[35.6983056,139.7727345],[35.6983725,139.7719491]],"base":9.6,"top":17.35,"windows":"none","wall":"#cabfae","roofColor":"#cabfae"},
+    {"outline":[[35.6985557,139.7719602],[35.6984888,139.7727456],[35.6984951,139.7727456],[35.698562,139.7719602]],"base":9.6,"top":17.35,"windows":"none","wall":"#cabfae","roofColor":"#cabfae"},
+    {"outline":[[35.6983258,139.7719602],[35.6982588,139.7727456],[35.6984951,139.7727456],[35.698562,139.7719602]],"base":17.35,"top":20.3,"windows":"none","wall":"#c1b9ae","roofColor":"#999b98"}
+  ]
+}

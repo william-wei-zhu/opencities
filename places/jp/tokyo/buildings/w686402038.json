@@ -1,0 +1,30 @@
+{
+  "id": "w686402038",
+  "name": "Akihabara",
+  "by": "andyszy",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/686402038",
+    "https://www.openstreetmap.org/way/60538892",
+    "https://commons.wikimedia.org/wiki/File:JRE_Akihabara-STA_Platform5-6.jpg",
+    "https://commons.wikimedia.org/wiki/File:JR_Akihabara_Station_Ch%C5%AB%C5%8D-S%C5%8Dbu_Line_platform_at_late_night,_view_from_Remm_Akihabara_Hotel_(2010-09-22_23.37.42_by_Takashi_Ota).jpg"
+  ],
+  "notes": "The lower concourse stops below the north-south railway. A separate canopy and back screen follow the upper Chuo-Sobu platform, leaving its track side open. Heights, colors, depths and column spacing estimated from the map and photos.",
+  "sections": [
+    {"outline":[[35.6983537,139.7727718],[35.6982702,139.7727603],[35.6982582,139.7728782],[35.6981657,139.7728655],[35.6981279,139.7733081],[35.6981764,139.7733658],[35.6981453,139.7737639],[35.6981205,139.774235],[35.6982327,139.7742494]],"top":5.45,"wall":"#b5b3ac","windows":"none","roofColor":"#928e89"},
+    {"outline":[[35.6983087,139.7727456],[35.69817,139.7743717],[35.6982212,139.7743717],[35.6983599,139.7727456]],"base":17.32,"top":17.7,"windows":"none","wall":"#c0c3bf","roofColor":"#8b908f"},
+    {"outline":[[35.6983128,139.772805],[35.6983122,139.7728112],[35.6983173,139.7728112],[35.6983178,139.772805]],"base":12.75,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6983021,139.7729301],[35.6983016,139.7729363],[35.6983066,139.7729363],[35.6983071,139.7729301]],"base":12.75,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982914,139.7730552],[35.6982909,139.7730614],[35.6982959,139.7730614],[35.6982965,139.7730552]],"base":12.75,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982808,139.7731803],[35.6982802,139.7731865],[35.6982853,139.7731865],[35.6982858,139.7731803]],"base":12.75,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982701,139.7733054],[35.6982696,139.7733116],[35.6982746,139.7733116],[35.6982751,139.7733054]],"base":12.75,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982594,139.7734304],[35.6982589,139.7734366],[35.6982639,139.7734366],[35.6982645,139.7734304]],"base":12.72,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982488,139.7735555],[35.6982482,139.7735617],[35.6982533,139.7735617],[35.6982538,139.7735555]],"base":12.56,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982381,139.7736806],[35.6982376,139.7736868],[35.6982426,139.7736868],[35.6982431,139.7736806]],"base":12.41,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982274,139.7738057],[35.6982269,139.7738119],[35.6982319,139.7738119],[35.6982325,139.7738057]],"base":12.25,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982168,139.7739308],[35.6982162,139.773937],[35.6982213,139.773937],[35.6982218,139.7739308]],"base":12.09,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6982061,139.7740559],[35.6982056,139.7740621],[35.6982106,139.7740621],[35.6982111,139.7740559]],"base":11.93,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6981954,139.774181],[35.6981949,139.7741872],[35.6981999,139.7741872],[35.6982005,139.774181]],"base":11.77,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6981848,139.774306],[35.6981842,139.7743122],[35.6981893,139.7743122],[35.6981898,139.774306]],"base":11.62,"top":17.32,"windows":"none","wall":"#bbbcb6","roofColor":"#bbbcb6"},
+    {"outline":[[35.6983054,139.7727788],[35.6981809,139.7742389],[35.6981863,139.7742389],[35.6983108,139.7727788]],"base":12.1,"top":17.7,"windows":"none","wall":"#c3c2bb","roofColor":"#c3c2bb"}
+  ]
+}

@@ -52,6 +52,11 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
   body.traverse((o) => { if (o instanceof THREE.Bone) bones.push(o); });
   const hold = () => bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()] as const), put = (h: ReturnType<typeof hold>) => { bones.forEach((b, i) => { b.position.copy(h[i][0]); b.quaternion.copy(h[i][1]); b.scale.copy(h[i][2]); }); body.updateMatrixWorld(true); }, rest = hold();
   const seats = seatsOf(body);
+  const arm = body.getObjectByName("RightArm"), elbow = body.getObjectByName("RightForeArm"), hand = body.getObjectByName("RightHand");
+  const from = new THREE.Vector3(), direction = new THREE.Vector3(), target = new THREE.Vector3();
+  const rotate = new THREE.Quaternion(), frame = new THREE.Quaternion();
+  const saved = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+  let reaching = false;
   let gear: Worn | ((body: THREE.Object3D) => Gear) = "jetpack", jetpack = gearOf("jetpack", body), jets = jetsOf(renderer, lights, jetpack.trail?.color);
   body.position.y -= 0.9;
   middle.add(body);
@@ -126,7 +131,29 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     bright(by: number) { for (const m of skins) m.color.setScalar(by); },
     /** A somersault. Quick jumps add up to more turns. */
     flip() { left += Math.PI * 2; },
+    /** Aim from the current animated pose, then roll the wrist with the lever. */
+    reach(at: THREE.Vector3, amount: number, turn: number) {
+      if (!arm || !elbow || !hand) return;
+      saved[0].copy(arm.quaternion); saved[1].copy(elbow.quaternion); saved[2].copy(hand.quaternion);
+      reaching = true;
+      const point = (joint: THREE.Object3D, end: THREE.Object3D, drop: number) => {
+        joint.getWorldPosition(from);
+        direction.subVectors(end.getWorldPosition(direction), from).normalize();
+        target.subVectors(at, from);
+        target.y -= drop;
+        joint.parent!.getWorldQuaternion(frame);
+        rotate.setFromUnitVectors(direction, target.normalize()).multiply(frame).premultiply(frame.invert()).multiply(joint.quaternion);
+        joint.quaternion.slerp(rotate, amount);
+      };
+      point(arm, elbow, 0.26);
+      point(elbow, hand, 0);
+      hand.rotateY(turn * amount);
+    },
     step(dt: number) {
+      if (reaching && arm && elbow && hand) {
+        arm.quaternion.copy(saved[0]); elbow.quaternion.copy(saved[1]); hand.quaternion.copy(saved[2]);
+        reaching = false;
+      }
       const trail = jetpack.trail ?? { big: 0.34, fast: 15, many: 1 }, far = jetpack.lean ?? 0.8;
       landing = Math.max(0, landing - dt);
       const glide = jetpack.glide, aloft = now === "jump" && !landing && !seat;

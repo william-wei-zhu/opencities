@@ -107,6 +107,9 @@ export const bareParksIn = (center) => cityAt(center)?.bareParks ?? [];
 /** The metro viaducts of a city that describes them, for `viaducts.mjs`. */
 export const viaductsIn = (center) => cityAt(center)?.viaducts;
 
+/** A known train formation and paint scheme for a mapped line. */
+export const rollingStockIn = (center) => cityAt(center)?.rollingStock;
+
 /** The usual heights of a small, a middle and a large building without a recorded one, in meters, where a place's homes are lower than most. They also win over the few known ones, because mappers count the floors of taller buildings first. */
 export const usualHeightsIn = (center) => cityAt(center)?.usual;
 

@@ -4,9 +4,9 @@ export type Way = { long: number; stops: [at: number, wait: number][]; speed?: n
 const GAIN = 0.7;
 
 /** Where the front of a train is, by the seconds since it set out. It slows down for every stop, waits there with its middle at the platform's, and speeds up again. */
-export function timeline(way: Way, train: number, speed: number) {
+export function timeline(way: Way, train: number, speed: number, first = way.starts ? train : 0) {
   const waits: { start: number; end: number }[] = [];
-  const legs: { from: number; start: number; long: number; top: number; up: number; down: number; time: number }[] = [], first = way.starts ? train : 0, last = way.ends ? way.long : way.long + train, most = Math.min(speed, way.speed ?? speed);
+  const legs: { from: number; start: number; long: number; top: number; up: number; down: number; time: number }[] = [], last = way.ends ? way.long : way.long + train, most = Math.min(speed, way.speed ?? speed);
   let at = first, clock = 0, standing = Boolean(way.starts);
   const run = (to: number, stops: boolean) => {
     const long = to - at;
@@ -24,6 +24,7 @@ export function timeline(way: Way, train: number, speed: number) {
   if (last > at) run(last, Boolean(way.ends));
   return {
     total: clock,
+    waits,
     waitAt: (t: number) => waits.find(({ start, end }) => t >= start && t < end),
     at(t: number) {
       let leg = legs[0];

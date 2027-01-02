@@ -120,6 +120,13 @@ const each = (many: number, line: (i: number) => string) => Array.from({ length:
  * It is written out without loops, and reads the lists only at fixed places, because Apple's chips are slow at the rest. Nearly every spot lies outside the box around the tubes, and is done after one comparison.
  */
 export const tunneled = /* glsl */ `
+  #if defined(TUNNELED) || defined(RAIL_LAMPS)
+  /** Each lamp is wide, so its light falls off gently close by. */
+  float lampAt(vec3 to, vec3 facing) {
+    float d2 = dot(to, to), near = inversesqrt(max(d2, 0.0001));
+    return max(dot(facing, to) * near, 0.0) * clamp(to.z * near + 0.35, 0.0, 1.0) / (d2 + 6.0);
+  }
+  #endif
   #ifdef TUNNELED
   uniform vec4 uTubeBox;
   uniform vec4 uTubeFrom[${TUBES}], uTubeWay[${TUBES}], uTubeLamps[${TUBES}], uTubeTint[${TUBES}], uBeams[${BEAMS}];
@@ -138,11 +145,6 @@ export const tunneled = /* glsl */ `
     float day = 1.0;
     ${each(TUBES, (i) => `day = min(day, dayIn(inTube(at, uTubeFrom[${i}], uTubeWay[${i}]), uTubeWay[${i}].w, uTubeTint[${i}].w, uTubeLamps[${i}].w));`)}
     return day;
-  }
-  /** Each lamp is wide, so its light falls off gently close by. */
-  float lampAt(vec3 to, vec3 facing) {
-    float d2 = dot(to, to), near = inversesqrt(d2);
-    return max(dot(facing, to) * near, 0.0) * clamp(to.z * near + 0.35, 0.0, 1.0) / (d2 + 6.0);
   }
   float beamAt(vec3 at, vec3 n, vec4 beam, vec3 way) {
     vec3 to = at - beam.xyz; float d = max(length(to), 0.3); to /= d;

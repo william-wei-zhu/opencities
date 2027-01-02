@@ -19,7 +19,7 @@ export function useOutside(box: RefObject<HTMLDivElement | null>, open: boolean,
   }, [box, open, setOpen]);
 }
 
-const TRAIN = "M5 6q0-3 7-3t7 3v9q0 3-3 3H8q-3 0-3-3ZM5 11h14M12 3v8M9 14.5h.01M15 14.5h.01M9 18l-3 3M15 18l3 3";
+export const TRAIN = "M5 6q0-3 7-3t7 3v9q0 3-3 3H8q-3 0-3-3ZM5 11h14M12 3v8M9 14.5h.01M15 14.5h.01M9 18l-3 3M15 18l3 3";
 const PAUSE = <svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z" /></svg>;
 
 export function TrainSpeed({ below, trainSpeed }: { below: boolean; trainSpeed: (rate?: number) => number | undefined }) {

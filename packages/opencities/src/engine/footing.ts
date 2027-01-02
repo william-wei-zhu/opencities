@@ -3,6 +3,7 @@ import { HALF, lineOf, onGround, ROOFED, type Point, type Rails } from "./rails.
 import { APART, BASIN, roofAt, SLAB } from "./cuttings.ts";
 import type { Ground } from "./hills.ts";
 import { platformsOn } from "./viaducts.ts";
+import type { Access } from "./station-stairs.ts";
 
 const CELL = 48;
 /** How far beside a track its bank can reach, in meters, and how much of a meter it falls for each meter. */
@@ -20,12 +21,32 @@ export type Footing = ReturnType<typeof footingOf>;
 
 /** The top of a platform, as triangles between its corners. */
 export const platformOf = (flat: number[]) => topped(lineOf(flat));
-function topped(ring: Point[]): Platform {
+// A platform widened from a line has two edges 3 m apart, in opposite order.
+// Join each pair across the track grade: a long diagonal can cut through a crest.
+function stripFaces(points: Vector2[]) {
+  const n = points.length;
+  if (n < 6 || n % 2) return;
+  const faces: number[][] = [];
+  for (let i = 0, j = n - 1; i < j; i++, j--) {
+    // Each coordinate is rounded to a decimeter.
+    if (Math.abs(points[i].distanceTo(points[j]) - 3) > 0.15) return;
+    if (i + 1 < j) faces.push([i, i + 1, j], [j, i + 1, j - 1]);
+  }
+  const clockwise = ShapeUtils.isClockWise(points);
+  for (const face of faces) {
+    if (clockwise) face.reverse();
+    if (ShapeUtils.area(face.map((i) => points[i])) <= 0) return;
+  }
+  return faces;
+}
+export function topped(ring: Point[]): Platform {
   const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
-  return { ring, faces: ShapeUtils.triangulateShape(ring.map((p) => new Vector2(p.x, p.z)), []), box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  const points = ring.map((p) => new Vector2(p.x, p.z));
+  const faces = stripFaces(points) ?? ShapeUtils.triangulateShape(points, []);
+  return { ring, faces, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
 }
 /** How high a platform is at a spot, or null beside it. */
-function topOf({ ring, faces, box }: Platform, x: number, z: number) {
+export function topOf({ ring, faces, box }: Platform, x: number, z: number) {
   if (x < box[0] || z < box[1] || x > box[2] || z > box[3]) return null;
   for (const [i, j, k] of faces) {
     const a = ring[i], b = ring[j], c = ring[k], all = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
@@ -37,7 +58,7 @@ function topOf({ ring, faces, box }: Platform, x: number, z: number) {
 }
 
 /** What the railways of a place put under someone's feet: banks, bridges and platforms, just as they are drawn. A square of the map is sorted when someone first comes near it, so a big city costs nothing until then. */
-export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tracks" | "platforms" | "viaducts">, land?: Ground) {
+export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tracks" | "platforms" | "viaducts">, land?: Ground, access?: Access, fixtures?: (p: Point, radius: number, tall: number) => boolean) {
   // Each piece of track is eight numbers: both ends, what kind it is, and whether its line begins (1) or ends (2) here.
   const pieces: number[] = [], stands = [...platforms.map(platformOf), ...viaducts.flatMap((v) => platformsOn(v, lineOf(v.line))).map(topped)], squares = new Map<number, { rails: number[]; roofs: number[]; open: number[]; stands: Platform[] }>();
   // Rails in a street are part of the street.
@@ -63,7 +84,9 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
   const near = (x: number, z: number) => {
     const i = Math.floor(x / CELL), j = Math.floor(z / CELL), key = wideAt(i, j), known = squares.get(key);
     if (known) return known;
-    const mx = (i + 0.5) * CELL, mz = (j + 0.5) * CELL, off = CELL / 2 + OPEN_REACH, made = { rails: [] as number[], roofs: [] as number[], open: [] as number[], stands: stands.filter(({ box }) => box[0] <= mx + CELL / 2 && box[2] >= mx - CELL / 2 && box[1] <= mz + CELL / 2 && box[3] >= mz - CELL / 2) };
+    // A hall also needs the boarding edge up to 3 m across and 5.1 m along the track, even in the next cell.
+    const mx = (i + 0.5) * CELL, mz = (j + 0.5) * CELL, off = CELL / 2 + OPEN_REACH, reach = CELL / 2 + 6;
+    const made = { rails: [] as number[], roofs: [] as number[], open: [] as number[], stands: stands.filter(({ box }) => box[0] <= mx + reach && box[2] >= mx - reach && box[1] <= mz + reach && box[3] >= mz - reach) };
     for (const k of wide.get(wideAt(Math.floor(mx / WIDE), Math.floor(mz / WIDE))) ?? []) {
       if (Math.min(all[k], all[k + 3]) > mx + off || Math.max(all[k], all[k + 3]) < mx - off || Math.min(all[k + 2], all[k + 5]) > mz + off || Math.max(all[k + 2], all[k + 5]) < mz - off) continue;
       const far = from(k, mx, mz).far;
@@ -96,30 +119,72 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
   /** A platform stands on the ground, unless the track beside it is on a bridge. */
   const solid = (x: number, y: number, z: number) => onGround(beside(x, y, z) ?? 0);
 
+  /** Room for platforms on each side of a tunnel. Include the next five meters
+   * of track so a taper in the wall clears the end of the platform too. */
+  const hall = (p: Point, [nx, nz]: number[]) => {
+    const wide = [0, 0];
+    for (const { ring } of near(p.x, p.z).stands) {
+      let low = Infinity, high = -Infinity;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        const along = (a.x - p.x) * nz - (a.z - p.z) * nx, step = (b.x - a.x) * nz - (b.z - a.z) * nx;
+        // The edge can be much longer than a station sample.
+        const t = step ? Math.max(0, Math.min(1, -along / step)) : 0;
+        if (Math.abs(along + step * t) > 5.1 || Math.abs(a.y + (b.y - a.y) * t - p.y - 0.76) > 0.5) continue;
+        const off = (a.x + (b.x - a.x) * t - p.x) * nx + (a.z + (b.z - a.z) * t - p.z) * nz;
+        low = Math.min(low, off); high = Math.max(high, off);
+      }
+      if (low > 0 && low <= 3 && high < REACH) wide[1] = Math.max(wide[1], high + 0.25);
+      if (high < 0 && high >= -3 && low > -REACH) wide[0] = Math.max(wide[0], -low + 0.25);
+    }
+    return wide;
+  };
+
   /** Where a cutting or a tunnel is at a spot: the height of its floor, how far below the ground that lies, and whether a street or a hill is over it, with the top of its roof. Two tracks beside each other share the room between them. */
-  const trackCut = (x: number, z: number) => {
+  const trackCut = (x: number, z: number, level = Infinity) => {
     if (!land || !cuts) return null;
+    const here = near(x, z);
+    const platform = (y: number) => {
+      for (const s of here.stands) {
+        const top = topOf(s, x, z);
+        if (top !== null && Math.abs(top - y - 0.76) < 0.5) return top;
+      }
+    };
     let far = Infinity, y = 0, k = -1, one = false, other = false;
-    for (const i of near(x, z).rails) {
+    for (const i of here.rails) {
       if (!onGround(all[i + 6])) continue;
-      const at = from(i, x, z); if (at.past || at.far > BASIN / 2 + 0.3) continue;
+      const at = from(i, x, z);
+      if (at.past || at.y > level + UP || at.far > REACH) continue;
+      const beside = at.far <= BASIN / 2 + 0.3;
+      if (!beside && (all[i + 6] < ROOFED || platform(at.y) === undefined)) continue;
+      // The lower railway can run exactly beneath the upper one. Only tracks on
+      // the same level share a floor, regardless of the order of their ways.
+      if (k >= 0 && Math.abs(at.y - y) > 1) {
+        if (level === Infinity ? at.far >= far : at.y < y) continue;
+        one = other = false; far = Infinity;
+      }
       // Which side of the track this is, whichever way its line runs.
       const dx = all[i + 3] - all[i], dz = all[i + 5] - all[i + 2], side = ((x - all[i]) * dz - (z - all[i + 2]) * dx) * (dx + dz * 1e-3);
-      if (side < 0) one = true; else other = true;
+      if (beside) { if (side < 0) one = true; else other = true; }
       if (at.far < far) { far = at.far; y = at.y; k = i; }
     }
-    if (k < 0 || (far > APART && !(one && other))) return null;
+    if (k < 0) return null;
+    const roofed = all[k + 6] >= ROOFED, top = roofed ? platform(y) : undefined;
+    if (far > APART && !(one && other) && (top === undefined || !underRoof(x, top, z))) return null;
     const up = land(x, z), deep = up - y + 0.2;
-    return deep > 0.3 ? { y: y - 0.2, deep, roofed: all[k + 6] >= ROOFED, roof: roofAt(y, up) + SLAB } : null;
+    const roof = roofAt(y, up) + SLAB;
+    // Beyond the bed a platform can carry a tunnel ceiling, but must not raise the street.
+    return deep > 0.3 ? { y: y - 0.2, deep, roofed, platform: top, roof: far > BASIN / 2 + 0.3 ? Math.min(up, roof) : roof } : null;
   };
-  // A wide platform can reach well beyond the bed. Use its actual triangles, not a wider search around every track.
   const platformsBelow = new Set(land && cuts ? stands.slice(0, platforms.length).filter((s) => s.ring.some((p) => p.y < land(p.x, p.z) && solid(p.x, p.y, p.z))) : []);
-  const platformAt = (x: number, z: number) => {
-    let low = Infinity;
+  const platformAt = (x: number, z: number, level = Infinity) => {
+    let height = -Infinity;
     if (platformsBelow.size) for (const s of near(x, z).stands) {
-      if (platformsBelow.has(s)) low = Math.min(low, topOf(s, x, z) ?? Infinity);
+      if (!platformsBelow.has(s)) continue;
+      const top = topOf(s, x, z);
+      if (top !== null && top <= level + UP && (height === -Infinity || (level === Infinity ? top < height : top > height))) height = top;
     }
-    return low === Infinity ? -Infinity : low;
+    return height;
   };
   // Beyond the bed, carry the roof of the nearest track at platform height out to the platform edge.
   const boarding = new Map<Platform, number[]>();
@@ -171,20 +236,27 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
       platformsBelow.has(s) && x >= s.box[0] && x <= s.box[2] && z >= s.box[1] && z <= s.box[3] && boardingAt(s).length)) return false;
     return underRoof(x, y, z) || roofs.some((k) => !outside(k, x, z, BASIN / 2 + 0.3)) && trackCut(x, z)?.roofed === true;
   };
-  const cut = (x: number, z: number) => {
-    const track = trackCut(x, z);
+  const cut = (x: number, z: number, level = Infinity) => {
+    const track = trackCut(x, z, level);
     if (!land || track?.roofed) return track;
-    const y = platformAt(x, z);
+    const y = platformAt(x, z, level);
     if (y === -Infinity) return track;
     const up = land(x, z), deep = up - y;
     if (deep <= 0) return track;
-    if (underRoof(x, y, z)) return { y, deep, roofed: true, roof: up };
-    return track && track.y <= y ? track : { y, deep, roofed: false, roof: y };
+    if (underRoof(x, y, z)) return { y, deep, roofed: true, roof: up, platform: y };
+    return track && track.y <= y ? track : { y, deep, roofed: false, roof: y, platform: undefined };
   };
   /** Whether a spot lies between the ends of the ties of a track on the ground in the open. */
   const on = (x: number, z: number) => near(x, z).rails.some((k) => { if (all[k + 6] > 1) return false; const { far, past } = from(k, x, z); return far < 1.5 && !past; });
   return {
-    beside, bank, cut, cuts, on, platformAt, covered,
+    beside, bank, cut, cuts, hall, on, platformAt, covered, stands, stairs: access?.walking(),
+    clearOfTrains(x: number, y: number, z: number) {
+      return !near(x, z).rails.some((k) => {
+        if (outside(k, x, z, 1.95)) return false;
+        const at = from(k, x, z);
+        return at.far < 1.95 && at.y < y + 1.8 && at.y + 5 > y;
+      });
+    },
     // Layout visits the whole network. Walking only needs the cells around the visitor.
     clearCache() { squares.clear(); boarding.clear(); },
     /** A boarding edge can fall outside the drawn bed, especially between narrow tracks. */
@@ -197,6 +269,12 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
       return false;
     },
     platform: (index: number) => stands[index],
+    standingOn({ x, y, z }: Point) {
+      for (const s of near(x, z).stands) {
+        const top = topOf(s, x, z);
+        if (top !== null && Math.abs(top - y) <= 0.3) return s;
+      }
+    },
     below: (index: number) => platformsBelow.has(stands[index]),
     /** The top of the banks and of the platforms that stand on the ground, or -Infinity. */
     ground(x: number, z: number, y = Infinity) {
@@ -219,8 +297,10 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
       return up;
     },
     /** Moves someone out of the wall of a platform, or the end of a bank under a bridge, that is too high to climb. */
-    push(p: { x: number; y: number; z: number }) {
-      let out = false;
+    push(p: Point, radius = 0.3, tall = 1.8) {
+      const room = cuts && land && p.y < land(p.x, p.z) && cut(p.x, p.z, p.y);
+      if (room && room.roofed && p.y < room.roof - SLAB) return false;
+      let out = fixtures?.(p, radius, tall) ?? false;
       // The sides of a bank can be climbed, so only its end stops people, and only right behind it.
       if (bank(p.x, p.z) > p.y + CURB) for (const k of near(p.x, p.z).rails) {
         if (!onGround(all[k + 6]) || !all[k + 7]) continue;

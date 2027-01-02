@@ -4,13 +4,12 @@ import { chicagoBuffers } from "./chicago-buffers.ts";
 import { chicagoAtGrade, chicagoCrossings, crossingStreets } from "./chicago-crossings.ts";
 import { chicagoPlatforms } from "./chicago-platforms.ts";
 import { chicagoSignals } from "./chicago-signals.ts";
+import { exitBoards, stateStreet, type ExitBoard } from "./chicago-subway.ts";
 import { crossingLights } from "./crossing-lights.ts";
 import { darkness, type Edge } from "./cuttings.ts";
 import { flatten } from "./data.ts";
 import { pavedTracks } from "./embedded-rails.ts";
 import { lineOf, PROUD, ROOFED, type Coach, type Point, type Rails } from "./rails.ts";
-import { trainDoors } from "./train-doors.ts";
-import { pickTrain } from "./train-follow.ts";
 
 type Fleet = "5000" | "3200" | "7000";
 
@@ -98,23 +97,27 @@ function canalCover(tracks: number[][], center: [number, number]) {
 }
 
 /** Only the Chicago map loads the local survey and CTA rolling stock. */
-export async function chicagoRailway(data: Rails, ground: Ground, center: [number, number], roads: SceneData["roads"], rest: () => Promise<void>, closed = () => false) {
+export async function chicagoRailway(original: Rails, ground: Ground, center: [number, number], roads: SceneData["roads"], rest: () => Promise<void>, closed = () => false) {
   if (closed()) return;
+  const { data, access, tubes, lampAt } = stateStreet(original, center);
+  const boards: ExitBoard[] = [];
   const buffers = chicagoBuffers(data, center);
   await rest();
   if (closed()) { buffers.dispose(); return; }
-  const platforms = await chicagoPlatforms(data, center, rest, closed);
-  if (closed()) { buffers.dispose(); platforms.dispose(); return; }
-  await rest();
   const signals = chicagoSignals(data, center);
   await rest();
+  if (closed()) { buffers.dispose(); signals.dispose(); return; }
   const paved = pavedTracks(data, roads, ground, chicagoAtGrade(center) ?? []);
   await rest();
   return {
     coach: chicagoCoach,
-    doors: trainDoors(data.platforms.map((flat) => lineOf(flat))),
-    buffers, platforms, signals, paved, cover: canalCover(paved.tracks, center),
+    buffers, signals, paved, access, cover: canalCover(paved.tracks, center),
+    lamps: (track: number[]) => tubes?.includes(track) ? lampAt : undefined,
+    wallSigns(track: number[], line: Point[], sides: number[][], edges: [Edge, Edge][]) {
+      if (tubes?.includes(track)) boards.push(...exitBoards(center, line, sides, edges));
+    },
+    platforms: () => chicagoPlatforms(data, center, rest, closed, boards, access?.entries, access?.wells),
     streets: crossingStreets(roads, chicagoCrossings(center)),
-    crossingLights, pickTrain,
+    crossingLights,
   };
 }

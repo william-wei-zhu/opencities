@@ -836,7 +836,6 @@ export const water = /* glsl */ `
   /** How far away the last of the waves are gone, in meters. */
   const float STILL = 2600.0;
   float eddy(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.9898, 78.233)), dot(i + vec2(1.0, 0.0), vec2(12.9898, 78.233)), dot(i + vec2(0.0, 1.0), vec2(12.9898, 78.233)), dot(i + 1.0, vec2(12.9898, 78.233)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
-  vec4 domeAt(vec3 d) { return textureLod(uDome, vec2(atan(d.z, d.x) * 0.15915494 + 0.5, sqrt(asin(clamp(d.y, 0.0, 1.0)) * 0.63661977)), 0.0); }
   /** How far one train of waves leans here. way: where it runs, crest: from crest to crest in meters. It fades before it is too small for the picture, or it would flicker. */
   vec2 lean(vec2 p, vec2 way, float crest, float much, float px) {
     float k = 6.2832 / crest;
@@ -1014,7 +1013,7 @@ export const terrainVertex = /* glsl */ `
   }
 `;
 
-const pitMask = /* glsl */ `
+export const pitMask = /* glsl */ `
   #ifdef PITS
   uniform vec4 uPit[PITS], uPitBox[PIT_BOXES]; uniform int uPitEnd[PIT_BOXES];
   void cutPits(vec2 p) {
