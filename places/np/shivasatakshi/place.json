@@ -1,0 +1,82 @@
+{
+  "id": "np/shivasatakshi",
+  "name": "Shivasatakshi",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.6333,
+    87.8167
+  ],
+  "reach": 4000,
+  "population": 74077,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/jhapa/0415__shivasatakshi/",
+  "qualifies": "Shivasatakshi has about 74,077 people.",
+  "osm": "way/518526246",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13278,
+    "drawn": 13278,
+    "recorded": 7301,
+    "floors": 1,
+    "guessed": 5976,
+    "sections": 1,
+    "bridges": 1,
+    "trees": 46677,
+    "mappedTrees": 16
+  },
+  "relief": 85,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w517726138",
+    "w520345799",
+    "w835238091",
+    "w1237983090"
+  ],
+  "view": {
+    "at": [
+      26.6333,
+      87.8167
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w518526246",
+      "name": "Shivasatakshi Municipal Office"
+    }
+  ]
+}

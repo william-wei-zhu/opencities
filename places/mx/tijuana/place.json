@@ -3,6 +3,84 @@
   "name": "Tijuana",
   "region": "Baja California",
   "country": "Mexico",
+  "names": {
+    "zh": {
+      "name": "蒂华纳",
+      "region": "下加利福尼亚州"
+    },
+    "es": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "fr": {
+      "name": "Tijuana",
+      "region": "Basse Californie"
+    },
+    "ja": {
+      "name": "ティフアナ",
+      "region": "バハ・カリフォルニア州"
+    },
+    "de": {
+      "name": "Tijuana",
+      "region": "Niederkalifornien"
+    },
+    "pt": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "it": {
+      "name": "Tijuana",
+      "region": "Bassa California"
+    },
+    "ko": {
+      "name": "티후아나",
+      "region": "Baja California"
+    },
+    "hi": {
+      "name": "तिहुवाना",
+      "region": "Baja California"
+    },
+    "pl": {
+      "name": "Tijuana",
+      "region": "Kalifornia Dolna"
+    },
+    "ru": {
+      "name": "Тихуана",
+      "region": "Нижняя Калифорния"
+    },
+    "he": {
+      "name": "טיחואנה",
+      "region": "Baja California"
+    },
+    "fi": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "ar": {
+      "name": "تيخوانا",
+      "region": "كالفورنيا السفلى"
+    },
+    "id": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "tr": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "vi": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "ne": {
+      "name": "Tijuana",
+      "region": "Baja California"
+    },
+    "th": {
+      "name": "ติฆัวนา",
+      "region": "Baja California"
+    }
+  },
   "kind": "city",
   "center": [
     32.5216,

@@ -310,6 +310,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
   const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown: { value: number }) => {
     const shadow = makeShadow(vertexShader, geometry, uGrown);
+    if (!detail.small) {
+      const { uWind, uWalker, uDapple } = detail.grove;
+      shadow.material.defines.DAPPLED = 1;
+      Object.assign(shadow.material.uniforms, { uWind, uWalker, uDapple });
+      // A solid building's shade wins the stencil before any light can come through the leaves.
+      shadow.renderOrder = 6.01;
+    }
     scene.add(shadow);
     return shadow;
   };
@@ -383,6 +390,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     // Bare rock is drawn without a photo too, in the map's own colors.
     const bare = Boolean(look.stone) && !extras.photos;
     hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) }, uGroundColor: { value: new THREE.Color(look.ground) }, ...(look.water && { uWaterColor: { value: new THREE.Color(wet) } }) }, Boolean(data.beyond || look.stone), Boolean(look.country), extras.stream, look.rock, close, detail.small, look.stone, bare);
+    // Finish the meshes before lending them the backdrop's colors or exposing the scene.
+    for (const piece of hills.pieces) { const wait = pause(); if (wait) await wait; piece(); }
     scene.add(hills.mesh);
     // From low down, a rim of the flat land shows between the hills and the water. On a beach it is sand too.
     // The sea never looks at it, but with the same settings the graphics chip needs only one program for both.

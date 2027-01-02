@@ -1,0 +1,25 @@
+{
+  "w464057160": {
+    "name": "SOS School Building 1",
+    "use": "school"
+  },
+  "w464057457": {
+    "name": "Auditorium Hall",
+    "use": "school"
+  },
+  "w516840771": {
+    "name": "Itahari ward 17 office"
+  },
+  "w516840785": {
+    "name": "Shree Pakali Secondary School"
+  },
+  "w909941776": {
+    "name": "Ramdhuni Municipal Office",
+    "use": "government",
+    "website": "https://www.ramdhunimun.gov.np/"
+  },
+  "w993451709": {
+    "name": "Bhatbhateni Super Market",
+    "website": "https://bbsm.com.np"
+  }
+}

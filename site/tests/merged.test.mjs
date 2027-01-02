@@ -126,3 +126,40 @@ test("while GitHub refuses or is late, a new certificate is ready soon, never mi
   for (const answer of [() => new Response(null, { status: 403 }), late]) { github(answer); assert.equal(await findCertificate("ada/9"), "soon"); }
   console.warn = warn;
 });
+
+test("a new place's certificate names it and shows its picture before the next release", async () => {
+  const files = [{ filename: "places/gh/tema/place.json", status: "added" }, { filename: "places/gh/tema/preview.jpg", status: "added" }];
+  const main = (more = {}) => (url) => {
+    for (const [end, answer] of Object.entries({ ...more, "/pulls/9": () => Response.json({ ...pull(9), title: "Add Tema, Greater Accra Region", files: undefined }), "/main/places/gh/tema/place.json": () => Response.json({ id: "gh/tema", name: "Tema", maintainers: ["ada"] }), "/main/places/gh/tema/preview.jpg": () => new Response("a picture") })) if (url.endsWith(end)) return answer();
+    return /\/pulls\/9\/files/.test(url) ? Response.json(files) : new Response(null, { status: 404 });
+  };
+  github(main());
+  const work = await findCertificate("ada/9");
+  assert.deepEqual([work.title, work.name, work.picture, work.link, work.place], ["ada put Tema on the map", "Tema", "gh/tema", "/", null]);
+  // The list that a release saves can hold a pull request that its maps don't have yet.
+  write(SAVED, [pull(9, "ada", { files: ["+places/gh/tema/place.json"] })]);
+  assert.equal((await findCertificate("ada/9")).title, "ada put Tema on the map");
+  // Without a picture it keeps the logo, and without an answer about the place it waits, so the wrong words are never kept.
+  github(main({ "preview.jpg": () => new Response(null, { status: 404 }) }));
+  assert.deepEqual([(await findCertificate("ada/9")).title, (await findCertificate("ada/9")).picture], ["ada put Tema on the map", null]);
+  const warn = console.warn; console.warn = () => {};
+  github(main({ "place.json": () => new Response(null, { status: 503 }) }));
+  assert.equal(await findCertificate("ada/9"), "soon");
+  console.warn = warn;
+  // Somebody else's new place that came in with a branch isn't theirs.
+  write(SAVED, [pull(9, "ada", { files: ["+places/gh/tema/place.json"] }), pull(7, "eve")]);
+  github(main({ "place.json": () => Response.json({ id: "gh/tema", name: "Tema", maintainers: ["eve"] }) }));
+  assert.deepEqual([(await findCertificate("ada/9")).title, (await findCertificate("ada/9")).picture], ["ada improved OpenCities", null]);
+});
+
+test("a place that is live gets a picture that came after the release, and one that has its own asks nobody", async () => {
+  write(SAVED, [pull(7, "ada", { files: ["+places/fi/turku/place.json"] })]);
+  write("index.json", [{ id: "fi/turku", name: "Turku", picture: false }]);
+  github((url) => (url.endsWith("/main/places/fi/turku/preview.jpg") ? new Response("a picture") : new Response(null, { status: 404 })));
+  assert.deepEqual([(await findCertificate("ada/7")).picture, (await findCertificate("ada/7")).place.id], ["fi/turku", "fi/turku"]);
+  write("index.json", [{ id: "fi/turku", name: "Turku", picture: true }]);
+  github(refused);
+  assert.equal((await findCertificate("ada/7")).picture, "fi/turku");
+  assert.deepEqual(asked, []);
+  write("index.json", []);
+});

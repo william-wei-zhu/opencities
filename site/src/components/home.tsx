@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { type CityView, type Drop, type Landmark, mountCity, type Options, type Picked, type Region, type ShopCard, type Shown, type Time } from "opencities/engine";
+import type { Pet } from "opencities/pets";
+import { petName } from "@/lib/pet-name";
 import { type OnNear, remember } from "./near";
 import { Weekly } from "./weekly";
 import { track, versionOf } from "@/lib/analytics";
@@ -97,7 +99,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   said.current = t("map.label", { place: place.name });
   /** They pressed the headset button on the map, so roaming starts right in VR. */
   const [intoVr, setIntoVr] = useState(false);
-  const stroll = (to: "walk" | null) => { setIntoVr(false); if (!to) { void city.current?.landing().catch(() => {}); setFound(null); setAgain(false); setStop(null); setArrive(null); setDrop(null); setAim(null); setCheer(null); setBoarding(false); } if (to) track("roam started", { place: id });
+  const stroll = (to: "walk" | null) => { setIntoVr(false); if (!to) { void city.current?.landing().catch(() => {}); setFound(null); setAgain(false); setStop(null); setArrive(null); setMeeting(null); setDrop(null); setAim(null); setCheer(null); setBoarding(false); } if (to) track("roam started", { place: id });
     setWalk(to);
   };
   // The first hints: the roam button, then jumping, then a building, then the city is theirs.
@@ -140,7 +142,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     const moved = last.current !== id, on = roams.current;
     last.current = id;
     // Choosing an avatar for the first time is no roaming yet, and the choice would cover the page.
-    if (!moved) { if (page && walk === "pick" && !again && !arrive && !stop && !intoVr) strollNow.current(null); return; }
+    if (!moved) { if (page && walk === "pick" && !again && !arrive && !meeting && !stop && !intoVr) strollNow.current(null); return; }
     // They walked, drove or flew across, or they travel there from here.
     if (passed.current !== null || courseNow.current(id) !== "open") return;
     // The city opens anew, and they start in it as they were.
@@ -157,8 +159,12 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   };
   // An invitation from someone who roams here: its ending leaves the address, and the visitor starts right where it leads.
   const [arrive, setArrive] = useState<Invited | null>(null), /** Where someone dropped the figure from the roam button. */ [drop, setDrop] = useState<Drop | null>(null), sent = useRef<Invited | null>(null);
+  // So does a link to somebody's pet.
+  const [meeting, setMeeting] = useState<{ by: string; on: string } | null>(null), pet = useRef<{ by: string; on: string } | null>(null);
   useEffect(() => {
     // Kept, because React runs this twice while developing, and the address holds it only the first time.
+    const q = new URLSearchParams(location.search), by = q.get("pet") ?? "", mine = (pet.current ??= /^[a-z\d][a-z\d-]{0,38}$/i.test(by) ? { by, on: q.get("beside") ?? "start" } : null);
+    if (mine) { history.replaceState(history.state, "", location.pathname); setMeeting(mine); setWalk("pick"); return; }
     const to = (sent.current ??= invitedTo(location.search));
     if (!to) return;
     history.replaceState(history.state, "", location.pathname);
@@ -300,11 +306,14 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   /** A friend's badge led here, or someone pressed the tour while the city was loading, so it starts once the city is ready. */
   const asked = useRef(touring ? id : null);
   useEffect(() => { if (!asked.current || load.state !== "ready" || !tour.stops) return; const next = asked.current === tour.id && nextOf(progress.read(), tour.id, tour.stops); asked.current = null; if (next) lead(next); }, [load.state, tour, lead]);
+  /** What the pet at the start of a city says. */
+  const words = useRef((_: string) => ({ welcome: "", lines: [] as string[], called: (p: Pet) => p.by })); words.current = (place) => { const here = places.find((p) => p.id === place); return { welcome: here ? t("pets.welcome", { place: here.name }) : "", lines: t("pets.lines").split("|"), called: (p) => petName(t, language, p.kind, p.by) }; };
   /** What a map tells the page, for as long as it is the one on the screen. */
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     // It opens in the same time of the year, so nothing blooms for a moment first.
     day: seasonNow.current,
     trafficUrl: "/drive/traffic",
+    pets: async (place) => { const r = await fetch("/api/pets"); return { list: r.ok ? ((await r.json()) as Record<string, Pet[]>)[place] ?? [] : [], ...words.current(place) }; },
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
     onTrainService: (available) => { if (layer.current?.node === node) setTrainView(available ? city.current : null); },
     onEdge: (to) => enter(node, to),
@@ -540,7 +549,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
           {arrived && !photo && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
           {found && !walk && state === "ready" && <Shop key={found.id} shop={found} over onClose={() => { setFound(null); city.current?.select(null); }} />}
-          {walk && <Walk key={roamed} snowy={heavens.falls === "snow"} life={life} onArriving={life.onArriving} onPhoto={setPhoto} places={places} found={found} area={area?.id ?? (walk === "walk" ? load.id : id)} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={chosen} guided={guide} onJump={() => { if (guideNow.current === "jump") setGuide("click"); }} stop={stop} arrive={arrive} drop={drop} again={again} intoVr={intoVr} mingles={mingles} ridden={ridden} voyage={voyage} paused={away} full={full} onFull={() => fill(false)} onSwap={redress} headset={headset} vrSlot={vrSlot} barSlot={barSlot} onAir={(up) => { flying.current = up; }} onWorn={setWorn} onClose={() => city.current?.select(null)} onStep={(to) => { if (to) stroll(to); else toMap(); }} />}
+          {walk && <Walk key={roamed} snowy={heavens.falls === "snow"} life={life} onArriving={life.onArriving} onPhoto={setPhoto} places={places} found={found} area={area?.id ?? (walk === "walk" ? load.id : id)} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={chosen} guided={guide} onJump={() => { if (guideNow.current === "jump") setGuide("click"); }} stop={stop} arrive={arrive} pet={meeting} drop={drop} again={again} intoVr={intoVr} mingles={mingles} ridden={ridden} voyage={voyage} paused={away} full={full} onFull={() => fill(false)} onSwap={redress} headset={headset} vrSlot={vrSlot} barSlot={barSlot} onAir={(up) => { flying.current = up; }} onWorn={setWorn} onClose={() => city.current?.select(null)} onStep={(to) => { if (to) stroll(to); else toMap(); }} />}
           {flagging && state === "ready" && !worn && <Flag city={city} place={under.id} onClose={unflag} />}
           {photo && !walk && <PhotoTools take={async () => (await city.current?.snapshot()) ?? null} place={place.name} file={`opencities-${id.split("/").pop()}`} onClose={() => setPhoto(false)} />}
           {note && (!walk || note.dull) && !photo && <p role="status" className={`pointer-events-none absolute inset-x-3 ${walk ? "top-[45%] z-30" : "bottom-10 z-10"} mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug`}>{note.dull ? t("weather.none") : note.clock ? t(note.live ? "time.here" : "time.open", { time: note.clock }) : note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}

@@ -34,3 +34,8 @@ The building totals count unique mapped structures and supplemental outlines. Mu
   [Architectural height](https://www.skyscrapercenter.com/building/torres-de-aguacaliente/49075) checked 2026-12-30.
 
 Estadio Caliente uses four plain native sections of one structure. The exterior follows OSM `w415386530`. The central opening follows pitch `w224519515` with a 2 m display margin. The 18 m stand height is illustrative. Both ways were checked on 2026-12-30. The sports area is tagged as leisure in OSM, so it is counted here once in addition to the base building extract, with an estimated height.
+
+## Added by gildiazz
+
+- **Santuario de Nuestra Señora de Guadalupe (`w1018412927`)**: [OpenStreetMap footprint](https://www.openstreetmap.org/way/1018412927), and [Catedral de Nuestra Señora de Guadalupe Tijuana](https://commons.wikimedia.org/wiki/File:Catedral_de_Nuestra_Se%C3%B1ora_de_Guadalupe_Tijuana.JPG), photographed by Juan.osunacastro on 29 September 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The nave, two bell towers and dome are simplified; their heights, upper footprints and colors are estimates. This is the historic downtown sanctuary. The photograph is linked as a reference and is not bundled.
+- Footpaths and stairs come from OpenStreetMap by way of Overture Maps. Street signs, fences, hedges, pools, solar panels, street furniture and more building facts come from OpenStreetMap. All are under ODbL 1.0.

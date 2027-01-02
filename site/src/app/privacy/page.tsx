@@ -98,6 +98,7 @@ export default function Privacy() {
             <ul className="grid gap-3.5">
               <Point icon="open"><T k="privacy.github.public" /></Point>
               <Point icon="license"><T k="privacy.github.shown" /></Point>
+              <Point icon="people"><T k="privacy.github.pets" /></Point>
             </ul>
           </Part>
           <Part wide icon="shield" tone="gold" title="privacy.sign">

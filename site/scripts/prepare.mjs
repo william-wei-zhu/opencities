@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { area, project } from "../../packages/opencities/src/builder/geo.mjs";
 import { LANGUAGES as OTHERS } from "../../packages/opencities/src/builder/languages.mjs";
 import { isImported } from "../../packages/opencities/src/changed.mjs";
+import { calmIn } from "./calm.mjs";
 import { withLook } from "../../packages/opencities/src/look.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
 import { prepareScenery } from "./scenery.mjs";
@@ -137,8 +138,10 @@ for (const [id, folder] of here) {
   const city = place.part ?? place.id;
   if (preview && place.id !== id) throw new Error(`Expected Bay preview place ${id}, found ${place.id}`);
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
+  const files = ["buildings", "bridges", "businesses", "models"].flatMap((kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => ({ kind, name: f.slice(0, -5), x: json(join(folder, kind, f)) })) : []));
+  const calm = calmIn(place, existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {}, files);
   // What each contributed file is called, so a pull request's certificate can name what it changed.
-  for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${city}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0, by: x.by, ...(isImported(x) && { imported: true }) }; }
+  for (const { kind, name, x } of files) { const b = kind === "models" ? x.building : x.id ?? `${name}.json`; works[`${city}/${kind}/${name}`] = { name: x.name, id: b, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0, by: x.by, ...(isImported(x) && { imported: true }), ...((kind === "buildings" || kind === "models") && calm.has(b) && { calm: true }) }; }
   const areaInfo = { id, name: place.name, center: place.center, reach: place.reach, ...(isLink(id) && { link: true, preferred: place.preferred ?? (place.part && wholeSquare(place)), part: place.part }) };
   if (preview) { areas.push({ ...areaInfo, spots: facts[id].spots }); continue; }
   // A border is sent only where another map is close enough to matter.

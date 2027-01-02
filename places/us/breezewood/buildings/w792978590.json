@@ -1,0 +1,27 @@
+{
+  "id": "w792978590",
+  "name": "Holiday Inn Express",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/792978590",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:Breezewood_Pennsylvania_As_Seen_From_Inside_a_Car.jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania_(2024).jpg"
+  ],
+  "notes": "A single-footprint estimate hides the four-storey mass. The western longitudinal ridge runs north to south around 19.5 m over local ground. The hall to its east is largely about 4.7 m high. Roof junctions, stonework, porch posts and window divisions inferred from 2019 laser cross-sections and the May 2024 view.",
+  "sections": [
+    {"outline":[[40.00036929,-78.23684308],[40.0003639,-78.2365927],[40.00092001,-78.23657229],[40.0009254,-78.23682267]],"top":19.85,"wall":"#dfd1b5","windows":"separate","roofColor":"#89a78b","roof":"gable","roofHeight":6},
+    {"outline":[[40.00056801,-78.23687098],[40.0005658,-78.23676877],[40.00073121,-78.2367627],[40.00073341,-78.23686491]],"top":18.29,"wall":"#e7d6bb","windows":"separate","roofColor":"#8ba588","roof":"gable","roofHeight":4.69,"ridge":"short"},
+    {"outline":[[40.00033489,-78.23677724],[40.00033178,-78.23663235],[40.00042795,-78.23662883],[40.00043107,-78.23677371]],"top":18.37,"wall":"#e5d4b6","windows":"separate","roofColor":"#94ac8e","roof":"gable","roofHeight":4.67,"ridge":"short"},
+    {"outline":[[40.00043181,-78.23659114],[40.00042338,-78.23619987],[40.00077691,-78.2361869],[40.00078533,-78.23657817]],"top":4.7,"wall":"#d5c6aa","windows":"separate","roofColor":"#949288"},
+    {"outline":[[40.00058715,-78.23619714],[40.00058547,-78.23611884],[40.00067625,-78.23611551],[40.00067793,-78.23619381]],"top":4.61,"wall":"#c8b890","windows":"none","roofColor":"#938e82"},
+    {"outline":[[40.00048313,-78.23651858],[40.00047677,-78.23622307],[40.0005953,-78.23621872],[40.00060166,-78.23651423]],"top":9.04,"wall":"#ddceae","windows":"separate","roofColor":"#7f9f81","base":4.61,"roof":"gable","roofHeight":3.62},
+    {"outline":[[40.00032714,-78.23663821],[40.00032145,-78.23637412],[40.00042642,-78.23637027],[40.00043211,-78.23663436]],"top":4.34,"wall":"#ded1af","windows":"glass","roofColor":"#9d988b"},
+    {"outline":[[40.00024494,-78.23664158],[40.00024096,-78.23645673],[40.00032878,-78.23645351],[40.00033276,-78.23663836]],"top":6.82,"wall":"#dcc59e","windows":"none","roofColor":"#8ca78c","base":3.88,"roof":"gable","roofHeight":2.38,"ridge":"short"},
+    {"outline":[[40.00025497,-78.23664198],[40.00025466,-78.23662768],[40.0002657,-78.23662727],[40.00026601,-78.23664157]],"top":1.35,"wall":"#86766c","windows":"none"},
+    {"outline":[[40.00025636,-78.23664005],[40.00025614,-78.2366295],[40.00026431,-78.2366292],[40.00026453,-78.23663975]],"top":3.96,"wall":"#e0d1b7","windows":"none","base":1.35},
+    {"outline":[[40.00025126,-78.23646978],[40.00025095,-78.23645548],[40.000262,-78.23645508],[40.0002623,-78.23646938]],"top":1.35,"wall":"#86766c","windows":"none"},
+    {"outline":[[40.00025266,-78.23646785],[40.00025243,-78.2364573],[40.0002606,-78.236457],[40.00026083,-78.23646755]],"top":3.96,"wall":"#e0d1b7","windows":"none","base":1.35}
+  ]
+}

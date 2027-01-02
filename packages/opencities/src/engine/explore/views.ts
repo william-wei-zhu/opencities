@@ -11,9 +11,15 @@ export const turned = (s: Spin, dx: number, dy: number): Spin => ({ ...s, yaw: s
 /** Moving away from their eyes, the camera comes out behind them and circles from there. */
 export const pulled = (s: Spin, by: number): Spin => (!s.eyes ? { ...s, far: zoomed(s.far, by) } : by > 1 ? { ...s, pitch: tilted("orbit", s.pitch), far: zoomed(ORBIT.near, by), eyes: false } : s);
 
-/** How far down they can look, and up with a number below 0. Through their own eyes they can look up at a tower, and circling they can look down from above. */
-export const PITCH: Record<View, [least: number, most: number]> = { behind: [-0.5, 1.2], first: [-1.2, 1.2], orbit: [-0.6, 1.45] };
+/** How far down they can look, and up with a number below 0: nearly straight up at a tower or the sky, and circling they can look down from above. */
+export const PITCH: Record<View, [least: number, most: number]> = { behind: [-1.5, 1.2], first: [-1.5, 1.2], orbit: [-0.6, 1.45] };
 export const tilted = (v: View, pitch: number) => Math.max(PITCH[v][0], Math.min(PITCH[v][1], pitch));
+
+/** How much someone outdoors looks up at the sky rather than at the person, from 0 to 1. At 0 the camera looks right at the person. A guided flight never tilts up that far. */
+export const skyward = (pitch: number) => { const k = Math.max(0, Math.min(1, (-pitch - 0.35) / 0.6)); return k * k * (3 - 2 * k); };
+/** How steeply the camera stands behind them. Looking up, it stays low behind the person, this many meters under what it looks at, and only turns, or it would have to go into the ground. */
+const UNDER = 1.2;
+export const standing = (pitch: number, far: number) => { const up = skyward(pitch); return pitch + (-Math.asin(Math.min(1, UNDER / far)) - pitch) * up; };
 
 /** How near and how far the camera can circle, in meters. */
 export const ORBIT = { near: 1.6, far: 150 };

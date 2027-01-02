@@ -23,6 +23,7 @@ import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
 import { HACHIJO, HACHIJO_PHOTO, hachijoPhoto } from "./hachijo.mjs";
 import { HAMILTON_PHOTO } from "./hamilton.mjs";
+import { WARKWORTH_PHOTO } from "./warkworth.mjs";
 import { SAINT_MARTIN, SAINT_MARTIN_PHOTO, saintMartinPhoto } from "./saintmartin.mjs";
 import { SACHSEN_PHOTO } from "./sachsen.mjs";
 import { paintLawns } from "./lawns.mjs";
@@ -298,6 +299,8 @@ export const PHOTOS = {
   },
   // Only around Hamilton, from the city council's own photos.
   hamilton: HAMILTON_PHOTO,
+  // Only around Warkworth, north of Auckland's own photos.
+  warkworth: WARKWORTH_PHOTO,
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
   // Only around Auckland.

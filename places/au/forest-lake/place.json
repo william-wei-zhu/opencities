@@ -1,0 +1,224 @@
+{
+  "id": "au/forest-lake",
+  "name": "Forest Lake",
+  "region": "Queensland",
+  "country": "Australia",
+  "names": {
+    "zh": {
+      "name": "福里斯特莱克",
+      "region": "昆士兰州"
+    },
+    "es": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "fr": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "ja": {
+      "name": "Forest Lake",
+      "region": "クイーンズランド州"
+    },
+    "de": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "pt": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "it": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "ko": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "hi": {
+      "name": "Forest Lake",
+      "region": "क्वींसलैंड"
+    },
+    "pl": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "ru": {
+      "name": "Forest Lake",
+      "region": "Квинсленд"
+    },
+    "he": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "fi": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "ar": {
+      "name": "Forest Lake",
+      "region": "كوينزلاند"
+    },
+    "id": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "tr": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "vi": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "ne": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    },
+    "th": {
+      "name": "Forest Lake",
+      "region": "Queensland"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -27.6199,
+    152.96325
+  ],
+  "reach": 2400,
+  "population": 22676,
+  "populationSource": "https://www.openstreetmap.org/relation/11675364",
+  "qualifies": "Forest Lake has about 22,676 people.",
+  "osm": "relation/11675364",
+  "wikidata": "Q3630835",
+  "within": {
+    "city": "Brisbane",
+    "wikidata": "Q34932",
+    "source": "https://en.wikipedia.org/wiki/Forest_Lake,_Queensland",
+    "checked": "2027-01-01"
+  },
+  "style": "forest-lake",
+  "maintainers": [
+    "djhampson"
+  ],
+  "photos": [
+    480,
+    1104,
+    2520
+  ],
+  "counts": {
+    "mapped": 443,
+    "drawn": 14850,
+    "recorded": 13216,
+    "floors": 11,
+    "guessed": 1623,
+    "sections": 1,
+    "bridges": 71,
+    "trees": 127996,
+    "mappedTrees": 5,
+    "canopy": 170335
+  },
+  "relief": 53,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Geoscience Australia 5 m DEM",
+      "license": "CC BY 4.0",
+      "url": "https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer",
+      "used": "Ground heights, with finer sampling around the lake"
+    },
+    {
+      "name": "Overture Maps Foundation, Microsoft",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Building outlines and modelled heights where available, including both school campuses"
+    },
+    {
+      "name": "ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+      "license": "CC BY 4.0",
+      "url": "https://doi.org/10.5281/zenodo.7254221",
+      "used": "Which land has trees outside the parks on the map. How green each spot is comes from Copernicus Sentinel data 2026."
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Ground imagery and vegetation estimates"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/13914944",
+      "used": "Shape of Forest Lake Shopping Centre"
+    },
+    {
+      "name": "djhampson",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/forest-lake-park.mjs",
+      "used": "Models of Forest Lake Amphitheatre and Forest Lake Stage"
+    },
+    {
+      "name": "Brisbane City Council 2026 © State of Queensland (Department of Resources) 2026",
+      "license": "CC BY 4.0",
+      "url": "https://data.brisbane.qld.gov.au/explore/dataset/suburb-boundaries/",
+      "used": "Extent used to centre and size the map"
+    },
+    {
+      "name": "Brisbane City Council 2026",
+      "license": "CC BY 4.0",
+      "url": "https://data.brisbane.qld.gov.au/explore/dataset/park-designated-sites-for-bookings/",
+      "used": "Identification and location of the amphitheatre and stage"
+    }
+  ],
+  "view": {
+    "at": [
+      -27.62148,
+      152.96551
+    ],
+    "facing": 151,
+    "distance": 1010,
+    "rise": 0.69,
+    "lookUp": 15
+  },
+  "walk": {
+    "at": [
+      -27.620219,
+      152.966136
+    ],
+    "facing": 153
+  },
+  "landmarks": [
+    {"id":"r2717198","name":"Forest Lake Stage","facing":16},
+    {"id":"w113683463","name":"Forest Lake Amphitheatre","facing":130},
+    {"id":"w13914944","name":"Forest Lake Shopping Centre","facing":288,"wikidata":"Q5469006","names":{}},
+    {"id":"r1783407","name":"Forest Lake State High School","facing":295,"wikidata":"Q5469007","names":{}},
+    {"id":"r1783408","name":"St John's Anglican College","wikidata":"Q7593528","facing":139,"names":{}}
+  ],
+  "woods": [
+    {
+      "mix": {
+        "Eucalyptus": 0.53,
+        "Corymbia": 0.17,
+        "Melaleuca": 0.2,
+        "Liquidambar": 0.05,
+        "Delonix": 0.05
+      },
+      "source": "https://www.celestephilp.com/pdf%20files/Forest%20Lake%20Book.pdf#page=28",
+      "checked": "2027-01-02"
+    }
+  ]
+}

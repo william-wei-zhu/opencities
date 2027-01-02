@@ -31,6 +31,7 @@ import { KINDS as PLANTS, LIMITS as SIZES, TALL, unpack, WILDS } from "./engine/
 import { FLOORS, MOST as WATER, SIZES as POOL } from "./engine/pool-kinds.mjs";
 import { isArea, KINDS as PIERS, WIDE as PIER_WIDE } from "./engine/pier-kinds.mjs";
 import { STYLES } from "./engine/styles.ts";
+import { WAYS } from "./engine/explore/beast-ways.ts";
 import { checkHouses, checkYears } from "./houses.mjs";
 import { recordsOf } from "./builder/years-file.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
@@ -49,7 +50,7 @@ const BUSINESS = ["id", "name", "category", "at", "building", "address", "websit
 const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|furniture\.json|signs\.json|road-facts\.json|about\.json|border\.json|sights\.json|christmas\.json|rails\.json|lifts\.json|postboxes\.json|gardens\.json|pools\.json|windowless\.json|stairs\.json|fences\.json|power\.json|solar\.json|piers\.json|ports\.json|footpaths\.json|style\.json|houses\.json|years\.json|lights\.json|lights-[a-z]+(-small)?\.webp|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 // A place's page is the last part of its id, so /boston for us/boston. These belong to the site's own pages. `site/src/lib/language.ts` has the same names, and the tests compare them.
-export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contribute", "contributors", "dev", "drive", "explore", "music", "passport", "places", "privacy", "share", "shared-map", "tours", "use", "viewer", "wish"];
+export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contribute", "contributors", "dev", "drive", "explore", "music", "passport", "pets", "places", "privacy", "share", "shared-map", "tours", "use", "viewer", "wish"];
 /** Whether a place's address is its own, and it names no country as its region. */
 export function checkAddress(place, others) {
   const said = [], slug = `${place.id}`.split("/").at(-1), twin = others.find((o) => o !== place.id && o.split("/").at(-1) === slug);
@@ -948,6 +949,21 @@ export function checkPools({ source, read, pools }, { center, reach }) {
   return bad;
 }
 
+/** The wild animals of a national park, in place.json. */
+export function checkAnimals(list) {
+  if (!Array.isArray(list) || !list.length) return ["\"animals\" must be a list of the park's best-known wild animals"];
+  const bad = [], kinds = new Set();
+  list.forEach((a, i) => {
+    const say = (m) => bad.push(`animal ${a?.kind ?? i + 1} ${m}`), at = link(a?.source, "its source"), when = day(a?.checked);
+    if (!Object.hasOwn(WAYS, a?.kind ?? "")) say(`isn't one that we draw. Choose from ${Object.keys(WAYS).join(", ")}`);
+    if (kinds.has(a?.kind)) say("is there twice");
+    kinds.add(a?.kind);
+    if (at) say(at);
+    if (when) say(when);
+  });
+  return bad;
+}
+
 /** Grass that is left to grow tall, in place.json. `planted` is what `gardens.json` has. */
 export function checkTallGrass(list, planted = []) {
   if (!Array.isArray(list) || !list.length) return ["\"tallGrass\" must be a list of meadows"];
@@ -1138,6 +1154,7 @@ export function checkPlace(folder) {
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
   if (place.famousTrees) for (const m of checkFamousTrees(place.famousTrees)) say("place.json", m);
   for (const h of place.hillsInWater ?? []) if (!(Array.isArray(h.at) && h.at.length === 2 && h.at.every(Number.isFinite) && h.radius > 0 && h.radius <= 5000 && h.why)) say("place.json", "each of \"hillsInWater\" needs \"at\", a \"radius\" of at most 5000 m and \"why\"");
+  if (place.animals) for (const m of checkAnimals(place.animals)) say("place.json", m);
   if (place.tallGrass) for (const m of checkTallGrass(place.tallGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json").plants : [])) say("place.json", m);
   for (const m of checkWildGrass(place.wildGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json") : null, place.sources)) say("place.json", m);
   for (const m of checkMosaics(place.mosaics, existsSync(join(folder, "stairs.json")) ? read("stairs.json") : null)) say("place.json", m);

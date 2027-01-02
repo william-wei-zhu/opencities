@@ -1,0 +1,26 @@
+{
+  "id": "w153105310",
+  "name": "Former Classic American Diner",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/153105310",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_20_01_View_east_along_Interstate_70_at_the_end_of_the_non-freeway_multiplex_with_westbound_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_19_59_View_east_along_the_non-freeway_portion_of_Interstate_70_and_west_along_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg"
+  ],
+  "notes": "The former diner is tagged disused. The 2015 view shows a rounded entry, with a silver rim around a lower horizontal volume. In the 2019 point cloud the broad roof stands about 3.6 m up. The raised entry uses stepped sections to approximate the barrel, with inferred glazing and trim. No current business is implied.",
+  "sections": [
+    {"outline":[[39.99921526,-78.23941923],[39.99911074,-78.23959329],[39.99903226,-78.23951299],[39.99913678,-78.23933893]],"top":3.21,"wall":"#9fa6a8","windows":"bands","roofColor":"#bdc0ba"},
+    {"outline":[[39.99921704,-78.23941807],[39.9991103,-78.23959582],[39.99903119,-78.23951488],[39.99913792,-78.23933712]],"top":3.7,"wall":"#bbc3c3","windows":"none","roofColor":"#b6bbb9","base":3.05},
+    {"outline":[[39.99919837,-78.23951653],[39.99916801,-78.23956711],[39.99914086,-78.23953933],[39.99917123,-78.23948875]],"top":3.31,"wall":"#9ea7a8","windows":"glass"},
+    {"outline":[[39.99920074,-78.23951791],[39.9991696,-78.23956978],[39.99913255,-78.23953187],[39.99916369,-78.23948001]],"top":3.6,"wall":"#acb5b5","windows":"none","roofColor":"#b1b8b9","base":3.24},
+    {"outline":[[39.99920008,-78.23951902],[39.99917026,-78.23956867],[39.99913322,-78.23953077],[39.99916303,-78.23948111]],"top":3.89,"wall":"#acb5b5","windows":"none","roofColor":"#b1b8b9","base":3.53},
+    {"outline":[[39.99919844,-78.23952174],[39.9991719,-78.23956595],[39.99913485,-78.23952804],[39.9991614,-78.23948384]],"top":4.18,"wall":"#acb5b5","windows":"none","roofColor":"#b1b8b9","base":3.82},
+    {"outline":[[39.99919492,-78.2395276],[39.99917542,-78.23956009],[39.99913837,-78.23952218],[39.99915788,-78.2394897]],"top":4.47,"wall":"#acb5b5","windows":"none","roofColor":"#b1b8b9","base":4.11},
+    {"outline":[[39.99919041,-78.23953512],[39.99917993,-78.23955257],[39.99914289,-78.23951466],[39.99915336,-78.23949722]],"top":4.76,"wall":"#acb5b5","windows":"none","roofColor":"#b1b8b9","base":4.4},
+    {"outline":[[39.999164,-78.23940545],[39.99915364,-78.23942271],[39.99914395,-78.2394128],[39.99915432,-78.23939554]],"top":4.28,"wall":"#969999","windows":"none","base":3.67},
+    {"outline":[[39.99915237,-78.23942483],[39.999142,-78.23944209],[39.99913232,-78.23943218],[39.99914268,-78.23941492]],"top":4.28,"wall":"#969999","windows":"none","base":3.67},
+    {"outline":[[39.99909573,-78.23951916],[39.99908537,-78.23953642],[39.99907568,-78.2395265],[39.99908604,-78.23950925]],"top":4.28,"wall":"#969999","windows":"none","base":3.67}
+  ]
+}

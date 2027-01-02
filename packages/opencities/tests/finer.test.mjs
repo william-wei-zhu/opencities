@@ -42,6 +42,15 @@ test("a city can keep the small bumps that the usual limit smooths away", async 
   assert.equal(await finerGround(hills, center, [[51, 0, 40]], bumpy, { rough: undefined }), hills, "a city that sets nothing keeps the usual limit");
   assert.ok((await finerGround(hills, center, [[51, 0, 40]], bumpy, { rough: 0 })).fine.squares.length > 0);
 });
+test("a map of cliffs can cut coarser pieces, and only the squares that need it most", async () => {
+  // A thin wall of rock 40 m high near x = 8, and ground 4 m lower west of x = -30.
+  const cliffs = read((x) => (x > 5 && x < 11 ? 65 : x > -30 ? 25 : 21)), all = await finerGround(hills, center, [[51, 0, 40]], cliffs, { cuts: 4 }), few = await finerGround(hills, center, [[51, 0, 40]], cliffs, { cuts: 4, most: 3 });
+  const squares = ({ fine }) => { let k = 0; return fine.squares.map((s) => (k += s)); };
+  assert.equal(all.fine.across, 4); assert.equal(all.fine.steps.length, all.fine.squares.length * 16);
+  assert.ok(all.fine.squares.length > 3); assert.equal(few.fine.squares.length, 3);
+  // The rock stands in the fourth column of squares.
+  assert.ok(squares(few).every((k) => k % 7 === 3)); assert.deepEqual(squares(few), squares(few).toSorted((a, b) => a - b));
+});
 test("flat ground stays as it is", async () => assert.equal(await finerGround(hills, center, [[51, 0, 40]], read(() => 25)), hills));
 
 test("the yard in front of a basement is filled up to the street, and a slope isn't", () => {

@@ -113,5 +113,32 @@
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/petra.mjs",
       "used": "Shapes of the five tour landmarks, Siq, Outer Siq, Street of Facades, Great Temple, Colonnaded Street and Temenos Gate"
     }
+  ],
+  "animals": [
+    {
+      "kind": "nubian-ibex",
+      "source": "https://file.scirp.org/Html/9235.html",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "red-fox",
+      "source": "https://file.scirp.org/Html/9235.html",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "hyena",
+      "source": "https://file.scirp.org/Html/9235.html",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "wolf",
+      "source": "https://file.scirp.org/Html/9235.html",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "dorcas-gazelle",
+      "source": "https://file.scirp.org/Html/9235.html",
+      "checked": "2027-01-01"
+    }
   ]
 }
