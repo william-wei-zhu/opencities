@@ -6,6 +6,7 @@ import { platformSigns } from "../src/engine/chicago-stations.ts";
 import { exitBoards, stateStreet } from "../src/engine/chicago-subway.ts";
 import { applyEdits, flatten } from "../src/engine/data.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
+import { carryOf, roofAt } from "../src/engine/explore/carry.ts";
 import { footingOf } from "../src/engine/footing.ts";
 import { solidsOf } from "../src/engine/pick.ts";
 import { buildRails, lineOf, ROOFED } from "../src/engine/rails.ts";
@@ -201,6 +202,54 @@ test("a walk down each street entrance reaches its platform and returns under th
     }
     assert.equal(p.y, 0);
   });
+});
+
+test("after jumping off a moving roof, walk in before the platform gap at either train speed", async (t) => {
+  const trips = original.trips.filter(([i]) => ["Green", "Red"].includes(original.routes[i].name));
+  const rails = await buildRails({ ...original, trips }, flat, { defines: {}, uniforms: {} }, async () => {}, "us", undefined, { id: "us/chicago", center, roads: [] });
+  t.after(() => rails.dispose());
+  const { boarding, footing } = rails;
+  const clear = () => true;
+  for (const [stop, time, x, z] of [["Ashland", 932, -3900, 116], ["Cermak-McCormick Place", 965, -542, 3817], ["Monroe", 1036, -654, 600]]) {
+    for (const rate of [1, 2]) {
+      rails.clock(time);
+      const car = boarding.coaches.find((c) => Math.hypot(c.x - x, c.z - z) < 1);
+      assert.ok(car?.doors?.length, stop);
+      const ahead = car.doors[0].ahead;
+      rails.clock(time - 7);
+      const roof = carryOf(), p = new Vector3(car.x + car.sin * ahead, 0, car.z + car.cos * ahead);
+      p.y = roofAt(car, p.x, p.z);
+      const start = p.clone();
+      roof.look(p, rails.movers);
+      roof.stand(p, false);
+      while (rails.clock() < time) {
+        rails.update(0.1, rate);
+        roof.along(p, 0.1);
+        assert.ok(roof.riding);
+      }
+      assert.ok(start.distanceTo(p) > 5);
+      const door = car.doors[0];
+      roof.stand(p, true);
+      p.copy(door.landing);
+      roof.stand(p, false);
+      assert.ok(!roof.riding);
+      assert.equal(boarding.near(p, reach, clear).car, car);
+      const dx = -0.2 * car.cos * door.side, dz = 0.2 * car.sin * door.side;
+      let edge;
+      for (let step = 0; step < 8; step++) {
+        const deck = footing.standingOn(p);
+        assert.ok(deck, `${stop} at ${rate}x: stepped into the gap`);
+        edge = boarding.threshold(p, deck, dx, dz, 0.35);
+        if (edge) break;
+        p.x += dx; p.z += dz;
+      }
+      assert.equal(edge?.door, door);
+      const ride = boarding.board(p, reach, clear, edge.door);
+      assert.equal(ride.car, car);
+      ride.leave();
+      assert.ok(footing.standingOn(p));
+    }
+  }
 });
 
 test("at 35th-Bronzeville-IIT the northbound fifth coach lets riders out clear of the station building", async (t) => {

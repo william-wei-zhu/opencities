@@ -242,6 +242,12 @@ export function footingOf({ tracks, platforms, viaducts = [] }: Pick<Rails, "tra
       return false;
     },
     platform: (index: number) => stands[index],
+    standingOn({ x, y, z }: Point) {
+      for (const s of near(x, z).stands) {
+        const top = topOf(s, x, z);
+        if (top !== null && Math.abs(top - y) <= 0.3) return s;
+      }
+    },
     below: (index: number) => platformsBelow.has(stands[index]),
     /** The top of the banks and of the platforms that stand on the ground, or -Infinity. */
     ground(x: number, z: number, y = Infinity) {

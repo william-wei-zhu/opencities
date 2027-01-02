@@ -178,7 +178,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
   wish.current = { way, coat };
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [train, setTrain] = useState<Doing["train"]>(null);
-  const passenger = Boolean(train && train.action !== "board");
+  const passenger = train?.action === "ride" || train?.action === "exit";
   /** Skiing is for parks under snow. `run` is what the readout shows. */
   const canSki = snowy && at?.kind === "park";
   const [skiing, setSkiing] = useState(false), [run, setRun] = useState({ kmh: 0, meters: 0, out: false });
@@ -312,7 +312,7 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
     me.current?.setView("behind");
     area.current?.focus({ preventScroll: true });
   };
-  const trainDoor = train && train.action !== "ride" && !big && !crowd && !ride.aboard && !ride.waiting && !ride.riders && car !== "loading" && entering !== "loading" ? train.action : null;
+  const trainDoor = (train?.action === "board" || train?.action === "exit") && !big && !crowd && !ride.aboard && !ride.waiting && !ride.riders && car !== "loading" && entering !== "loading" ? train.action : null;
   const useTrain = () => {
     if (!trainDoor || !me.current?.train(trainDoor)) return;
     setTray(false); setHelp(false);
@@ -664,9 +664,9 @@ export function Walk({ onPhoto, places, found, area: areaId, box, layer, listen,
       {dressing && chooser}
       {train && !big && !crowd && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-14 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] max-lg:top-[30%] max-lg:bottom-auto">
         {trainDoor ? <button onClick={useTrain} aria-keyshortcuts="Enter" className="pointer-events-auto flex min-h-12 touch-manipulation items-center gap-2 rounded-lg bg-[#f3c56b] px-4 text-base font-semibold text-black shadow-xl hover:brightness-105">
-          <Icon path={TRAIN} />{train.action === "board" ? t("walk.enter", { name: train.name }) : t("ride.off")}
+          <Icon path={TRAIN} />{trainDoor === "board" ? t("train.board", { name: train.name }) : t("ride.off")}
           <Press hint="Enter" />
-        </button> : passenger && <span className="glass flex items-center gap-2 rounded-lg px-3 py-2 text-[15px] font-semibold"><Icon path={TRAIN} /><bdi>{train.name}</bdi></span>}
+        </button> : (passenger || train.action === "find") && <span className="glass flex items-center gap-2 rounded-lg px-3 py-2 text-[15px] font-semibold"><Icon path={TRAIN} />{passenger ? <bdi>{train.name}</bdi> : t("train.find")}</span>}
       </div>}
       {!train && door && !crowd && !big && !driving && !hovering && !high && !ride.aboard && <button onClick={() => void goIn()} disabled={entering === "loading"} title="Enter" className="absolute inset-x-0 top-[28%] z-30 mx-auto min-h-12 w-fit max-w-[calc(100%-2rem)] rounded-lg bg-[#f3c56b] px-6 text-lg font-semibold text-black shadow-2xl hover:brightness-105 disabled:opacity-60">{entering === "loading" ? t("walk.loading") : t("walk.enter", { name: door.name })}</button>}
       {door && entering === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}

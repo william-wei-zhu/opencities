@@ -108,6 +108,8 @@
   "train.pause": "Pysäytä",
   "train.paused": "Pysäytetty",
   "train.rate": "{rate}×",
+  "train.board": "Nouse junaan: {name}",
+  "train.find": "Kävele laituria pitkin avoimelle ovelle",
   "tour": "Tärkeimpien nähtävyyksien kierros",
   "tour.intro": "Lennä näihin viiteen paikkaan ja ansaitse merkki.",
   "tour.count": "Käyty: {seen}/{all}",

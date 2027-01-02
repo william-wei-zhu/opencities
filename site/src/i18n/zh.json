@@ -108,6 +108,8 @@
   "train.pause": "暂停",
   "train.paused": "已暂停",
   "train.rate": "{rate}倍",
+  "train.board": "上车：{name}",
+  "train.find": "沿站台走到打开的车门前",
   "tour": "必看地标之旅",
   "tour.intro": "飞到这五个地标，就能获得徽章。",
   "tour.count": "已参观 {seen}/{all}",

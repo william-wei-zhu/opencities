@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BufferGeometry, Matrix4 } from "three";
+import { BufferGeometry, Group, Matrix4 } from "three";
+import { boardingOf } from "../src/engine/train-boarding.ts";
+import { topOf } from "../src/engine/footing.ts";
 import { timeline } from "../src/engine/timetable.ts";
 import { doorOpening, trainDoors } from "../src/engine/train-doors.ts";
 
@@ -64,6 +66,27 @@ test("a partial jamb, split platform or missing landing keeps the center leaves 
     assert.deepEqual(doors.set("pilot", 0, facing(true), 30, wait), []);
     assert.deepEqual([...shape.attributes.aInnerDoors.array], [0, 0, 0]);
   }
+});
+
+test("a sloped platform uses the height underfoot, but both jambs must still be within half a meter", () => {
+  const ring = platform(-10, 10);
+  for (const p of ring) p.y += p.x * 0.09;
+  const { doors } = cars([ring]);
+  const entries = doors.set("cab", 0, facing(true), 30, wait);
+  assert.equal(entries.length, 2);
+  const car = { x: 0, y: 0.12, z: 0, sin: 1, cos: 0, pitch: 0, wide: 1.43, long: 9, doors: entries };
+  const boarding = boardingOf(new Group(), [car]);
+  const door = entries[1], p = { x: door.ahead + 0.25, z: -1.85 };
+  p.y = topOf(door.platform, p.x, p.z);
+  assert.ok(p.y - (car.y + 0.66) > 0.3);
+  const edge = boarding.threshold(p, door.platform, 0, 0.2, 0.35);
+  assert.equal(edge.door, door);
+  assert.equal(boarding.near({ ...p, y: p.y + 0.31 }, 50, () => true), null);
+  const ride = boarding.board(p, 50, () => true, edge.door);
+  assert.equal(ride.car, car);
+  ride.leave();
+  const steeper = ring.map((p) => ({ ...p, y: p.y + 0.03 }));
+  assert.deepEqual(cars([steeper]).doors.set("cab", 0, facing(true), 30, wait).map((d) => d.ahead), [entries[0].ahead]);
 });
 
 test("a train starting at the platform stays still for its whole first stop", () => {

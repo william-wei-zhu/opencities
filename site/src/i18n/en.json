@@ -108,6 +108,8 @@
   "train.pause": "Pause",
   "train.paused": "Paused",
   "train.rate": "{rate}×",
+  "train.board": "Board: {name}",
+  "train.find": "Move along the platform to an open door",
   "tour": "Top landmark tour",
   "tour.intro": "Fly to these five to earn a badge.",
   "tour.count": "{seen} of {all} visited",

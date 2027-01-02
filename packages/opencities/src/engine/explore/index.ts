@@ -83,7 +83,7 @@ export type Route = { x: number; z: number; high: number; cx: number; cz: number
 export type Landing = { x: number; y: number; z: number };
 const RADIUS = 0.35, TALL = 1.8, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
-export type Doing = { driving: boolean; hovering: boolean; /** On skis. */ skiing: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean; train: { name: string; action: "board" | "ride" | "exit" } | null };
+export type Doing = { driving: boolean; hovering: boolean; /** On skis. */ skiing: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean; train: { name: string; action: "board" | "find" | "ride" | "exit" } | null };
 
 /** Everything about someone on the move, so another map can take over in the middle of a step. */
 export type Passing = { x: number; y: number; z: number; held: string[]; way: Way; coat: PaintName; /** Which raised road they are on, counted from the lowest, and how many are there. */ deck: { level: number; of: number } | null } & Record<"yaw" | "pitch" | "turn" | "away" | "rising" | "above" | "close" | "jumps" | "from" | "speed" | "sideways" | "forward" | "pace" | "onward" | "ahead", number> & Record<"air" | "soaring" | "high" | "diving" | "pack", boolean>;
@@ -183,12 +183,31 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
   const canBoard = () => !passenger && !roam && !aboard && !still() && !driving && !skis && !air && !trip && !atop.riding && ready();
   const clearLanding = (p: Landing) => (!street || street.ready(p.x, p.z)) && !world.push({ ...p }, RADIUS, TALL);
   const showTrain = () => {
-    const railway = city.rails()?.boarding;
-    const car = passenger?.car ?? (railway && canBoard() ? railway.near(at, reach, clearLanding)?.car : undefined);
-    const action = !passenger ? "board" : ready() && passenger.exit() ? "exit" : "ride";
+    const rails = city.rails();
+    let car = passenger?.car;
+    let action: NonNullable<Doing["train"]>["action"] = !passenger ? "board" : ready() && passenger.exit() ? "exit" : "ride";
+    if (rails?.boarding && canBoard()) {
+      car = rails.boarding.near(at, reach, clearLanding)?.car;
+      if (!car && rails.footing.standingOn(at)) {
+        const beside = rails.boarding.beside(at);
+        // An empty list means the train is boarding but this coach has no opening.
+        if (beside?.doors) { car = beside; action = "find"; }
+      }
+    }
     if (train?.name === car?.name && (!train || train.action === action)) return;
     train = car ? { name: car.name, action } : null;
     say();
+  };
+  const boardTrain = (through?: Doorway) => {
+    if (!canBoard()) return false;
+    const ride = city.rails()?.boarding?.board(at, reach, clearLanding, through);
+    if (!ride) return false;
+    passenger = ride;
+    moving++; asked++; retryArrival = undefined; berth = null;
+    held.clear(); sideways = forward = pace = onward = rising = swift = above = close = 0;
+    atop.pace.x = atop.pace.z = 0;
+    yaw = ride.yaw; turn = yaw + Math.PI; pitch = 0.04;
+    return true;
   };
   const leaveTrain = (door?: Doorway) => {
     if (!passenger) return;
@@ -655,15 +674,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         const door = passenger?.exit();
         if (!door || !passenger || !railway.coaches.includes(passenger.car)) return false;
         leaveTrain(door);
-      } else {
-        if (!canBoard()) return false;
-        passenger = railway.board(at, reach, clearLanding);
-        if (!passenger) return false;
-        moving++; asked++; retryArrival = undefined; berth = null;
-        held.clear(); sideways = forward = pace = onward = rising = swift = above = close = 0;
-        atop.pace.x = atop.pace.z = 0;
-        yaw = passenger.yaw; turn = yaw + Math.PI; pitch = 0.04;
-      }
+      } else if (!boardTrain()) return false;
       showTrain();
       return true;
     },
@@ -897,7 +908,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         streets.lights(signsLit(), city.cars, at.x + gaze.x, at.z + gaze.z);
       }
       // Only traffic that could be reached in this step.
-      things.drive(city.cars, at, !passenger && !driving && !air && !skis && !roam ? rails?.boarding?.coaches : undefined);
+      things.drive(city.cars, at, !passenger && !driving && !skis && !roam ? rails?.boarding?.coaches : undefined);
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, hovering = air && pack && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), pressed = Math.hypot(ahead, side) > 0.15, flying = air && pack, going = !flying && !driving && pressed, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       if (retryArrival) {
         if (pressed || air || driving || skis || trip || roam || aboard) retryArrival = undefined;
@@ -1002,12 +1013,20 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         // A ride that a wall has stopped builds up its speed again.
         onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, (driving ? ahead : Math.hypot(ahead, side)) > 0.5, dt);
         const rush = rushOf(onward), gear = gearOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush) * gear;
+        let through: Doorway | undefined;
         if (going) {
           const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
           turn += off * Math.min(1, dt * 12);
           // Small steps, so nobody runs through a wall when the computer is slow.
-          const n = Math.ceil((run * dt) / 0.25);
-          for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * run * dt) / n; at.z += (Math.cos(way) * run * dt) / n; world.push(at, RADIUS, TALL); }
+          const n = Math.ceil((run * dt) / 0.25), dx = Math.sin(way) * run * dt / n, dz = Math.cos(way) * run * dt / n;
+          const boarding = rails?.boarding && canBoard() ? rails.boarding : undefined;
+          for (let i = 0; i < n; i++) {
+            const platform = boarding && rails?.footing.standingOn(at);
+            const edge = platform && boarding?.threshold(at, platform, dx, dz, RADIUS);
+            if (edge?.door) { through = edge.door; break; }
+            at.x += edge?.dx ?? dx; at.z += edge?.dz ?? dz;
+            world.push(at, RADIUS, TALL);
+          }
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
         }
         const boost = driving && !hovering && !diving && held.has("fast") && ahead > 0;
@@ -1066,6 +1085,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         // A car that comes too close pushes, and nobody stands inside one.
         if (!going && !driving) world.push(at, RADIUS, TALL);
         else if (driving && Math.abs(drive.along(turn)) < 0.5) drive.settle(at, turn);
+        if (through && boardTrain(through)) who.length = 0;
       } else {
         // A newly transferred frame must place the ride without simulating
         // another collision or a step down onto the receiving deck.

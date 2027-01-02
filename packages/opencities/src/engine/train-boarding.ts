@@ -40,11 +40,12 @@ const within = (p: Point, reach: number) => Math.max(Math.abs(p.x), Math.abs(p.z
 
 /** Each mover belongs to exactly one instance for the whole life of this railway. */
 export function boardingOf(group: THREE.Group, coaches: TrainCar[]) {
-  const near = (p: Point, reach: number, clear: Clear) => {
+  const near = (p: Point, reach: number, clear: Clear, through?: Doorway) => {
     let best: { car: TrainCar; door: Doorway } | null = null, distance = 2.1;
     for (const car of coaches) {
       if (!car.doors?.length || car.y <= -1e4) continue;
       for (const door of car.doors) {
+        if (through && door !== through) continue;
         const { landing, side, platform } = door, far = Math.hypot(p.x - landing.x, p.z - landing.z);
         if (far > distance || !within(landing, reach) || !within(car, reach)) continue;
         if (((p.x - car.x) * car.cos - (p.z - car.z) * car.sin) * side < car.wide) continue;
@@ -56,10 +57,38 @@ export function boardingOf(group: THREE.Group, coaches: TrainCar[]) {
     }
     return best;
   };
+  /** Include closed cars and the coupler gap, but not a train above or below this platform. */
+  const beside = (p: Point) => {
+    let best: TrainCar | undefined, distance = 3.5;
+    for (const car of coaches) {
+      if (car.y <= -1e4) continue;
+      const x = p.x - car.x, z = p.z - car.z, side = Math.abs(x * car.cos - z * car.sin);
+      if (side >= distance || side < car.wide) continue;
+      const ahead = x * car.sin + z * car.cos;
+      if (Math.abs(ahead) > car.long + 0.35 || Math.abs(p.y - car.y - ahead * Math.tan(car.pitch) - FLOOR) > 0.8) continue;
+      best = car;
+      distance = side;
+    }
+    return best;
+  };
   return {
-    coaches, near,
-    board(p: Point, reach: number, clear: Clear) {
-      const entry = near(p, reach, clear);
+    coaches, near, beside,
+    /** Stop at the platform edge if it comes before the coach. A step along
+     * the edge slides past doors; only a step into the opening asks to board. */
+    threshold(p: Point, platform: Doorway["platform"], dx: number, dz: number, radius: number) {
+      const car = beside(p);
+      if (!car) return;
+      const x = p.x - car.x, z = p.z - car.z, side = x * car.cos - z * car.sin;
+      const inward = -(dx * car.cos - dz * car.sin) * Math.sign(side);
+      if (inward <= 0 || (Math.abs(side) - inward > car.wide + radius && topOf(platform, p.x + dx, p.z + dz) !== null)) return;
+      const along = dx * car.sin + dz * car.cos;
+      const ahead = (x * car.sin + z * car.cos + along) / Math.cos(car.pitch);
+      const door = inward >= Math.abs(along) ? car.doors?.find((d) => d.side * side > 0 && Math.abs(d.ahead - ahead) <= 0.69) : undefined;
+      const slide = topOf(platform, p.x + along * car.sin, p.z + along * car.cos) === null ? 0 : along;
+      return { door, dx: slide * car.sin, dz: slide * car.cos };
+    },
+    board(p: Point, reach: number, clear: Clear, through?: Doorway) {
+      const entry = near(p, reach, clear, through);
       if (!entry) return null;
       const { car, door } = entry, room = cabin(car.long, car.layout);
       group.add(room);

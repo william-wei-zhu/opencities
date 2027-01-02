@@ -181,6 +181,29 @@ test("loss, replacement, map edge or clock jump returns the rider to the last op
   }
 });
 
+test("the platform edge holds at a closed door, solid panel or coupling, without boarding a passerby", async (t) => {
+  const { boarding, clock, footing } = await railway(t);
+  clock(first.start + 4);
+  const { car, door } = boarding.near(spot(), 500, clear);
+  const p = new Vector3(door.landing.x, 0.8, -1.85);
+  const step = (dx, dz) => boarding.threshold(p, footing.standingOn(p), dx, dz, 0.35);
+  assert.equal(step(0, 0.2).door, door);
+  assert.equal(boarding.board(p, 500, () => false, door), null);
+  assert.equal(step(0, -0.2), undefined);
+  assert.deepEqual(step(0.2, 0.1), { door: undefined, dx: 0.2, dz: 0 });
+  for (p.x of [car.x, car.x + car.long + 0.3]) {
+    const edge = step(0, 0.2);
+    assert.ok(edge && !edge.door && !edge.dx && !edge.dz);
+  }
+  p.x = door.landing.x;
+  for (const sec of [first.start + 0.8, first.end - 0.5]) {
+    clock(sec);
+    const blocked = step(0, 0.2);
+    assert.ok(blocked && !blocked.door && !blocked.dz);
+    assert.equal(boarding.board(p, 500, clear, door), null);
+  }
+});
+
 test("the stopped coach blocks a walk through the wall without blocking a roof landing", async (t) => {
   const { boarding, clock, movers } = await railway(t), things = thingsOf(() => 0, roadsOf([])), roof = carryOf();
   clock(first.end - 0.1);
