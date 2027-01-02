@@ -10,6 +10,7 @@ import { area, inside, METERS, project } from "./builder/geo.mjs";
 import { KINDS as FURNITURE, mayFill, PAINTS } from "./builder/furniture.mjs";
 import { latin, signPlace, signStyle, twoLines } from "./builder/signs.mjs";
 import { addSites } from "./builder/sites.mjs";
+import { withExhibits } from "./builder/exhibits.mjs";
 import { motorLanes } from "./engine/traffic.ts";
 import { airportPaving } from "./builder/pavement.mjs";
 import { OSM, RUNWAYS } from "./builder/airports.mjs";
@@ -510,7 +511,11 @@ export const downloadOf = (name, bytes) => (/-small\.webp$|^preview\./.test(name
 const LATER = /^(years|street|furniture|signs|road-facts|about|sights|border|christmas|rails|lifts|postboxes|gardens|pools|windowless|stairs|footpaths|fences|power|solar|piers|ports|lights)\.json$|^lights-/;
 /** All that a visitor downloads to open a place, in bytes. */
 export function downloadOfPlace(folder, map) {
-  const read = (f) => readFileSync(join(folder, f)), own = readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && f.name !== ".DS_Store" && f.name !== "sites.json" && f.name !== "airports.json" && !NOTES.test(f.name) && !LATER.test(f.name)).map((f) => f.name);
+  const read = (f) => readFileSync(join(folder, f)), own = readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && f.name !== ".DS_Store" && f.name !== "sites.json" && f.name !== "airports.json" && f.name !== "exhibits.json" && !NOTES.test(f.name) && !LATER.test(f.name)).map((f) => f.name);
+  if (existsSync(join(folder, "exhibits.json"))) {
+    try { map = withExhibits(folder, JSON.parse(read("place.json")), map ?? JSON.parse(read("scene.json"))); }
+    catch (e) { throw Object.assign(e, { file: "exhibits.json" }); }
+  }
   let size = own.reduce((sum, f) => sum + downloadOf(f, map && f === "scene.json" ? JSON.stringify(map) : read(f)), 0);
   if (existsSync(join(folder, "sites.json"))) { // The buildings under construction that it draws, and not the outlines in the file.
     const scene = map ?? JSON.parse(read("scene.json")), drawn = { ...scene, models: [...(scene.models ?? [])] }, count = addSites(folder, JSON.parse(read("place.json")), drawn, groundOf);
@@ -1074,12 +1079,12 @@ export function checkPlace(folder) {
     if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === "interiors" || f === ".DS_Store") continue;
     // Written for people or for our commands, and never downloaded by the site.
     if (NOTES.test(f)) { if (statSync(join(folder, f)).size > 40_000) say(f, "is over 40 KB. Keep only what the next person needs"); continue; }
-    if (f === "sites.json" || f === "airports.json") continue; // downloadOfPlace reads them.
+    if (f === "sites.json" || f === "airports.json" || f === "exhibits.json") continue; // downloadOfPlace reads them.
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     else if (LATER.test(f)) { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], over, edits: 0 }; }
-  try { size = downloadOfPlace(folder); } catch (e) { say(existsSync(join(folder, "airports.json")) ? "airports.json" : "sites.json", e.message); }
+  try { size = downloadOfPlace(folder); } catch (e) { say(e.file ?? (existsSync(join(folder, "airports.json")) ? "airports.json" : "sites.json"), e.message); }
   if (size > DOWNLOAD) over.push(`size: opening this place downloads ${(size / MB).toFixed(1)} MB, over the goal of ${DOWNLOAD / MB} MB. It can go in as it is, and anyone can make it lighter later`);
   const roofs = roofAdvice(scene.parts ?? []);
   if (roofs) over.push(roofs);

@@ -8,6 +8,7 @@ import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { clearRaised } from "../../packages/opencities/src/builder/blocked.mjs";
 import { boatsOf } from "../../packages/opencities/src/builder/boats.mjs";
 import { clearTrees } from "../../packages/opencities/src/builder/curbs.mjs";
+import { withExhibits } from "../../packages/opencities/src/builder/exhibits.mjs";
 import { airportPaving } from "../../packages/opencities/src/builder/pavement.mjs";
 import { seamOf } from "../../packages/opencities/src/builder/meet.mjs";
 import { yardsOf } from "../../packages/opencities/src/builder/yards.mjs";
@@ -70,7 +71,8 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   const buried = id === "us/san-francisco" ? json(join(folder, "street.json")).buried.filter((key) => facts[key]?.use === "train_station") : [];
   const original = JSON.parse(raw.toString("utf8")), above = buried.length ? withoutBuildings(original, new Set(buried)) : original;
   // Tanks, bridge piers and the like get plain walls.
-  const blank = existsSync(join(folder, "windowless.json")) ? json(join(folder, "windowless.json")) : [], data = blank.length ? withoutWindows(above, blank) : above;
+  const blank = existsSync(join(folder, "windowless.json")) ? json(join(folder, "windowless.json")) : [];
+  let data = blank.length ? withoutWindows(above, blank) : above;
   // A park can have distant terrain without aerial imagery. Keep the relief
   // but skip the missing texture in both the squares and the full scene.
   if (data.beyond && !data.beyond.bare && !existsSync(join(folder, "beyond.webp"))) {
@@ -79,7 +81,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
     files.set("scene.json", raw);
   }
   // The water lies level before anything is placed by it.
-  const calm = calmed(data, place, read("models").filter((m) => m.afloat).map((m) => m.id));
+  const models = read("models"), calm = calmed(data, place, models.filter((m) => m.afloat).map((m) => m.id));
   // The few freeways with a sidewalk, from what the map says about its streets.
   const said = existsSync(join(folder, "road-facts.json")) ? roadFactsOf(json(join(folder, "road-facts.json")), data) : null, walks = said ? walksOf(data.roads, said.road) : [];
   if (walks.length) data.walks = walks;
@@ -91,7 +93,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   // A house on the line between two maps that only one of them has is drawn whole.
   const onLine = beside.length ? wholeOf([area, ...beside.map((o) => o.area)], [data, ...others].map((s) => (s ? outlinesOf(s) : []))) : {};
   if (Object.keys(onLine).length) files.set("whole.json", JSON.stringify(onLine));
-  const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models: read("models"), bridges: read("bridges"), spans, seam });
+  const smoothed = smoothPlace(data, place, { groundOf, rails: existsSync(join(folder, "rails.json")) && json(join(folder, "rails.json")), models, bridges: read("bridges"), spans, seam });
   // No house stands up through a raised road, wherever the two heights come from.
   const cleared = clearRaised(data, new Set(Object.values(edits.buildings).map((b) => b.id)));
   if (id === "us/chicago") clearGreenStreet(data, place.center);
@@ -109,13 +111,15 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   const trees = unpaved && clearTrees(unpaved, data, place, { stairs: existsSync(join(folder, "stairs.json")) && json(join(folder, "stairs.json")), ground: groundOf(data.hills) });
   if (trees && !trees.equals(forest)) files.set("trees.bin", trees);
   if (unpaved !== forest) place.counts.trees = trees.length / 6;
-  const sites = addSites(folder, place, data, groundOf);
-  const scene = shared || smoothed || cleared || sites || calm || walks.length || buried.length || blank.length || data.airfield ? JSON.stringify(data) : raw;
-  if (scene !== raw) files.set("scene.json", scene);
   if (near.length) {
     const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);
     for (const b of near) if (here.has(b.id)) edits.buildings[b.id] ??= b;
   }
+  const moorings = [], before = data;
+  data = withExhibits(folder, place, data, { moorings, models });
+  const sites = addSites(folder, place, data, groundOf);
+  const scene = shared || smoothed || cleared || sites || data !== before || calm || walks.length || buried.length || blank.length || data.airfield ? JSON.stringify(data) : raw;
+  if (scene !== raw) files.set("scene.json", scene);
   files.set("edits.json", JSON.stringify(edits));
   // The map already has their shapes in its squares, so it loads the facts alone.
   files.set("edits-light.json", JSON.stringify({ ...edits, buildings: Object.fromEntries(Object.entries(edits.buildings).map(([k, { sections, ...b }]) => [k, b])) }));
@@ -183,7 +187,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   // Only what the search needs: roaming still reads the whole street.json.
   if (existsSync(join(folder, "street.json"))) files.set("shops.json", JSON.stringify(shopList(json(join(folder, "street.json")).shops)));
   // The docks are on the map, and which boats lie there is made up here, so a better guess never changes a place.
-  const boats = existsSync(join(folder, "piers.json")) ? boatsOf(json(join(folder, "piers.json")), drawn, place) : [];
+  const boats = existsSync(join(folder, "piers.json")) ? boatsOf(json(join(folder, "piers.json")), drawn, place, moorings) : [];
   if (boats.length) files.set("boats.json", JSON.stringify({ boats }));
   // The same holds for a container port: its terminals are on the map, and what stands there today is made up.
   const yards = existsSync(join(folder, "ports.json")) ? yardsOf(json(join(folder, "ports.json")), drawn, place) : null, port = Boolean(yards && yards.cranes.length + yards.stacks.length);

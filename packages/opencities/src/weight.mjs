@@ -14,6 +14,7 @@ import { housesOf } from "./houses.mjs";
 import { withLook } from "./look.mjs";
 import { STREAMED } from "./streamed.mjs";
 import { addSites } from "./builder/sites.mjs";
+import { withExhibits } from "./builder/exhibits.mjs";
 import { airportPaving } from "./builder/pavement.mjs";
 import { airfieldGeometry } from "./engine/airfield.ts";
 
@@ -56,6 +57,7 @@ export async function sizeOf(data, center, look, stream = false, houses = undefi
 function drawnOf(folder, scene) {
   const read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = withLook(folder, read("place.json")), own = existsSync(join(folder, "buildings")) ? readdirSync(join(folder, "buildings")).filter((f) => f.endsWith(".json")).map((f) => read(`buildings/${f}`)) : [];
   scene = scene ? { ...scene, models: [...(scene.models ?? [])] } : read("scene.json");
+  scene = withExhibits(folder, place, scene);
   addSites(folder, place, scene, groundOf);
   if (!scene.airfield && existsSync(join(folder, "airports.json"))) scene.airfield = airportPaving(read("airports.json"), place, groundOf(scene.hills).folds).layers;
   return [applyEdits(scene, { buildings: Object.fromEntries(own.map((b) => [b.id, b])), businesses: [] }, place.center), place.center, lookOf(place), STREAMED.has(place.id), housesOf(folder, place)];

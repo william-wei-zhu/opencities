@@ -42,6 +42,7 @@
     "footpaths": "node packages/opencities/bin/opencities.mjs footpaths",
     "piers": "node packages/opencities/bin/opencities.mjs piers",
     "ports": "node packages/opencities/bin/opencities.mjs ports",
+    "exhibits": "node --experimental-strip-types packages/opencities/bin/opencities.mjs exhibits",
     "furniture": "node packages/opencities/bin/opencities.mjs furniture",
     "signs": "node packages/opencities/bin/opencities.mjs signs",
     "landmark": "node packages/opencities/bin/opencities.mjs landmark",

@@ -11,6 +11,7 @@ import { decide, EVERYWHERE, place, seenIn, words } from "./speed-plan.mjs";
 const VIEWER = [
   /^packages\/opencities\/src\/(weight|look|streamed)\.mjs$/,
   /^packages\/opencities\/src\/builder\/(about|geo|languages|models|site-model|sites|tour)\.mjs$/,
+  /^packages\/opencities\/src\/builder\/(exhibits|exhibit-model)\.mjs$/,
   /^packages\/opencities\/package\.json$/,
   /^package(-lock)?\.json$/,
   /^site\/package\.json$/,

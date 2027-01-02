@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { zoomAt, type Spot } from "./gesture.ts";
 import { airfield, type Airfield } from "./airfield.ts";
+import { exhibitModel } from "../builder/exhibit-model.mjs";
 import { siteModel } from "../builder/site-model.mjs";
 import { modelGeometry } from "./models.ts";
 import { buildingGeometry, flatGeometry, roadGeometry, type SceneData } from "./build.ts";
@@ -26,7 +27,7 @@ import { ACROSS, boxOf, CELLS, FULL, keyOf, PAD, SIMPLE, UNITS } from "./world-f
 /** The name of a tile's file, the name of its photo, and about how much memory it takes. */
 type Entry = [name: string, photo: string, bytes: number];
 type Flat = { land: number[][]; green: number[][]; water: number[][]; islands: number[][]; piers: number[][]; /** Left out where there is no beach. */ sand?: number[][]; roads: number[][]; stadiums: number[][]; airfield?: Airfield };
-type Town = { style: string; b: [number, string | 0, number, ...number[]][]; p: Part[]; t: Part[]; s: number[][]; sites?: [string, ...number[]][]; k: Record<string, number> };
+type Town = { style: string; b: [number, string | 0, number, ...number[]][]; p: Part[]; t: Part[]; s: number[][]; sites?: [string, ...number[]][]; exhibits?: [id: string, kind: string, heading: number, length: number, width: number, u: number, v: number][]; k: Record<string, number> };
 type Tile = Flat & { h: number[]; look: string; towns?: Town[]; decks?: [number, string, number, ...number[]][]; around?: [number, string, number, ...number[]][]; posts?: number[][]; trees?: string; blocks?: Record<string, Record<string, Town["b"]>>; kids?: Record<string, Entry> };
 export type Node = { key: string; zoom: number; x: number; y: number; entry: Entry; /** In the scene's meters. */ box: THREE.Box3 };
 type Seen = { eye: THREE.Vector3; focus: THREE.Vector3; frustum: THREE.Frustum; far: number; reach: number };
@@ -185,6 +186,11 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
         for (const [id, ...outline] of t.sites ?? []) job(() => {
           const ring = Array.from({ length: outline.length / 2 }, (_, i) => [east(outline[2 * i]), north(outline[2 * i + 1])]);
           stand(modelGeometry([siteModel(id, ring, ground)], known), t.style, true, group);
+        });
+        const displays = t.exhibits;
+        if (displays?.length) job(() => {
+          const models = displays.map(([id, kind, heading, long, wide, u, v]) => exhibitModel([id, kind, east(u) * 5, north(v) * 5, heading, long, wide], ground));
+          stand(modelGeometry(models, known), t.style, true, group);
         });
       }
       const decks = tile.decks ?? [], every = [...decks, ...(tile.around ?? [])], posts = tile.posts ?? [];

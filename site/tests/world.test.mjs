@@ -6,6 +6,7 @@ import { after, test } from "node:test";
 import sharp from "sharp";
 import * as THREE from "three";
 import { tileOf } from "../../packages/opencities/src/engine/grid.ts";
+import { exhibitModel } from "../../packages/opencities/src/builder/exhibit-model.mjs";
 import { siteModel } from "../../packages/opencities/src/builder/site-model.mjs";
 import { groundIn, tileAirfield, wanted } from "../../packages/opencities/src/engine/world.ts";
 import { ACROSS, boxOf, CELLS, FULL, keyOf, SIMPLE, UNITS } from "../../packages/opencities/src/engine/world-format.mjs";
@@ -172,6 +173,22 @@ test("a place with something the tiles can't hold yet is refused", async () => {
   const file = join(work, "places/model/squares/a/s.json");
   writeFileSync(file, JSON.stringify({ ...json(file), m: [[0, { id: "w123" }]] }));
   await assert.rejects(make(["model"], "model"), /model has 3D landmarks/);
+});
+
+test("a display on two maps travels once with its tile-local center and original heading and dimensions", async () => {
+  for (const id of ["museum", "beside"]) {
+    await place(id, [5, 5]);
+    const file = join(work, "places", id, "squares/a/s.json");
+    const model = exhibitModel(["w45", "ship", 120, -80, 873, 1100, 190], () => 0);
+    writeFileSync(file, JSON.stringify({ ...json(file), m: [[0, model]] }));
+  }
+  await make(["museum", "beside"], "display");
+  const tiles = [...read("display").values()].map(({ tile }) => tile);
+  const rows = tiles.flatMap((tile) => (tile.towns ?? []).flatMap((t) => t.exhibits ?? []));
+  const lat = 5 - 8 / M, lon = 5 + 12 / (M * Math.cos(5 * Math.PI / 180));
+  const [w, s, e, n] = boxOf(FULL, ...tileOf([lat, lon], FULL));
+  assert.deepEqual(rows, [["w45", "ship", 873, 1100, 190, Math.round((lon - w) / (e - w) * UNITS), Math.round((lat - s) / (n - s) * UNITS)]]);
+  assert.ok(tiles.every((tile) => !JSON.stringify(tile.blocks ?? {}).includes("w45")));
 });
 
 test("a construction site travels once as a tile-local outline, not a future tower", async () => {
