@@ -47,6 +47,9 @@ export const namesPeaks = (center) => Boolean(cityAt(center)?.peaks);
 /** Whether this city's waterfalls are drawn, as a park's are. */
 export const drawsFalls = (center) => Boolean(cityAt(center)?.falls);
 
+/** Grounds whose walls have a small tiled roof, as lists of [latitude, longitude] corners. */
+export const tiledWallsIn = (center) => cityAt(center)?.tiledWalls ?? [];
+
 /** Whether only the buildings inside this city's border are drawn, for a wide map whose neighboring towns would take their places. The ground goes on past the border, where the photo is blurred. */
 export const onlyOwn = (center) => Boolean(cityAt(center)?.own);
 

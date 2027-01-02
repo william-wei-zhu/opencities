@@ -121,6 +121,24 @@ export function* fencing(fences: Fence[], free: Fence[], x: number, z: number, s
     for (const [p, y, up] of [[a, ya, 0], [b, yb, 0], [b, yb, high], [a, ya, 0], [b, yb, high], [a, ya, high]] as const) { const i = sheet.casts++ * 4; cast[i] = p[0]; cast[i + 1] = y; cast[i + 2] = p[1]; cast[i + 3] = up; }
   };
   const top = (t: [Spot, Spot, Spot], high: number, c: Rgb, kind: number) => { for (const p of t) corner(solid, p[0], ground(...p) + high, p[1], p[0], p[1], high, 0, 1, 0, c, kind); };
+  /** The small roof of a tiled wall: two slopes that reach past the wall, the row of tile ends under each, and a plain end where the wall stops. Its `up` starts above the wall, so the shader can tell it from the stones. */
+  const roof = (line: Spot[], eaves: { left: Spot[]; right: Spot[] }, i: number, s: number, e: number, from: number, to: number, body: number, rise: number, c: Rgb, kind: number, ends: [boolean, boolean]) => {
+    const a = between(line[i - 1], line[i], s), b = between(line[i - 1], line[i], e), LIP = 0.13;
+    const at = (side: Spot[], t: number) => between(side[i - 1], side[i], t);
+    for (const [p, q, t, u] of [[at(eaves.right, s), at(eaves.right, e), from, to], [at(eaves.left, e), at(eaves.left, s), to, from]] as const) {
+      const [m, n] = t === from ? [a, b] : [b, a], long = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (q[1] - p[1]) / (long || 1), nz = -(q[0] - p[0]) / (long || 1), reach = Math.hypot(m[0] - p[0], m[1] - p[1]) || 1, tilt = Math.hypot(rise - LIP, reach), out = (rise - LIP) / tilt, up = reach / tilt;
+      const yp = ground(...p), yq = ground(...q), ym = ground(...m), yn = ground(...n);
+      for (const [v, y, w, h] of [[p, yp, t, 0], [q, yq, u, 0], [q, yq, u, LIP], [p, yp, t, 0], [q, yq, u, LIP], [p, yp, t, LIP]] as const) corner(solid, v[0], y + body + h, v[1], w, body + 0.001 + h, body, nx, 0, nz, c, kind);
+      for (const [v, y, w, h, d] of [[p, yp, t, LIP, 0], [q, yq, u, LIP, 0], [n, yn, u, rise, tilt], [p, yp, t, LIP, 0], [n, yn, u, rise, tilt], [m, ym, t, rise, tilt]] as const) corner(solid, v[0], y + body + h, v[1], w, body + 0.2 + d, body, nx * out, up, nz * out, c, kind);
+    }
+    const dark = rgb(KINDS.tiled.cap!);
+    for (const [on, l, r, m] of [[ends[0], at(eaves.left, s), at(eaves.right, s), a], [ends[1], at(eaves.right, e), at(eaves.left, e), b]] as const) if (on) {
+      const long = Math.hypot(r[0] - l[0], r[1] - l[1]) || 1, nx = (r[1] - l[1]) / long, nz = -(r[0] - l[0]) / long, yl = ground(...l), yr = ground(...r), ym = ground(...m);
+      for (const [v, y, h] of [[l, yl, 0], [r, yr, 0], [r, yr, LIP], [l, yl, 0], [r, yr, LIP], [m, ym, rise], [l, yl, 0], [m, ym, rise], [l, yl, LIP]] as const) corner(solid, v[0], y + body + h, v[1], 0, body + h, body, nx, 0, nz, dark, 255);
+    }
+    // Under the eaves.
+    for (const [p, q, m, n] of [[at(eaves.right, s), at(eaves.right, e), a, b], [at(eaves.left, s), at(eaves.left, e), a, b]] as const) for (const v of [p, q, n, p, n, m]) corner(solid, v[0], ground(...v) + body, v[1], 0, body, body, 0, -1, 0, dark, 255);
+  };
   const post = (p: Spot, high: number, half: number, c: Rgb) => {
     if (solid.n + 30 > solid.most) return;
     const [px, pz] = p, y = ground(px, pz), ends: Spot[] = [[px - half, pz - half], [px + half, pz - half], [px + half, pz + half], [px - half, pz + half]];
@@ -137,7 +155,7 @@ export function* fencing(fences: Fence[], free: Fence[], x: number, z: number, s
     if (high >= LOW && Math.hypot(m[0] - x, m[1] - z) < SOLID + 3) sheet.stops.push({ x: a[0], z: a[1], r: Math.max(0.05, wide / 2), tall: high, to: { x: b[0], z: b[1] } });
   };
   /** The most corners that one piece takes. When there is no room for that, building stops, so nobody bumps into what isn't drawn. */
-  const PIECE = 60;
+  const PIECE = 84;
   const order = [...free.map((f) => ({ f, d: awayFrom(f, x, z), own: true })), ...fences.map((f) => ({ f, d: awayFrom(f, x, z), own: false }))].filter((n) => n.d < limits.reach).sort((a, b) => a.d - b.d);
   for (const { f, own } of order) {
     const { kind, high, wide, paint } = f, { every } = KINDS[kind], number = NAMES.indexOf(kind), look = lookOf(kind), thin = look >= CUT, into = look >= SHEER ? sheer : solid, need = wide * 0.3;
@@ -156,7 +174,9 @@ export function* fencing(fences: Fence[], free: Fence[], x: number, z: number, s
       }
       for (const next of fill(ring, x, z, limits.reach, room)) { if (next) { if (solid.n + PIECE > solid.most) return; top(next.t, high, paint, number); } yield; }
     } else for (const line of f.lines) {
-      const { left, right, closed } = sidesOf(line, wide);
+      const { left, right, closed } = sidesOf(line, wide), tiled = look === LOOKS.tiled;
+      // A low wall gets a low roof.
+      const rise = tiled ? Math.min(0.42, high * 0.2) : 0, body = high - rise, eaves = tiled ? sidesOf(line, wide + 0.5) : undefined;
       let from = 0, open = true;
       /** One piece, or the parts of it that have room. Answers whether there was room for more corners. */
       function* piece(i: number, s: number, e: number): Generator<void, boolean> {
@@ -176,11 +196,13 @@ export function* fencing(fences: Fence[], free: Fence[], x: number, z: number, s
           if (into === solid) shadow(a, b, high);
         } else {
           const l0 = between(left[i - 1], left[i], s), l1 = between(left[i - 1], left[i], e), r0 = between(right[i - 1], right[i], s), r1 = between(right[i - 1], right[i], e);
-          wall(solid, r0, r1, t0, t1, high, paint, number); wall(solid, l1, l0, t1, t0, high, paint, number);
-          top([l0, r0, r1], high, paint, number); top([l0, r1, l1], high, paint, number);
+          wall(solid, r0, r1, t0, t1, body, paint, number); wall(solid, l1, l0, t1, t0, body, paint, number);
+          const last = e === 1 && i === line.length - 1 && !closed;
+          if (eaves) roof(line, eaves, i, s, e, t0, t1, body, rise, paint, number, [open, last]);
+          else { top([l0, r0, r1], high, paint, number); top([l0, r1, l1], high, paint, number); }
           // The next piece hides the end of the one before it, so only the ends that show are built. One end too many is hidden inside.
-          if (open) wall(solid, l0, r0, 0, wide, high, paint, number);
-          if (e === 1 ? i === line.length - 1 && !closed : false) wall(solid, r1, l1, 0, wide, high, paint, number);
+          if (open) wall(solid, l0, r0, 0, wide, body, paint, number);
+          if (last) wall(solid, r1, l1, 0, wide, body, paint, number);
           shadow(a, b, high);
         }
         open = false;
@@ -200,7 +222,7 @@ export function* fencing(fences: Fence[], free: Fence[], x: number, z: number, s
           const before = open;
           if (!(yield* piece(i, s, e))) return;
           // Where a wall stops at a house or a street, its end shows.
-          if (!thin && !before && open && solid.n + PIECE <= solid.most) { const l = between(left[i - 1], left[i], s), r = between(right[i - 1], right[i], s); wall(solid, r, l, 0, wide, high, paint, number); }
+          if (!thin && !before && open && solid.n + PIECE <= solid.most) { const l = between(left[i - 1], left[i], s), r = between(right[i - 1], right[i], s); wall(solid, r, l, 0, wide, body, paint, number); }
         }
         if (last < 1 - 1e-9) open = true;
         from += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
@@ -290,6 +312,44 @@ const solidFragment = /* glsl */ `
       float show = 1.0 - smoothstep(0.25, 0.6, w.x / size), f = fract(p.x / size), d = min(f, 1.0 - f) * size;
       c *= mix(1.0, (0.84 + 0.32 * dice(vec2(floor(p.x / size), 5.0))) * (0.92 + 0.16 * smoothed(vec2(p.x * 60.0, p.y * 3.0))), show);
       c *= 1.0 - 0.6 * show * (1.0 - smoothstep(0.004, 0.007 + blur, d));
+    } else if (look > 6.5 && look < 7.5) {
+      // The height that the vertices carry is that of the wall. Whatever is above it is the roof.
+      vec3 tile = vCap.rgb; cap = 0.0;
+      if (p.y > high + 0.0005) {
+        float f = fract(p.x / 0.29) - 0.5, show = 1.0 - smoothstep(0.25, 0.7, w.x / 0.29);
+        if (n.y > 0.2) {
+          // Round tiles run down the slope, over flat ones.
+          float round_ = 1.0 - smoothstep(0.2, 0.26, abs(f)), bend = clamp(f / 0.24, -1.0, 1.0), row = fract((p.y - high) / 0.24), fine = 1.0 - smoothstep(0.2, 0.6, w.y / 0.24);
+          c = tile * (0.88 + 0.24 * smoothed(p * vec2(3.4, 6.0))) * mix(0.86, mix(0.62, 1.12, round_), show);
+          c *= 1.0 - 0.3 * fine * (1.0 - smoothstep(0.04, 0.1, row));
+          n = normalize(n + side * bend * 0.85 * round_ * show);
+        } else {
+          // The ends of the round tiles are filled with white plaster, and the flat ones hang between them.
+          vec2 q = vec2(f * 0.29, p.y - high - 0.075); float edge = max(0.004, blur), disc = 1.0 - smoothstep(0.05 - edge, 0.05 + edge, length(q)), hang = 0.045 + 0.05 * smoothstep(0.1, 0.5, 0.5 - abs(abs(f) - 0.5)) ;
+          c = mix(tile * 0.55, tile, step(p.y - high, hang)); c = mix(c, vec3(0.80, 0.78, 0.73), mix(0.2, disc, show));
+        }
+      } else {
+        // From the top: a band of plaster, four courses of thin brick, rounded stones, and larger ones at the foot.
+        float down = high - p.y, foot_ = min(0.75, high * 0.36), pits = 0.0; vec3 lime = vJoint * (0.92 + 0.14 * smoothed(p * 5.0));
+        c = lime;
+        if (down > 0.1 && down < 0.46) {
+          vec2 one = vec2(0.275, 0.09), q = vec2(p.x, down - 0.1) / one; q.x += 0.5 * mod(floor(q.y), 2.0);
+          vec2 i = floor(q), d = (0.5 - abs(fract(q) - 0.5)) * one; float show = 1.0 - smoothstep(0.3, 0.8, w.y / one.y), in_ = smoothstep(0.012, 0.018 + blur, min(d.x, d.y - 0.004));
+          vec3 clay = vec3(0.56, 0.33, 0.27) * (0.8 + 0.4 * dice(i)); c = mix(lime, clay, mix(0.58, in_, show));
+        } else if (down >= 0.46) {
+          bool low = p.y < foot_; vec2 one = low ? vec2(0.31, foot_ / 3.0) : vec2(0.175, (high - 0.46 - foot_) / max(1.0, floor((high - 0.46 - foot_) / 0.17 + 0.5)));
+          vec2 q = vec2(p.x, low ? p.y : p.y - foot_) / one; float row = floor(q.y) + (low ? 40.0 : 0.0); q.x += dice(vec2(row, 3.0));
+          vec2 i = vec2(floor(q.x), row), f = (fract(q) - 0.5) * one, half_ = one * vec2(0.34 + 0.1 * dice(i), 0.34 + 0.1 * dice(i + 9.0)); f += (vec2(dice(i + 21.0), dice(i + 33.0)) - 0.5) * one * 0.08;
+          float bend = min(half_.x, half_.y) * 0.75, d = length(max(abs(f) - half_ + bend, 0.0)) - bend + 0.012 * (smoothed(p * 26.0) - 0.5), show = 1.0 - smoothstep(0.25, 0.7, blur / one.y), in_ = 1.0 - smoothstep(-0.004 - blur, 0.004 + blur * 0.5, d);
+          vec3 stone = vTint * (0.74 + 0.4 * dice(i + 5.0)) * mix(vec3(1.04, 1.0, 0.9), vec3(0.98, 1.0, 1.03), dice(i + 71.0)) * (0.84 + 0.2 * smoothed(p * 34.0) + 0.12 * smoothed(p * 90.0));
+          c = mix(mix(lime, vTint, 0.55), mix(lime, stone, in_), show);
+          n = normalize(n + (side * f.x / one.x + vec3(0.0, 1.0, 0.0) * f.y / one.y) * 0.8 * in_ * show);
+          // The stones sit a little deeper than the mortar, which shades their upper edge.
+          pits = (1.0 - smoothstep(0.0, 0.022, -d)) * in_ * smoothstep(0.0, half_.y, f.y) * show;
+        }
+        // The roof keeps the light off the top of the wall.
+        open *= (1.0 - 0.45 * pits) * (0.62 + 0.38 * smoothstep(0.0, 0.3, down));
+      }
     } else if (look > 19.5 && look < 20.5) {
       float show = 1.0 - smoothstep(0.3, 0.7, w.x / size), f = abs(fract(p.x / size) - 0.5) * size, board = size * 0.33;
       float rail = step(abs(p.y - high * 0.25), 0.04) + step(abs(p.y - high * 0.75), 0.04), tip = high - max(0.0, f - 0.008) * 1.5;
@@ -306,7 +366,7 @@ const solidFragment = /* glsl */ `
     } else if (look < 0.5 && size < 0.9) c *= 0.93 + 0.14 * smoothed(p * vec2(1.7, 2.3));
     if (look < ${CUT}.0) {
       c = mix(c, vCap.rgb * (0.94 + 0.12 * smoothed(p * 9.0)), cap);
-      open *= 1.0 - 0.14 * (1.0 - flat_) * step(high - 0.12, p.y) * step(p.y, high - 0.09) * vCap.a;
+      open *= 1.0 - 0.14 * (1.0 - flat_) * step(high - 0.12, p.y) * step(p.y, high - 0.09) * vCap.a * (look > 6.5 && look < 7.5 ? 0.0 : 1.0);
       // Damp at the foot.
       if (look != 4.0) open *= 0.78 + 0.22 * max(flat_, smoothstep(0.0, 0.5, p.y));
     }

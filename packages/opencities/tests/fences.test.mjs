@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkFences, cut, fencesFrom, passages } from "../src/builder/fences.mjs";
+import { checkFences, cut, fencesFrom, passages, roofed } from "../src/builder/fences.mjs";
 import { crossesWalk, DESKTOP, fencesOf, fencing, readFences, sheetOf, siteFences } from "../src/engine/explore/fences.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
@@ -179,4 +179,31 @@ test("a path and a gate go through a wall that is mapped by its outline", () => 
   // A wall that turns back on itself is cut only where the path is.
   const bent = [[0, 0], [20, 0], [20, 20], [0, 20], [0, 18], [18, 18], [18, 2], [0, 2]], parts = passages(bent, [[[10, 0], [10, 2], 2]]);
   assert.equal(parts.length, 2); assert.ok(parts.some((r) => r.some(([x, y]) => x === 0 && y === 20) && r.some(([x]) => x === 20)));
+});
+
+test("only plain and stone walls of old palace grounds get a tiled roof", () => {
+  const grounds = [[[0, 0], [100, 0], [100, 100], [0, 100]].map((p) => { const { lat, lon } = at(p); return [lat, lon]; })];
+  const kinds = (tags, points) => roofed(fencesFrom([way(1, tags, points)], place), grounds).map((f) => f[1]);
+  const edge = [[0, -3], [100, -3]], out = [[0, -30], [100, -30]];
+  assert.deepEqual(kinds({ barrier: "wall" }, edge), ["tiled"]);
+  assert.deepEqual(kinds({ barrier: "wall", material: "stone", height: "3" }, [[20, 20], [80, 20]]), ["tiled"]);
+  assert.deepEqual(kinds({ barrier: "wall" }, out), ["wall"]);
+  // Starts at the grounds and leaves them.
+  assert.deepEqual(kinds({ barrier: "wall" }, [[50, 50], [50, -80]]), ["wall"]);
+  assert.deepEqual(kinds({ barrier: "wall", height: "0.6" }, edge), ["wall"]);
+  assert.deepEqual(kinds({ barrier: "wall", wall: "brick" }, edge), ["brick"]);
+  assert.deepEqual(kinds({ barrier: "retaining_wall" }, edge), ["retaining"]);
+  const same = fencesFrom([way(1, { barrier: "wall" }, edge)], place);
+  assert.equal(roofed(same, []), same);
+});
+test("a tiled wall is as high as the map says with its roof, which reaches past the wall", () => {
+  const sheet = sheetOf(DESKTOP), line = [[-20, 0], [0, 0], [0, 20]], fence = { kind: "tiled", lines: [line], high: 3, wide: 0.5, area: false, paint: [0.6, 0.6, 0.5], seed: 1, box: [-21, -1, 1, 21] };
+  for (const _ of fencing([fence], [], 0, 5, sheet, DESKTOP, () => 2, () => 9));
+  let top = -Infinity, reach = 0, body = 0;
+  for (let i = 0; i < sheet.solid.n; i++) { const [x, y, z] = sheet.solid.place.subarray(i * 3, i * 3 + 3); assert.ok([x, y, z].every(Number.isFinite)); top = Math.max(top, y); reach = Math.max(reach, x); body = Math.max(body, sheet.solid.at[i * 3 + 2]); }
+  near(top, 5, 1e-5); assert.ok(reach > 0.45 && reach < 0.8, `${reach}`); assert.ok(body < 3 && body > 2.5);
+  // Never more corners than one piece may take.
+  const tight = sheetOf({ ...DESKTOP, solid: 200 });
+  for (const _ of fencing([fence], [], 0, 5, tight, DESKTOP, () => 0, () => 9));
+  assert.ok(tight.solid.n <= 200);
 });

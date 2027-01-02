@@ -1,6 +1,7 @@
 import { inside } from "../geo.mjs";
 import { GEDTM, townGround } from "../gedtm.mjs";
 import { rowOf } from "../sections.mjs";
+import { grounds } from "../seoul-grounds.mjs";
 
 // Jetpack City, MIT. See places/kr/seoul/SOURCES.md. These are lanes, not administrative boundaries.
 const ikseon = [
@@ -36,4 +37,4 @@ const backdrop = {
   reach: 17_000, step: 125, photo: "S2C_52SCG_20260516_0_L2A",
   peaks: [{ lat: 37.659, lon: 126.9777, height: 836.5 }, { lat: 37.6605, lon: 126.9812, height: 810.5 }, { lat: 37.6561, lon: 126.9798, height: 787 }],
 };
-export default { backdrop, box: [37.54, 126.95, 37.61, 127.02], ground: townGround, groundSource: GEDTM, bare: true, typicalRoof, passages };
+export default { backdrop, box: [37.54, 126.95, 37.61, 127.02], ground: townGround, groundSource: GEDTM, bare: true, typicalRoof, passages, tiledWalls: Object.values(grounds) };

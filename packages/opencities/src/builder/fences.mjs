@@ -2,10 +2,11 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { kindOf, KINDS, LIMITS, paintOf, PLAIN, RETAINS, usualOf } from "../engine/fence-kinds.mjs";
-import { pack } from "../engine/garden-kinds.mjs";
+import { pack, unpack } from "../engine/garden-kinds.mjs";
 import { filled, metersIn } from "./gardens.mjs";
 import { project, simplify } from "./geo.mjs";
 import { overpass, RECENT } from "./net.mjs";
+import { tiledWallsIn } from "./records.mjs";
 
 /** Everything on the map that can be a fence or a wall. `kindOf` decides. */
 export const BARRIERS = "^(fence|wall|retaining_wall|city_wall|stone_wall|dry_stone_wall|guard_rail|handrail|railing|jersey_barrier|cable_barrier|wire_fence|wood_fence|chain_link|hoarding)$";
@@ -155,6 +156,21 @@ export function fencesFrom(elements, { center, reach }, { walks = [], skip = new
   return [...out].sort((a, b) => a[0] - b[0]).map(([, f]) => f);
 }
 
+/** Gives the walls in and around old palace grounds their tiled roof. The map rarely says that a wall has one, so this follows `tiledWalls` in the city's file. Only a wall that the map calls plain or stone can be one, and only if nearly all of it stands inside those grounds or within 6 m of their edge. */
+export function roofed(fences, grounds) {
+  if (!grounds.length) return fences;
+  const EDGE = 6, areas = grounds.map((ring) => { const { exact } = project(ring[0]), flat = ring.map(([lat, lon]) => exact({ lat, lon }).map((v) => v / 2)); return { exact, flat }; });
+  const off = ([x, y], [a, b], [c, d]) => { const dx = c - a, dy = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a + dx * t - x, b + dy * t - y); };
+  const within = ([lat, lon]) => areas.some(({ exact, flat }) => { const p = exact({ lat, lon }).map((v) => v / 2); return inside(flat, p) || flat.some((a, i) => off(p, a, flat[(i + 1) % flat.length]) < EDGE); });
+  return fences.map((f) => {
+    const [id, kind, high, wide, paint, ...lines] = f;
+    if (!["wall", "stone"].includes(kind) || wide < 0 || (high && high < 1.2)) return f;
+    // A long side has few corners, so look along it too.
+    const spots = lines.flatMap((l) => { const p = unpack(l); return p.flatMap((a, i) => (i ? [0.25, 0.5, 0.75, 1].map((t) => a.map((v, k) => p[i - 1][k] + (v - p[i - 1][k]) * t)) : [a])); });
+    return spots.filter(within).length >= spots.length * 0.9 ? [id, "tiled", high, wide, paint, ...lines] : f;
+  });
+}
+
 /** The fences and walls that a place's own 3D models already draw. A model lists them in `fences`. */
 export const drawnBy = (models) => new Set(models.flatMap((m) => m.fences ?? []));
 
@@ -164,7 +180,7 @@ export async function addFences(folder, say, { extract, read, day = new Date().t
   const dLat = place.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon], box = edges.map((n) => n.toFixed(5)).join(",");
   const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [[...FILTERS, 'way["highway"]', `node["barrier"~"${OPEN}"]`, 'node["entrance"]']], edges)[0]
     : await overpass(`[out:json][timeout:180];way["barrier"~"${BARRIERS}"](${box})->.f;.f out body geom;node(w.f)->.n;(node.n["barrier"];node.n["entrance"];);out body;way(bn.n)["highway"];out body;`, { maxAge: RECENT });
-  const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => json(`models/${f}`)) : [], paths = json("street.json")?.paths, fences = fencesFrom(found, place, { walks: paths ? [...(paths.walk ?? []), ...(paths.cycles ?? [])] : [], skip: drawnBy(models), buildings: json("scene.json")?.buildings });
+  const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => json(`models/${f}`)) : [], paths = json("street.json")?.paths, fences = roofed(fencesFrom(found, place, { walks: paths ? [...(paths.walk ?? []), ...(paths.cycles ?? [])] : [], skip: drawnBy(models), buildings: json("scene.json")?.buildings }), tiledWallsIn(place.center));
   if (!fences.length) { if (existsSync(file)) rmSync(file); return say(`Fences: the map has no fences or walls in ${place.name}.`); }
   const usual = usualOf(found.map((e) => e.tags ?? {}));
   writeFileSync(file, `{"source":"${SOURCE}","license":"${LICENSE}","read":"${day}",${Object.keys(usual).length ? `"usual":${JSON.stringify(usual)},` : ""}"fences":[\n${fences.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);

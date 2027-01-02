@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { area, inside, middle, project } from "../../packages/opencities/src/builder/geo.mjs";
-import { grounds } from "../scripts/art/seoul-grounds.mjs";
+import { grounds } from "../../packages/opencities/src/builder/seoul-grounds.mjs";
 import { courts, tile } from "../scripts/art/seoul-palace.mjs";
 
 const center = [37.579, 126.977];

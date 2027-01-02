@@ -97,7 +97,7 @@ window spacing and colors are estimates from a
 The automatic height estimates drew old halls as towers. The
 [palace generator](../../../site/scripts/art/seoul-palace.mjs) corrects every
 building without a recorded height on these grounds, using
-[their mapped outlines](../../../site/scripts/art/seoul-grounds.mjs):
+[their mapped outlines](../../../packages/opencities/src/builder/seoul-grounds.mjs):
 Gyeongbokgung, Changdeokgung, Changgyeonggung, Jongmyo, Deoksugung,
 Unhyeongung, Seonggyungwan and Sajikdan, and on a few old buildings elsewhere,
 such as Sungnyemun, Gyeonghuigung and Jogyesa. The heights are estimates, not

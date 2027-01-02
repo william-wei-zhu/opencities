@@ -2,7 +2,7 @@
 import { PAINTS } from "./postbox-kinds.mjs";
 
 /** How a kind is drawn. The numbers are the patterns in `explore/fences.ts`. Those from 20 on have gaps to look through, and those from 30 on are so thin that they blend with what is behind them. */
-export const LOOKS = { plain: 0, stone: 1, brick: 2, block: 3, concrete: 4, sheet: 5, boards: 6, pickets: 20, planks: 21, beam: 22, mesh: 30, bars: 31, wires: 32, grid: 33 };
+export const LOOKS = { plain: 0, stone: 1, brick: 2, block: 3, concrete: 4, sheet: 5, boards: 6, tiled: 7, pickets: 20, planks: 21, beam: 22, mesh: 30, bars: 31, wires: 32, grid: 33 };
 
 /** `high` and `wide` are meters, for a fence whose size isn't on the map. `size` is a stone, a board or a mesh in meters. `every` is how far apart its posts stand, and `post` their color. `cap` is a color for the top, and `joint` for the lines between stones.
  * @type {Record<string, { look: keyof typeof LOOKS; high: number; wide: number; colors: string[]; size?: number; every?: number; post?: string; cap?: string; joint?: string }>} */
@@ -15,6 +15,8 @@ export const KINDS = {
   brick: { look: "brick", high: 1.6, wide: 0.23, colors: ["#9a5b45", "#a5654c", "#8c523f"], joint: "#b5aa9b", cap: "#b3a999" },
   block: { look: "block", high: 1.8, wide: 0.2, colors: ["#aaa79f", "#b3aea2", "#a19f98"], joint: "#8a8780", cap: "#b9b6ae" },
   concrete: { look: "concrete", high: 1.8, wide: 0.2, colors: ["#a9a69e", "#b0ada6", "#9f9d96"], cap: "#b8b5ad" },
+  // Rough granite in wide mortar, thin bricks above it and a small roof of tiles, like the walls of the old palaces in Seoul. Its pattern, sizes and colors are estimated from a photo that andyszy took in Jongno on 2026-12-30. `high` includes the roof, and `cap` is the color of its tiles.
+  tiled: { look: "tiled", high: 2.6, wide: 0.5, colors: ["#a39884", "#9c9484", "#a89a80"], joint: "#cbc5b7", cap: "#43464a" },
   gabion: { look: "stone", high: 1, wide: 0.8, size: 0.16, colors: ["#97938a", "#8c8880"], joint: "#4b4944" },
   barrier: { look: "concrete", high: 0.85, wide: 0.45, colors: ["#b5b2aa", "#aaa79f"] },
   // Fences that nobody sees through.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { area, inside, insideOf, middle, project, tidy } from "../../../packages/opencities/src/builder/geo.mjs";
 import { addLandmark } from "../../../packages/opencities/src/builder/landmark.mjs";
-import { grounds } from "./seoul-grounds.mjs";
+import { grounds } from "../../../packages/opencities/src/builder/seoul-grounds.mjs";
 import { roof } from "./seoul.mjs";
 import { glb, plus, round, shape, sub } from "./tools.mjs";
 
