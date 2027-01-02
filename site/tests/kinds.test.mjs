@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { importsOf } from "../scripts/place-lane.mjs";
-import { asks, brakeOf, byAuthor, CHOICES, firstContext, firstWords, kindsIf, kindsOf, knownContext, readRules, readTakenBack, ruleContext, RULES_AT, RULES_URL, rulesOf as read, ruleWords, sentenceOf, textAsks } from "../scripts/kinds.mjs";
+import { asks, brakeOf, byAuthor, CHOICES, claudeReads, decides, firstContext, firstWords, kindsIf, kindsOf, knownContext, readRules, readTakenBack, ruleContext, RULES_AT, RULES_URL, rulesOf as read, ruleWords, sentenceOf, textAsks, waitsForClaude } from "../scripts/kinds.mjs";
 
 const people = new Map([["andyszy", "all"], ["mia", "places"]]), live = (id) => id === "us/boston";
 const kinds = (files, author = "andyszy") => kindsOf(files, { author, people, live });
@@ -10,6 +9,12 @@ const rule = (kind, on, more = {}) => ({ context: ruleContext(kind), state: on ?
 /** As the trains read them, with who can merge. */
 const rulesOf = (statuses, who = people) => read(statuses, who);
 const all = (more) => rulesOf(CHOICES.map((k) => rule(k, true, more)));
+
+test("the hold-release helper always asks a person", () => {
+  const file = "site/src/lib/lifts.ts";
+  assert.deepEqual(kinds([file]), ["always"]);
+  assert.ok(decides(file));
+});
 
 test("the kind comes from the files, and whatever isn't known asks a person", () => {
   for (const [file, kind] of [
@@ -31,6 +36,18 @@ test("the kind comes from the files, and whatever isn't known asks a person", ()
   assert.deepEqual(kindsOf(["places/us/boston/buildings/w1.json", "places/us/oslo/buildings/w1.json"], { author: "mia", people, live: () => true }), ["small", "always"]);
 });
 
+test("nothing that lands by itself goes unread, whatever people choose", () => {
+  for (const chosen of [rulesOf([]), all(), ...CHOICES.map((k) => rulesOf([rule(k, true)]))]) for (const list of [...CHOICES.map((k) => [k]), ["small", "map"], ["map", "code"], ["words", "tests"], ["always"], ["map", "always"], ["others"]]) {
+    if (asks(7, list, chosen, []) === null) assert.ok(claudeReads(list, chosen), list.join());
+  }
+  for (const list of [[], ["always"], ["others"], ["new"], ["map", "new"], ["map", "always"]]) assert.equal(claudeReads(list, rulesOf([])), false, list.join());
+});
+test("a person's Go waits for Claude only where Claude reads it, and the files decide that, not the author", () => {
+  const places = ["us/boston"], at = "places/us/boston/";
+  for (const files of [[`${at}buildings/w1.json`], [`${at}scene.json`], [`${at}place.json`, `${at}LESSONS.md`]]) assert.equal(waitsForClaude(files, places), true, files.join());
+  for (const files of [null, [], ["places/us/quincy/place.json"], [`${at}scene.json`, "places/us/quincy/place.json"], [`${at}scene.json`, "site/src/app/page.tsx"], ["docs/reviewing.md"]]) assert.equal(waitsForClaude(files, places), false, `${files}`);
+  assert.equal(waitsForClaude(["places/us/quincy/place.json"], []), true, "without the places on main, Claude is asked for");
+});
 test("guides, tests and code are only those of somebody who can merge everything", () => {
   for (const author of ["mia", "stranger", null, undefined, ""]) for (const file of ["site/src/lib/badge.ts", "site/tests/shaders.test.mjs", "README.md", "BUILDING.md", "docs/contributing/README.fr.md"]) assert.deepEqual(kindsOf([file], { author, people, live }), ["others"], `${author} ${file}`);
   assert.deepEqual(kinds(["site/src/lib/badge.ts"], "AndySzy"), ["code"]);
@@ -143,6 +160,27 @@ test("the rules and what was taken back are read from GitHub", async () => {
   assert.deepEqual(back.map((b) => [b.number, b.kinds]), [[1, ["words"]], [2, [...CHOICES]], [3, ["code"]]]);
 });
 
+/** Every file that these run, following their imports. */
+function importsOf(read, starts) {
+  const seen = new Set(), todo = [...starts];
+  while (todo.length) {
+    const path = todo.pop();
+    if (seen.has(path)) continue;
+    const text = read(path);
+    if (text == null) continue;
+    seen.add(path);
+    for (const [, a, b] of text.matchAll(/(?:^|\s)(?:import|export)\b[^;'"]*?from\s*["'](\.{1,2}\/[^"']+)["']|\bimport\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/gm)) {
+      const parts = [...path.split("/").slice(0, -1), ...(a ?? b).split("/")], out = [];
+      for (const p of parts) p === ".." ? out.pop() : p !== "." && out.push(p);
+      todo.push(out.join("/"));
+    }
+  }
+  return [...seen];
+}
+test("the imports are followed file by file", () => {
+  const files = { "a/check.mjs": 'import { x } from "./b/x.mjs";\nimport y from "../y.ts";', "a/b/x.mjs": 'export { z } from "./z.mjs";', "a/b/z.mjs": "", "y.ts": 'const k = await import("./k.ts");', "k.ts": "" };
+  assert.deepEqual(importsOf((p) => files[p] ?? null, ["a/check.mjs"]).sort(), ["a/b/x.mjs", "a/b/z.mjs", "a/check.mjs", "k.ts", "y.ts"]);
+});
 test("what the jobs with a key run always asks, down to everything it imports", () => {
   const root = new URL("../../", import.meta.url), read = (path) => { try { return readFileSync(new URL(path, root), "utf8"); } catch { return null; } };
   const jobs = readdirSync(new URL(".github/workflows/", root)).map((f) => read(`.github/workflows/${f}`)).filter((text) => /\bsecrets\.|\bwrite\b/.test(text));

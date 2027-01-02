@@ -92,6 +92,7 @@
   "qualifies": "Vizhinjam, the harbor town on this map, had 20,714 people in 2011.",
   "osm": "node/304916587",
   "wikidata": "Q1785641",
+  "within": { "city": "Trivandrum", "wikidata": "Q167715", "source": "https://en.wikipedia.org/wiki/Kovalam", "checked": "2026-12-30" },
   "style": "kovalam",
   "maintainers": [
     "rajivjc"
@@ -101,9 +102,9 @@
   "counts": {
     "mapped": 1344,
     "drawn": 31995,
-    "recorded": 9,
+    "recorded": 21398,
     "floors": 16,
-    "guessed": 31970,
+    "guessed": 10581,
     "sections": 24,
     "bridges": 56,
     "trees": 60001,
@@ -272,6 +273,12 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/kovalam.mjs",
       "used": "Shapes drawn in code"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
     }
   ]
 }

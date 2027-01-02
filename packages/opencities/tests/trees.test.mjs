@@ -4,9 +4,9 @@ import test from "node:test";
 import sharp from "sharp";
 import * as THREE from "three";
 import { shapeOf, speciesShape } from "../src/builder/plants.mjs";
-import { BANYAN, CHERRY, KANZAN, LAYERED, SLENDER, COLUMN, CONE, LIVEOAK, OPEN, shapeIn, PALM, PARASOL, SPREADING, RED, ROUND, tallOf, SHAPES, UMBRELLA, USUAL, withShape } from "../src/engine/tree-shapes.mjs";
+import { BANYAN, CHERRY, IPE, JACARANDA, KANZAN, LAYERED, SLENDER, COLUMN, CONE, LIVEOAK, OPEN, shapeIn, OVAL, PALM, PARASOL, SPREADING, RED, ROUND, tallOf, SHAPES, UMBRELLA, USUAL, withShape } from "../src/engine/tree-shapes.mjs";
 import { shapeTrees } from "../src/builder/tree-shapes.mjs";
-import { treeGeometry, treeShapes } from "../src/engine/detail.ts";
+import { leavesOf as leafCorners, manyOf, treeGeometry, treeShapes } from "../src/engine/detail.ts";
 import { middle } from "../src/engine/explore/grow.ts";
 import { closest, DESKTOP, leafy, leavesOf, MOST, PHONE, stand, vertexShader } from "../src/engine/explore/leaves.ts";
 import { levelsOf } from "../src/engine/explore/twigs.ts";
@@ -33,7 +33,8 @@ test("wide crowns and stone pines keep their shape through a tree file", () => {
   }
   assert.equal(shapeOf("Ficus carica"), ROUND);
   assert.equal(shapeOf("Albizia julibrissin"), LAYERED);
-  for (const missing of ["NA", "Arecaceae", "Tilia spec.", "Pinus spp", "Planting site (cut)"]) assert.equal(speciesShape(missing), USUAL);
+  for (const missing of ["NA", "Planting site (cut)", "Notaplant", "Notaplant spp", "Pinus?"]) assert.equal(speciesShape(missing), USUAL);
+  for (const [genus, shape] of [["Arecaceae", PALM], ["Tilia spec.", OVAL], ["Pinus spp", CONE]]) assert.equal(speciesShape(genus), shape);
   assert.equal(speciesShape("Populus nigra", "Italica"), COLUMN);
 });
 
@@ -75,7 +76,7 @@ async function walk(t, spots, small, usual = ROUND) {
   });
   const [near] = treeShapes(usual === CONE).sort(Float32Array.from(spots.flat()), new Float32Array(spots.length * 3));
   const cell = { middle: new THREE.Vector3(), near: near.map(({ spots, feet }) => ({ geometry: { attributes: { aTree: spots, aGround: feet } } })) };
-  const uWalker = { value: new THREE.Vector4(0, 0, 0, 0) }, scene = new THREE.Scene(), grove = { cells: new Set([cell]), usual, change: 0, uWalker };
+  const uWalker = { value: new THREE.Vector4(0, 0, 0, 0) }, scene = new THREE.Scene(), grove = { cells: new Set([cell]), usual, change: 0, uWalker, uWind: { value: 0 }, uDapple: { value: null } };
   const leaves = leavesOf({ scene, grove, skin: {}, closeUp: { small } }, { getContext: () => ({ getContextAttributes: () => ({ antialias: true }) }) });
   const at = new THREE.Vector3(), follow = () => leaves.follow(at, 0.05);
   follow();
@@ -84,6 +85,29 @@ async function walk(t, spots, small, usual = ROUND) {
   assert.ok(urls.length === 3 && urls.every((url) => url.endsWith("-small.webp") === small));
   return { motion, clock, cell, grove, scene, uWalker, leaves, follow, at };
 }
+
+test("the shade follows the leafy wind clock and stops with reduced motion or on leaving", async (t) => {
+  const { scene, grove, motion, follow, leaves } = await walk(t, [[4, 0, 12, 0.137]], false);
+  for (let i = 0; i < 30; i++) follow();
+  assert.ok(grove.uDapple.value && grove.uWind.value > 0);
+  const gaps = grove.uDapple.value.image.data;
+  const mean = gaps.reduce((sum, gap) => sum + gap, 0) / (255 * gaps.length);
+  assert.ok(Math.abs(mean - 0.139) < 0.005, "the gaps must balance the shade added between them");
+  assert.ok(gaps.some((gap) => gap > 200) && gaps.some((gap) => gap === 0));
+  let freed = false;
+  grove.uDapple.value.addEventListener("dispose", () => freed = true);
+  assert.equal(scene.children[0].material.uniforms.uWind, grove.uWind);
+  motion.matches = true;
+  follow();
+  assert.equal(grove.uWind.value, 0);
+  motion.matches = false;
+  follow();
+  assert.ok(grove.uWind.value > 0);
+  leaves.dispose();
+  assert.equal(grove.uWind.value, 0);
+  assert.equal(grove.uDapple.value, null);
+  assert.ok(freed);
+});
 
 test("a phone grows only nearby kinds, keeping unfinished trees plain and both round variants stable", async (t) => {
   const spots = Array.from({ length: 17 }, (_, i) => [i + 1, 0, i === 16 ? 312 : i > 1 ? 212 : 12, i === 1 ? 0.135 : 0.137]);
@@ -99,6 +123,7 @@ test("a phone grows only nearby kinds, keeping unfinished trees plain and both r
   assert.deepEqual(full.map((m) => m.geometry.instanceCount), [1, 1, 14]);
   assert.equal(scene.children.length, 6); // one more batch for each of round, cone and palm
   assert.ok(first.material.alphaToCoverage && first.material.uniforms.uWind.value > 0);
+  assert.equal(grove.uDapple.value, null);
   const buffers = scene.children.map((m) => m.geometry.attributes.aTree);
   const versions = buffers.map((a) => a.version);
   clock.mock.resetCalls();
@@ -314,7 +339,7 @@ for (const suffix of ["", "-small"]) test(`the ${suffix ? "phone " : ""}twig pic
 test("from 15 m at eye height the crown is full but lets sky through, without changing its color", async () => {
   const levels = await sheet();
   for (const [shape, name] of SHAPES.entries()) {
-    const [low, high] = shape === OPEN ? [60, 70] : [UMBRELLA, PARASOL, LAYERED, SLENDER, CHERRY, KANZAN].includes(shape) ? [72, 82]
+    const [low, high] = shape === OPEN ? [60, 70] : [UMBRELLA, PARASOL, LAYERED, IPE, JACARANDA, SLENDER, CHERRY, KANZAN].includes(shape) ? [72, 82]
       : shape === PALM ? [60, 80] : shape === COLUMN ? [85, 98] : shape === CONE ? [80, 92] : [80, 88];
     const { share, gain, lit } = compare(shape, levels, 0.137, 12, 420);
     assert.ok(share * 100 >= low && share * 100 <= high, `${name}: ${(100 * share).toFixed(1)}% leaves`);
@@ -415,4 +440,41 @@ test("no tree shader declares more inputs than WebGL has room for", () => {
   };
   assert.equal(inputs(treeVertex), 6);
   for (const kind of [["TWIGS"], ["TWIGS", "MIDDLE"]]) assert.ok(inputs(vertexShader, kind) <= 16, `${kind.join(" and ")}: ${inputs(vertexShader, kind)}`);
+});
+
+test("every shape keeps its triangles, with each repeated corner only once", () => {
+  const names = ["position", "normal", "aLeaf"], corner = (g, i) => names.flatMap((n) => { const { array, itemSize } = g.attributes[n]; return [...array.subarray(i * itemSize, (i + 1) * itemSize)]; }).join();
+  for (const conifers of [false, true]) for (let shape = 1; shape < SHAPES.length; shape++) {
+    const usual = conifers ? CONE : ROUND, groups = treeShapes(conifers).sort(Float32Array.of(1, 2, shape * 100 + 9, 0.5), new Float32Array(3));
+    for (const [far, [{ model }]] of groups.entries()) {
+      const loose = treeGeometry(!far, far ? (shape === usual ? usual : ROUND) : shape), count = loose.attributes.position.count, own = model.attributes.position.count;
+      assert.equal(model.index.count, count);
+      for (let i = 0; i < count; i++) assert.equal(corner(model, model.index.getX(i)), corner(loose, i), `shape ${shape}, corner ${i}`);
+      assert.equal(new Set(Array.from({ length: own }, (_, i) => corner(model, i))).size, own, `shape ${shape} repeats a corner`);
+      // From far away only the leaves are drawn, as the first so many corners.
+      assert.equal(model.userData.leaves, leafCorners(loose));
+    }
+  }
+});
+test("trees share their corners, and those that can be taken away have all of their own", () => {
+  const [[{ model }]] = treeShapes().sort(Float32Array.of(1, 2, 9, 0.5), new Float32Array(3)), all = (g) => [g.index, ...Object.values(g.attributes)];
+  assert.deepEqual(new Set(all(manyOf(model, false))), new Set(all(model)));
+  const own = manyOf(model, true);
+  assert.ok(all(own).every((a) => !all(model).includes(a)));
+  assert.deepEqual(all(own).map((a) => [...a.array]), all(model).map((a) => [...a.array]));
+});
+
+test("low bushes on a dry hill are simpler up close and from far away, and trees there aren't", () => {
+  const corners = (tall, cushions) => treeShapes(false, cushions).sort(new Float32Array([0, 0, 100 + tall, 0.5]), new Float32Array(3)).map(([g]) => g.model.index.count);
+  const [near, far] = corners(1.5, true), [treeNear, treeFar] = corners(1.5, false);
+  assert.ok(near * 2.5 < treeNear);
+  assert.ok(far * 3 < treeFar);
+  assert.deepEqual(corners(8, true), corners(8, false));
+});
+
+test("bushes keep out of the sea", async () => {
+  const { dryOf } = await import("../src/builder/woods.mjs"), square = [0, 0, 100, 0, 100, 100, 0, 100], isle = [200, 0, 220, 0, 220, 20, 200, 20];
+  const dry = dryOf({ land: [square], islands: [isle] });
+  assert.deepEqual([[50, 50], [210, 10], [150, 50]].map(([x, y]) => dry(x, y)), [true, true, false]);
+  assert.ok(dryOf({ land: [square], inland: true })(150, 50));
 });

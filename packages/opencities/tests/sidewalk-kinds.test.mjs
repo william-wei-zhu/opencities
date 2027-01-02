@@ -35,16 +35,25 @@ test("only the kinds that a place needs are compiled, and plain slabs add nothin
   }
 });
 
-test("the sidewalks of wide streets are told apart, and only the sidewalks have the paving", () => {
-  const scene = new THREE.Scene(), roads = [[12, -100, 0, 100, 0], [6, -100, 120, 100, 120]];
-  const streets = streetsOf(scene, roads, [], () => 0, { defines: {}, uniforms: {} }, false, [], undefined, false, undefined, undefined, undefined, undefined, false, ["granite", "blocks"]);
+test("paving follows the through street around a corner and leaves the median and asphalt alone", () => {
+  const scene = new THREE.Scene(), roads = [[9, -400, 0, 400, 0], [9, -400, 40, 400, 40], [6, 0, 0, 0, -160]];
+  const streets = streetsOf(scene, roads, [], () => 0, { defines: {}, uniforms: {}, localPaving: true }, false, [], undefined, false, undefined, undefined, undefined, undefined, false, { median: "#64834a" }, ["granite", "blocks"]);
   try {
     streets.follow(0, 0, []);
-    const [sides, asphalt] = scene.children, road = sides.geometry.getAttribute("aRoad"), wide = { yes: 0, no: 0 };
-    for (let i = 0; i < road.count; i++) wide[road.getZ(i) > 64 ? "yes" : "no"]++;
-    // aRoad holds how far across, half the street's width, and which of the two it is.
-    for (let i = 0; i < road.count; i++) assert.equal(road.getZ(i) > 64, road.getY(i) / 512 >= 4.5);
-    assert.ok(wide.yes && wide.no);
+    const [sides, asphalt] = scene.children, { aRoad, aWay } = sides.geometry.attributes;
+    const widths = new Set(), corners = new Set();
+    let median = false;
+    for (let i = 0; i < aRoad.count; i++) {
+      const width = 2 * aRoad.getY(i) / 512;
+      widths.add(width);
+      if (aWay.getZ(i) === 0) corners.add(width);
+      if (aRoad.getZ(i) / 128 < -1.5) median = true;
+    }
+    assert.deepEqual(widths, new Set([9, 6]));
+    assert.deepEqual(corners, new Set([9]));
+    assert.ok(median);
+    assert.equal(sides.material.defines.LOCAL_STREET, 1);
+    assert.ok(asphalt.material.uniforms.uAggregate.value.isDataTexture);
     assert.ok(sides.material.fragmentShader.includes("mainWalk") && !asphalt.material.fragmentShader.includes("mainWalk"));
   } finally { streets.dispose(); }
 });

@@ -28,6 +28,19 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
   return {
     /** How many corners the triangles have so far. */
     used: () => used,
+    /** Check only positions, discarding a bad shape without losing its neighbors in the batch. */
+    checkpoint() {
+      const first = corners, start = used;
+      return function keepIfFinite() {
+        for (let i = first * wide; i < corners * wide; i += wide) {
+          if (Number.isFinite(list[i]) && Number.isFinite(list[i + 1]) && Number.isFinite(list[i + 2])) continue;
+          corners = first;
+          used = start;
+          return false;
+        }
+        return true;
+      };
+    },
     start() {
       room();
       to = corners * wide;
@@ -158,6 +171,6 @@ export function sameShape(shape: THREE.BufferGeometry) {
 /** Lets go of the page's copy of a shape once the graphics chip has its own. Whoever needs the corners later makes the shape again. */
 export function letGo(g: THREE.BufferGeometry) {
   if (!g.boundingSphere) bounds(g);
-  for (const a of [...Object.values(g.attributes), g.index!] as THREE.BufferAttribute[]) a.onUpload(function (this: THREE.BufferAttribute) { (this as { array: unknown }).array = null; });
+  for (const a of [...Object.values(g.attributes), g.index] as (THREE.BufferAttribute | null)[]) a?.onUpload(function (this: THREE.BufferAttribute) { (this as { array: unknown }).array = null; });
   return g;
 }

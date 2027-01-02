@@ -1,0 +1,92 @@
+{
+  "id": "np/suryodaya",
+  "name": "Suryodaya",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.8667,
+    88.0833
+  ],
+  "reach": 4000,
+  "population": 54727,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/ilam/0310__suryodaya/",
+  "qualifies": "Suryodaya has about 54,727 people.",
+  "osm": "relation/10419548",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 9035,
+    "drawn": 9035,
+    "recorded": 4250,
+    "floors": 1,
+    "guessed": 4784,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 43580,
+    "mappedTrees": 0
+  },
+  "relief": 979,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      26.8667,
+      88.0833
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w481536139",
+      "name": "SURYODAYA MUNICIPALITY सूर्यौदय नगरपालिका ६६७"
+    },
+    {
+      "id": "w906055321",
+      "name": "Suryodaya Municipal Office"
+    },
+    {
+      "id": "w466842771",
+      "name": "Fikkal Police Station"
+    },
+    {
+      "id": "w494657203",
+      "name": "Krishna Ashram School कृष्णाश्रम माध्यामिक विद्यालय ६६७"
+    },
+    {
+      "id": "w481536142",
+      "name": "Sunrise School"
+    }
+  ]
+}

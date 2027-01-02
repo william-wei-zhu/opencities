@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { NAME } from "./brand";
 import type { Certificate } from "./contributors";
+import { fromMain } from "./fresh";
 import { bandOf, creditParts, NOTICE, type Postcard, withCredit } from "./postcard";
 import { sizeOf } from "./pull";
 
@@ -54,13 +55,15 @@ export async function picture({ picture: p }: Pick<Certificate, "picture">) {
 async function mapOf(work: Certificate, card: Loaded | null) {
   if (card) return { art: await melt(card.shot, false), band: bandOf(card.credit) };
   if (!work.picture) return null;
-  const [view, credit] = await Promise.all([file("public/places", work.picture, "preview.jpg"), placeCredit(work.picture)]);
+  const [view, credit] = await Promise.all([ofPlace(work.picture, "preview.jpg"), placeCredit(work.picture)]);
   return { art: await melt(view), band: bandOf(credit) };
 }
+/** A place's file as this version of the site has it, else as it is on main, for a place or a picture that waits for the next release. It fails when neither has it. */
+const ofPlace = (id: string, name: "place.json" | "preview.jpg") => file("public/places", id, name).catch(async (e) => (await fromMain(id, name)) ?? Promise.reject(e));
 /** The place's credit, or null when its place.json can't be read, isn't JSON or lists its sources wrongly. */
 async function placeCredit(picture: string) {
   try {
-    const sources = JSON.parse((await file("public/places", picture, "place.json")).toString("utf8"))?.sources ?? [];
+    const sources = JSON.parse((await ofPlace(picture, "place.json")).toString("utf8"))?.sources ?? [];
     if (!Array.isArray(sources) || !sources.every((s) => typeof s?.name === "string" && (s.license === undefined || typeof s.license === "string"))) throw new Error("its sources aren't a list of names");
     return creditParts(sources);
   } catch (e) { console.warn(`No credit for ${picture}: ${(e as Error).message}`); return null; }

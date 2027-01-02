@@ -1,0 +1,21 @@
+{
+"w13914944":{"name":"Forest Lake Shopping Centre","use":"retail","website":"https://forestlakeshoppingcentre.com.au/","wikidata":"Q5469006"},
+"w128268478":{"name":"Forest Lake Community House","use":"community_centre"},
+"w314524120":{"name":"McDonald's","use":"retail"},
+"w374225851":{"name":"Saigon Plaza","height":10.8},
+"w381872251":{"name":"PCYC Inala","use":"community_centre"},
+"w446609562":{"height":4,"year":"1998","use":"house"},
+"w542868251":{"name":"7-Eleven","use":"fuel"},
+"w584828026":{"name":"Inala Hall","use":"civic"},
+"w679212568":{"name":"Scaffolding","use":"industrial"},
+"w732503190":{"name":"7-Eleven","use":"fuel"},
+"w732503191":{"name":"McDonald's","use":"fast_food"},
+"w808598664":{"name":"Kummara Early Years Service","use":"childcare","website":"https://www.kummara.org.au/kummara-early-years-service-keys"},
+"w896583630":{"name":"PresCare Inala Place","use":"social_facility","website":"https://www.prescare.org.au/location/inala-respite-centre/"},
+"w1062338573":{"height":4,"year":"1999","use":"house"},
+"w1353258841":{"name":"The Lighthouse Community and Event Centre","use":"community_centre"},
+"w113683463":{"name":"Forest Lake Amphitheatre"},
+"r2717198":{"name":"Forest Lake Stage"},
+"r1783407":{"name":"Forest Lake State High School","wikidata":"Q5469007"},
+"r1783408":{"name":"St John's Anglican College","wikidata":"Q7593528"}
+}

@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { alone, ask, decide } from "../src/lib/ask.ts";
-import { aged, BATCH, batchOf, closedSince, doesOf, isSent, LATEST, saidOf, SPARE, submit, undo, undoOf, withoutGo } from "../src/lib/decide.ts";
+import * as requests from "../src/lib/ask.ts";
+import { alone, ask, checkLifts, decide, sendLifts } from "../src/lib/ask.ts";
+import { releaseFor } from "../src/lib/lifts.ts";
+import { aged, BATCH, batchOf, closedSince, doesOf, doneGo, isSent, LATEST, saidOf, SPARE, submit, undo, undoOf, withoutGo } from "../src/lib/decide.ts";
 import { leave } from "../src/lib/one.ts";
+import { release, releaseOf } from "../src/lib/decide.ts";
+import { lastHold } from "../src/lib/queue.ts";
+import { recordOf } from "../src/lib/decisions.ts";
 import { clearedBy, mergersOf, objection } from "../scripts/auto-merge.mjs";
 import { answers, keptOf, MARKER, restore } from "../src/lib/decisions.ts";
 
@@ -14,14 +19,14 @@ const claude = (n, state, description) => ({ __typename: "StatusContext", contex
 
 /** A GitHub with these pull requests. It answers every question with all that it has, carries out what is written, and its clock goes on by itself. */
 function hub(pulls, { me = "andyszy", main = [MAIN], before = () => {}, refuse = () => 0 } = {}) {
-  const at = { now: START + 60_000 }, wrote = [], state = new Map(pulls.map((p) => [p.number, { state: "OPEN", author: "ana", files: ["site/src/lib/a.ts"], labels: [], comments: [], reviews: [], assigned: [], checks: checks(), claude: ["SUCCESS", "Nothing found"], mark: null, head: headOf(p.number), body: "", branch: "work", mergeable: "MERGEABLE", ...p }]));
+  const at = { now: START + 60_000 }, wrote = [], state = new Map(pulls.map((p) => [p.number, { state: "OPEN", author: "ana", files: ["site/src/lib/a.ts"], labels: [], released: [], comments: [], reviews: [], assigned: [], checks: checks(), claude: ["SUCCESS", "Nothing found"], mark: null, head: headOf(p.number), body: "", branch: "work", mergeable: "MERGEABLE", ...p }]));
   const word = (login, more) => ({ author: { __typename: "User", login }, editor: null, authorAssociation: PEOPLE.has(login) ? "MEMBER" : "NONE", lastEditedAt: null, ...more });
   const say = (n, login, body) => { const at0 = iso(at.now), c = word(login, { id: `c${wrote.length}`, body, url: `${PR}/${n}#issuecomment-${wrote.length}`, createdAt: at0, updatedAt: at0 }); state.get(n).comments.push(c); return c; };
   const shape = (s) => {
     const c = claude(s.number, ...s.claude), status = { mark: s.mark, claude: c, context: s.mark };
     return { number: s.number, headRefOid: s.head, isDraft: !!s.draft, mergeable: s.mergeable, author: { login: s.author }, labels: all(s.labels.map((name) => ({ name }))), assignees: all(s.assigned.map((login) => ({ login }))), reviewRequests: all([]), reviews: all(s.reviews), comments: all(s.comments),
-      commits: { nodes: [{ commit: { committedDate: iso(START - 1e7), status, statusCheckRollup: { contexts: { nodes: [...s.checks, c] } } } }] }, state: s.state, baseRefName: s.base ?? "main", headRefName: s.branch, body: s.body, tags: all(s.labels.map((name) => ({ name }))), said: { ...all(s.comments), ...s.said }, judged: { ...all(s.reviews), ...s.judged }, shut: { nodes: s.shut ? [{ actor: { login: s.shut } }] : [] },
-      changed: s.changed ?? all(s.files.map((path) => ({ path, changeType: "MODIFIED" }))), newest: { nodes: [{ commit: { oid: s.head, status, statusCheckRollup: { contexts: { totalCount: 4 } } } }] } };
+      commits: { nodes: [{ commit: { committedDate: iso(START - 1e7), status, statusCheckRollup: { contexts: { nodes: [...s.checks, c] } } } }] }, state: s.state, baseRefName: s.base ?? "main", headRefName: s.branch, body: s.body, tags: all(s.labels.map((name) => ({ name }))), said: { ...all(s.comments), ...s.said }, judged: { ...all(s.reviews), ...s.judged }, released: all(s.released), shut: { nodes: s.shut ? [{ actor: { login: s.shut } }] : [] },
+      holds: s.holds, changed: s.changed ?? all(s.files.map((path) => ({ path, changeType: "MODIFIED" }))), newest: { nodes: [{ commit: { oid: s.head, status, statusCheckRollup: { contexts: { totalCount: 4 } } } }] } };
   };
   /** A mark on a commit, as a train and this page write it. The commit keeps all of them. */
   const history = [], put = (sha, body, login, from = at.now) => { const m = { context: body.context ?? "train", state: body.state, description: body.description, createdAt: iso(from), creator: { __typename: "User", login } }; history.unshift({ sha, context: m.context, state: m.state, created_at: m.createdAt, creator: { login } }); for (const p of state.values()) if (p.head === sha) p.mark = { ...m, state: m.state.toUpperCase(), targetUrl: body.target_url }; };
@@ -42,7 +47,10 @@ function hub(pulls, { me = "andyszy", main = [MAIN], before = () => {}, refuse =
       wrote.push(`${method} ${path} ${body.body ?? body.state}`);
       const n = +/(?:issues|pulls)\/(\d+)/.exec(path)?.[1], s = state.get(n);
       let url;
-      if (path.endsWith("/comments")) url = say(n, me, body.body).url;
+      if (method === "DELETE" && path.endsWith("/labels/hold")) {
+        s.labels = s.labels.filter((l) => l !== "hold");
+        s.holds.nodes.push({ __typename: "UnlabeledEvent", id: "off", label: { name: "hold" }, createdAt: iso(at.now), actor: { login: me } });
+      } else if (path.endsWith("/comments")) url = say(n, me, body.body).url;
       else if (path.endsWith("/reviews")) { url = `${PR}/${n}#pullrequestreview-1`; s.reviews.push(word(me, { state: "CHANGES_REQUESTED", body: body.body, url, submittedAt: iso(at.now), commit: { oid: body.commit_id } })); }
       else if (path.startsWith("statuses/")) put(path.slice(9), body, me);
       else { s.state = body.state.toUpperCase(); if (s.state === "CLOSED") s.shut = me; }
@@ -51,7 +59,7 @@ function hub(pulls, { me = "andyszy", main = [MAIN], before = () => {}, refuse =
     },
   };
   /** What a train would say about a mark on this pull request now. */
-  const train = (n) => { const s = state.get(n), by = clearedBy(s.mark, { number: n, author: s.author, files: s.files }, PEOPLE); return by ? objection({ author: s.author, comments: s.comments, reviews: s.reviews }, by) ?? "takes it" : "no mark"; };
+  const train = (n) => { const s = state.get(n), by = clearedBy(s.mark, { number: n, author: s.author, files: s.files }, PEOPLE); return by ? objection({ author: s.author, comments: s.comments, reviews: s.reviews, released: all(s.released) }, by) ?? "takes it" : "no mark"; };
   return { tools, state, wrote, at, train, put, say };
 }
 const said = (number, choice = "Go", more = {}) => ({ number, sha: headOf(number), head: headOf(number), read: iso(START), main: MAIN, card: "", choice, note: "", ...more });
@@ -63,6 +71,108 @@ async function send(h, decisions, more = {}) {
 }
 const card = (number, more = {}) => ({ author: { __typename: "User", login: "william-wei-zhu" }, editor: null, authorAssociation: "OWNER", lastEditedAt: null, id: "k", url: `${PR}/${number}#issuecomment-9`, createdAt: iso(START - 5e6), updatedAt: iso(START - 5e6), body: `${MARKER}\n**OpenCities decision card** for /dev/queue\n\n\`\`\`json\n${JSON.stringify({ sha: headOf(number), kind: "engine", summary: "Remembers roofs.", evidence: [], risk: "Memory.", recommendation: "Go", options: ["Go", "Not yet", "No"], ...more })}\n\`\`\`\n` });
 const cardKey = (number) => `${PR}/${number}#issuecomment-9@${iso(START - 5e6)}`;
+
+const held = () => ({ number: 1, labels: ["hold", "other"], holds: all([{ __typename: "LabeledEvent", id: "event", label: { name: "hold" }, createdAt: iso(START - 5000), actor: { login: "ana" } }]) });
+const lift = (h, more = {}, permission = true) => release({ decision: said(1), event: "event", record: "", confirmed: true, approve: false, ...more }, h.tools, async () => permission);
+test("a hold belongs to its latest label event and only the applying actor's own note", () => {
+  const events = held().holds, hold = lastHold(events);
+  const note = { createdAt: iso(START), author: { login: "ana" }, body: "Hold: Verify source\nOwner: @ana\nRelease when: confirmed", url: "url", updatedAt: "date" };
+  assert.deepEqual(recordOf(hold, [note]), { event: "event", key: "url@date", reason: "Verify source", owner: "@ana", condition: "confirmed" });
+  assert.equal(recordOf(hold, [{ ...note, createdAt: iso(START - 6000) }, { ...note, editor: { login: "other" } }, { ...note, author: { login: "other" } }]), undefined);
+  events.nodes.push({ ...events.nodes[0], __typename: "UnlabeledEvent" });
+  assert.equal(lastHold(events), null);
+});
+test("release compares the same 30 comments as the queue, while still checking all assignments", async () => {
+  const note = { author: { login: "ana" }, createdAt: iso(START - 1000), lastEditedAt: null, body: "Hold: Verify source", url: "url", updatedAt: iso(START - 1000) };
+  const comments = [note, ...Array(30).fill({ ...note, body: "Update" })];
+  assert.deepEqual(await lift(hub([{ ...held(), comments }])), { released: true });
+  assert.equal((await lift(hub([{ ...held(), comments: comments.slice(0, 30) }]))).blocked.why, "moved");
+});
+test("only explicit confirmed release removes the one label, with no approval", async () => {
+  const h = hub([held()]);
+  assert.equal(releaseOf({ release: { decision: said(1), event: "", confirmed: true, approve: false, record: "" } }), null);
+  assert.equal((await send(h, [said(1)]))[1].why, "hold");
+  assert.deepEqual(await lift(h, { confirmed: false }), { released: false });
+  assert.deepEqual(h.wrote, []);
+  assert.deepEqual(await lift(h), { released: true });
+  assert.deepEqual(h.state.get(1).labels, ["other"]);
+  assert.equal(h.wrote.length, 1);
+});
+test("a release cannot be sent as a different signed-in reviewer", async () => {
+  const h = hub([held()]);
+  const request = releaseFor({ ...said(1), by: "william-wei-zhu", event: "event", record: "", approve: false }, true);
+  assert.equal(releaseOf({ release: request })?.by, "william-wei-zhu");
+  assert.deepEqual(await lift(h, { by: request.by }), { released: false, blocked: { why: "role" } });
+  assert.deepEqual(h.wrote, []);
+  assert.deepEqual(await lift(h, { by: "Andyszy" }), { released: true });
+});
+test("plain release refuses a card added after its dry check", async () => {
+  const h = hub([held()]);
+  assert.deepEqual(await lift(h, { confirmed: false }), { released: false });
+  h.state.get(1).comments.push(card(1));
+  assert.deepEqual(await lift(h), { released: false, blocked: { why: "card" } });
+  assert.deepEqual(h.wrote, []);
+});
+test("plain release rechecks comments at confirmation and respects outstanding change requests", async () => {
+  const h = hub([held()]);
+  assert.deepEqual(await lift(h, { confirmed: false }), { released: false });
+  h.say(1, "mia", "Still blocked, don't release.");
+  assert.deepEqual(await lift(h), { released: false, blocked: { why: "spoke", who: "mia" } });
+  assert.deepEqual(h.wrote, []);
+  const asked = hub([{ ...held(), reviews: [{ author: { __typename: "User", login: "mia" }, authorAssociation: "MEMBER", state: "CHANGES_REQUESTED", submittedAt: iso(START - 1000), lastEditedAt: null }] }]);
+  assert.deepEqual(await lift(asked), { released: false, blocked: { why: "changes", who: "mia" } });
+  assert.deepEqual(asked.wrote, []);
+});
+test("release refuses stale evidence, permissions, assignments, changed heads and existing clearances", async () => {
+  for (const change of [{ head: MAIN }, { holds: all([]) }, { assigned: ["other"] }, { mark: { state: "SUCCESS" } }, { labels: [] }]) {
+    const h = hub([held()], { before: (n, s) => { if (n === 2) Object.assign(s.get(1), change); } });
+    assert.ok((await lift(h)).blocked);
+    assert.deepEqual(h.wrote, []);
+  }
+  const h = hub([held()]);
+  assert.ok((await lift(h, {}, false)).blocked);
+  assert.ok((await lift(h, { event: "previous" })).blocked);
+  assert.ok((await lift(h, { record: "edited" })).blocked);
+  assert.equal((await lift(hub([held()], { me: "mia" }))).blocked.why, "role");
+  assert.deepEqual(h.wrote, []);
+});
+const BUILDING = ["places/us/boston/buildings/w1.json"];
+test("release and approve checks Go before deleting, then runs a fresh Go after removal", async () => {
+  const approve = { approve: true };
+  for (const change of [{ draft: true }, { checks: checks("FAILURE") }, { files: BUILDING, claude: ["FAILURE", "No"] }, { files: [".github/workflows/check.yml"] }]) {
+    const h = hub([{ ...held(), ...change }]);
+    assert.ok((await lift(h, approve)).blocked);
+    assert.deepEqual(h.wrote, []);
+  }
+  const h = hub([held()]);
+  assert.deepEqual(await lift(h, approve), { released: true, approval: { number: 1, ok: "train" } });
+  assert.equal(h.train(1), "takes it");
+  assert.ok(h.state.get(1).mark.createdAt > h.state.get(1).holds.nodes.at(-1).createdAt);
+  const changed = hub([held()], { before: (n, s) => { if (n === 3) s.get(1).head = MAIN; } });
+  assert.deepEqual(await lift(changed, approve), { released: true, approval: { number: 1, why: "moved" } });
+  assert.equal(changed.wrote.length, 1);
+  const lost = hub([held()], { refuse: () => "lost" });
+  assert.equal((await lift(lost, approve)).released, null);
+  assert.equal(lost.wrote.length, 1);
+});
+
+test("a returning hold, a lost permission or refused approval is never reported as a successful Go", async () => {
+  const h = hub([held()], { before: (n, s) => {
+    if (n === 3) {
+      const p = s.get(1);
+      p.labels.push("hold");
+      p.holds.nodes.push({ ...p.holds.nodes[0], id: "replacement" });
+    }
+  } });
+  assert.deepEqual(await lift(h, { approve: true }), { released: null });
+  assert.equal(h.wrote.length, 1);
+  const refused = hub([held()], { refuse: (method) => method === "POST" ? 403 : 0 });
+  assert.deepEqual(await lift(refused, { approve: true }), { released: true, approval: { number: 1, why: "look" } });
+  const dropped = hub([held()]);
+  let calls = 0;
+  assert.deepEqual(await release({ decision: said(1), event: "event", record: "", confirmed: true, approve: true }, dropped.tools, async () => ++calls === 1), { released: true, blocked: { why: "role" } });
+  assert.equal(dropped.wrote.length, 1);
+});
 
 test("each choice is carried out on GitHub in the person's own name, and a merge train takes the Go", async () => {
   const h = hub([{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }]);
@@ -88,7 +198,7 @@ test("sending the same again writes nothing twice", async () => {
 
 test("a dry run says what can't be sent, and writes nothing", async () => {
   const cases = {
-    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, checks: { checks: checks("FAILURE") }, claude: { claude: ["FAILURE", "Found something"] }, waiting: { claude: ["PENDING", "Claude is reading it"] },
+    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, checks: { checks: checks("FAILURE") }, claude: { files: BUILDING, claude: ["FAILURE", "Found something"] }, waiting: { files: BUILDING, claude: ["PENDING", "Claude is reading it"] },
     github: { files: [".github/workflows/check.yml"] }, assigned: { assigned: ["mia"] }, card: { comments: [card(11)] },
   };
   const list = Object.values(cases).map((c, i) => ({ number: i + 1, ...c, ...(c.comments && { comments: [card(i + 1)] }) }));
@@ -103,6 +213,17 @@ test("a dry run says what can't be sent, and writes nothing", async () => {
   const twins = hub([{ number: 1 }, { number: 2, head: headOf(1) }]);
   assert.deepEqual((await send(twins, [said(1)], { dry: true }))[1], { why: "twin", who: "#2" });
   for (const main of ["e".repeat(40), ""]) assert.equal((await send(hub([{ number: 1 }]), [said(1, "Go", { main })], { dry: true }))[1].why, "old", "a choice beside a main of long ago, or of nobody knows when, has to be made again");
+});
+
+test("a city or a building that is assigned to somebody else can be approved, unless they are keeping it", async () => {
+  const files = ["places/us/bath/scene.json"], assigned = ["andyszy"], keeping = (login) => [{ id: "k", author: { __typename: "User", login }, editor: null, authorAssociation: "MEMBER", lastEditedAt: null, body: "Keeping this", url: `${PR}/1#issuecomment-1`, createdAt: iso(START - 1e6), updatedAt: iso(START - 1e6) }];
+  const mia = async (more) => { const got = (await send(hub([{ number: 1, files, assigned, ...more }], { me: "mia" }), [said(1)], { dry: true }))[1]; return got.why ?? got.ok; };
+  assert.equal(await mia({}), "ready");
+  assert.equal(await mia({ comments: keeping("andyszy") }), "assigned");
+  assert.equal(await mia({ comments: keeping("william-wei-zhu") }), "ready", "only for whom it is assigned to");
+  assert.equal(await mia({ files: [...files, "site/src/lib/a.ts"] }), "role", "app-level");
+  assert.equal(await mia({ author: "mia" }), "role", "their own");
+  assert.equal(await mia({ reviews: [{ author: { __typename: "User", login: "andyszy" }, authorAssociation: "MEMBER", state: "CHANGES_REQUESTED", body: "", submittedAt: iso(START - 1e6), lastEditedAt: null, commit: { oid: headOf(1) } }] }), "changes");
 });
 
 test("a choice counts only for the card that was on the page", async () => {
@@ -154,7 +275,7 @@ test("when Claude isn't sure, a Go says so in a comment first, as a train asks f
   const h = hub([{ number: 1, claude: ["PENDING", "Claude isn't sure, so a person decides"] }, { number: 2, claude: ["PENDING", "Claude isn't sure, so a person decides"] }]);
   const got = await send(h, [said(1), said(2, "Go", { note: "The sizes are fine." })]);
   assert.deepEqual([got[1].ok, got[2].ok], ["train", "train"]);
-  assert.equal(h.wrote[0], `POST issues/1/comments Clearing ${headOf(1)}: andyszy decided it on the review queue, https://opencities.dev/dev/queue.`);
+  assert.equal(h.wrote[0], `POST issues/1/comments Clearing ${headOf(1)}: andyszy decided it on the approvals queue, https://opencities.dev/dev/approvals-queue.`);
   assert.equal(h.wrote[1], `POST issues/2/comments Clearing ${headOf(2)}: The sizes are fine.`);
   assert.equal(h.train(1), "takes it");
 });
@@ -407,7 +528,7 @@ test("ten Goes get their marks in one Submit, at the pace that GitHub had on Dec
 
 test("a Go that no answer came for can be taken back, and nothing else says that it may land", async () => {
   const all = [said(1), said(2), said(3, "Not yet", { note: "Later." })], locks = { request: (_, work) => work() };
-  const told = async (dry, post) => { const got = {}, ended = await decide(dry ? null : START, all, ({ number, ...a }) => { got[number] = a.why ?? a.ok; }, { post, locks }); return [got[1], got[2], got[3], ended]; };
+  const told = async (dry, post) => { const got = {}, ended = await decide(dry ? null : START, all, ({ number, ...a }) => { got[number] = a.why ?? a.ok; }, { post, locks, looks: [0] }); return [got[1], got[2], got[3], ended]; };
   const broken = () => new Response(new ReadableStream({ pull(to) { if (this.n) return to.error(new Error("connection lost")); this.n = 1; to.enqueue(new TextEncoder().encode('\n{"number":1,"ok":"train"}\n{"numb')); } }), { headers: { date: new Date(START).toUTCString() } });
   assert.deepEqual(await told(false, async () => broken()), ["train", "still", "down", false]);
   assert.deepEqual(await told(true, async () => broken()), ["train", "down", "down", false], "a dry run writes nothing");
@@ -415,6 +536,42 @@ test("a Go that no answer came for can be taken back, and nothing else says that
   assert.deepEqual(await told(false, async () => new Response(null, { status: 504 })), ["still", "still", "down", false]);
   for (const status of [400, 403, 413, 503]) assert.deepEqual(await told(false, async () => new Response(null, { status })), ["down", "down", "down", false], `with ${status} our server did nothing`);
   assert.deepEqual(await told(false, async () => new Response(null, { status: 401 })), ["signin", "signin", "signin", true]);
+});
+
+/** The server of a hub, which goes on when the page hears nothing after `most` lines: the connection ends, or stays open and silent. */
+function server(h, { most = Infinity, silent = false } = {}) {
+  let n = 0;
+  const bodies = [], post = async (_, { body }) => {
+    const batch = JSON.parse(body), cut = n++ === 0 ? most : Infinity, lines = [];
+    bodies.push(batch);
+    const line = (a) => lines.push(`${JSON.stringify(a)}\n`);
+    await submit(batch, h.tools, line, (wrote) => line({ wrote }));
+    return new Response(new ReadableStream({ start(to) { for (const l of lines.slice(0, cut)) to.enqueue(new TextEncoder().encode(l)); if (lines.length <= cut) to.close(); else if (!silent) setTimeout(() => to.error(new Error("connection lost")), 5); } }), { headers: { date: new Date(h.at.now).toUTCString() } });
+  };
+  return { post, bodies, locks: { request: (_, work) => work() } };
+}
+
+test("a phone that loses the connection asks GitHub what became of the rest, and nothing is written twice", async () => {
+  for (const silent of [false, true]) {
+    const h = hub([{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }, { number: 5, claude: ["PENDING", "Claude isn't sure, so a person decides"] }, { number: 6, author: "andyszy" }]), got = {}, wrote = [];
+    const all = [said(1), said(2, "Not yet", { note: "Measure it." }), said(3, "Not yet", { note: "Later." }), said(4, "Go", { note: "Lovely." }), said(5), said(6, "Not yet")], { post, locks, bodies } = server(h, { most: 1, silent });
+    await decide(h.at.now, all, ({ number, ...a }) => { assert.ok(!got[number], "one answer for each"); got[number] = a.why ?? a.ok; }, { post, locks, quiet: 40, looks: [0, 0], wrote: (n) => wrote.push(n) });
+    assert.deepEqual(got, { 1: "train", 2: "author", 3: "author", 4: "train", 5: "train", 6: "author" });
+    assert.deepEqual(bodies.map((b) => b.dry), [false, true], "it only looks, and sends nothing again"); assert.equal(new Set(h.wrote).size, h.wrote.length);
+  }
+});
+
+test("what isn't on GitHub after a lost connection is never told as sent, and the page stops waiting", async () => {
+  const h = hub([{ number: 1 }, { number: 2 }]), all = [said(1), said(2, "Not yet", { note: "Later." })], got = {}, locks = { request: (_, work) => work() };
+  const tell = ({ number, ...a }) => { got[number] = a.why ?? a.ok; };
+  let n = 0;
+  const lost = async (_, { body }) => { if (n++ === 0) throw new Error("offline"); const lines = []; await submit(JSON.parse(body), h.tools, (a) => lines.push(`${JSON.stringify(a)}\n`)); return new Response(lines.join(""), { headers: { date: new Date(h.at.now).toUTCString() } }); };
+  await decide(h.at.now, all, tell, { post: lost, locks, looks: [0, 0] });
+  assert.deepEqual([got, h.wrote], [{ 1: "still", 2: "down" }, []]);
+  const many = Array.from({ length: 12 }, (_, i) => said(i + 1)), sent = [];
+  await decide(START, many, tell, { post: (_, { body }) => { sent.push(JSON.parse(body)); return new Promise(() => {}); }, locks, quiet: 10, looks: [0] });
+  assert.deepEqual([got[1], got[11], got[12], sent.filter((b) => !b.dry).length], ["still", "down", "down", 1], "when nothing answers, the next few are never sent");
+  const wrote = []; await decide(h.at.now, [said(1)], tell, { ...server(h), wrote: (k) => wrote.push(k) }); assert.deepEqual([wrote, got[1]], [[1], "train"]);
 });
 
 test("what goes wrong with one is told, leaves the others alone, and never skips the last look", async () => {
@@ -452,6 +609,15 @@ test("an answer is only about the very choice that was sent", () => {
   for (const newer of [{ head: headOf(2) }, { sha: headOf(2) }, { card: "x@y" }, { choice: "No" }, { note: "Two pictures." }]) assert.equal(isSent({ ...kept, ...newer }, sent), false, JSON.stringify(newer));
 });
 
+test("a Go from before the label hold came off lands nothing, and a new one does", async () => {
+  const h = hub([{ number: 1 }]);
+  h.put(headOf(1), { state: "success", target_url: `${PR}/1`, description: `#1 cleared by andyszy for the next merge train, on main ${MAIN.slice(0, 12)}` }, "andyszy", START - 1000);
+  assert.equal(h.train(1), "takes it");
+  h.state.get(1).released.push({ createdAt: iso(START - 500), label: { name: "hold" } });
+  assert.match(h.train(1), /hold came off/);
+  await send(h, [said(1)]);
+  assert.equal(h.wrote.filter((w) => w.endsWith("success")).length, 1); assert.equal(h.train(1), "takes it");
+});
 test("a Go from before that still lands is told as such, whatever goes wrong with a new one", async () => {
   const E = "e".repeat(40), old = (more = {}, pull = {}) => { const h = hub([{ number: 1, ...pull }], { main: [MAIN, E], ...more }); h.put(headOf(1), { state: "success", description: `#1 cleared by andyszy for the next merge train, on main ${E.slice(0, 12)}` }, "andyszy", START - 1000); h.state.get(1).mark.targetUrl = `${PR}/1`; assert.equal(h.train(1), "takes it"); return h; };
   const refused = old({ refuse: () => 403 }); assert.deepEqual((await send(refused, [said(1)]))[1], { why: "still" }); assert.equal(refused.train(1), "takes it");
@@ -500,6 +666,19 @@ test("reading many marks never uses up the time for the last look", async () => 
   assert.equal((await send(slow, numbers.map((n) => said(n))))[1].ok, "train"); assert.equal(after, 1);
 });
 
+test("William's Go on his own pull request needs no review by Claude, and nobody else's Go on it, nor his on another, does without", async () => {
+  const unread = { files: BUILDING, claude: ["PENDING", "William's own, so Claude doesn't read it and a person decides"] }, go = async (author, me, more = {}) => (await send(hub([{ number: 1, author, ...unread, ...more }], { me }), [said(1)]))[1];
+  assert.equal((await go("william-wei-zhu", "william-wei-zhu")).ok, "train");
+  assert.equal((await go("william-wei-zhu", "andyszy")).why, "waiting");
+  assert.equal((await go("andyszy", "andyszy")).why, "waiting");
+  assert.equal((await go("ana", "william-wei-zhu")).why, "waiting");
+  assert.equal((await go("william-wei-zhu", "william-wei-zhu", { checks: checks("FAILURE") })).why, "checks");
+});
+test("a Go on a new city or code needs no review by Claude, and one on a live place still does", async () => {
+  const go = async (files, claude) => (await send(hub([{ number: 1, files, claude }]), [said(1)]))[1], answers = [["SUCCESS", "Not read by Claude, a person decides"], ["PENDING", "Claude is reading it"], ["FAILURE", "Found something"]];
+  for (const files of [["places/us/quincy/place.json"], ["places/us/boston/scene.json", "places/us/bath/scene.json"], ["site/src/lib/a.ts"]]) for (const answer of answers) assert.equal((await go(files, answer)).ok, "train", `${files} ${answer}`);
+  for (const files of [BUILDING, ["places/us/boston/scene.json"]]) for (const answer of answers.slice(1)) assert.match((await go(files, answer)).why, /^(waiting|claude)$/, `${files} ${answer}`);
+});
 test("a pull request that changed since is never closed, and Claude's new answer never makes a note go out twice", async () => {
   const h = hub([{ number: 1 }], { refuse: (_, path) => { if (path.endsWith("/comments")) h.state.get(1).head = "b".repeat(40); return 0; } });
   assert.equal((await send(h, [said(1, "No", { note: "We have one." })]))[1].why, "moved"); assert.equal(h.state.get(1).state, "OPEN");
@@ -600,12 +779,93 @@ test("what another device posts while this one waits to write isn't posted twice
 });
 
 test("one Submit at a time in all tabs, and Take back never waits for it", async () => {
-  const last = {}, locks = { request: (name, work) => (last[name] = (last[name] ?? Promise.resolve()).then(work, work)) }, did = [];
+  const last = {}, locks = { request: (name, ...more) => (last[name] = (last[name] ?? Promise.resolve()).then(more.at(-1), more.at(-1))) }, did = [];
   let end;
   const first = alone(async () => { did.push("first"); await new Promise((r) => { end = r; }); did.push("first ends"); }, locks), second = alone(async () => { did.push("second"); }, locks);
   await ask({ undo: 1 }, async () => { did.push("back"); return new Response(""); }, locks);
   assert.deepEqual(did, ["first", "back"]);
   end(); await Promise.all([first, second]); assert.deepEqual(did, ["first", "back", "first ends", "second"]);
+});
+
+const lifts = (...numbers) => numbers.map((number) => ({ ...said(number), by: "will", approve: true, event: `event-${number}`, record: "" }));
+
+test("a closed confirmation still handles the ended sign-in as soon as the check answers", async () => {
+  for (const stays of [false, true]) {
+    const asked = [], heard = [];
+    let finish, open = true;
+    const post = async (_, { body }) => {
+      const n = JSON.parse(body).release.decision.number;
+      asked.push(n);
+      if (asked.length === 1) await new Promise((done) => { finish = done; });
+      return new Response(null, { status: 401 });
+    };
+    const checking = requests.checkSubmit([], lifts(1, 2), () => assert.fail("no ordinary decisions"), (c) => heard.push(`${c.lift.number}:${c.out.blocked.why}`), () => heard.push("signin"), () => open, { post });
+    await new Promise(setImmediate);
+    open = stays;
+    finish();
+    assert.equal(await checking, true);
+    assert.deepEqual(asked, [1, 1]);
+    assert.deepEqual(heard, stays ? ["signin", "1:signin", "2:signin"] : ["signin"]);
+  }
+});
+
+test("a rule that ends the sign-in stops later rules and releases", async () => {
+  const wrote = [], told = [], posted = [];
+  const checked = lifts(1).map((lift) => ({ lift, out: { released: false } }));
+  const ended = await requests.saveRules([1, 2, 3], async (n) => { wrote.push(n); return { why: n === 1 ? "role" : "signin" }; }, (n, a) => told.push([n, a.why]));
+  assert.equal(await sendLifts(checked, (lift, out) => told.push([`hold ${lift.number}`, out.blocked.why]), { ended, post: async () => { posted.push(true); return new Response(null, { status: 401 }); } }), true);
+  assert.deepEqual(wrote, [1, 2]);
+  assert.deepEqual(told, [[1, "role"], [2, "signin"], [3, "signin"], ["hold 1", "signin"]]);
+  assert.deepEqual(posted, []);
+});
+
+test("a confirmed release rejected by the site is known not to have run", async () => {
+  const checked = lifts(400, 403, 413, 503, 502).map((lift) => ({ lift, out: { released: false } })), told = [];
+  await sendLifts(checked, (lift, out) => told.push([lift.number, out.released]), { post: async (_, { body }) => new Response(null, { status: JSON.parse(body).release.decision.number }) });
+  assert.deepEqual(told, [[400, false], [403, false], [413, false], [503, false], [502, null]]);
+});
+
+test("only dry-checked releases go out, one at a time, even when a confirmed answer is lost", async () => {
+  const asked = [], checked = [], told = [], turns = [];
+  const locks = { request: async (name, ...args) => { if (name === "opencities-submit") turns.push(name); return args.at(-1)(); } };
+  const post = async (_, { body }) => {
+    const { release: { decision: { number }, confirmed } } = JSON.parse(body);
+    asked.push(`${number}:${confirmed}`);
+    if (!confirmed) return Response.json(number === 2 ? { released: false, blocked: { why: "checks" } } : { released: false });
+    if (number === 1) throw new Error("lost connection");
+    assert.deepEqual(told.map(([n]) => n), [1]);
+    return Response.json({ released: true });
+  };
+  await checkLifts(lifts(1, 2, 3), (c) => checked.push(c), { post, locks });
+  await sendLifts(checked, (l, out) => told.push([l.number, out.released]), { post, locks });
+  assert.deepEqual(asked, ["1:false", "2:false", "3:false", "1:true", "3:true"]);
+  assert.deepEqual(told, [[1, null], [3, true]]);
+  assert.equal(turns.length, 2);
+});
+
+test("a known refusal doesn't stop other releases, but an ended sign-in does", async () => {
+  const asked = [], checked = [], told = [];
+  const post = async (_, { body }) => {
+    const { release: { decision: { number }, confirmed } } = JSON.parse(body);
+    if (!confirmed) return Response.json({ released: false });
+    asked.push(number);
+    return number === 2 ? new Response(null, { status: 401 }) : Response.json({ released: false, blocked: "marked" });
+  };
+  await checkLifts(lifts(1, 2, 3), (c) => checked.push(c), { post });
+  assert.equal(await sendLifts(checked, (l, out) => told.push([l.number, out.blocked]), { post }), true);
+  assert.deepEqual(asked, [1, 2, 2]);
+  assert.deepEqual(told, [[1, "marked"], [2, { why: "signin" }], [3, { why: "signin" }]]);
+});
+
+test("a release that goes stale after its dry check isn't sent confirmed", async () => {
+  const checked = [], told = [];
+  const post = async (_, { body }) => {
+    assert.equal(JSON.parse(body).release.confirmed, false);
+    return Response.json({ released: false });
+  };
+  await checkLifts(lifts(1), (c) => checked.push(c), { post });
+  await sendLifts(checked, (_, out) => told.push(out), { post, valid: () => false });
+  assert.deepEqual(told, [{ released: false, blocked: { why: "moved" } }]);
 });
 
 test("nobody is signed in again by a renewal that answers after they left", async () => {
@@ -614,4 +874,15 @@ test("nobody is signed in again by a renewal that answers after they left", asyn
   const renewal = ask({}, async () => { await new Promise((r) => { answer = r; }); did.push("renewed"); return new Response(""); }, locks), left = leave(async (path) => { did.push(path); return new Response(""); }, locks);
   await new Promise(setImmediate); answer(); await Promise.all([renewal, left]);
   assert.deepEqual(did, ["renewed", "/api/auth/sign-out"]); assert.equal(await leave(async () => { throw new Error("offline"); }, locks), null);
+});
+
+test("a Go kept for a commit that is cleared already is forgotten, not sent again", () => {
+  const head = headOf(1664), go = { sha: head, card: "", choice: "Go", note: "", head }, on = { head, state: "train", tab: "auto" };
+  assert.equal(doneGo(go, on), true);
+  assert.equal(doneGo(go, { ...on, tab: "person" }), false, "one that needs a person again, as after two hours or a change on main, keeps its Go");
+  assert.equal(doneGo(go, { ...on, state: "ready" }), false, "one that isn't cleared keeps it");
+  assert.equal(doneGo(go, { ...on, head: headOf(1665) }), false, "and so does a Go for an older commit");
+  assert.equal(doneGo({ ...go, note: "only after #1090" }, on), false, "words somebody wrote are never lost");
+  assert.equal(doneGo({ ...go, choice: "Not yet" }, on), false, "Not yet still takes it off the train");
+  assert.equal(doneGo(undefined, on), false);
 });

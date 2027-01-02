@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { concrete as concreteFinish } from "./concrete.ts";
 import { aside } from "./aside.ts";
 import { type Pit, pitWalls, sunk } from "./pit.ts";
 import { CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
@@ -6,7 +7,9 @@ import { lampsOf } from "./tunnel-light.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
 import { type Fine, finerOf } from "./fine.ts";
-import { beyondFragment, fog, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
+import { grains } from "./grains.ts";
+import { sheerPicture } from "./sheer.ts";
+import { beyondFragment, fog, LIGHT, type Stone, STONES, terrainFragment, terrainVertex } from "./shaders.ts";
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
@@ -78,7 +81,7 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 }
 
 /** Flat layers in the order they are painted. One that is `over` keeps to the land. */
-export type Paint = { geometry: THREE.BufferGeometry; color: string; over?: boolean }[];
+export type Paint = { geometry: THREE.BufferGeometry; color: string; over?: boolean; /** Wild grass, whose color stays when the photo arrives. */ wild?: boolean }[];
 /** Whether any of it is a beach. Only such a map asks the ground to look for sand, so every other one is drawn as before. */
 export const hasSand = (paint: Paint) => paint.some((p) => p.color === LIGHT.sand);
 /** Paints flat layers into one picture of a box: west, north, east and south in the scene. Where nothing is painted, it stays clear. */
@@ -123,33 +126,65 @@ export function paintFlat(renderer: THREE.WebGLRenderer, paint: Paint, [west, no
   return target;
 }
 
+/** More finer squares than this, and the ground is made in pieces. Warsaw has 4,187. */
+const MANY_FINE = 5000;
+/** Eight by eight pieces of a height grid, which share the corners along their sides, so no gap opens between them. */
+const piecesOf = (across: number) => {
+  const wide = Math.ceil((across - 1) / 8), from = Array.from({ length: 8 }, (_, i) => i * wide).filter((i) => i < across - 1);
+  return from.flatMap((z0) => from.map((x0) => ({ x0, z0, x1: Math.min(across - 1, x0 + wide), z1: Math.min(across - 1, z0 + wide) })));
+};
+
+/** What the ground's shader has to know about the rock. Phones leave out the treetops, which cost the most. */
+const stoneDefines = (stone?: Stone, small = false) => (stone ? { STONE: STONES[stone].kind, SHOWS: `vec2(${STONES[stone].shows.map((v) => v.toFixed(3)).join(", ")})`, ...(!small && { CANOPY: 1 }) } : {});
+
+/** How many pixels show where wild grass grows: 8 to 16 meters each, so its edge is about as wide. */
+export const softSize = (half: number) => Math.min(2048, 2 ** Math.ceil(Math.log2((2 * half) / 16)));
+
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string, close?: { /** Meters from the center. */ half: number; paint: Paint; walk: string }, small = false) {
+export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string, close?: { /** Meters from the center. */ half: number; paint: Paint; walk: string }, small = false, stone?: Stone, bare = false) {
   const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills), hills.fine && finerFor(hills));
-  const map = { value: null as THREE.Texture | null }, middle = { value: null as THREE.Texture | null };
-  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }), ...(hasSand(paint) && { SAND: 1 }), ...(uniforms.uFestive && { FESTIVE: 1 }), ...(hills.level && { LEVEL: 1 }), ...(close && { CLOSE: close.half.toFixed(1) }), ...(small && { FEW_WAVES: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uPaintClose: middle, uWalkColor: { value: new THREE.Color(close?.walk) }, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uSandColor: { value: new THREE.Color(LIGHT.sand) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
+  const straw = paint.find((p) => p.wild), grown = { value: null as THREE.Texture | null }, map = { value: null as THREE.Texture | null }, middle = { value: null as THREE.Texture | null };
+  const cliff = stone ? sheerPicture(heightsOf(hills), across, half) : null;
+  // Only from above, so whoever is in a cutting sees the sky.
+  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1, ...grains().defines }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1, ...(!stone && { SNOWY: 1 }) }), ...stoneDefines(stone, small), ...(bare && { BARE: 1 }), ...(hasSand(paint) && { SAND: 1 }), ...(straw && { STRAW: 1 }), ...(uniforms.uFestive && { FESTIVE: 1 }), ...(hills.level && { LEVEL: 1 }), ...(close && { CLOSE: close.half.toFixed(1) }), ...(small && { FEW_WAVES: 1 }), ...(uniforms.uWaterColor && { RIVER: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, ...(cliffs && grains().uniforms), uPaint: map, uPaintClose: middle, ...(cliff && { uSheer: { value: cliff } }), uWalkColor: { value: new THREE.Color(close?.walk) }, uWaterColor: uniforms.uWaterColor ?? { value: new THREE.Color(LIGHT.water) }, uSandColor: { value: new THREE.Color(LIGHT.sand) }, uHalf: { value: half }, ...(straw && { uWildColor: { value: new THREE.Color(straw.color) }, uStraw: grown }), ...(bare && { uBeyond: { value: null }, uSeen: { value: 0 }, uBeyondHalf: { value: 1 } }), ...((rock || stone) && { uRock: { value: new THREE.Color(rock ?? STONES[stone!].color) } }) } });
   if (hills.tunnels) portals(material, hills.tunnels);
   const below = hills.pits?.length ? pitsOf(hills, hills.pits, material) : null;
   const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
-  const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
-  if (!patches) {
+  // A map with thousands of finer squares, such as one of tall cliffs, would freeze a phone if its ground were made at once. The city makes these pieces one by one.
+  const pieces = !patches && (hills.fine?.squares.length ?? 0) > MANY_FINE ? piecesOf(across) : null;
+  const mesh = patches?.mesh ?? (pieces ? new THREE.Group() : new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material));
+  if (!patches && !pieces) {
     mesh.renderOrder = 5;
     mesh.frustumCulled = false;
   }
   if (below) mesh.add(below);
-  let target: THREE.WebGLRenderTarget | null = null, sharper: THREE.WebGLRenderTarget | null = null;
+  let target: THREE.WebGLRenderTarget | null = null, sharper: THREE.WebGLRenderTarget | null = null, meadows: THREE.WebGLRenderTarget | null = null;
   let closed = false;
   return {
     mesh,
     material,
     /** What the flat land under the shore needs to know where the beaches are, if there are any. */
     beaches: hasSand(paint) ? { uPaint: map, uHalf: material.uniforms.uHalf, uSandColor: material.uniforms.uSandColor } : null,
+    /** The picture of the land, parks and streets, for what lies on the ground beside them. */
+    paint: { uPaint: map, uHalf: material.uniforms.uHalf },
     follow: patches?.follow,
+    /** Each makes one piece of the ground. Empty when the ground was made at once. */
+    pieces: (pieces ?? []).map((bounds) => () => {
+      if (closed) return;
+      const piece = new THREE.Mesh(grid.exact(bounds, true, true), material);
+      piece.renderOrder = 5;
+      mesh.add(piece);
+    }),
     status: () => patches?.status() ?? null,
     /** Paints the land, parks and streets into one picture, once. Where nothing is painted, the sea shows. */
     draw(renderer: THREE.WebGLRenderer, small: boolean) {
       if (closed) return;
       const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize);
+      if (straw) {
+        meadows?.dispose();
+        meadows = paintFlat(renderer, [{ geometry: straw.geometry.clone(), color: "#ffffff" }], [-half, -half, half, half], softSize(half));
+        grown.value = meadows.texture;
+      }
       target?.dispose();
       target = paintFlat(renderer, paint, [-half, -half, half, half], size);
       map.value = target.texture;
@@ -162,12 +197,14 @@ export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, 
       if (closed) return;
       closed = true;
       patches?.dispose();
+      cliff?.dispose();
       below?.geometry.dispose();
       below?.material.dispose();
       target?.dispose();
       sharper?.dispose();
-      target = sharper = null;
-      map.value = middle.value = null;
+      meadows?.dispose();
+      target = sharper = meadows = null;
+      map.value = middle.value = grown.value = null;
     },
   };
 }
@@ -176,7 +213,7 @@ export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, 
 const SHORE = 1;
 
 /** The mountains past the map's edge. By the sea, only what stands above the water is drawn. A strip closes the gap where the coarse ground meets the fine. */
-export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: string, uniforms: Record<string, THREE.IUniform>, coastal = false, edge?: string) {
+export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: string, uniforms: Record<string, THREE.IUniform>, coastal = false, edge?: string, look: { rock?: string; stone?: Stone; small?: boolean } = {}) {
   const { half, across, ring } = beyond, up = heightsOf(beyond), cell = (2 * half) / (across - 1), last = across - 1 - ring;
   const position: number[] = [], normal: number[] = [], index: number[] = [], n = new THREE.Vector3();
   const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
@@ -197,12 +234,14 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
   g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
   g.setIndex(index);
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { ...(coastal && { SHORE: SHORE.toFixed(1) }), ...(edge && { EDGE: edge }) }, vertexShader: terrainVertex, fragmentShader: beyondFragment, uniforms: { ...uniforms, uBeyond: photo, uSeen: seen, uWild: { value: new THREE.Color(wild) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { ...(coastal && { SHORE: SHORE.toFixed(1) }), ...(edge && { EDGE: edge }), ...stoneDefines(look.stone, look.small), ...(look.stone && grains().defines) }, vertexShader: terrainVertex, fragmentShader: beyondFragment, uniforms: { ...uniforms, ...(look.stone && grains().uniforms), ...(look.stone && { uRock: { value: new THREE.Color(look.rock ?? STONES[look.stone].color) } }), uBeyond: photo, uSeen: seen, uWild: { value: new THREE.Color(wild) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
   mesh.frustumCulled = false;
   let gone = false;
   return {
     mesh,
+    /** Lets hills without a photo of their own take their color from this one. */
+    lend(hills: THREE.Object3D) { const colors = { uBeyond: photo, uSeen: seen, uBeyondHalf: { value: half } }; hills.traverse((o) => { if (o instanceof THREE.Mesh) Object.assign(o.material.uniforms, colors); }); },
     load(url: string, done: () => void) { picture(url).then((t) => { if (gone) return t.dispose(); photo.value?.dispose(); photo.value = t; done(); }, () => {}); },
     settle(step: number) { if (photo.value) seen.value += (1 - seen.value) * step; },
     dispose() { gone = true; photo.value?.dispose(); },
@@ -220,7 +259,22 @@ export const deckGeometry = (decks: Deck[], road: string, colors?: string[], rai
 export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [], paths, floors = [] }: Raised = {}) {
   let all: ReturnType<typeof cornersOf>;
   const top = new THREE.Color(road).toArray(), solid = new Set(banks), concrete = new THREE.Color("#a3a29d").toArray();
-  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { all.start(); all.add(p[i].x, p[i].y, p[i].z); all.add(n.x, n.y, n.z); all.add(0, isTop ? -1 : 20); all.add(5, 0, 5, 20); all.add(color[0], color[1], color[2]); all.end(); } };
+  // Building uses occupy 0 through 4. Pack deck uses above them, with knowledge 0.
+  const plain = [5, 0, 5, 20], hanging = [5, 4 * 5, 5, 20], grounded = [5, 4 * 6, 5, 20];
+  // Plain faces have no windows. Reuse their bay and height for the distances
+  // below the lip and above grade. Keep wall heights positive even underground.
+  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false, cast = false, buried?: number) => {
+    const about = !cast ? plain : buried === undefined ? hanging : grounded, vertical = cast && !n.y;
+    const corner = (i: number) => {
+      const a = p[i], rise = vertical ? a.y - p[3 - i].y : 0;
+      const foot = buried === undefined ? 0 : Math.max(0, rise) - buried;
+      return all.put(a.x, a.y, a.z, n.x, n.y, n.z, rise < 0 ? -rise : 0, isTop ? -1 : 20 + foot, about, color);
+    };
+    const first = corner(0);
+    corner(1);
+    const third = corner(2);
+    all.again(first); all.again(third); corner(3);
+  };
   const CELL = 30, squares = new Map<string, { index: number; a: THREE.Vector3; b: THREE.Vector3; half: number }[]>();
   /** Whether another raised road carries on past this edge. */
   const joined = (index: number, x: number, y: number, z: number) => (squares.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((s) => {
@@ -249,7 +303,15 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
       const d = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]);
       return new THREE.Vector3(-d.z, 0, d.x).normalize().multiplyScalar(cable ? 1.1 : half);
     });
-    const thick = kind && kind !== "lanes" ? 0.45 : cable ? 2.2 : banks ? 1.4 : width > 10 ? 2.6 : 1.8, down = (p: THREE.Vector3) => { const q = p.clone(); q.y = solid.has(index) ? Math.min(p.y - 0.4, ground(p.x, p.z) - 1.5) : p.y - thick; return q; };
+    const thick = kind && kind !== "lanes" ? 0.45 : cable ? 2.2 : banks ? 1.4 : width > 10 ? 2.6 : 1.8;
+    const down = (p: THREE.Vector3) => {
+      const q = p.clone();
+      // Flat streets don't write depth, so the buried part of a bank would show through them.
+      if (!solid.has(index)) q.y -= thick;
+      else if (ground === FLAT && p.y >= 0) q.y = 0;
+      else q.y = Math.min(p.y - 0.4, ground(p.x, p.z) - 1.5);
+      return q;
+    };
     for (let i = 0; i + 1 < line.length; i++) {
       const [a, b, s, t] = [line[i], line[i + 1], across[i], across[i + 1]], [al, ar, bl, br] = [a.clone().sub(s), a.clone().add(s), b.clone().sub(t), b.clone().add(t)];
       // It leans with the road. Standing straight up, it would point away from whoever looks uphill, and the road would be drawn as its own underside.
@@ -277,9 +339,10 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
           band(-0.4, half, cycle);
         } else band(-half, half, kind === "orange" ? "#d96431" : kind === "walk" ? stone : cycle);
       } else face([al, ar, br, bl], up, cable ? side : top, true);
-      if (!solid.has(index)) face([down(al), down(ar), down(br), down(bl)], new THREE.Vector3(0, -1, 0), side);
-      face([al, bl, down(bl), down(al)], s.clone().negate().normalize(), side);
-      face([ar, br, down(br), down(ar)], s.clone().normalize(), side);
+      const cast = !cable && side === concrete, buried = cast && solid.has(index) ? (ground === FLAT ? 0 : 1.5) : undefined;
+      if (!solid.has(index)) face([down(al), down(ar), down(br), down(bl)], new THREE.Vector3(0, -1, 0), side, false, cast);
+      face([al, bl, down(bl), down(al)], s.clone().negate().normalize(), side, false, cast, buried);
+      face([ar, br, down(br), down(ar)], s.clone().normalize(), side, false, cast, buried);
       if (!banks || cable) continue;
       const n = Math.max(1, Math.ceil(a.distanceTo(b) / (kind ? 3.5 : 12)));
       for (const way of [-1, 1]) for (let k = 0; k < n; k++) {
@@ -294,9 +357,9 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
           face([at(u, 0, 0), at(end, 0, 0), at(end, 0, 1.1), at(u, 0, 1.1)], out, steel);
           continue;
         }
-        face([at(u, -0.3, 0), at(v, -0.3, 0), at(v, -0.3, 0.85), at(u, -0.3, 0.85)], out.clone().negate(), side);
+        face([at(u, -0.3, 0), at(v, -0.3, 0), at(v, -0.3, 0.85), at(u, -0.3, 0.85)], out.clone().negate(), side, false, cast);
         face([at(u, -0.3, 0.85), at(v, -0.3, 0.85), at(v, 0, 0.85), at(u, 0, 0.85)], new THREE.Vector3(0, 1, 0), side);
-        face([at(u, 0, 0), at(v, 0, 0), at(v, 0, 0.85), at(u, 0, 0.85)], out, side);
+        face([at(u, 0, 0), at(v, 0, 0), at(v, 0, 0.85), at(u, 0, 0.85)], out, side, false, cast);
       }
     }
   }
@@ -304,7 +367,7 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
     // A beam across the road, on one post or two.
     const c = Math.cos(turn), s = Math.sin(turn), box = (side: number, along: number, over: number, low: number, high: number) => {
       const p = [[-along, -over], [along, -over], [along, over], [-along, over]].map(([u, v]) => new THREE.Vector3(x / 2 + c * u - s * (v + side), 0, -y / 2 - s * u - c * (v + side)));
-      p.forEach((a, i) => { const b = p[(i + 1) % 4], out = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize().negate(); face([a.clone().setY(low), b.clone().setY(low), b.clone().setY(high), a.clone().setY(high)], out, concrete); });
+      p.forEach((a, i) => { const b = p[(i + 1) % 4], out = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize().negate(); face([a.clone().setY(low), b.clone().setY(low), b.clone().setY(high), a.clone().setY(high)], out, concrete, false, true, low === foot ? 1.5 : undefined); });
     };
     const high = up / 2 - 1.3, foot = ground(x / 2, -y / 2) - 1.5;
     box(0, 0.7, width / 2 - 0.4, high - 1.1, high);
@@ -344,8 +407,10 @@ export function cutPits(material: THREE.ShaderMaterial, pits: Pit[], spare = 0) 
 
 /** Cuts the ground open over the pits, and draws their floors and walls in the same colors and light. */
 function pitsOf(hills: Hills, pits: Pit[], material: THREE.ShaderMaterial) {
-  const under = new THREE.ShaderMaterial({ defines: { ...material.defines }, vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, uniforms: material.uniforms, side: THREE.DoubleSide });
   cutPits(material, pits);
+  // Nothing is cut out of the floors and walls themselves. They say so with empty boxes, so the graphics chip draws them with the ground's own program and needn't prepare a second one.
+  const none = { value: material.uniforms.uPitBox.value.map(() => new THREE.Vector4(1, 1, -1, -1)) };
+  const under = new THREE.ShaderMaterial({ defines: { ...material.defines }, vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, uniforms: { ...material.uniforms, uPitBox: none }, side: material.side });
   const { position, normal } = pitWalls(pits, plainGround(hills), (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []));
   const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)), under);
   return mesh;
@@ -362,21 +427,28 @@ function portals(material: THREE.ShaderMaterial, tunnels: Tunnel[]) {
 }
 
 const liningVertex = /* glsl */ `
-  varying vec3 vPos, vN; varying float vDist;
+  varying vec3 vPos, vN; varying float vDist, vUp;
   void main() {
     vec4 p = vec4(position, 1.0);
     #ifdef USE_INSTANCING
     p = instanceMatrix * p;
     #endif
     vec4 world = modelMatrix * p, mv = viewMatrix * world;
+    vUp = position.y + ${CLEARANCE / 2};
     vPos = world.xyz; vN = normalize(mat3(modelMatrix) * normal); vDist = -mv.z; gl_Position = projectionMatrix * mv;
   }`, liningFragment = /* glsl */ `
   #define OWN_LIGHT
   ${fog}
-  uniform vec3 uColor; uniform float uGlow;
-  varying vec3 vPos, vN; varying float vDist;
+  ${concreteFinish}
+  uniform vec3 uColor; uniform float uGlow; uniform bool uCast;
+  varying vec3 vPos, vN; varying float vDist, vUp;
   void main() {
     vec3 n = normalize(vN), c = uColor;
+    vec3 w = fwidth(vPos);
+    if (uCast && uSurfacesReady && vDist < CAST_END) {
+      vec2 p = onFace(vPos, n);
+      c = castFace(c, p, vec2(p.x, abs(n.y) > 0.5 ? p.y : vUp), max(w.x, max(w.y, w.z)), castWeight(vDist), vUp, 0.0, true);
+    }
     if (uGlow < 0.5) { vec4 inside = tunnelAt(vPos, n); c *= (0.62 * uShade + 0.3 * uBeam * max(dot(n, uSun), 0.0)) * inside.a + inside.rgb; }
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0);
   }`;
@@ -384,20 +456,20 @@ const liningVertex = /* glsl */ `
 /** The walls, ceiling and lamps of tunnels that no model of their own draws. */
 export function liningOf(tunnels: Tunnel[], light: Record<string, THREE.IUniform>) {
   const lining = new THREE.Group();
-  const paint = (color: string, glow = 0) => new THREE.ShaderMaterial({ defines: { TUNNELED: 1 }, vertexShader: liningVertex, fragmentShader: liningFragment, uniforms: { ...light, uColor: { value: new THREE.Color(color) }, uGlow: { value: glow } } });
+  const paint = (color: string, glow = 0, cast = false) => new THREE.ShaderMaterial({ defines: { TUNNELED: 1 }, vertexShader: liningVertex, fragmentShader: liningFragment, uniforms: { ...light, uColor: { value: new THREE.Color(color) }, uGlow: { value: glow }, uCast: { value: cast } } });
   for (const own of tunnels) for (const { from: [x, z, y], to: [x1, z1, y1], width } of openings([own])) {
     const tunnel = new THREE.Group(), length = Math.hypot(x1 - x, z1 - z, y1 - y), lamps = lampsOf(own);
     tunnel.position.set((x + x1) / 2, (y + y1) / 2, (z + z1) / 2);
     tunnel.lookAt(x1, y1, z1);
-    const panel = (across: number, up: number, w: number, h: number, color: string, long = length, along = 0) => {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, long), paint(color));
-      wall.position.set(across, up, along);
+    const panel = (across: number, up: number, w: number, h: number, color: string, cast = true) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, length), paint(color, 0, cast));
+      wall.position.set(across, up, 0);
       tunnel.add(wall);
     };
     panel(0, CLEARANCE, width, 0.4, "#8a8983");
     for (const side of [-1, 1]) {
       panel(side * width / 2, CLEARANCE / 2, WALL_HALF * 2, CLEARANCE + 1, "#a5a297");
-      panel(side * (width / 2 - 0.3), 1, 0.2, 0.2, "#f5bd53");
+      panel(side * (width / 2 - 0.3), 1, 0.2, 0.2, "#f5bd53", false);
     }
     // One lamp over each lane every few meters, each with the light that tunnel-light.ts gives it.
     const many = Math.max(1, Math.floor(length / lamps.every)), put = new THREE.Matrix4();

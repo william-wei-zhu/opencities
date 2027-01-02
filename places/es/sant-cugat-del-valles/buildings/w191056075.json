@@ -1,0 +1,171 @@
+{
+ "id": "w191056075",
+ "name": "Cinemes Sant Cugat",
+ "by": "Mindbreaker81",
+ "facts": {
+  "height": {
+   "value": 16.9,
+   "source": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+   "checked": "2027-01-01"
+  }
+ },
+ "shapeSources": [
+  "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+  "https://www.openstreetmap.org/way/191056075"
+ ],
+ "notes": "The walls and the roof follow the laser scan. The map had given this building a strip of the stage tower of the theater beside it. The windows and colors are typical, because we found no open photo.",
+ "sections": [
+  {
+   "outline": [
+    [41.469366, 2.0899626],
+    [41.4693685, 2.09002],
+    [41.4696321, 2.0899997],
+    [41.4696297, 2.0899423]
+   ],
+   "top": 16.88,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roof": "slope",
+   "roofHeight": 0.7999999999999989,
+   "slopeToward": 87,
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693685, 2.09002],
+    [41.4693705, 2.0900679],
+    [41.4696342, 2.0900476],
+    [41.4696321, 2.0899997]
+   ],
+   "top": 16.07,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roof": "slope",
+   "roofHeight": 1.200000000000001,
+   "slopeToward": 87,
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693705, 2.0900679],
+    [41.4693726, 2.0901158],
+    [41.4696363, 2.0900955],
+    [41.4696342, 2.0900476]
+   ],
+   "top": 14.88,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roof": "slope",
+   "roofHeight": 1.6999999999999993,
+   "slopeToward": 87,
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693726, 2.0901158],
+    [41.4693747, 2.0901636],
+    [41.4696384, 2.0901434],
+    [41.4696363, 2.0900955]
+   ],
+   "top": 13.18,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roof": "slope",
+   "roofHeight": 2.1999999999999993,
+   "slopeToward": 87,
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693747, 2.0901636],
+    [41.4693758, 2.09019],
+    [41.4696395, 2.0901697],
+    [41.4696384, 2.0901434]
+   ],
+   "top": 10.97,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roof": "slope",
+   "roofHeight": 1.4000000000000004,
+   "slopeToward": 87,
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693758, 2.09019],
+    [41.4693819, 2.0903312],
+    [41.4696456, 2.0903109],
+    [41.4696395, 2.0901697]
+   ],
+   "top": 10.88,
+   "windows": "none",
+   "wall": "#cfc8b8",
+   "roofColor": "#8d9294"
+  },
+  {
+   "outline": [
+    [41.4693998, 2.0903292],
+    [41.4693999, 2.0903308],
+    [41.4694322, 2.0903283],
+    [41.4694321, 2.0903268]
+   ],
+   "base": 1.67,
+   "top": 5.17,
+   "windows": "none",
+   "wall": "#2b3236",
+   "roofColor": "#2b3236"
+  },
+  {
+   "outline": [
+    [41.4694492, 2.0903254],
+    [41.4694492, 2.090327],
+    [41.4694815, 2.0903245],
+    [41.4694814, 2.090323]
+   ],
+   "base": 1.67,
+   "top": 5.17,
+   "windows": "none",
+   "wall": "#2b3236",
+   "roofColor": "#2b3236"
+  },
+  {
+   "outline": [
+    [41.4694985, 2.0903216],
+    [41.4694986, 2.0903232],
+    [41.4695308, 2.0903207],
+    [41.4695308, 2.0903192]
+   ],
+   "base": 1.67,
+   "top": 5.17,
+   "windows": "none",
+   "wall": "#2b3236",
+   "roofColor": "#2b3236"
+  },
+  {
+   "outline": [
+    [41.4695478, 2.0903179],
+    [41.4695479, 2.0903194],
+    [41.4695802, 2.0903169],
+    [41.4695801, 2.0903154]
+   ],
+   "base": 1.67,
+   "top": 5.17,
+   "windows": "none",
+   "wall": "#2b3236",
+   "roofColor": "#2b3236"
+  },
+  {
+   "outline": [
+    [41.4695971, 2.0903141],
+    [41.4695972, 2.0903156],
+    [41.4696295, 2.0903131],
+    [41.4696294, 2.0903116]
+   ],
+   "base": 1.67,
+   "top": 5.17,
+   "windows": "none",
+   "wall": "#2b3236",
+   "roofColor": "#2b3236"
+  }
+ ]
+}

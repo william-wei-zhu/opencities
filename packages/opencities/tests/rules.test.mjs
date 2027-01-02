@@ -1,34 +1,64 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { FURTHEST, kindOf, qualifies, reachOf, slug } from "../src/builder/places.mjs";
+import { aboutPlace, bestOf, copyOf, FURTHEST, kindOf, reachOf, slug, townIn } from "../src/builder/places.mjs";
 import { clearHaze, stepFor } from "../src/builder/ground.mjs";
+import { softOutside } from "../src/builder/ground.mjs";
+import { distantCoast } from "../src/builder/shapes.mjs";
 import { buildScene, halfOf, includeCompleted } from "../src/builder/scene.mjs";
 import { clip, coastReach, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { leaves, treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
-import { meaning } from "../src/engine/gesture.ts";
+import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
+import { meaning, zoomAt } from "../src/engine/gesture.ts";
 import { checkBridge, checkBuilding, checkBusiness, downloadOf } from "../src/check.mjs";
 
-test("a protected area that isn't a national park becomes a park only when a maintainer approves it", () => {
-  const petra = { type: "archaeological_site", extratags: { boundary: "protected_area", protect_class: "22" } };
-  assert.equal(kindOf(petra, false, false), "other");
-  assert.equal(kindOf(petra, false, true), "park");
-  assert.equal(kindOf({ extratags: { historic: "ruins" } }, false, true), "other");
-  assert.equal(kindOf({ extratags: { boundary: "national_park" } }, false, false), "park");
+test("every real place gets the nearer of the engine's two kinds, and none is refused", () => {
+  const park = (r) => assert.equal(kindOf(r, false), "park", JSON.stringify(r)), city = (r) => assert.equal(kindOf(r, false), "city", JSON.stringify(r));
+  park({ extratags: { boundary: "national_park" } });
+  // Petra, Mount Etna's reserve, the Annapurna Conservation Area, a regional park, an island and a mountain.
+  park({ category: "tourism", type: "attraction", extratags: { boundary: "protected_area", protect_class: "22" } });
+  park({ category: "leisure", type: "nature_reserve", extratags: { boundary: "protected_area", protect_class: "4" } });
+  park({ category: "boundary", type: "protected_area", extratags: { protect_class: "5" } });
+  park({ category: "place", type: "island", addresstype: "island" });
+  park({ category: "natural", type: "volcano" });
+  city({ category: "place", type: "village", addresstype: "village" });
+  city({ category: "place", type: "island", addresstype: "island", extratags: { population: "73,777" } });
+  city({ category: "amenity", type: "university" });
+  city({ category: "boundary", type: "administrative", addresstype: "region" });
 });
 
-test("the size rule", () => {
-  assert.ok(qualifies({ name: "A", kind: "city", population: 5000 }).ok);
-  assert.ok(!qualifies({ name: "A", kind: "city", population: 4999 }).ok);
-  assert.ok(qualifies({ name: "A", kind: "city", population: 900, colleges: 1 }).ok);
-  assert.ok(!qualifies({ name: "A", kind: "city" }).ok);
-  assert.ok(qualifies({ name: "A", kind: "park" }).ok);
-  assert.ok(!qualifies({ name: "A", kind: "other", population: 1e6 }).ok);
+test("a mountain isn't mistaken for a far village of its name, and a town still goes before the nature beside it", () => {
+  const etna = { name: "Mount Etna", category: "leisure", type: "nature_reserve", address: { country_code: "it" } }, village = { name: "Mount Etna", category: "boundary", type: "administrative", addresstype: "village", extratags: { population: "106" }, address: { country_code: "us" } };
+  assert.equal(bestOf([etna, village], false), etna);
+  const falls = { name: "Niagara Falls", category: "waterway", type: "waterfall", address: { country_code: "us" } }, town = { ...village, name: "Niagara Falls" };
+  assert.equal(bestOf([falls, town], false), town);
+  const street = { name: "Balmaceda", category: "highway", type: "residential", address: { country_code: "cl" } };
+  assert.equal(bestOf([street, village], false), village);
+  assert.equal(bestOf([street], false), street);
+  assert.equal(bestOf([], false), undefined);
+});
+
+test("a second copy of a place is found under another name, and another part of a large park isn't one", () => {
+  const all = [["places/us/yosemite", { osm: "relation/1643367", center: [37.74, -119.59], reach: 7000 }]];
+  assert.equal(copyOf(all, "relation/1643367")[0], "places/us/yosemite");
+  assert.equal(copyOf(all, "relation/1643367", [37.75, -119.6])[0], "places/us/yosemite");
+  assert.equal(copyOf(all, "relation/1643367", [37.88, -119.35]), null);
+  assert.equal(copyOf(all, "relation/1"), null);
+});
+
+test("a place says what it is, and maps grow with their people", () => {
+  assert.equal(aboutPlace({ name: "A", kind: "city", population: 5000 }), "A has about 5,000 people.");
+  assert.equal(aboutPlace({ name: "A", kind: "city" }), "A is a city, a town or a village.");
+  assert.equal(aboutPlace({ name: "A", kind: "park", national: true }), "A is a protected national or major park.");
+  assert.equal(aboutPlace({ name: "A", kind: "park", town: false }), "A is a real place on OpenStreetMap.");
+  assert.equal(aboutPlace({ name: "A", kind: "city", town: false }), "A is a real place on OpenStreetMap.");
   assert.equal(reachOf({ kind: "city", population: 3e6 }), 6000);
   assert.equal(reachOf({ kind: "city", population: 5000 }), 1500);
+  assert.equal(reachOf({ kind: "city", population: 40 }), 1500);
+  assert.equal(reachOf({ kind: "city" }), 1500);
   assert.equal(slug("São Paulo"), "sao-paulo");
 });
 
@@ -135,6 +165,31 @@ test("contributed businesses", () => {
   assert.match(checkBusiness({ ...shop, at: [41, -75] }, "shop.json", about).join(), /outside/);
 });
 
+test("wheel and pinch keep a map point under the cursor or moving midpoint", () => {
+  for (const [width, height, fov] of [[1200, 700, 38], [390, 800, 54]]) {
+    const rect = { left: 65, top: 48, width, height }, camera = new PerspectiveCamera(fov, width / height, 4, 60000);
+    camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
+    const goal = { x: 100, z: -20, rise: 0.45, angle: 1.2, distance: 950 };
+    const under = ([x, y]) => {
+      const { x: cx, z, rise, angle, distance } = goal, across = Math.cos(rise) * distance;
+      camera.position.set(cx + Math.sin(angle) * across, 40 + Math.sin(rise) * distance, z + Math.cos(angle) * across);
+      camera.lookAt(cx, 40, z);
+      camera.updateMatrixWorld();
+      const caster = new Raycaster();
+      caster.setFromCamera(new Vector2(2 * (x - rect.left) / width - 1, 1 - 2 * (y - rect.top) / height), camera);
+      return caster.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -40), new Vector3());
+    };
+    const cursor = [rect.left + width * 0.8, rect.top + height * 0.4], point = under(cursor);
+    for (const distance of [450, 1200]) {
+      zoomAt(goal, camera, rect, distance, cursor);
+      assert.ok(under(cursor).distanceTo(point) < 1e-8);
+    }
+    const moved = [cursor[0] - 35, cursor[1] + 60];
+    zoomAt(goal, camera, rect, 600, cursor, moved, 0.3);
+    assert.ok(under(moved).distanceTo(point) < 1e-8);
+  }
+});
+
 test("what two fingers mean", () => {
   const at = [[100, 300], [200, 300]], by = (a, b) => meaning(at, [[100 + a[0], 300 + a[1]], [200 + b[0], 300 + b[1]]]);
   assert.equal(by([0, -2], [1, -3]), null);
@@ -194,6 +249,24 @@ test("confirmed completions replace stale construction tags only for the listed 
   assert.deepEqual(finished.tags, { building: "apartments", height: "32" });
 });
 
+test("a coast beyond the edge is drawn roughly, and every point inside stays", () => {
+  const wavy = Array.from({ length: 41 }, (_, i) => [i * 10 - 200, i % 2 ? 3 : 0]), ring = [...wavy, [200, -300], [-200, -300]];
+  const [out] = distantCoast([ring], 100, 12), inside = (r) => r.filter((q) => Math.max(...q.map(Math.abs)) <= 100);
+  assert.deepEqual(inside(out), inside(ring));
+  assert.ok(out.length < ring.length - 12);
+  // A rock far outside is left out, and an island of some size stays.
+  assert.equal(distantCoast([[[300, 300], [304, 300], [302, 304]], [[300, 300], [400, 300], [400, 400], [300, 400]]], 100, 12).length, 1);
+});
+
+test("a photo stays sharp inside the city's border and is blurred outside it", async () => {
+  const { default: sharp } = await import("sharp"), noise = await sharp({ create: { width: 200, height: 200, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 50 } } }).png().toBuffer();
+  const out = await softOutside(noise, [[[0, 0], [100, 0], [100, 200], [0, 200]]], { blur: 6, edge: 5 });
+  const rough = async (png, left) => (await sharp(await sharp(png).extract({ left, top: 20, width: 60, height: 160 }).toBuffer()).stats()).channels[0].stdev;
+  assert.equal((await sharp(out).metadata()).channels, 3);
+  assert.ok(Math.abs((await rough(out, 10)) - (await rough(noise, 10))) < 1);
+  assert.ok((await rough(out, 130)) < 10);
+});
+
 test("a coast that the map file cuts past the map's edge still closes", () => {
   // Land lies left of the line. The file stops at 18, before the 20 that the coast is drawn to.
   const cut = [[[0, -30], [0, 18]]];
@@ -214,4 +287,11 @@ test("a city whose coast is cut past its edge is built on land", () => {
   const ground = [{ type: "way", id: 1, tags: { natural: "coastline" }, geometry: [at(500, -2500), at(500, 0), at(500, 1500)] }];
   const { scene } = buildScene({ center: [40.8, -73.8], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground, beyond: true } });
   assert.ok(scene.land?.length > 0, "the land is there");
+});
+
+test("A town goes before the district that shares its name, and never one from somewhere else", () => {
+  const district = { name: "Siraha", addresstype: "county", address: { country_code: "np" }, boundingbox: ["26.5", "26.9", "86.1", "86.5"], extratags: { population: "740000" } }, town = { name: "Siraha", addresstype: "town", lat: "26.65", lon: "86.2" }, far = { ...town, lat: "10", lon: "10" };
+  assert.equal(townIn([district, far, town]), town); assert.equal(townIn([district, far]), district);
+  const paris = { name: "Paris", addresstype: "city" }; assert.equal(townIn([paris, town]), paris); assert.equal(townIn([]), undefined);
+  const york = { ...district, name: "York", address: { country_code: "gb" } }; assert.equal(townIn([york, { ...town, name: "York" }]), york, "a British city is a district of its own");
 });

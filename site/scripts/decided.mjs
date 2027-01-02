@@ -8,7 +8,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { claudeCardOf, clean, newestCard, trustedOf } from "../src/lib/decisions.ts";
 import { MARK, ask, clearWords, mayClear, mergersOf, placesAt, pullUrl, ranOn, readPull, still } from "./auto-merge.mjs";
-import { UNSURE } from "./clearing.mjs";
+import { UNSURE, forPlaces, heldBy, keepersOf } from "./clearing.mjs";
+import { waitsForClaude } from "./kinds.mjs";
 import { REPO, handedOver, mainRemote, must, run } from "./pull-request.mjs";
 import { changes, sinceRead } from "./train.mjs";
 
@@ -74,12 +75,12 @@ const ABOUT = `number state headRefOid author { login } assignees(first: 20) { n
   commits(last: 1) { nodes { commit { oid status { claude: context(name: "claude-review") { state description targetUrl creator { __typename login } } } } } }`;
 
 /** The comment that says on the pull request whose Go it was, before the mark, as the `land` skill asks. Everything in it was checked right before. */
-export const wordsOf = ({ number, sha }, { me, read, unsure }) => `${me} said Go to commit ${sha} in the review queue, /dev/queue, as it was at ${new Date(read).toISOString()}. So this commit is being cleared for the next merge train.
+export const wordsOf = ({ number, sha }, { me, read, unsure, unread = false }) => `${me} said Go to commit ${sha} in the review queue, /dev/queue, as it was at ${new Date(read).toISOString()}. So this commit is being cleared for the next merge train.
 
 - It is the newest commit, it joins \`main\` without conflicts, and it isn't on hold
 - The change was read, joined with \`main\`, after \`npm run review -- ${number} --train\`
 - The checks \`places\`, \`tests\` and \`build\` ran on it and passed
-- ${unsure ? `Claude read it all and wasn't sure. ${me} says in a comment here why it may go in` : "Claude's review passed"}
+- ${unread ? "Claude doesn't read this kind of change, so a person decides" : unsure ? `Claude read it all and wasn't sure. ${me} says in a comment here why it may go in` : "Claude's review passed"}
 - No maintainer wrote anything else since the board was read
 
 Posted by \`npm run decided\`, with the login of ${me}. A new commit or another comment from a maintainer stops it, and so does \`npm run finish -- ${number} --not\`.`;
@@ -106,9 +107,10 @@ export async function look({ number, sha, card: decided }, { read, me, main, pag
   const real = await train(asks);
   if (marked && real.why) return leave(real.why);
   if (!marked && !real.why) return as("done", real.cleared ? "it is cleared already, and the next train takes it" : "it needs no clearing: the next train takes it by itself");
-  if (!mayClear(people, me, pr.author?.login, changed.map((c) => c.path), await placesAt(main, cwd))) return leave(`${me} can't clear it: see "Who can merge" in docs/reviewing.md`);
-  const others = pr.assignees.nodes.map((a) => a.login);
-  if (others.length && !others.some((o) => same(o, me))) return leave(`it is assigned to ${others.join(" and ")}. Ask them first`);
+  const paths = changed.map((c) => c.path), places = await placesAt(main, cwd);
+  if (!mayClear(people, me, pr.author?.login, paths, places)) return leave(`${me} can't clear it: see "Who can merge" in docs/reviewing.md`);
+  const held = heldBy(pr.assignees.nodes.map((a) => a.login), me, forPlaces(paths, places), keepersOf(pr.comments.nodes));
+  if (held.length) return leave(`it is assigned to ${held.join(" and ")}. Ask them first`);
   // The card can have changed after the board was read, and the copied text doesn't hold what the card says has to happen first.
   const comments = pr.comments.nodes, card = newestCard(comments, trustedOf(page), number);
   // A card by Claude is nobody's word, so a Go on it isn't a Go on a maintainer's card. GitHub says whose it is, not the file.
@@ -119,15 +121,15 @@ export async function look({ number, sha, card: decided }, { read, me, main, pag
   if (card && !card.options.includes("Go")) return leave("its card has no plain Go. Read its choices, then do this one by hand");
   if (card?.first) return leave("its card names something that has to happen first. Once that is done, clear it by hand, or change the card and decide again");
   // Where Claude isn't sure, whoever clears it says why before. That comment has a fixed start, so no other word of theirs passes for it, such as one that takes the Go back.
-  const unsure = claude?.state === "PENDING" && claude.description === UNSURE;
+  const unread = !waitsForClaude(paths, places), unsure = !unread && claude?.state === "PENDING" && claude.description === UNSURE;
   const whys = unsure ? comments.filter((c) => same(c.author?.login, me) && (!c.editor || same(c.editor.login, me)) && c.body.startsWith(`Clearing ${sha}: `) && /\p{L}/u.test(c.body.slice(51))) : [];
-  const say = wordsOf({ number, sha }, { me, read, unsure }), ours = comments.filter((c) => same(c.author?.login, me) && !c.lastEditedAt && c.body.replace(/\r/g, "").trim() === say);
+  const say = wordsOf({ number, sha }, { me, read, unsure, unread }), ours = comments.filter((c) => same(c.author?.login, me) && !c.lastEditedAt && c.body.replace(/\r/g, "").trim() === say);
   if (said && !ours.length) return leave("the comment that says whose Go it was is gone or changed");
   const known = (c) => [...whys, ...ours].some((w) => !!w.id && w.id === c.id && (w.lastEditedAt ?? null) === (c.lastEditedAt ?? null));
   // Dated when the board was read: whatever anybody said after that stops it, as it does after a real clearing.
   const mark = { context: MARK, state: "SUCCESS", createdAt: new Date(read).toISOString(), creator: { __typename: "User", login: me }, targetUrl: pullUrl(number), description: clearWords(number, me, main.slice(0, 12)) };
   const { why } = await train(asIf(asks, mark, known));
-  if (why) return leave(`${why.replace("after it was cleared", "after the board was read")}${/label hold$/.test(why) ? ". If your Go means that it may go now, take the label off yourself, then run this again" : ""}`);
+  if (why) return leave(`${why.replace("after it was cleared", "after the board was read")}${/label hold$/.test(why) ? ". If your Go means that it may go now, take the label off yourself, then choose Go again in the queue" : ""}`);
   if (unsure && !whys.length) return leave(`Claude isn't sure. Say why it may go in, in a comment of your own that starts with "Clearing ${sha}: ", then run this again`);
   const failed = await ran(number, sha);
   if (failed) return leave(failed);
