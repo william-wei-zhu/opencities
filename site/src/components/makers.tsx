@@ -18,7 +18,7 @@ const ask = (id: string) => {
   return asked.get(id)!;
 };
 /** Who built a place. Undefined until it is known, and null if it can't be reached. */
-function useMakers(id: string) {
+export function useMakers(id: string) {
   const [got, setGot] = useState<{ id: string; makers: Makers | null }>();
   useEffect(() => { let here = true; void ask(id).then((makers) => { if (here) setGot({ id, makers }); }); return () => { here = false; }; }, [id]);
   return got?.id === id ? got.makers : undefined;
@@ -37,7 +37,7 @@ function useTotal() {
   return total;
 }
 
-const Face = ({ user, size, className = "" }: { user: string; size: number; className?: string }) => <Image src={`https://github.com/${user}.png`} alt="" width={size} height={size} style={{ width: size, height: size }} className={`shrink-0 rounded-full bg-white object-cover ${className}`} />;
+export const Face = ({ user, size, className = "" }: { user: string; size: number; className?: string }) => <Image src={`https://github.com/${user}.png`} alt="" width={size} height={size} style={{ width: size, height: size }} className={`shrink-0 rounded-full bg-white object-cover ${className}`} />;
 /** The words of a language file with their `<b>` parts in bold. */
 const Bold = ({ text }: { text: string }) => <>{text.split(/<b>(.*?)<\/b>/).map((part, i) => (i % 2 ? <b key={i} className="font-semibold"><bdi>{part}</bdi></b> : part))}</>;
 const ROW = "group flex w-full items-center gap-3 rounded-lg bg-[#d5e6f4] px-3 text-start leading-tight text-black", Go = () => <svg className="size-4.5 shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>;
