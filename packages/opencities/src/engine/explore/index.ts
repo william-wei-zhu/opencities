@@ -373,6 +373,8 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
   // Traffic follows the same lights that people see.
   city.obey({ stops: streetsNow.map((_, i) => (met.has(i) && !city.country ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
   const trim = trimOf(stage, walls, net, city.look, surface, city.closeUp.small);
+  /** Whether Street life also puts people in the rooms behind shop windows. */
+  let indoors = false;
   let shops: ReturnType<typeof shopsOf> | null = null, plates: ReturnType<typeof platesOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
   const plated = PLATED[id];
@@ -395,6 +397,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
     if (!f) return;
     // Where a place paves its walking streets, they are no streets for cars, and shops face them all the same. `setts` says that it does. Any other place keeps its streets as they are.
     shops = shopsOf(stage, walls, f.paths?.setts ? shopStreets(streetsNow, f.paths) : net, f, spot, surface, city.closeUp.small, plates?.around, city.upstairs, sorted ?? undefined, city.look.street?.awnings);
+    shops.people(indoors);
     if (f.paths) {
       streets.paths(f.paths);
       const net = roadsOf([...f.paths.walk, ...f.paths.cycles, ...f.paths.blue]);
@@ -465,6 +468,8 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
   /** Simulated people on the streets. Until someone turns them on, nothing about them is loaded. */
   let crowd: Awaited<ReturnType<typeof walkers>> | null = null, calling: AbortController | null = null;
   const people = async (url: string | null) => {
+    indoors = Boolean(url) && !closed();
+    shops?.people(indoors);
     calling?.abort();
     calling = null;
     crowd?.dispose();

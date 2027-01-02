@@ -219,3 +219,23 @@ test("illustrative bays leave room for the glass beyond a narrow shop sign", asy
   assert.equal(signedBay(edge, -4, -1.5, [s]), true);
   assert.equal(signedBay(edge, 5, 8, [s]), false);
 });
+
+test("people in shop rooms start off, only Street life shows them, and phones never draw them", (t) => {
+  const shared = { uNight: { value: 0 } };
+  const scene = new THREE.Scene(), fronts = frontsOf(scene, world, roads, shared, false, [], new Map(), () => "#6b4128");
+  const phone = frontsOf(scene, world, roads, shared, true, [], new Map(), () => "#6b4128");
+  t.after(() => { fronts.dispose(); phone.dispose(); });
+  const [{ material }, { material: small }] = scene.children;
+  assert.equal(material.uniforms.uPeople.value, 0);
+  assert.equal(material.uniforms.uNight, shared.uNight);
+  fronts.people(true);
+  assert.equal(material.uniforms.uPeople.value, 1);
+  assert.equal(small.uniforms.uPeople.value, 0);
+  assert.ok(!("uPeople" in shared));
+  fronts.people(false);
+  assert.equal(material.uniforms.uPeople.value, 0);
+  // What a phone compiles: everything outside the blocks it leaves out.
+  const shown = small.fragmentShader.replace(/#ifndef SMALL[\s\S]*?#endif/g, "");
+  assert.ok(material.fragmentShader.includes("guest_(o"));
+  assert.ok(!shown.includes("guest_"));
+});
