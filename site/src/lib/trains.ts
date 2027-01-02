@@ -159,8 +159,13 @@ export function placeOf(p: Pick<QueuePull, "number" | "state" | "why" | "reach" 
   // One that clashed only with the others goes with the next train.
   return { lane, part: word && !word.later && !CLASH.test(word.why) ? "out" : "next", word };
 }
-/** One whose approval no longer counts, because main has changed one of its files, asks a person again at once. A new approval answers that, and says that its reader saw main as the page has it. So it asks only once the page's own list, read at `listed`, is newer than what the train said: with an older main the new approval would count for nothing. */
+/** A train asking for re-review of the same Go isn't a request for another decision. */
 export function againTab<I extends Item>(i: I, trains: Trains | null, listed: string): I {
+  if (i.tab === "waiting") return i;
+  if (i.wait) {
+    const word = trains?.words[i.number], file = word && !word.later && i.wait.approved && word.at > i.wait.approved && !trains?.now.some((x) => x.cars.includes(i.number)) && CHANGED.exec(word.why)?.[1];
+    return file ? { ...i, wait: { ...i.wait, file } } : i;
+  }
   const place = i.state === "train" ? placeOf(i, trains) : null;
   // One that rides now, or that a train said comes later, needs nobody, however long ago it was approved.
   if (i.tab === "person" && i.ask?.k === "slow" && (place?.part === "rides" || (place?.part === "next" && place.word?.later))) return { ...i, tab: "auto", ask: null };

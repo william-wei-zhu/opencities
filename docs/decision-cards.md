@@ -74,20 +74,44 @@ The job "Claude review" reads every new version of a building or a small change 
 
 **What it costs:** about 500 more tokens to read and 350 more to write for each review. The middle one of 137 reviews in December 2026 read about 19,500 and wrote about 1,700. That is an estimate from the length of the words, not a measurement.
 
+## Ready for approval
+
+**Maintainers and their agents:** keep work in draft until the checks, review, required [speed results](reviewing.md#3-speed) and pictures are in and any conflict that changes the work is resolved. Never ask early to save time. Reserve [hold](#on-hold) for exceptional stops.
+
+On every draft or held pull request you own, record one public line: what is missing, who owns it and what happens next. Update it when the reason changes **and on every push**. Replace `31` and `SHA` with the pull request number and its full newest commit:
+
+```sh
+npm run readiness -- 31@SHA pending "Waiting for speed results in London and Paris. Owner: Land. Next: request approval if both pass."
+```
+
+Leave draft only when a person can say yes right now. Say what that yes decides:
+
+```sh
+npm run readiness -- 31@SHA success "Allow visitors to hide the tour hints."
+```
+
+The command adds `Ready: ` to the second line. Each line, prefix included, fits in 140 characters. It writes only the `readiness` commit status, linked to the pull request. The page uses the latest one from [someone who can merge this change](reviewing.md#who-can-merge) for that exact pull request and commit. It guides the list, **never** approves, blocks or clears a merge, and never replaces the separate hold note. A missing line on a maintainer's waiting pull request shows “No reason given”.
+
+**Contributors have nothing new to do.** The queue shows what it can tell from GitHub: draft, hold, checks, review, conflicts and speed. Without a ready line it uses the card or the pull request itself to show what a yes would decide.
+
+For speed, a matching Frames notice and a recent successful `pack` mean the comparison can run. A missing or failed bundle, uncertain fork permission or a reported slowdown needs attention under **Not ready yet**. The comparison is advice, not proof that the separate speed limits passed. Keep the draft and its reason until both results are in.
+
 ## Where a pull request is listed
 
 Each one is under exactly one of these, and the address remembers which, as in `/dev/approvals-queue#author`. `/dev/approvals-queue#pr-1053` opens a single one. "Automatic" and "Landed" are on the page under "All", and [the merge queue](#the-merge-queue) shows more about them.
 
 | Under | What is there |
 | --- | --- |
-| **Needs a person** | Everything that nothing else below covers. Its card says why: a maintainer's card, a "not sure" from Claude's review or files that it couldn't read, a change that may not merge by itself, one that could but that nothing has landed for two hours, a small change that a maintainer has already written on or that somebody took off the train, a conflict with `main`, also when a rule covers the change, or checks or a review by Claude that haven't come for an hour |
-| **Automatic** | It goes on by itself: its checks or Claude's review are still running, it is a small change or of a kind that [may merge by itself](reviewing.md#when-to-ask-a-person), or somebody cleared it for a merge train |
-| **With the author** | One with the label `hold`, a draft, or one with a failed check, changes that somebody asked for, or something that Claude found |
+| **Needs a person** | A decision the reader can make now. The row says what it is about |
+| **Automatic** | Checks or Claude's review are running, it [may merge by itself](reviewing.md#when-to-ask-a-person), it waits for speed results, or a Go for this commit waits for a train or another review |
+| **Not ready yet** | Drafts, holds, a maintainer's pending reason, unresolved conflicts without a Go, overdue checks or reviews, and decisions this reader cannot send |
+| **With the author** | A failed check, changes somebody asked for, or something that Claude found |
 | **Landed** | What merged in the last day, whether it went in by itself or whose decision it was, and whether the site has it yet |
 
-- **A maintainer's card for the newest commit always asks a person,** also when Claude or `hold` stops the pull request, unless it is a draft or on a train. So write one when you need a decision.
+- **A maintainer's card can ask about a small change** but never over a wait, failure or request for changes.
 - **Claude's stop goes to the author first.** Its card is folded there, for when Claude is wrong.
-- **One that you have answered but not submitted stays with you** until it lands, also when a new commit sends it elsewhere.
+- **An open card or saved choice never brings a wait back** into the count, swipe stack or ordinary submission.
+- **A Go doesn't expire after two hours.** When the train says `main` changed a file, the row names it for [re-review](reviewing.md#clear-one-for-a-train) without asking for a second decision. A verified withdrawal of that same Go waits for review too; it is **not** clearance. A later objection or removal of a hold still matters. A new commit gets its own checks and decision; the page never inherits an ancestor's Go.
 
 One without a card gets a plain one, from GitHub alone: its title, checks, Claude's answer, the pictures in its description, and Go / Not yet / No.
 
@@ -95,15 +119,15 @@ Under "Needs a person" the rows come in five parts, in this order. `sectionOf` i
 
 | Part | What is there |
 | --- | --- |
-| **Approve again** | Somebody approved it, and then `main` changed one of its files, so no train takes it. The row names the file. Approving it again is enough |
+| **Approve again** | A train reports a changed file and the earlier Go can no longer be relied on, for example after a later objection |
 | **Reviewed and ready** | A maintainer read the newest commit and says that it may go in: a card that recommends Go, an approval, or a comment that starts with `@name`, says "ready for one of you" and gives the whole commit |
 | **Claude says approve** | Claude's review found nothing, and Claude's own card, if there is one, recommends Go |
 | **Needs a decision** | Everything else |
 | **Already answered** | A maintainer wrote about the newest commit, and the author has done nothing since. Hidden until somebody ticks the box beside "Show", which the browser remembers (Andy, December 31, 2026) |
 
-- **A row says early why a Go can't be sent yet:** `hold`, a failed check, a change to `.github/`, an app-level one that is assigned to someone else, a city or a building that someone else is [keeping](reviewing.md#who-can-merge), or a person who may not clear it. Nobody can approve those, so they are left out of "Needs a person", its number and the stack until somebody can, and wait under All with the reason. One that you have open, or answered as it is now, stays. Submit still asks GitHub again.
+- **A row says why a Go can't be sent yet**, including a change to `.github/`, an assignment or a place that somebody else is [keeping](reviewing.md#who-can-merge). Submit still asks GitHub again.
 - **Whoever approved an earlier version is told so** on the card, with a link to what changed since. Only the browser where they chose knows it.
-- **A conflict with `main` stops no Go** (Andy, December 30, 2026). The row says that there is one, and the [merge train](reviewing.md#when-a-cleared-one-conflicts) solves it or leaves it for a person. One that hasn't landed 2 hours after its Go is back under "Needs a person".
+- **A conflict with `main` doesn't undo a Go.** The [merge train](reviewing.md#when-a-cleared-one-conflicts) solves it or leaves it for a person.
 - **Submit counts only what can be sent.** Beside it stands how many aren't ready, which opens the first of them, such as one that still needs a note to its author. Nobody has to write a note to themselves.
 - **The question comes first.** When something is in question, the front of the card has the question in full, with the `fact` under it and what the card suggests. The picture gets smaller for it (Andy, December 31, 2026). Nobody should have to open a card to learn what they are deciding. `frontOf` in `site/src/lib/decisions.ts` chooses the words.
 - **One press sends it back.** When the card suggests "Not yet" and has a `draft`, its front has a button that does so, with that note on it. A phone shows the first lines without the thanks, and the question before Submit shows all of it. "More" is the way to change the words first. On a computer the N key presses the same button.
@@ -117,7 +141,7 @@ Under "Needs a person" the rows come in five parts, in this order. `sectionOf` i
 GitHub is read on the server, never from a reader's browser, and every reader shares the answers.
 
 - **The whole list** is kept for 5 minutes, and so are the cards. After a quiet spell the page opens with the old one while GitHub is asked again. Until the new one is there, usually within half a minute, the page says how old it is instead of "Live". A refresh asks GitHub's GraphQL once for each 100 open pull requests, with their last 30 comments and the last answer of Claude's review, and at most 3 times, besides the queue itself. A card with more than 30 comments after it isn't seen, so post it again. The same goes for Claude's, which stays in its first comment. GitHub's search of comments would ask less, but found a new card only after many minutes.
-- **Where each one stands** is read again every 30 seconds while the page is open and on screen, through `/api/queue`: checks, labels, conflicts, the train and what landed. That is one question for each 25 open pull requests, and two points each of the 5,000 that GitHub allows in an hour. New pull requests and new cards come with the next whole list.
+- **Where each one stands** is read again every 30 seconds while the page is open and on screen, through `/api/queue`: checks, labels, conflicts, readiness, the train and what landed. Besides one question per 25 open pull requests, it checks withdrawals against status history and Frames bundles against the comparison notices and the bot's result for the same commit. A green “Speed test needed?” alone says nothing about a wait. New pull requests and new cards come with the next whole list.
 - **"Live on the site"** means that the version of the site you are looking at has the commit in its history.
 
 Without a `GITHUB_TOKEN` the page says it can't show anything.
@@ -127,7 +151,7 @@ Without a `GITHUB_TOKEN` the page says it can't show anything.
 `/dev/merge-queue` shows what happens after an approval, one column for each lane of the [merge trains](reviewing.md#merge-trains) and tabs on a phone:
 
 - **Current train:** what it carries, and how far its three checks are beside what they usually take.
-- **Next up,** and then what is stuck, with the reason and who has to do something. "Approve again" leads to its card, and an approval can be taken back here.
+- **Next up,** and then what is stuck, with the reason and who has to do something. A change awaiting re-review links to its card, and an approval can be taken back here.
 - **Recent trains and what was merged by hand,** also a push to `main` without a pull request. Eight trains, and what came by hand in the last day.
 
 `readTrains` in `site/src/lib/trains.ts` reads all of it from the runs of the workflows on GitHub, about 6 questions, kept for 20 seconds. A train says why it left a pull request behind in a notice called "Merge train", one line of JSON: `{"v":1,"job":"compose","lane":"slow","notes":[],"out":[{"number":31,"why":"…"}],"later":[]}`. Without one the page gives no reason.
@@ -144,7 +168,7 @@ The button says Approve. In a card, in the copied JSON and in the commands the s
 | **Send back to author**, with a note | A review that asks for changes, or a comment on one's own pull request, where the note may be empty. A mark on that commit keeps it off every train, stops it from merging by itself as a small change, and moves the card to "With the author". It ends with the next commit |
 | **Close**, with a note | A comment, and the pull request is closed. "Open it again" opens it |
 
-- **A Go doesn't ask whether somebody read the change** (Andy, December 30, 2026). It needs GitHub's checks, Claude's review where [Claude reads it](reviewing.md#what-claude-reads), and a person's word for that exact commit. So read the code yourself first when a city brings its own, and whenever other places use it, as [reviewing.md](reviewing.md#the-review-of-a-city) says. The only thing it doesn't have is the record of what `main` was when somebody read it on a computer, so it counts from the `main` that the page showed when they chose. When `main` changes one of its files after that, no train takes it, and after two hours the page asks a person again.
+- **A Go doesn't ask whether somebody read the change** (Andy, December 30, 2026). It needs GitHub's checks, Claude's review where [Claude reads it](reviewing.md#what-claude-reads), and a person's word for that exact commit. So read the code yourself first when a city brings its own, and whenever other places use it, as [reviewing.md](reviewing.md#the-review-of-a-city) says. It counts from the `main` that the page showed when they chose. When `main` changes one of its files after that, the train can require another read and clearance without a new decision.
 - **Where Claude isn't sure,** the Go posts `Clearing COMMIT: ` with the note, because the reason has to be on the pull request.
 - **It refuses, and says why,** when the pull request has a newer commit, is closed, a draft, on `hold` or has a failed check, when Claude hasn't passed it, when anybody else who isn't a bot wrote on it since the page was read, or took it off the train since, or somebody asked for changes, when another pull request has the same commit, when it changes `.github/`, or when the person may not clear it. "See it" counts as having seen what was written, and then the same Go can be sent again.
 - **A conflict doesn't refuse it.** GitHub works out the conflicts anew each time `main` moves, and the train asks git itself before it lands anything.
@@ -173,11 +197,11 @@ The count includes every held pull request in the list, regardless of filters. A
 
 - **Take back** an existing train approval first, so removing the label cannot revive it. This leaves the hold in place.
 - **Release hold** removes only `hold` in the signed-in reviewer's name. Ordinary automatic merging can resume. Confirm only after checking the condition with its owner.
-- **Release hold and approve** checks the Go before removing anything, then checks again and submits a new Go for the same commit. It needs one unambiguous Go and the usual permissions and review. If approval fails, the release still stands.
+- **Approve separately** once the hold is gone and the change is ready.
 
-Choose one action on each hold you want to release. Press it again to take back the choice. **Submit** checks each release and shows the hold details before you confirm. It sends ordinary decisions first, then the releases one at a time. If you choose both a release and an ordinary decision on the same pull request, only the release is sent; your ordinary note stays. Release choices stay on the open page, not in the copied JSON or in saved choices. A changed commit, hold, note or card needs a new choice.
+Choose each hold you want to release. Press it again to take back the choice. **Submit** checks each release and shows the hold details before you confirm. It sends ordinary decisions first, then the releases one at a time. Release choices stay on the open page, not in the copied JSON or in saved choices. A changed commit, hold, note or card needs a new choice.
 
-Both actions check the reviewer, assignment, commit, card, label event and note again after confirmation. If your sign-in ends, the page stops sending rules and releases. Otherwise one refusal doesn't stop the others. You can take back an ordinary approval while the releases are still being sent. GitHub doesn't offer a conditional label removal. If the answer is lost, the page doesn't retry. Check the label history and latest train status before doing anything else.
+A release checks the reviewer, assignment, commit, card, label event and note again after confirmation. If your sign-in ends, the page stops sending rules and releases. Otherwise one refusal doesn't stop the others. You can take back an ordinary approval while the releases are still being sent. GitHub doesn't offer a conditional label removal. If the answer is lost, the page doesn't retry. Check the label history and latest train status before doing anything else.
 
 ## What the copied JSON says
 

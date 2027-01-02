@@ -1,4 +1,7 @@
 import { unstable_cache } from "next/cache";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fullOf, trustedOf } from "./decisions.ts";
 import { github, graph } from "./github.ts";
 import { coverageOf, gainHighlights, placeHighlights, realismOf, timedOf, WINDOWS, type Gain, type Machine, type Merged, type Million, type Place, type Region, type Snapshot, type Timing } from "./dashboard.ts";
 import { measured } from "./measured.ts";
@@ -8,7 +11,7 @@ import realism from "../data/realism.json";
 import builtTimings from "../data/timings.json";
 import type { Listed } from "./brand.ts";
 import { allPlaces } from "./places.ts";
-import { readQueue } from "./queue.ts";
+import { readQueue, type ReadMarks } from "./queue.ts";
 
 // What /dev/approvals-queue, /dev/merge-queue and /dev/metrics show, read on the server and shared by every visitor for a while, so GitHub is asked once per while however many people look.
 // A failed answer isn't kept, so the next visit asks again. Neither page starts a build of the site.
@@ -25,10 +28,16 @@ export function once<T>(read: () => Promise<T>): () => Promise<T> {
  * Next.js puts the text of the function into the name of what it keeps, and the build writes that text differently for a page than for /api, so each would keep a copy of its own. A bound function has the same text everywhere.
  */
 export const keptFor = <T,>(key: string, seconds: number, read: () => Promise<T>) => unstable_cache(once(read).bind(null), [key], { revalidate: seconds });
-/** The queue, kept for 5 minutes. Change its key whenever its shape changes: a kept answer outlives a release. About 10 questions to GitHub's GraphQL, at most 22. Needs GITHUB_TOKEN, as GraphQL does. */
-export const queue = keptFor("review-queue-cleared", 300, async () => {
-  const places = await allPlaces(), ids = new Set(places.map((p) => p.id));
-  return readQueue(graph, (id) => ids.has(id), new Date(), places);
+const marks: ReadMarks = (sha) => github(`commits/${sha}/statuses?per_page=100`, { cache: "no-store" });
+/** The same list as for decision cards. next.config.ts sends the guide along with /dev. */
+export async function readers() {
+  const page = await readFile(join(/*turbopackIgnore: true*/ process.cwd(), "..", "docs/reviewing.md"), "utf8");
+  return { trusted: trustedOf(page), full: fullOf(page), marks };
+}
+/** The queue, kept for 5 minutes. Change its key whenever its shape changes: a kept answer outlives a release. */
+export const queue = keptFor("review-queue-waits", 300, async () => {
+  const [places, people] = await Promise.all([allPlaces(), readers()]), ids = new Set(places.map((p) => p.id));
+  return readQueue(graph, (id) => ids.has(id), new Date(), places, people);
 });
 
 /** The pulse, kept for an hour. About 10 questions to GitHub's REST answers, at most 36, and it works without a token. */
