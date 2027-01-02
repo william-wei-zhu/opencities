@@ -86,6 +86,16 @@ test("a dense crowd leaves the nearest names whole and omits overflow", () => {
   assert.ok(count >= 3 && count < rows.length);
   assert.ok(rows.every((a, i) => a.shown === (i < count) && a.half === 0.23 && a.height === 0.16));
 });
+test("turning the camera toward the top clears any lift that would hide the nearest name", () => {
+  const a = name(5), b = name(7);
+  stack([a, b]);
+  assert.ok(b.lift > 0);
+  b.far = 3;
+  a.y = b.y = 0.84;
+  stack([a, b]);
+  assert.ok(b.shown && !a.shown);
+  assert.equal(b.lift, 0);
+});
 test("a name passing behind another rises before touching, holds its order and eases back", () => {
   const near = name(6), other = name(6.1, { x: -0.52 });
   stack([near, other]);
