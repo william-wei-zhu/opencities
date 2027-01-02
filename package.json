@@ -20,6 +20,7 @@
     "trains": "node packages/opencities/bin/opencities.mjs trains",
     "airports": "node packages/opencities/bin/opencities.mjs airports",
     "tracks": "node packages/opencities/bin/opencities.mjs tracks",
+    "skyline": "node packages/opencities/bin/opencities.mjs skyline",
     "viaducts": "node packages/opencities/bin/opencities.mjs viaducts",
     "bridges": "node packages/opencities/bin/opencities.mjs bridges",
     "beaches": "node packages/opencities/bin/opencities.mjs beaches",

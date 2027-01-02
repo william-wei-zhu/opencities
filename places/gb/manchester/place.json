@@ -304,6 +304,18 @@
       "url": "https://environment.data.gov.uk/survey",
       "notice": "© Environment Agency copyright and/or database right 2022. All rights reserved.",
       "used": "Positions and heights of trees"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2023, 2025, 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Colors of the mountains far beyond the map"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Heights of the mountains far beyond the map"
     }
   ]
 }

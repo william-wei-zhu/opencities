@@ -46,7 +46,7 @@ import { adviseOn, allChangedSince, asBefore, baseOf, before, changedSince, chec
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[nwr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
 const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
-const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|furniture\.json|signs\.json|road-facts\.json|about\.json|border\.json|sights\.json|christmas\.json|rails\.json|lifts\.json|postboxes\.json|gardens\.json|pools\.json|windowless\.json|stairs\.json|fences\.json|power\.json|solar\.json|piers\.json|ports\.json|footpaths\.json|parks\.json|style\.json|houses\.json|years\.json|lights\.json|lights-[a-z]+(-small)?\.webp|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
+const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|furniture\.json|signs\.json|road-facts\.json|about\.json|border\.json|sights\.json|christmas\.json|rails\.json|lifts\.json|postboxes\.json|gardens\.json|pools\.json|windowless\.json|stairs\.json|fences\.json|power\.json|solar\.json|piers\.json|ports\.json|footpaths\.json|parks\.json|style\.json|houses\.json|years\.json|lights\.json|lights-[a-z]+(-small)?\.webp|trees\.bin|skyline\.bin|(near|mid|far|beyond|skyline)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 // A place's page is the last part of its id, so /boston for us/boston. These belong to the site's own pages. `site/src/lib/language.ts` has the same names, and the tests compare them.
 export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contribute", "contributors", "dev", "drive", "explore", "llms.txt", "music", "passport", "pets", "places", "privacy", "share", "shared-map", "tours", "use", "viewer", "wish"];
@@ -509,8 +509,8 @@ export const downloadOf = (name, bytes) => (/-small\.webp$|^preview\./.test(name
 /** Files that load after the place opened: the shops when someone walks the streets, what the map says about a street when something asks for it, and the rest in small pieces, one building at a time. */
 const LATER = /^(years|street|furniture|signs|road-facts|about|sights|border|christmas|rails|lifts|postboxes|gardens|pools|windowless|stairs|footpaths|parks|fences|power|solar|piers|ports|lights)\.json$|^lights-/;
 /** All that a visitor downloads to open a place, in bytes. */
-export function downloadOfPlace(folder, map) {
-  const read = (f) => readFileSync(join(folder, f)), own = readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && f.name !== ".DS_Store" && f.name !== "sites.json" && f.name !== "airports.json" && !NOTES.test(f.name) && !LATER.test(f.name)).map((f) => f.name);
+export function downloadOfPlace(folder, map, without = /^$/) {
+  const read = (f) => readFileSync(join(folder, f)), own = readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && f.name !== ".DS_Store" && f.name !== "sites.json" && f.name !== "airports.json" && !NOTES.test(f.name) && !LATER.test(f.name) && !without.test(f.name)).map((f) => f.name);
   let size = own.reduce((sum, f) => sum + downloadOf(f, map && f === "scene.json" ? JSON.stringify(map) : read(f)), 0);
   if (existsSync(join(folder, "sites.json"))) { // The buildings under construction that it draws, and not the outlines in the file.
     const scene = map ?? JSON.parse(read("scene.json")), drawn = { ...scene, models: [...(scene.models ?? [])] }, count = addSites(folder, JSON.parse(read("place.json")), drawn, groundOf);
@@ -531,6 +531,10 @@ export function downloadOfPlace(folder, map) {
     size += downloadOf("airports.json", JSON.stringify(layers));
   }
   return size;
+}
+/** How many bytes a place may still grow before opening it downloads too much. Files that match `without` don't count. */
+export function roomIn(folder, without = /^$/) {
+  return DOWNLOAD - downloadOfPlace(folder, undefined, without);
 }
 
 /** Landmarks' detailed versions, which load only when someone comes close. Each needs a full file and a smaller one for phones. */
@@ -571,6 +575,21 @@ const LOOKS = ["plain", "halves", "edge", "bulbs", "rows", "screen", "soft"], BO
 export const TWICE = 60;
 /** Names hang only in a neighborhood, so its box is at most this many meters long and wide. */
 const VERTICAL = 1000;
+
+/** The far mountains are three files that belong together, and the viewer must be able to read the first. `have` says whether a file is there, and `read` gives its bytes. */
+export function checkSkyline(have, read) {
+  const files = ["skyline.bin", "skyline.webp", "skyline-small.webp"], there = files.filter(have), said = [];
+  if (!there.length) return said;
+  for (const f of files) if (!there.includes(f)) said.push(`needs ${f} too. Run "npm run skyline"`);
+  if (!have("skyline.bin")) return said;
+  try {
+    const all = gunzipSync(read("skyline.bin")), turns = all.readUInt16LE(2), rings = all.readUInt16LE(4);
+    let at = 16, points = 0;
+    for (let a = 0; a < turns; a++) for (let left = all[at++]; left > 0; left--, at += 2) { if (all[at] + all[at + 1] > rings) throw new Error("a run goes past the last ring"); points += all[at + 1]; }
+    if (all.readUInt16LE(0) !== 1 || !points || all.length !== at + points * 2) throw new Error("its numbers don't add up");
+  } catch (e) { said.push(`skyline.bin can't be read (${e.message}). Run "npm run skyline"`); }
+  return said;
+}
 
 /** `lights.json` holds the lights of a street that is famous after dark. It loads soon after the city opens, because names and round screens show by day too. */
 const LAMPS = 20_000, PICTURE = /^lights-[a-z]+\.webp$/;
@@ -1143,6 +1162,7 @@ export function checkPlace(folder) {
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene), low: lowestOf(scene.hills) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.
   for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }
+  for (const m of checkSkyline((f) => existsSync(join(folder, f)), (f) => readFileSync(join(folder, f)))) say("skyline", m);
   if (existsSync(join(folder, "lights.json"))) { const { board } = read("lights.json"); for (const f of board ? [board, board.replace(".webp", "-small.webp")] : []) if (!existsSync(join(folder, f))) say("lights.json", `needs its picture ${f}. Phones load the small one`); }
   for (const [f, test] of [["street.json", checkStreet], ["furniture.json", (s) => checkFurniture(s, { ...place, reach: scene.reach })], ["signs.json", (s) => checkSigns(s, signPlace(folder, { ...place, reach: scene.reach }))], ["road-facts.json", (file) => checkRoadFacts(file, scene)], ["about.json", checkAbout], ["years.json", (file) => checkYears(file)], ["sights.json", checkSights], ["border.json", checkBorder], ["christmas.json", checkChristmas], ["rails.json", (file) => { const bad = checkRails(file); return bad.length || !scene.hills ? bad : checkRailGround(file, scene.hills); }], ["lifts.json", checkLifts], ["power.json", checkPower], ["postboxes.json", (file, about) => checkPostboxes(file, { ...about, id: place.id })], ["gardens.json", checkGardens], ["pools.json", checkPools], ["windowless.json", checkWindowless], ["footpaths.json", checkFootpaths], ["parks.json", checkParks], ["stairs.json", checkStairs], ["fences.json", (file, about) => checkFences(file, about, unpack)], ["solar.json", checkSolar], ["ports.json", checkPorts], ["piers.json", checkPiers], ["lights.json", checkLights]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   const shaped = existsSync(join(folder, "buildings")) ? readdirSync(join(folder, "buildings")).filter((f) => f.endsWith(".json")).flatMap((f) => { try { const b = read(`buildings/${f}`); return b.sections?.length ? [b.id] : []; } catch { return []; } }) : [];

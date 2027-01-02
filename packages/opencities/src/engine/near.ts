@@ -34,7 +34,7 @@ export function makeRoom<T extends { cost: Cost; far: number }>(open: T[], next:
 }
 
 /** The files are stored compressed, so they are as small on any host. */
-const unpack = (r: Response) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+export const unpack = (r: Response) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 
 /** Reads a landmark's file: numbers are stored as changes from the one before, one byte plane at a time, which compresses well. */
 export function readNear(file: ArrayBuffer) {

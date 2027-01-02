@@ -44,6 +44,7 @@ export const LAYERS = [
   { id: "years", file: "years.json", fits: (place) => yearsIn(place.center), run: async (folder, say) => (await import("./years.mjs")).addYears(folder, say) },
   { id: "about", file: "about.json", run: async (folder, say, o) => (await import("./about.mjs")).addAbout(folder, say, o) },
   { id: "sights", file: "sights.json", fits: (place) => place.kind === "park", run: async (folder, say) => (await import("./sights.mjs")).addSights(folder, say) },
+  { id: "skyline", file: "skyline.bin", run: async (folder, say) => (await import("./skyline.mjs")).addSkyline(folder, say) },
   // Trees last. What a survey, the city or the map says comes first, then the trees that a page says a place is known for, and then the plants of its woods or its region.
   { id: "tree-shapes", unnoted: "made", trees: true, inNew: true, run: async (folder, say) => (await import("./tree-shapes.mjs")).addTreeShapes(folder, say) },
   { id: "famous-trees", unnoted: "made", trees: true, fits: (place) => place.famousTrees?.length, run: async (folder, say) => (await import("./famous.mjs")).addFamousTrees(folder, say) },

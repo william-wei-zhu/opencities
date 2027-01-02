@@ -48,6 +48,25 @@ export const fog = /* glsl */ `
   float frostAt(float y) { return max(uSnow, uFrost.y * smoothstep(uFrost.x - ${MELT}.0, uFrost.x + ${MELT}.0, y)); }
   ${horizon}
   ${tunneled}
+  /** City height, skyline fade, storm and haze slope (zero without a backdrop). */
+  uniform vec4 uHigh;
+  /** A distant ridge rises gradually out of the haze. A fixed height band would clear its whole face in a few pixels. */
+  float highAir(float y, float t) {
+    float h = max(y - uHigh.x, 0.);
+    return uHigh.y * (uHigh.w > 0. ? h / (h + uHigh.w * t) : smoothstep(90., 280., h));
+  }
+  /** How much air lies along the way to a spot, when air at the ground counts as 1 and thins out with every \`deep\` meters. */
+  float thick(vec3 at, float deep) {
+    float a = max(cameraPosition.y - uHigh.x, 0.) / deep, b = max(at.y - uHigh.x, 0.) / deep;
+    return abs(b - a) < .01 ? exp(-a) : (exp(-a) - exp(-b)) / (b - a);
+  }
+  /** The air in front of a mountain. On a clear day a high summit still shows from 150 km away, while the haze over the city hides the foot of it. */
+  vec3 farHaze(vec3 c, float t, vec3 way, vec3 at) {
+    float much = t / 75000. * thick(at, 1500.) * (1. + 9. * uHigh.z) + min(t / uFar, 3.) * .75 * thick(at, 110.);
+    // The first of the air in between is blue, and only a lot of it is as pale as the horizon.
+    vec3 through = exp(-much * vec3(.8, 1., 1.25)), air = airAt(way), blue = mix(air, uMid, .5 * exp(-much) * (1. - uHigh.z) * (1. - .7 * max(dot(way, uDisc), 0.)));
+    return c * through + blue * (1. - through);
+  }
   /** Puts the air in front of a color. d: how deep it lies in the picture, at: where it is. Everything outdoors ends with this, so it also gives shade a cooler and sunlight a warmer tone. After Jetpack City, see DATA-LICENSE.md. */
   vec3 haze(vec3 c, float d, vec3 at) {
     // In a tunnel. What works out its own light there says OWN_LIGHT, and the rest is taken to lie flat, like the marks on a road.
@@ -67,7 +86,11 @@ export const fog = /* glsl */ `
     // Blue light is scattered most, so far things turn blue first.
     vec3 through = exp(-much * vec3(0.86, 1.0, 1.2)), air = airAt(way);
     vec3 blue = mix(air, uMid, 0.6 * exp(-much) * uAir * (1.0 - 0.7 * max(dot(way, uDisc), 0.0)));
-    return mix(c * through + blue * (1.0 - through), air, smoothstep(uFar * 0.5, uFar * 1.25, d));
+    vec3 seen = mix(c * through + blue * (1.0 - through), air, smoothstep(uFar * 0.5, uFar * 1.25, d));
+    // High ground stands in the same clear air as the mountains behind it.
+    if (uHigh.y == 0.) return seen;
+    float high = highAir(at.y, t);
+    return high > 0.0 ? mix(seen, farHaze(c, t, way, at), high) : seen;
   }
   ${spill}
 `;

@@ -208,6 +208,18 @@
       "license": "CC BY 4.0",
       "url": "https://esa-worldcover.org/en/data-access",
       "used": "Where the ground is green and trees stand, and where there is farmland"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2024, 2025, 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Colors of the mountains far beyond the map"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Heights of the mountains far beyond the map"
     }
   ],
   "heights": "Estimates, and nothing was measured. OpenStreetMap's mappers gave nine buildings a height. About half of the buildings follow a count of floors by OpenStreetMap's mappers or Spain's survey agency. The rest, most of the old town among them, get a likely number of floors"

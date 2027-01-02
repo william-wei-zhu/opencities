@@ -166,6 +166,18 @@
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/albuquerque-temple-grounds.mjs",
       "used": "Shape of Albuquerque New Mexico Temple grounds"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2024, 2025, 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Colors of the mountains far beyond the map"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Heights of the mountains far beyond the map"
     }
   ],
   "view": { "at": [35.0848, -106.6527], "facing": 60, "distance": 450, "rise": 0.25 },

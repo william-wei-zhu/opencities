@@ -10,6 +10,7 @@
 // opencities tracks [folder]             read only what kind of tracks they are again
 // opencities woods [folder]              give its unnamed trees the plants that `woods` in place.json, or its region, names
 // opencities backdrop [folder]           draw the mountains behind a city whose map ends before them, where its file in builder/cities/ describes them
+// opencities skyline [folder]            draw the mountains that people see far past its map, where any stand out
 // opencities viaducts [folder]           put its metro viaducts at the right height again
 // opencities beaches [folder]            read its sandy beaches again
 // opencities street [folder]             read its shops and introductions again, for street level
@@ -59,6 +60,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities tracks places/us/portland   Read only what kind each track is again, such as its gauge ("trains" already does this)
   opencities woods places/kr/seoul       Give its unnamed trees the plants that "woods" in place.json, or its region, names
   opencities backdrop places/kr/seoul    Draw the mountains behind a city again, as its file in builder/cities/ describes them
+  opencities skyline places/us/seattle   Draw the mountains far past its map, such as Mount Rainier ("new" already does this)
   opencities lifts places/us/portland    Read its cable cars and gondolas again ("new" already does this)
   opencities viaducts places/fr/paris    Put its metro viaducts at the right height again after the ground changed ("trains" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
@@ -312,6 +314,10 @@ try {
     if (!options) throw new Error(`${folder} has no \`backdrop\` in its file in builder/cities/.`);
     const { across } = await (await import("../src/builder/backdrop.mjs")).addBackdrop(folder, options, say);
     say(`Drew the country past the edge from ${across} by ${across} heights.`);
+  }
+  else if (command === "skyline" && target) {
+    const made = await (await import("../src/builder/skyline.mjs")).addSkyline(target.replace(/\/$/, ""), say);
+    say(made ? `Drew the mountains far past the edge from ${made.points} heights.` : "No mountain stands out on this horizon, so there is nothing to draw.");
   }
   else if (command === "viaducts" && target) (await import("../src/builder/trains.mjs")).addViaducts(target.replace(/\/$/, ""), say);
   else if (command === "guesses" && target) await (await import("../src/builder/guesses.mjs")).addGuesses(target.replace(/\/$/, ""), say, { under: values.under });

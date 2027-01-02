@@ -10,10 +10,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** For commands that read something again: answers kept longer than this, in milliseconds, are asked for anew. */
 export const RECENT = 12 * 3600 * 1000;
 
-/** `range` is [first byte, how many], for a piece of a very large file. `whole` says whether an answer is complete, for a server that cuts files off: any other is asked for again and never kept. `headers` is called before each request, for a server that wants a pass.
+/** `range` is [first byte, how many], for a piece of a very large file. `whole` says whether an answer is complete, for a server that cuts files off: any other is asked for again and never kept. `keep` is false for a large piece that isn't needed again. `headers` is called before each request, for a server that wants a pass.
  *  @param {string} url
- *  @param {{ body?: string, type?: string, tries?: number, timeout?: number, maxAge?: number, range?: number[], headers?: Function, whole?: Function }} [options] */
-export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000, maxAge = Infinity, range, headers, whole } = {}) {
+ *  @param {{ body?: string, type?: string, tries?: number, timeout?: number, maxAge?: number, range?: number[], headers?: Function, whole?: Function, keep?: boolean }} [options] */
+export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000, maxAge = Infinity, range, headers, whole, keep = true } = {}) {
   const file = join(cacheDir, createHash("sha256").update(url + (body ?? "") + (range ? ` ${range}` : "")).digest("hex").slice(0, 32));
   if (existsSync(file) && Date.now() - statSync(file).mtimeMs < maxAge) return readFileSync(file);
   let last, asked = 0;
@@ -26,7 +26,7 @@ export async function getBytes(url, { body, type = "application/x-www-form-urlen
         const bytes = Buffer.from(await r.arrayBuffer());
         if (whole && !whole(bytes)) throw new Error(`${new URL(url).host} sent only part of a file`);
         // The query service reports some failures inside a normal answer, so those are never kept.
-        if (!(body && /"remark": "runtime error/.test(bytes.subarray(-400).toString()))) { mkdirSync(cacheDir, { recursive: true }); writeFileSync(file, bytes); }
+        if (keep && !(body && /"remark": "runtime error/.test(bytes.subarray(-400).toString()))) { mkdirSync(cacheDir, { recursive: true }); writeFileSync(file, bytes); }
         return bytes;
       }
       last = new Error(`${new URL(url).host} answered ${r.status}`);

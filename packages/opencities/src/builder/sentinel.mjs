@@ -55,3 +55,60 @@ export async function sentinelPhoto(name, [lat0, lon0], half, size) {
   }
   return sharp(rgb, { raw: { width: size, height: size, channels: 3 } });
 }
+
+/** One of the smaller copies inside a picture, `cell` meters a pixel: 20, 40, 80, 160 or 320. Black is where that day saw nothing. */
+export async function sentinelSmall(name, cell) {
+  const url = sentinelUrl(name), head = await getBytes(url, { range: [0, 65536], keep: false }), step = Math.log2(cell / 10);
+  let at = head.readUInt32LE(4), first, tags;
+  for (let i = 0; i <= step; i++) {
+    if (!at) throw new Error(`${name} has no copy at ${cell} m.`);
+    tags = {};
+    const n = head.readUInt16LE(at);
+    for (let j = 0; j < n; j++) {
+      const p = at + 2 + j * 12, kind = head.readUInt16LE(p + 2), count = head.readUInt32LE(p + 4), long = count * WIDE[kind], from = long <= 4 ? p + 8 : head.readUInt32LE(p + 8);
+      if (READ[kind] && (from + long <= head.length)) tags[head.readUInt16LE(p)] = Array.from({ length: count }, (_, k) => head[READ[kind]](from + k * WIDE[kind]));
+    }
+    first ??= tags;
+    at = head.readUInt32LE(at + 2 + n * 12);
+  }
+  const wide = tags[256][0], side = tags[322][0], across = Math.ceil(wide / side), rgb = Buffer.alloc(wide * wide * 3), queue = tags[324].map((_, k) => k);
+  if (tags[259][0] !== 8 || tags[277][0] !== 3) throw new Error("The satellite picture is packed in a way that can't be read here.");
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let k; (k = queue.pop()) !== undefined; ) {
+      if (!tags[325][k]) continue;
+      const b = inflateSync(await getBytes(url, { range: [tags[324][k], tags[325][k]], timeout: 90_000, keep: false })), x0 = (k % across) * side, y0 = Math.floor(k / across) * side;
+      for (let y = 0; y < side; y++) {
+        const row = y * side * 3;
+        if (tags[317]?.[0] === 2) for (let x = 3; x < side * 3; x++) b[row + x] = (b[row + x] + b[row + x - 3]) & 255;
+        if (y0 + y < wide) b.copy(rgb, ((y0 + y) * wide + x0) * 3, row, row + Math.min(side, wide - x0) * 3);
+      }
+    }
+  }));
+  return { rgb, wide, cell: (first[33550][0] * first[256][0]) / wide, west: first[33922][3], north: first[33922][4] };
+}
+
+const ROWS = "ABCDEFGHJKLMNPQRSTUV", BANDS = "CDEFGHJKLMNPQRSTUVWX";
+/** The name of the 110 km square that holds a spot, such as `10TES`. With `beside`, the one of the next zone, which reaches over the border between them: the satellite's archive leaves out narrow squares there. */
+export function squareOf(lat, lon, beside = false) {
+  const turn = (lon + 180) / 6, own = Math.floor(turn), zone = beside ? ((own + (turn - own < 0.5 ? -1 : 1) + 60) % 60) + 1 : own + 1, [e, n] = utm(lat, lon, zone);
+  // A square that lies across two bands is named after the one that holds its middle.
+  const band = BANDS[Math.max(0, Math.min(19, Math.floor((lat + ((Math.floor(n / 1e5) + 0.45) * 1e5 - n) / 111_000 + 80) / 8)))];
+  return `${zone}${band}${["STUVWXYZ", "ABCDEFGH", "JKLMNPQR"][zone % 3][Math.floor(e / 1e5) - 1]}${ROWS[(Math.floor(n / 1e5) + (zone % 2 ? 0 : 5)) % 20]}`;
+}
+
+/** The clearest pictures of a square in some months, clearest first. The newest years come first, and it stops looking once it has enough clear ones. */
+export async function clearDays(square, months, { years = [2026, 2025, 2024, 2023], enough = 3, clear = 3 } = {}) {
+  const [, zone, band, id] = square.match(/^(\d+)([A-Z])([A-Z]{2})$/), found = [];
+  for (const year of years) {
+    const names = (await Promise.all(months.map(async (m) => {
+      const list = (await getBytes(`https://sentinel-cogs.s3.us-west-2.amazonaws.com/?list-type=2&delimiter=/&prefix=sentinel-s2-l2a-cogs/${zone}/${band}/${id}/${year}/${m}/`)).toString("utf8");
+      return [...list.matchAll(/\/(S2[A-Z]_[A-Z0-9]+_\d{8}_\d_L2A)\//g)].map((r) => r[1]);
+    }))).flat();
+    found.push(...(await Promise.all(names.map(async (name) => {
+      const p = await getBytes(sentinelUrl(name).replace(/TCI\.tif$/, `${name}.json`)).then((b) => JSON.parse(b.toString("utf8")).properties, () => null);
+      return p && { name, cloud: p["eo:cloud_cover"], empty: p["s2:nodata_pixel_percentage"] ?? 0 };
+    }))).filter((d) => d && d.empty < 60));
+    if (found.filter((d) => d.cloud < clear && d.empty < 5).length >= enough) break;
+  }
+  return found.sort((a, b) => a.cloud + a.empty * 0.3 - b.cloud - b.empty * 0.3);
+}

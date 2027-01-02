@@ -45,10 +45,12 @@ const at = (v: Spot) => new THREE.Vector3(...v), color = (c: string) => new THRE
 export const close = (from: THREE.Vector3, to: Spot) => from.angleTo(at(to)) < 0.0524;
 
 /** One city's light. Every material shares these uniforms, so a new time of day reaches all of them at once. */
-export function buildLight() {
+export function buildLight(backdrop = false) {
   const start = HOURS.afternoon, tunnels = tunnelLight();
   const uniforms = {
     uSky: { value: color(start.sky) }, uMid: { value: color(start.mid) }, uHorizon: { value: color(start.horizon) },
+    /** City height, how far the mountains have come out, storm and the rise per meter of distance that gives a ridge half its clear-air color. */
+    uHigh: { value: new THREE.Vector4(0, 0, 0, backdrop ? 0.25 : 0) },
     uSun: { value: at(start.sun).normalize() }, uDisc: { value: at(start.disc).normalize() }, uLamp: { value: at(start.disc).normalize().negate() },
     uBeam: { value: at(start.beam) }, uShade: { value: at(start.shade) }, uGround: { value: at(start.ground) }, uGlare: { value: at(start.glare) },
     uDark: { value: start.dark }, uNight: { value: start.night },

@@ -161,6 +161,18 @@
       "license": "CC BY 4.0",
       "url": "https://dati.lazio.it/en/dataset/2014-carta-tecnica-regionale-numerica-scala-1-5-000-provincia-di-roma",
       "used": "Positions of trees. Their heights are typical, not recorded"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2024, 2025, 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Colors of the mountains far beyond the map"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Heights of the mountains far beyond the map"
     }
   ],
   "famousTrees": [

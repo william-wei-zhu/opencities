@@ -229,6 +229,18 @@
       "license": "CC BY 4.0",
       "url": "https://opendata.vlci.valencia.es/es/dataset/arbratge-arbolado",
       "used": "Tree shapes in Benimaclet from the species in the municipal inventory"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2024, 2025, 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Colors of the mountains far beyond the map"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Heights of the mountains far beyond the map"
     }
   ],
   "heights": "5207 roof heights from the 2023 PNOA laser survey and 873 from 2009. Other buildings use recorded heights, floor counts or estimates from nearby buildings"

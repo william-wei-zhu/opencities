@@ -395,7 +395,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** Where people come in who just press the roam button, and which way they look, in radians from the north to the east. */
   const entrance = () => { if (!place.walk) return { x: home.x, z: home.z, facing: -home.angle }; const [x, y] = flat(place.walk.at); return { x: x / 2, z: -y / 2, facing: ((place.walk.facing ?? 0) * Math.PI) / 180, exact: true }; };
   const next = place.beside?.length ? besides({
-    sky: city.pictures.uniforms, clock: city.clock,
+    sky: city.pictures.uniforms, clock: city.clock, high: city.light.uHigh,
     place: { ...place, beside: place.beside }, low: zeroOf(data.hills, place), ground: city.ground, renderer, base, rest: breath, gone, wake: () => wake(), eye: () => eyeOf(goal, width, height),
     get: async <T>(url: string) => { const r = await fetch(url, { signal: life.signal, ...(url.endsWith("place.json") && { cache: "no-cache" }) }); if (!r.ok) throw new Error(`${url} could not be loaded (${r.status}).`); return r.json() as Promise<T>; },
     credit: (sources) => credits(sources), day,
@@ -1491,6 +1491,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     laying = railways();
     view.addEventListener("webglcontextrestored", () => { laying = railways(); });
   }
+  // So do the mountains on the horizon.
+  if (place.skyline) void city.addSkyline(files, wake, breath, prepare).then(wake, () => {});
   if (place.footpaths) void get<import("./footpaths.ts").FootpathFile>("footpaths.json").then((file) => city.addFootpaths(file, place.center, breath, prepare)).then(wake, () => {});
   if (place.piers) void get<import("./piers.ts").PierFile>("piers.json").then((file) => city.addPiers(file, place.center, breath, prepare)).then(async () => { wake(); if (place.boats) await city.addBoats(await get<import("./boats.ts").BoatFile>("boats.json"), prepare); }).then(wake, () => {});
   if (place.ports) void get<import("./ports.ts").YardFile>("yards.json").then((file) => city.addPorts(file, prepare)).then(wake, () => {});

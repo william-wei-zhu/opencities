@@ -278,7 +278,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
-  const light = buildLight();
+  const light = buildLight(!!data.beyond);
   if (data.hills?.tunnels) light.tunnels.dig(data.hills.tunnels);
   // The light on people and cars. It is there from the start, because the number of lights is part of every program: adding it later made the graphics chip prepare the whole city again.
   const lamp = lampOf(light.uniforms);
@@ -300,6 +300,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   sky.renderOrder = -10;
   scene.add(sky);
 
+  const { uHigh } = light.uniforms;
   const surfaces = buildingSurfaces();
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uRain: falling, uBloom: bloom, ...(extras.christmas && { uFestive: merry, uTime: time, uMiddle: { value: new THREE.Vector3(0, 0, 0) } }) };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
@@ -413,6 +414,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   await rest();
 
   const past = data.beyond && data.hills ? buildBeyond(data.beyond, data.hills, ground, look.wild ?? look.green, sun, coastal, faded, { rock: look.rock, stone: look.stone, small: detail.small }) : null;
+  let peaks: ReturnType<typeof import("./skyline.ts").buildSkyline> | null = null;
   if (past) scene.add(past.mesh);
   if (past && hills && look.stone && !extras.photos) past.lend(hills.mesh);
   if (data.falls?.length) scene.add(buildFalls(data.falls, ground, sun, time, scale));
@@ -855,6 +857,22 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       ports?.follow(distance);
     },
     terrainStatus: () => hills?.status() ?? null,
+    /** Adds the mountains that stand far past the map. They come after the first view, in files of their own. */
+    async addSkyline(base: string, done: () => void, rest: () => Promise<void>, ready: (what: THREE.Object3D) => Promise<void>) {
+      const [{ buildSkyline, readSkyline }, { unpack }, r] = await Promise.all([import("./skyline.ts"), import("./near.ts"), fetch(`${base}/skyline.bin`)]);
+      if (!r.ok) throw new Error(`Far mountains: ${r.status}`);
+      const file = await unpack(r);
+      await rest();
+      if (closed || peaks) return;
+      const made = buildSkyline(readSkyline(file), sun, look.wild ?? look.green, ground, detail.small, data.beyond && groundOf(data.beyond));
+      await made.load(`${base}/skyline${detail.small ? "-small" : ""}.webp`);
+      if (!closed) await ready(made.mesh);
+      if (closed || peaks) return made.dispose();
+      peaks = made;
+      scene.add(made.mesh);
+      scene.onBeforeRender = (_r, _s, camera) => made.aim(camera);
+      done();
+    },
     /** Keep the rate across a delayed load or graphics context restore. */
     trainSpeed(rate?: number) {
       if (rate !== undefined) {
@@ -1211,6 +1229,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       const toward = (u: { value: number }, goal: number) => (u.value += (goal - u.value) * step);
       detail.settle(step);
       past?.settle(step);
+      // Far mountains come out of the haze instead of standing there at once.
+      if (peaks) uHigh.value.set(peaks.base, uHigh.value.y + (1 - uHigh.value.y) * step, storm.value, uHigh.value.w);
       toward(helping, help);
       toward(storm, gray);
       toward(falling, weather ? 1 : 0);
@@ -1290,6 +1310,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       spill.dispose();
       hills?.dispose();
       past?.dispose();
+      peaks?.dispose();
       famous?.dispose();
       garlands?.dispose();
       openNow?.dispose();

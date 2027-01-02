@@ -151,11 +151,13 @@ const UNCUT = /* glsl */ `
 /** What `city.square` and `city.small` built, to take it away again. */
 type Parts = Parameters<City["takeAway"]>[0];
 /** Draws the cities next to this one in the same picture, so a map has no end where another one begins. Each spot is drawn by one city only. */
-export function besides({ place, low, ground, renderer, base, get, rest, gone, eye, wake, credit, sky, clock, day: opened = null }: {
+export function besides({ place, low, ground, renderer, base, get, rest, gone, eye, wake, credit, sky, clock, high, day: opened = null }: {
   /** The time of the year it opens in, or null for today. */ day?: string | null;
   /** The open map's own, so lights that cross from one map to the next move as one. */
   clock: City["clock"];
   sky: City["pictures"]["uniforms"];
+  /** The air in front of the mountains on this map's horizon, as `haze` reads it. */
+  high: City["light"]["uHigh"];
   place: Place & { beside: Neighbor[]; shapes?: number };
   /** How high the lowest ground is above the sea. */
   low: number;
@@ -404,6 +406,8 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
         if (!o) return;
         teach(o.city.scene, o.own);
         o.city.far.value = far; o.city.scale.value = scale;
+        // Its hills stand in the same air as this city's mountains, or they would be paler than what is behind them.
+        o.city.light.uHigh.value.copy(high.value).setX(high.value.x - o.y);
         shifted.copy(camera, false);
         const x = neighborX(look.x, o.x, place.center[0], near[i].center[0]);
         shifted.position.set(camera.position.x - look.x + x, camera.position.y - o.y, camera.position.z - o.z);

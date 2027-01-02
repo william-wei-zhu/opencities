@@ -31,6 +31,19 @@ export async function backdropFor(center, hills, folder, { reach, step, zoom = 1
 /** The credit for the satellite's picture, if there is one. */
 export const backdropCredit = ({ photo } = {}) => photo ? [{ ...sentinelCredit(photo.split("_")[2].slice(0, 4)), used: "Colors of the country beyond the map" }] : [];
 
+/** Adds credits to the end of a place's list, or renews the ones for the same use, and keeps the rest of its file as it is written. */
+export function addSources(folder, sources) {
+  const file = join(folder, "place.json");
+  for (const s of sources) {
+    const text = readFileSync(file, "utf8"), all = JSON.parse(text).sources;
+    if (all.some((o) => o.name === s.name && o.used === s.used)) continue;
+    const start = text.search(/^ *"sources": \[$/m), end = start + text.slice(start).search(/\n *\](,?)\n/), by = text.slice(start).match(/^ */)[0] + "  ";
+    const old = all.find((o) => o.used === s.used && o.url === s.url);
+    if (old) { const at = text.indexOf(JSON.stringify(old.name), start); writeFileSync(file, text.slice(0, at) + JSON.stringify(s.name) + text.slice(at + JSON.stringify(old.name).length)); }
+    else writeFileSync(file, `${text.slice(0, end)},\n${JSON.stringify(s, null, 2).replace(/^/gm, by)}${text.slice(end)}`);
+  }
+}
+
 /** Gives a place that is already built the mountains behind it, and changes nothing else. */
 export async function addBackdrop(folder, options, say = () => {}) {
   const at = (n) => join(folder, n), read = (n) => JSON.parse(readFileSync(at(n), "utf8"));
@@ -39,7 +52,6 @@ export async function addBackdrop(folder, options, say = () => {}) {
   if (!scene.hills) throw new Error("This map is flat, so nothing past its edge can be drawn.");
   scene.beyond = await backdropFor(place.center, scene.hills, folder, options, say);
   writeFileSync(at("scene.json"), JSON.stringify(scene));
-  // The credit is put in by hand, so the rest of the file keeps its form.
-  for (const s of backdropCredit(options)) if (!place.sources.some((o) => o.name === s.name && o.used === s.used)) writeFileSync(at("place.json"), readFileSync(at("place.json"), "utf8").replace(/^( *)"sources": \[\n/m, (all, by) => `${all}${JSON.stringify(s, null, 2).replace(/^/gm, by + "  ")},\n`));
+  addSources(folder, backdropCredit(options));
   return scene.beyond;
 }
