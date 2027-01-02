@@ -126,6 +126,13 @@ test("grass that satellites see grows wild on a hill, but not on flat ground, a 
   const less = await wildFrom([mapped(1, { landuse: "grass" }, 0), mapped(2, { leisure: "park" }, -250), mapped(3, { leisure: "park" }, 600)], { ...place, wildGrass: { ...dry, parks: ["w3"] } }, { ...seen, homes: [[[1100, -700], [1300, -700], [1300, -500], [1100, -500]]] });
   assert.deepEqual([[0, 0], [-250, 0], [0, 300], [600, 0], [600, 300]].map(([x, y]) => covers(less, x, y)), [false, false, true, true, false]);
 });
+test("grass grows between the low bushes of an unmown park, which satellites take for trees", async () => {
+  const up = ([x]) => x * 0.1, woods = { up, cover: () => 10 }, park = (id, tags) => ({ type: "way", id, tags, geometry: square(0, 0, 200) });
+  const grown = async (tags) => (await wildFrom([park(3, tags)], { ...place, wildGrass: { ...dry, parks: ["w3"] } }, woods)).length;
+  assert.equal(await grown({ leisure: "park", natural: "scrub" }), 1);
+  assert.equal(await grown({ leisure: "park" }), 0);
+  assert.equal((await wildFrom([park(4, { leisure: "park", natural: "scrub" })], { ...place, wildGrass: dry }, woods)).length, 0);
+});
 test("only a dry summer counts, on both sides of the equator", () => {
   const turned = [...dry.rain.slice(6), ...dry.rain.slice(0, 6)];
   assert.ok(drySummer(dry.rain, 37.8) && drySummer(turned, -33.9));

@@ -114,9 +114,11 @@ export async function woodsFrom([s, w, n, e], say = () => {}, rock = () => false
 
 /** Grassland in its list of kinds. It counts lawns too, so whoever asks leaves those out with `keep`. */
 const GRASS = 30;
-/** Grass inside a box, as rings of { lat, lon }. Patches under about 3,000 square meters, mostly yards, are left out, and holes under about 500 are filled. `read` gives the kind of land at a spot, for a test. */
-export async function grassFrom([s, w, n, e], keep, read) {
+/** What its list says of a hill of low bushes: trees or shrubs, and buildings or bare ground beside a road, because a square of 10 m holds both. */
+const BUSHES = new Set([10, 20, 50, 60]);
+/** Grass inside a box, as rings of { lat, lon }. Patches under about 3,000 square meters, mostly yards are left out, and holes under about 500 are filled. `low` says where the map has low bushes with grass between them, so what looks like trees or a road's edge there counts too. `read` gives the kind of land at a spot, for a test. */
+export async function grassFrom([s, w, n, e], keep, read, low = () => false) {
   const kind = read ?? (await coverIn([s, w, n, e], 1)), wide = Math.ceil((e - w) * PER), high = Math.ceil((n - s) * PER), marked = [];
-  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const at = { lat: n - (y + 0.5) / PER, lon: w + (x + 0.5) / PER }; if (kind(at.lat, at.lon) === GRASS && keep(at)) marked.push(y * wide + x); }
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const at = { lat: n - (y + 0.5) / PER, lon: w + (x + 0.5) / PER }; const k = kind(at.lat, at.lon); if ((k === GRASS || (BUSHES.has(k) && low(at))) && keep(at)) marked.push(y * wide + x); }
   return outlinesOf(marked, wide, high, { least: 40, clearing: 7 }).map((r) => plain(r, 0.6)).filter((r) => r.length > 2).map((r) => r.map(([x, y]) => ({ lat: n - y / PER, lon: w + x / PER })));
 }
