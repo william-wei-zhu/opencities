@@ -476,6 +476,14 @@ A job opens the home page and three cities of https://opencities.dev in a real b
 - **It never undoes, merges or deploys anything.** A person goes back, as the issue says.
 - **It can be late or miss something,** and it doesn't judge speed.
 
+## Pictures of new places
+
+A certificate shows the place's `preview.jpg`. A place may come without one, so never hold a pull request for it or ask for it. Soon after each release, the job "Pictures" takes the missing ones from the live site and adds them to `main` in one commit. `site/scripts/missing-pictures.mjs` has the rules.
+
+- **They cost no build.** The site gets them with the next release, and until then certificates read them from `main`.
+- **A new place's certificate names it from the first minute,** also before its release, and shows its picture as soon as `main` has one.
+- **To replace one,** run `node site/scripts/pictures.mjs us/portland` and open a pull request. The job never changes a picture that is there.
+
 ## When a change breaks main
 
 When the checks of `main` fail, a job looks for the merge that broke it and opens a pull request that undoes all of it, so `release` can go on. `site/scripts/take-back.mjs` has the rules.

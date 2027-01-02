@@ -153,7 +153,7 @@ The button says Approve. In a card, in the copied JSON and in the commands the s
 - **A lost connection isn't a failure.** The server writes one decision after another and goes on when nobody listens, as when a phone shows another app. The page counts them while it waits, and stops waiting after a minute of silence. Then it asks GitHub what is there, for up to two minutes, with a dry run that writes nothing. "Not sent" stands only over what GitHub doesn't have, and "Not confirmed" over a Go that nobody can say anything about.
 - **Take back** shows once a Go waits for the train, or when no answer came for it, and works until a train lands it. It also wins over a Submit that began before it, as when the connection broke and GitHub is still being written to. The Go is then no longer chosen on the page, and its note stays. After it has landed, only undoing the merge does.
 - **A choice in a card's own words** is for an agent. Copy it as JSON.
-- Submit never merges, pushes or changes a label. In particular a Go, also a copied one, never releases a hold.
+- Submit never merges or pushes. It only changes a label if you chose and confirmed a hold release. A Go, even a copied one, never releases a hold.
 
 **"Don't ask me again"** is a box beside the Go. What it saves counts while the repository variable `RULES` is `on`. It is there for people who can merge everything. Ticking it lets every pull request of that kind land by itself from then on, or, where Claude isn't sure, gives Claude one sentence to remember. The question before Submit says which open ones that lets in right away. Each choice is saved after its Go went through, and "Undo" beside it takes it back. [When to ask a person](https://opencities.dev/dev/approvals-queue/rules) lists all of them, with who chose what and when, and which open pull requests each kind would let in now. While `RULES` is off, it only shows them, to people who are signed in, and changes nothing. Anybody who can write to the repository on GitHub can make more of them ask. [reviewing.md](reviewing.md#when-to-ask-a-person) has the rules. Who may give a Go stays the same.
 
@@ -175,7 +175,9 @@ The count includes every held pull request in the list, regardless of filters. A
 - **Release hold** removes only `hold` in the signed-in reviewer's name. Ordinary automatic merging can resume. Confirm only after checking the condition with its owner.
 - **Release hold and approve** checks the Go before removing anything, then checks again and submits a new Go for the same commit. It needs one unambiguous Go and the usual permissions and review. If approval fails, the release still stands.
 
-Both actions check the reviewer, assignment, commit, label event and note again after confirmation. GitHub doesn't offer a conditional label removal. If the answer is lost, check the label history and latest train status before doing anything else.
+Choose one action on each hold you want to release. Press it again to take back the choice. **Submit** checks each release and shows the hold details before you confirm. It sends ordinary decisions first, then the releases one at a time. If you choose both a release and an ordinary decision on the same pull request, only the release is sent; your ordinary note stays. Release choices stay on the open page, not in the copied JSON or in saved choices. A changed commit, hold, note or card needs a new choice.
+
+Both actions check the reviewer, assignment, commit, card, label event and note again after confirmation. If your sign-in ends, the page stops sending rules and releases. Otherwise one refusal doesn't stop the others. You can take back an ordinary approval while the releases are still being sent. GitHub doesn't offer a conditional label removal. If the answer is lost, the page doesn't retry. Check the label history and latest train status before doing anything else.
 
 ## What the copied JSON says
 

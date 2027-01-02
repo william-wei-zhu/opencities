@@ -16,6 +16,7 @@ export const BUILDERS: (Person & { photo: string; linkedin: string })[] = [
 export const REVIEWERS: Person[] = [
   { name: "Sze Wong", photo: "/brand/builders/sze-wong.webp", linkedin: "https://www.linkedin.com/in/szeywong/", github: "https://github.com/szewong", website: "https://www.szewong.com" },
   { name: "Anushk Pokharna", photo: "/brand/builders/anushk-pokharna.webp", linkedin: "https://www.linkedin.com/in/anushk05", github: "https://github.com/AnushkCoder", x: "https://x.com/pokharna_anushk", website: "https://anushk.tech" },
+  { name: "Derrick Lewis", photo: "/brand/builders/derrick-lewis.webp", linkedin: "https://www.linkedin.com/in/derricklewis/", github: "https://github.com/derlewis", x: "https://x.com/DerrickLewis" },
 ];
 const [a, b, c, d] = ["William Zhu", "Boxuan Zhou", "Ben Young", "Rafael Kovashikawa"].map((name) => BUILDERS.find((p) => p.name === name)!);
 /** The core builders to write to about privacy. Somebody joins them only after agreeing to it. Their names and links are for a sentence with `<a>{a}</a>`, `<b>{b}</b>`, `<c>{c}</c>` and `<d>{d}</d>`. */

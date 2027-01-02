@@ -109,13 +109,13 @@ async function look(numbers: number[], heads: boolean, { ask, me }: Tools): Prom
 
 const commitOf = (p: Pull) => p.newest.nodes[0]?.commit, markOf = (p: Pull) => commitOf(p)?.status?.mark ?? null;
 
-/** This is deliberately not a choice: no batch, saved Go or swipe can remove a label. */
-export type Release = { event: string; record: string; decision: Said; approve: boolean; confirmed: boolean };
+/** The page can choose several releases, but each asks the server separately and has its own checks. A saved Go, swipe or copied choice never removes a label. */
+export type Release = { by?: string; event: string; record: string; decision: Said; approve: boolean; confirmed: boolean };
 export type Outcome = { released: boolean | null; blocked?: No | "marked"; approval?: Answer };
 export function releaseOf(body: unknown): Release | null {
   const r = (body as { release?: Release } | null)?.release;
   return r && typeof r.approve === "boolean" && typeof r.confirmed === "boolean" && typeof r.event === "string" && !!r.event && r.event.length <= 200
-    && typeof r.record === "string" && r.record.length <= 300 && batchOf({ dry: true, decisions: [r.decision] }) && r.decision.sha === r.decision.head
+    && (r.by === undefined || (typeof r.by === "string" && r.by.length <= 39)) && typeof r.record === "string" && r.record.length <= 300 && batchOf({ dry: true, decisions: [r.decision] }) && r.decision.sha === r.decision.head
     && doesOf(r.decision.choice) === "go" ? r : null;
 }
 
@@ -132,7 +132,7 @@ export async function release(r: Release, tools: Tools, canWrite: () => Promise<
   let released: boolean | null = false;
   const stop = (why: Reason): Outcome => ({ released, blocked: { why } });
   try {
-    if (!await canWrite()) return stop("role");
+    if ((r.by !== undefined && !same(r.by, me)) || !await canWrite()) return stop("role");
     const first = await look([number], false, tools), initial = first.pulls.get(number);
     if (!initial || initial.headRefOid !== d.head) return stop("moved");
     if (first.id !== id || !first.people.has(me.toLowerCase())) return stop("role");
@@ -149,8 +149,9 @@ export async function release(r: Release, tools: Tools, canWrite: () => Promise<
     const latest = statuses.find((s) => s.context === MARK);
     if (markOf(p)?.state === "SUCCESS" || p.commits?.nodes?.[0]?.commit.status?.context?.state === "SUCCESS" || latest?.state === "success") return { released, blocked: "marked" };
     if (twinsOf(l.heads, number, d.sha) || p.said.totalCount !== p.said.nodes.length || now() - Date.parse(d.read) > LASTS || Date.parse(d.read) > now()) return stop("look");
+    const card = cardOf(p, l.people);
+    if ((card ? `${card.url}@${card.at}` : "") !== d.card) return stop("card");
     if (approve) {
-      const card = cardOf(p, l.people);
       if (card && card.options.filter((o) => doesOf(o) === "go").length !== 1) return stop("option");
       if (latest && Date.parse(latest.created_at) >= since(d.read, now())) return stop("old");
       const tags = p.tags.nodes.filter((t) => t.name !== "hold");

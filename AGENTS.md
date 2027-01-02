@@ -180,6 +180,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `site/src/lib/makers.ts` | Who built each place and whose 3D model each building has, for the city's panel and the building's page. It comes from `by` on each file and `maintainers` in `place.json`, so there is no list to edit |
 | `site/src/lib/merged.ts`, `site/scripts/merged.mjs` | Saves the list of merged pull requests and the files that their certificates need each time the site is built, so the contributors pages and the certificates never wait for GitHub. Only a pull request that merged after the last build is asked for, and its certificate says "ready soon" if GitHub refuses. An empty or broken list is never saved |
 | `site/src/lib/claims.ts` | Reads which places people are building now from the open issues and pull requests, for the search and the list of places |
+| `site/src/lib/pets.ts`, `site/src/app/api/pets` | Reads who has a pet where from the GitHub issues with the label `pet`, every 15 minutes, and checks that each stands beside its owner's own work. Nothing is kept in the repository. `packages/opencities/src/engine/explore/pets.ts` draws them, `pet-spots.ts` finds a free spot, and `pet-acts.ts` has the jokes. Their 3D models were made with AI, see `site/public/drive/pets/README.md`, and `site/scripts/art/pets.mjs` makes them light. See "Leave a pet" |
 | `site/src/lib/daily.ts` | The cities that the home page opens on, a different one each day and the same one for everybody, from midnight UTC. No deploy is needed for it: the page knows all of them and chooses by the date. Links to a place and "Closest to me" come first. Only add a city that is well within the limits for speed on a first visit, and whose first view people know |
 | `site/src/lib/find.ts`, `site/src/lib/results.ts`, `site/src/components/finds.ts`, `site/src/components/search.tsx` | The one search box. It stands in the map's top row in every view, also over the globe, and always says and finds the same, so never add a second one. It finds cities, the five landmarks of every place, and the buildings, streets and shops of the city on the screen, also with a typing mistake. Street names come from `road-facts.json`, or from `signs.json` where a place has only that. All of that happens in the browser. **Only an address, or what none of our lists has, goes out:** our server then asks Geoapify, where the site has a key for it. Never send what someone types anywhere else, because the privacy page promises that. `site/scripts/prepare.mjs` makes the lists: `shops.json` for each place and one `landmarks/<language>.json` for all of them. They load only once someone opens the search |
 | `site/src/i18n/` | Every word on the site, one file per language |
@@ -515,6 +516,18 @@ Write `businesses/<name>.json`. `building` is optional and puts the tag on that 
   "by": "your-github-username"
 }
 ```
+
+## Leave a pet
+
+Everyone who built something in a city can have one pet there: a chicken, corgi, duck, frog, cat, turtle, pig or capybara. It tells people who roam there a little joke, with its owner's name over its head. **Nobody approves it, and it needs no pull request.** Once a building or a city is live, point your person to https://opencities.dev/pets, where they choose a pet and one of their own buildings. The page fills in a GitHub issue, and they press its button. When they come back to the page, it reads GitHub again (`site/src/app/api/pets/fresh`), and the pet moves in.
+
+- **One pet for each person in a city,** and at most ten in a city. A new choice moves it. Parks have none, because they have their own animals.
+- **Only beside what they built themselves.** Whoever added the city can put it where visitors arrive, and there it welcomes them.
+- **Never beside** a place of worship, a memorial, a cemetery, a hospital or a private home. The use and the names of a building decide that, in `explore/pet-rules.ts`. If one is missing there, add its word.
+- **A click within ten meters makes it talk.** It says one of ten lines from `pets.lines` in `site/src/i18n/`, and then tells its joke, if there is room for it.
+- **The pet's words are ours.** Nobody can write their own, so nobody has to check them.
+- **Never send the issue for your person without asking.** It is posted under their name.
+- A maintainer takes a pet away by closing its issue as "not planned" or as a duplicate.
 
 ## Add a plant
 

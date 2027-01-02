@@ -26,7 +26,7 @@ const DECIDES = [
   /^site\/tests\/(?:alone|auto-merge|buildings-lane|by-rule|claude-review|clearing|decide|kinds|merged|place-words|release|review-tools|rules|second-read|sign-in|take-back|train)\.test\.mjs$/,
   /^site\/src\/app\/(?:api|dev|privacy|\[place\]\/(?:dev|privacy))\//,
   /^site\/src\/components\/(?:account|dev|review|rules|submit|swipe)\.tsx$/,
-  /^site\/src\/lib\/(?:analytics|ask|daily|dashboard|database|decide|decided|decisions|dev|dev-page|explorers|firestore|github|invite|limits|live|mail|mcp|mcp-count|metrics|more|queue|report|reports|rule-desk|rules|sign-in|wish-desk|wishes)\.ts$/,
+  /^site\/src\/lib\/(?:analytics|ask|daily|dashboard|database|decide|decided|decisions|dev|dev-page|explorers|firestore|github|invite|lifts|limits|live|mail|mcp|mcp-count|metrics|more|queue|report|reports|rule-desk|rules|sign-in|wish-desk|wishes)\.ts$/,
   // What the jobs with a key to main or to Claude run too. The tests follow their imports.
   /^(?:site\/src\/lib\/(?:brand|countries|language|pull|titled)\.ts|packages\/opencities\/src\/builder\/languages\.mjs)$/,
 ];

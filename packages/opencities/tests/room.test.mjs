@@ -63,7 +63,7 @@ test("with the person in view, people can look up at the top of a dome, and the 
   const up = tiltedIn("behind", -9);
   assert.ok(up < -1.4 && tiltedIn("first", -9) === PITCH.first[0] && tiltedIn("behind", 9) === PITCH.behind[1]);
   // As outside until they look up farther than they can there.
-  assert.equal(upward(PITCH.behind[0]), 0);
+  assert.equal(upward(-0.5), 0);
   assert.equal(upward(up), 1);
   for (const at of [{ x: 0, y: 1.5, z: 0 }, { x: -4.5, y: 1.5, z: -4.5 }, { x: 4.6, y: 1.5, z: 0 }]) for (let yaw = 0; yaw < 6.3; yaw += 0.3) for (let pitch = -0.5; pitch >= up; pitch -= 0.05) {
     const eye = cameraAt(room, at, backOf(yaw, pitch), 4.6, upward(pitch));
