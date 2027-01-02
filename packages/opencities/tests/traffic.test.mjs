@@ -6,7 +6,8 @@ import { clipLine } from "../src/builder/shapes.mjs";
 import { signalsNear } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { KINDS } from "../src/engine/fleet-kinds.ts";
-import { copyTraffic, drivesLeft, fitBuses, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf } from "../src/engine/traffic.ts";
+import { driveOf, copyTraffic, drivesLeft, fitBuses, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf } from "../src/engine/traffic.ts";
+import { checkDrives } from "../src/check.mjs";
 
 const car = (at, speed, total = 400) => ({ points: [], lengths: [total], total, at, speed, now: Math.abs(speed), route: 0 });
 test("pieces of a street become one, and side streets stay apart", () => {
@@ -138,4 +139,91 @@ test("a handoff keeps the wheels and brake lights but never turns a car into a b
   next.kind = 5;
   assert.ok(copyTraffic([next], [old]));
   assert.deepEqual(next, old);
+});
+
+test("a drive follows bridges and the ground between them as one line, and keeps to the bridge where they overlap", () => {
+  const decks = [[8.5, 0, 0, 20, 0, 200, 20], [8.5, 0, 560, 24, 0, 800, 30]], roads = [[8.5, 0, 180, 0, 600]], drive = [["decks", 0], ["roads", 0], ["decks", 1]];
+  const { width, line } = driveOf(drive, roads, decks, () => 11), spots = Array.from({ length: line.length / 3 }, (_, i) => line.slice(i * 3, i * 3 + 3));
+  assert.equal(width, 8.5);
+  assert.deepEqual([spots[0], spots.at(-1)], [[0, 0, 10], [0, 400, 15]]);
+  assert.ok(spots.every((s, i) => !i || s[1] > spots[i - 1][1]), "it never goes back");
+  assert.ok(spots.every(([, y, up]) => (y <= 100 || y >= 280 ? up !== 11 : up === 11)));
+  assert.ok(spots.every((s, i) => !i || i === 1 || i === spots.length - 1 || s[1] - spots[i - 1][1] < 12), "close enough together to follow the ground");
+  assert.deepEqual(checkDrives({ roads, decks }), []);
+  assert.deepEqual(checkDrives({ roads, decks, drives: [drive] }), []);
+  for (const wrong of [[["decks", 0], ["decks", 1]], [["decks", 9]], [["toString", 0]], []]) assert.equal(checkDrives({ roads, decks, drives: [wrong] }).length, 1);
+});
+
+test("a one-way street can leave room for a bike lane without moving the junction", async () => {
+  const { motorLanes, carLane, mapCarScale } = await import("../src/engine/traffic.ts");
+  const roads = [[11, 0, 0, 0, 120], [11, 0, 120, 0, 240], [11, 0, 240, 100, 240]];
+  const line = joined(roads, true), lane = { roads: [0, 1, 2], centers: [-2] };
+  const one = { roads: lane.roads, decks: [], lanes: [lane] };
+  const { byRoute, errors } = motorLanes(roads, one, line);
+  assert.deepEqual(errors, []);
+  assert.equal(byRoute.get(0), lane);
+  for (const way of [-1, 1]) {
+    const pos = carLane(lane, way, false);
+    assert.deepEqual(pos, { lane: -1, offset: 2, marked: true });
+    assert.equal(carLane(lane, way, true).lane, 1);
+    assert.ok(Math.abs(mapCarScale({ ...pos, kind: 3 }) * 3.8 - 2) < 1e-8);
+  }
+  const two = { ...lane, centers: [-2, 1.25] };
+  assert.equal(carLane(two, 1, false).offset, 1.25);
+  assert.equal(carLane(two, -1, false).offset, 2);
+  const middle = carLane({ ...lane, centers: [0] }, 1, false);
+  assert.equal(middle.offset, 0);
+  assert.ok(mapCarScale({ ...middle, kind: 1 }) > 0);
+  assert.equal(mapCarScale({ offset: 1.6 }), 0.8);
+  assert.equal(mapCarScale({ offset: 3 }), 1);
+  assert.equal(motorLanes(roads, { ...one, lanes: [] }, line).byRoute.size, 0);
+  const same = [1, -1].map((way) => ({ ...car(10, 10), ...carLane(lane, way, false) }));
+  assert.equal(lanesOf(same).length, 1);
+  assert.equal(copyTraffic(same, same.map((c) => ({ ...c, offset: 1 }))), false);
+  const usual = [{ ...car(10, 10), offset: 2 }];
+  assert.equal(copyTraffic(usual, [{ ...usual[0], at: 30, offset: 3 }]), true);
+  assert.equal(usual[0].at, 30);
+});
+
+test("motor lanes must fit one complete joined, directed route", async () => {
+  const { motorLanes } = await import("../src/engine/traffic.ts");
+  const roads = [[11, 0, 0, 0, 120], [11, 0, 120, 0, 240], [11, 2, 2, 2, 500]];
+  const good = { roads: [0, 1], centers: [-2, 1] };
+  const errors = (lanes) => motorLanes(roads, { roads: [0, 1], decks: [], lanes }).errors;
+  assert.deepEqual(errors([good]), []);
+  for (const change of [{ roads: [0] }, { roads: [1, 0] }, { roads: [0, 2] }, { roads: [2] }, { roads: [5] }, { centers: [] }, { centers: [5] }, { centers: [-0.9, 1] }, { centers: [-2, 0, 2] }, { centers: null }, { centers: [NaN] }]) {
+    assert.ok(errors([{ ...good, ...change }]).length);
+  }
+  for (const bad of [null, 1, false, 0, '', {}, [null], [good, good]]) assert.ok(errors(bad).length);
+});
+
+test("identical one-way streets cannot take each other's motor lanes", async () => {
+  const { motorLanes } = await import("../src/engine/traffic.ts");
+  const roads = [[11, 0, 0, 0, 500], [11, 0, 0, 0, 500]];
+  const { errors, byRoute } = motorLanes(roads, { roads: [0, 1], decks: [], lanes: [{ roads: [1], centers: [-2] }] });
+  assert.equal(byRoute.size, 0);
+  assert.equal(errors.length, 1);
+});
+
+test("both queues follow a taper without switching sides or changing the route", async () => {
+  const { motorLanes, carLane, laneShift } = await import("../src/engine/traffic.ts");
+  const { placement, spotOf } = await import("../src/engine/lanes.ts");
+  const roads = [[11, 0, 0, 0, 200, 0, 400]];
+  const spec = { roads: [0], centers: [-1.5, 1.5], shifts: [0, -2, -2] };
+  const errors = (shifts) => motorLanes(roads, { roads: [0], decks: [], lanes: [{ ...spec, shifts }] }).errors;
+  assert.deepEqual(errors(spec.shifts), []);
+  for (const bad of [false, [], [0, 1], [0, 5, 0], [0, null, 0]]) assert.ok(errors(bad).length);
+  for (const left of [false, true]) {
+    const cars = [-1, 1].map((way) => ({ ...car(150, 10, 200), points: [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 0, y: 200 }], lengths: [100, 100], kind: 0, ...carLane(spec, way, left) }));
+    assert.equal(lanesOf(cars).length, 2);
+    const set = placement(cars, () => 0, left);
+    cars.forEach((c, i) => {
+      assert.equal(laneShift(c, 0, 0.5), -1);
+      const p = spotOf(c);
+      set(i, p, 0);
+      assert.ok(Math.abs(p.x - (spec.centers[i] - 2)) < 1e-6);
+      assert.equal(c.at, 150);
+    });
+    assert.equal(copyTraffic(cars, cars.map((c) => ({ ...c, shifts: [0, -1, -1] }))), false);
+  }
 });

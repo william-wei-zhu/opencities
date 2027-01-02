@@ -1,5 +1,5 @@
 // Piers, floating docks and the outlines of marinas. `npm run new` runs this, and `npm run piers` reads them again. It writes only piers.json, so nothing else about a place changes.
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BROAD, isArea, pack, WIDE } from "../engine/pier-kinds.mjs";
 import { metersIn } from "./gardens.mjs";
@@ -56,10 +56,10 @@ export function piersFrom(elements, { center, reach }, drawn = new Set()) {
 
 /** Writes `piers.json`. `extract` is a downloaded map, which saves asking at all. */
 export async function addPiers(folder, say, { extract, read } = {}) {
-  const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), file = join(folder, "piers.json"), models = existsSync(join(folder, "scene.json")) ? JSON.parse(readFileSync(join(folder, "scene.json"), "utf8")).models ?? [] : [], [lat, lon] = place.center;
+  const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), file = join(folder, "piers.json"), own = join(folder, "models"), models = existsSync(own) ? readdirSync(own).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(own, f), "utf8"))) : [], [lat, lon] = place.center;
   const dLat = place.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon], box = edges.map((n) => n.toFixed(5)).join(",");
   const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [FILTERS], edges)[0] : await overpass(`[out:json][timeout:180];(${FILTERS.map((f) => `${f}(${box});`).join("")});out body geom;`, { maxAge: RECENT });
-  const { piers, marinas } = piersFrom(found, place, new Set(models.flatMap((m) => [m.id, m.building, ...(m.replaces ?? [])]).filter(Boolean)));
+  const { piers, marinas } = piersFrom(found, place, new Set(models.flatMap((m) => [m.building, ...(m.replaces ?? [])]).filter(Boolean)));
   if (!piers.length) { if (existsSync(file)) rmSync(file); return say(`Piers: the map has none in ${place.name} that aren't drawn already.`); }
   const rows = (list) => list.map((r) => JSON.stringify(r)).join(",\n");
   writeFileSync(file, `{"source":"OpenStreetMap contributors","license":"ODbL","read":"${new Date().toISOString().slice(0, 10)}","piers":[\n${rows(piers)}\n],"marinas":[\n${rows(marinas)}\n]}\n`);

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { buildCity } from "../build.ts";
 import { CELL } from "../detail.ts";
-import { treeLight, treeTop } from "../shaders.ts";
+import { treeGust, treeLight, treeTop } from "../shaders.ts";
 import { CONE, ROUND, SHAPES } from "../tree-shapes.mjs";
 import { grow, middle, type Level } from "./grow.ts";
 import { twigs } from "./twigs.ts";
@@ -40,8 +40,9 @@ export const vertexShader = /* glsl */ `
   uniform float uWind;
   varying vec2 vTwig;
   varying vec4 vBough;
+  ${treeGust}
   vec3 sway(vec3 p, float t) {
-    float gust = 0.55 + 0.45 * sin(t * 0.37 + dot(aTree.xy, vec2(0.021, 0.013)));
+    float gust = treeGust(aTree.xy, t);
     float k = aTree.w * 6.283, b = vBough.z * 6.283, high = max(p.y, 0.0) * (aTree.z - 100.0 * shapeOf());
     vec2 trunk = vec2(sin(t * 0.83 + k + aTree.x * 0.02), cos(t * 0.67 + k * 1.7)) * high * min(high, 18.0) * 0.00034 * gust;
     float bough = (sin(t * 1.7 + b + k) + 0.5 * sin(t * 2.9 + b * 2.3)) * vBough.y * gust;
@@ -122,7 +123,7 @@ const fragmentShader = /* glsl */ `
     float all = 1.0 - smoothstep(-0.1, 0.1, away - 0.5 - 0.5 * noise(vec3(at * 4.0, own)));
     float shade = 0.86 + 0.24 * hash(key + 1.0), light = 0.72 + 0.28 * clamp(vBough.x, 0.0, 1.2);
     // A Kanzan's flower is full of petals, so its middle is hardly darker.
-    vec3 flower = mix(is(16.0) ? vec3(0.88, 0.84, 0.88) : vec3(0.78, 0.42, 0.5), vec3(is(16.0) ? 1.12 : 1.0), smoothstep(0.05, 0.2, r)) * shade;
+    vec3 flower = mix(is(16.0) || is(22.0) || is(23.0) ? vec3(0.88, 0.84, 0.88) : vec3(0.78, 0.42, 0.5), vec3(is(16.0) ? 1.12 : 1.0), smoothstep(0.05, 0.2, r)) * shade;
     tint = mix(flower, vec3(0.93), small) * light;
     return mix(one, all, small);
   }
@@ -135,7 +136,7 @@ const fragmentShader = /* glsl */ `
     float alpha = 1.0, through = 0.0;
     vec3 tint, slope;
     // A cherry's sprays carry flowers instead of leaves, more of them as it comes out.
-    if (vLeaf > 0.5 && vShape > 14.5 && fract(vBough.z * 57.3) < uBloom) {
+    if (vLeaf > 0.5 && blooms() && fract(vBough.z * 57.3) < uBloom) {
       flowering = 1.0;
       alpha = flowers(max(length(ux), length(uy)), tint);
       #ifdef COVER
@@ -322,8 +323,8 @@ function rings(limits: typeof DESKTOP) {
 }
 
 export function leavesOf(city: City, renderer: THREE.WebGLRenderer, prepare: (what: THREE.Object3D) => Promise<unknown> = async () => {}) {
-  const { grove, scene, skin } = city, { uWalker, uGrown } = grove, limits = city.closeUp.small ? PHONE : DESKTOP;
-  const still = matchMedia("(prefers-reduced-motion: reduce)"), uWind = { value: 0 }, bands = rings(limits);
+  const { grove, scene, skin } = city, { uWalker, uGrown, uWind } = grove, limits = city.closeUp.small ? PHONE : DESKTOP;
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), bands = rings(limits);
   const meshes: (Batch | undefined)[] = new Array(KINDS * 3);
   let material: THREE.ShaderMaterial | undefined, reduced: THREE.ShaderMaterial | undefined, pictures: Awaited<ReturnType<typeof twigs>> | undefined;
   let growing: ReturnType<typeof grow> | undefined, key = 0, search: ReturnType<typeof closest> | undefined;
@@ -341,6 +342,7 @@ export function leavesOf(city: City, renderer: THREE.WebGLRenderer, prepare: (wh
     for (const name of ["position", "normal"]) sample.setAttribute(name, new THREE.Float32BufferAttribute([], 3));
     await prepare(new THREE.Group().add(new THREE.Mesh(sample, near), new THREE.Mesh(sample, middle)));
     if (gone) { near.dispose(); middle.dispose(); return; }
+    grove.uDapple.value = loaded.gaps;
     material = near;
     reduced = middle;
   }, (error) => console.warn("Trees keep their plain crowns:", error));
@@ -404,6 +406,8 @@ export function leavesOf(city: City, renderer: THREE.WebGLRenderer, prepare: (wh
     dispose() {
       gone = true;
       uWalker.value.w = 0;
+      uWind.value = 0;
+      grove.uDapple.value = null;
       for (const m of meshes) if (m) { scene.remove(m); m.geometry.dispose(); }
       growing = undefined;
       search = undefined;

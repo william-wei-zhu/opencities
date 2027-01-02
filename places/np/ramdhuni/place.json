@@ -1,0 +1,91 @@
+{
+  "id": "np/ramdhuni",
+  "name": "Ramdhuni",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.6667,
+    87.2
+  ],
+  "reach": 4000,
+  "population": 63452,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/sunsari/0612__ramdhuni/",
+  "qualifies": "Ramdhuni has about 63,452 people.",
+  "osm": "relation/12380011",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 20237,
+    "drawn": 20237,
+    "recorded": 12037,
+    "floors": 4,
+    "guessed": 8196,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 7779,
+    "mappedTrees": 20
+  },
+  "relief": 25,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "private": [
+    "w414509797",
+    "w414509906",
+    "w441931700"
+  ],
+  "view": {
+    "at": [
+      26.6667,
+      87.2
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w909941776",
+      "name": "Ramdhuni Municipal Office"
+    },
+    {
+      "id": "w464057457",
+      "name": "Auditorium Hall"
+    },
+    {
+      "id": "w516840771",
+      "name": "Itahari ward 17 office"
+    },
+    {
+      "id": "w464057160",
+      "name": "SOS School Building 1"
+    },
+    {
+      "id": "w516840785",
+      "name": "Shree Pakali Secondary School"
+    }
+  ]
+}

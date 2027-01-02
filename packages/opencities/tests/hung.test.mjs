@@ -169,9 +169,9 @@ test("the facts of each street still fit after a bridge is drawn", () => {
 
 test("the lists that name a road by its place follow it when an old cable goes", () => {
   const spec = { type: "suspension", deck: 40, width: 20, color: "#999999", towers: [-250, 250].map((x) => ({ at: [at(x).lat, at(x).lon], top: 100 })), ends: [at(-500), at(500)].map((q) => [q.lat, q.lon]) };
-  const scene = { decks: [[12, 4000, 0, 20, 5000, 0, 20], [1, -900, 0, 200, 900, 0, 200], ...structuredClone(decks), [3, 4000, 900, 20, 5000, 900, 20]], beams: [], buildings: [], banks: [0, 2], oneWay: { roads: [5], decks: [2] }, deckPaths: { 3: "footway" } };
+  const scene = { decks: [[12, 4000, 0, 20, 5000, 0, 20], [1, -900, 0, 200, 900, 0, 200], ...structuredClone(decks), [3, 4000, 900, 20, 5000, 900, 20]], beams: [], buildings: [], banks: [0, 2], oneWay: { roads: [5], decks: [2] }, deckPaths: { 3: "footway" }, drives: [[["decks", 0], ["roads", 5], ["decks", 2]]] };
   hang(scene, [spec], center);
-  assert.deepEqual([scene.banks, scene.oneWay, scene.deckPaths], [[0, 1], { roads: [5], decks: [1] }, { 2: "footway" }]);
+  assert.deepEqual([scene.banks, scene.oneWay, scene.deckPaths, scene.drives], [[0, 1], { roads: [5], decks: [1] }, { 2: "footway" }, [[["decks", 0], ["roads", 5], ["decks", 1]]]]);
 });
 
 test("parallel cables in the middle of the road are fixed where the bridge says", () => {

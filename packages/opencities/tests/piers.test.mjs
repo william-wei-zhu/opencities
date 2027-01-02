@@ -1,9 +1,10 @@
+import { ontoDock } from "../src/engine/explore/collide.ts";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { Box3 } from "three";
+import { Box3, Vector3 } from "three";
 import { addPiers, piersFrom, ringsOf } from "../src/builder/piers.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { checkPiers } from "../src/check.mjs";
@@ -76,6 +77,24 @@ test("people walk on a deck and not beside it", () => {
   about(top(30, 0), 1.4); about(top(30, 1.3), 1.4); about(top(115, -2), 1.4);
   for (const [x, z] of [[30, 2], [-3, 0], [115, 1], [115, -5], [500, 500]]) assert.equal(top(x, z), -Infinity);
 });
+test("someone who arrives beside a narrow dock stands on it, and nobody is moved off the shore", () => {
+  const dock = pierFooting(layPiers(file([pier(1, [[0, 0], [60, 0]], { floating: "yes" })]), place.center, flat));
+  const spot = ontoDock({ x: 30, z: 1.6 }, dock, flat);
+  assert.ok(dock(spot.x, spot.z) > 0 && Math.hypot(spot.x - 30, spot.z - 1.6) < 2.5);
+  assert.equal(ontoDock({ x: 30, z: 0.2 }, dock, flat), null);
+  assert.equal(ontoDock({ x: 30, z: 6 }, dock, flat), null);
+  assert.equal(ontoDock({ x: 30, z: 1.6 }, dock, (x, z) => (z > 1 ? 0.45 : 0)), null);
+});
+test("a model's own piers aren't drawn a second time", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "piers-"));
+  try {
+    writeFileSync(join(folder, "place.json"), JSON.stringify({ ...place, name: "Somewhere" })); mkdirSync(join(folder, "models"));
+    writeFileSync(join(folder, "models", "harbor.json"), JSON.stringify({ id: "harbor", building: "w1", replaces: ["w2"] }));
+    await addPiers(folder, () => {}, { read: () => [1, 2, 3].map((id) => pier(id, [[0, id * 20], [40, id * 20]])) });
+    assert.deepEqual(JSON.parse(readFileSync(join(folder, "piers.json"), "utf8")).piers.map(([id]) => id), ["w3"]);
+  } finally { rmSync(folder, { recursive: true }); }
+});
+
 test("every pier is drawn, with its deck facing up", async () => {
   const made = await buildPiers(file([pier(1, [[0, 0], [60, 0], [60, 30]]), pier(2, [[60, 30], [60, 50]], { floating: "yes", width: "2.4" }), pier(3, [[100, 0], [130, 0], [130, 4], [100, 4], [100, 0]])]), place.center, flat, { defines: {}, uniforms: {} }, async () => {});
   const box = new Box3().setFromObject(made.group), shown = () => made.group.children.filter((m) => m.visible).length, all = shown();
@@ -85,6 +104,14 @@ test("every pier is drawn, with its deck facing up", async () => {
     assert.ok([...Array(normal.count).keys()].some((i) => normal.getY(i) > 0.9));
   }
   made.follow(5000); assert.ok(shown() < all && shown() > 0);
+  made.dispose();
+});
+test("posts are copies of one shape that faces outward and reaches from under the water to the deck", async () => {
+  const made = await buildPiers(file([pier(1, [[0, 0], [60, 0]]), pier(2, [[-100, 0], [-160, 0]])]), place.center, flat, { defines: {}, uniforms: {} }, async () => {}), many = made.group.children.filter((m) => m.isInstancedMesh);
+  assert.equal(many.length, 2); assert.equal(many[0].geometry, many[1].geometry); assert.ok(many[0].count > 20);
+  const box = new Box3().setFromObject(many[0]); about(box.min.y, -2, 0.1); about(box.max.y, 1.2, 0.3);
+  const { attributes: { position: p, normal: n }, index } = many[0].geometry, at = (i) => new Vector3().fromBufferAttribute(p, i);
+  for (let i = 0; i < index.count; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => at(index.getX(i + k))), out = b.sub(a).cross(c.sub(a)); assert.ok(out.dot(new Vector3().fromBufferAttribute(n, index.getX(i))) > 0); }
   made.dispose();
 });
 

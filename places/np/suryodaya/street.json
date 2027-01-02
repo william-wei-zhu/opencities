@@ -1,0 +1,14 @@
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2027-01-02","timeZone":"Asia/Kathmandu","raised":{},"buried":["w978696369"],"shops":[
+{"id":"n13622279108","name":"Coffee","kind":"bakery","at":[26.89511,88.06956]},
+{"id":"n2155539389","name":"Apsana Cinema","kind":"cinema","at":[26.89593,88.06807]},
+{"id":"n2155539850","name":"Phikkal Plaza","kind":"supermarket","at":[26.89549,88.06737]},
+{"id":"n4603787790","name":"Jhapali chasma ghar","kind":"optician","at":[26.89539,88.06245],"address":"मेची राजमार्ग","hours":"24/7"},
+{"id":"n5012149922","name":"Kanyam inn","kind":"restaurant","at":[26.84973,88.08524]},
+{"id":"n8421778717","name":"Rastriya Banijya Bank","kind":"bank","at":[26.89524,88.0694]},
+{"id":"n8421778718","name":"Agricultural Development Bank","kind":"bank","at":[26.89526,88.06952]},
+{"id":"n8625806917","name":"Kumari Bank Fikkal Branch","kind":"bank","at":[26.89572,88.06782],"address":"Phikkal Bazar","hours":"Su-Fr 09:00-17:00"},
+{"id":"n8625807018","name":"Global IME Bank Phikkal Branch","kind":"bank","at":[26.89564,88.06748],"address":"Phikkal Bazar","hours":"Su-Fr 10:00-17:00"},
+{"id":"n9141869117","name":"Siddhartha Bank Phikkal Branch","kind":"bank","at":[26.89542,88.06807],"address":"Phikkal Bazar","hours":"Su-Fr 10:00-17:00"},
+{"id":"n9776941333","name":"Nepal Bangladesh Bank","kind":"bank","at":[26.89563,88.06741]},
+{"id":"n9776941335","name":"Global IME Bank Ltd. Phikkal Branch","kind":"bank","at":[26.8956,88.0681]}
+]}

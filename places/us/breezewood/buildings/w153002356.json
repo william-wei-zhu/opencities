@@ -1,0 +1,19 @@
+{
+  "id": "w153002356",
+  "name": "Pizza Hut",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/153002356",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania_(2024).jpg"
+  ],
+  "notes": "The 2019 survey shows a multi-level roof, higher near the center. The 2024 image shows a dark finish above a red fascia. The upper volume is represented by two pitched sections. Eave depths, windows and colors are estimates.",
+  "sections": [
+    {"outline":[[39.99909337,-78.23695145],[39.99913779,-78.23710566],[39.99892927,-78.23720803],[39.99888484,-78.23705382]],"top":4.86,"wall":"#b87456","windows":"separate","roofColor":"#665856"},
+    {"outline":[[39.99909379,-78.23694692],[39.9991404,-78.23710871],[39.99892885,-78.23721256],[39.99888224,-78.23705077]],"top":5.05,"wall":"#bf3832","windows":"none","roofColor":"#553e39","base":4.33},
+    {"outline":[[39.99907547,-78.23695397],[39.99911826,-78.23710247],[39.9989395,-78.23719023],[39.99889672,-78.23704173]],"top":7.22,"wall":"#765f57","windows":"none","roofColor":"#554745","base":5,"roof":"gable","roofHeight":2.21},
+    {"outline":[[39.99905107,-78.23700685],[39.99906796,-78.23706547],[39.99895781,-78.23711954],[39.99894092,-78.23706093]],"top":8.71,"wall":"#574743","windows":"none","roofColor":"#4d4545","base":6.99,"roof":"gable","roofHeight":1.4},
+    {"outline":[[39.99911246,-78.23699858],[39.99912837,-78.23705379],[39.99912055,-78.23705763],[39.99910464,-78.23700242]],"top":3.62,"wall":"#4a3f34","windows":"glass"}
+  ]
+}

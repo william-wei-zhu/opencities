@@ -2,12 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Listed, REPO } from "./brand";
 import { withoutCountry } from "./countries.ts";
+import { type Fresh, freshPlace, hasPicture } from "./fresh.ts";
 import { github } from "./github.ts";
 import { filesOf, isGood, keep, listToSave, type Pull, SAVED } from "./merged.ts";
 import { pathOf } from "./language.ts";
-import { type Makers, makersOf } from "./makers.ts";
+import { partsOf } from "./find.ts";
+import { type Makers, makersOf, withParts } from "./makers.ts";
 import { allPlaces } from "./places";
-import { type Changed, ownOf, plain, type Shows, tell, type Works } from "./pull";
+import { type Changed, ownOf, plain, type Shows, tell, withoutImports, type Works } from "./pull";
 
 type Kind = "added" | "buildings" | "bridges" | "businesses";
 type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { name: string } }> };
@@ -29,6 +31,9 @@ async function merged(): Promise<Pull[]> {
   return (await listToSave({ own: false, say: () => {} })) ?? [];
 }
 
+/** The same, with the credit for imported buildings left to their makers. A pull request that only imports isn't anybody's work here. */
+const credited = async (list?: Pull[]) => { const [pulls, works] = await Promise.all([list ?? merged(), published("works.json") as Promise<Works>]); return pulls.flatMap((p) => { const files = withoutImports(p.user.login, filesOf(p.files), works); return files ? [{ ...p, files: keep(files) }] : []; }); };
+
 /** A pull request that merged after this version of the site was built. Null when there is no such merged one. It fails when GitHub refuses. */
 async function newer(number: number): Promise<Pull | null> {
   const init = { next: { revalidate: 60 } };
@@ -49,7 +54,7 @@ const published = (f: string) => readFile(join(/*turbopackIgnore: true*/ process
 const count = (n: number | undefined, one: string, many: string) => (n ? [`${n} ${n === 1 ? one : many}`] : []);
 
 export async function contributors(known?: Pull[]): Promise<Contributor[]> {
-  const [credits, places, pulls] = await Promise.all([published("credits.json") as Promise<Credit[]>, allPlaces(), known ?? merged()]);
+  const [credits, places, pulls] = await Promise.all([published("credits.json") as Promise<Credit[]>, allPlaces(), known ?? credited()]);
   const people = new Map<string, Contributor>(), pictured = new Set(places.filter((p) => p.picture).map((p) => p.id));
   const person = (user: string) => { const k = user.toLowerCase(); if (!people.has(k)) people.set(k, { user, founder: k === FOUNDER, places: [], pulls: [], certificates: [] }); return people.get(k)!; };
   for (const p of pulls) {
@@ -88,7 +93,7 @@ export async function contributors(known?: Pull[]): Promise<Contributor[]> {
 export async function changes(): Promise<Change[]> {
   const ids = new Set((await allPlaces()).map((p) => p.id)), people = await contributors(), general = await Promise.all(people.map(generalOf));
   return [
-    ...(await merged()).map((p): Change => {
+    ...(await credited()).map((p): Change => {
       const did = new Map<string, Did>();
       for (const f of filesOf(p.files)) {
         const [, id, kind] = f.filename.match(/^places\/([^/]+\/[^/]+)\/(place\.json|buildings|bridges|businesses)/) ?? [], k = kind === "place.json" ? (f.status === "added" ? "added" : null) : (kind as Kind | undefined);
@@ -103,7 +108,7 @@ export async function changes(): Promise<Change[]> {
 
 /** What finds a change besides what its row says: the title of its pull request, and the names of what it built in the place it shows. By the address of its certificate. */
 export async function namesOfChanges(): Promise<Record<string, string>> {
-  const [all, pulls, works] = await Promise.all([changes(), merged(), published("works.json") as Promise<Works>]), byPath = new Map(pulls.map((p) => [`${p.user.login}/${p.number}`, p]));
+  const [all, pulls, works] = await Promise.all([changes(), credited(), published("works.json") as Promise<Works>]), byPath = new Map(pulls.map((p) => [`${p.user.login}/${p.number}`, p]));
   return Object.fromEntries(all.flatMap(({ user, path, place }) => {
     if (!place) return [];
     const pull = byPath.get(path), own = (f: string) => f.startsWith(`${place}/`) && works[f] !== undefined;
@@ -115,32 +120,53 @@ export async function namesOfChanges(): Promise<Record<string, string>> {
 /** Who built one place, or null when there is no such place. */
 export async function makers(id: string): Promise<Makers | null> {
   const [credits, works, places] = await Promise.all([published("credits.json") as Promise<Credit[]>, published("works.json") as Promise<Works>, allPlaces()]);
-  return places.some((p) => p.id === id) ? makersOf(id, { added: credits.filter((c) => c.places[id]?.added).map((c) => c.user), works }) : null;
+  if (!places.some((p) => p.id === id)) return null;
+  const of = (one: string) => makersOf(one, { added: credits.filter((c) => c.places[one]?.added).map((c) => c.user), works });
+  return withParts(of(id), partsOf(places).get(id) ?? [], of);
 }
+
+/** What decides who can have a pet, and where. */
+export const petsKnown = async () => { const [added, works, places] = await Promise.all([published("credits.json") as Promise<Credit[]>, published("works.json") as Promise<Works>, allPlaces()]); return { added, works, places }; };
 
 /** The general certificates to offer: only for work that no pull request of theirs already has one for. */
 export async function generalOf(c: Contributor) {
   if (c.founder || !c.pulls.length) return c.certificates;
   if (!c.places.some((p) => p.did.added)) return [];
-  const numbers = new Set(c.pulls.map((p) => p.number)), own = new Set((await merged()).filter((p) => numbers.has(p.number)).flatMap(addedBy));
+  const numbers = new Set(c.pulls.map((p) => p.number)), own = new Set((await credited()).filter((p) => numbers.has(p.number)).flatMap(addedBy));
   return c.certificates.filter((w) => w.place && !own.has(w.place.id));
 }
 
 /** The certificate at an address such as `gdilla`, `gdilla/3` (a pull request) or `gdilla/vancouver`. It is "soon" for a pull request that this version of the site doesn't know while GitHub refuses to say more. */
 export async function findCertificate(path: string): Promise<Certificate | "soon" | undefined> {
-  const list = await merged(), number = Number(path.match(/^[^/]+\/(\d{1,7})$/)?.[1]);
-  if (!number || list.some((p) => p.number === number)) return certificateIn(list, path);
-  let pull: Pull | null;
-  try { pull = await newer(number); } catch (e) { console.warn(`Certificate ${number} has to wait:`, (e as Error).message); return "soon"; }
-  return pull ? certificateIn([pull, ...list], path) : undefined;
+  const list = await credited(), number = Number(path.match(/^[^/]+\/(\d{1,7})$/)?.[1]);
+  let all = list, fresh: Fresh[] = [];
+  try {
+    if (number && !list.some((p) => p.number === number)) {
+      const pull = await newer(number);
+      if (!pull) return undefined;
+      all = [...(await credited([pull])), ...list];
+    }
+    // The list can also be a little newer than the maps beside it, so every pull request is asked about.
+    const pull = number ? all.find((p) => p.number === number) : undefined;
+    if (pull) fresh = await unreleased(pull);
+  } catch (e) { console.warn(`Certificate ${number} has to wait:`, (e as Error).message); return "soon"; }
+  const work = await certificateIn(all, path, fresh), shown = work?.picture ? null : work?.place?.id ?? (work?.shows && "place" in work.shows ? work.shows.place : null);
+  // A picture that came after this version of the site is on main already.
+  return work && shown && (await hasPicture(shown)) ? { ...work, picture: shown } : work;
 }
-async function certificateIn(list: Pull[], path: string): Promise<Certificate | undefined> {
+/** The places that a pull request added and this version of the site doesn't have yet, because they wait for the next release. */
+async function unreleased(pull: Pull): Promise<Fresh[]> {
+  const ids = addedBy(pull), known = ids.length ? new Set((await allPlaces()).map((p) => p.id)) : null;
+  return known ? (await Promise.all(ids.filter((id) => !known.has(id)).map(freshPlace))).flatMap((p) => p ?? []) : [];
+}
+async function certificateIn(list: Pull[], path: string, fresh: Fresh[]): Promise<Certificate | undefined> {
   const people = await contributors(list), [user, ...place] = path.toLowerCase().split("/"), person = people.find((c) => c.user.toLowerCase() === user), all = person?.certificates;
   if (person && place.length === 1 && /^\d+$/.test(place[0])) {
     const pull = person.pulls.find((p) => String(p.number) === place[0]), saved = list.find((p) => String(p.number) === place[0]);
     if (!pull || !saved) return undefined;
-    const files = filesOf(saved.files), [works, places] = await Promise.all([published("works.json") as Promise<Works>, allPlaces()]), { place: id, ...words } = tell(person.user, pull.title, ownOf(person.user, files, people), works, places), main = places.find((p) => p.id === id) ?? null;
-    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? "OpenCities", ...words, link: main ? pathOf(main.id) : "/", place: main, picture: main?.picture ? main.id : null };
+    const files = filesOf(saved.files), [works, places] = await Promise.all([published("works.json") as Promise<Works>, allPlaces()]), makers = fresh.flatMap((p) => p.maintainers.map((user) => ({ user, pulls: people.find((c) => c.user.toLowerCase() === user.toLowerCase())?.pulls ?? [], places: [{ place: p, did: { added: 1 } }] })));
+    const { place: id, ...words } = tell(person.user, pull.title, ownOf(person.user, files, [...people, ...makers]), works, [...places, ...fresh]), main = places.find((p) => p.id === id) ?? null;
+    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? fresh.find((p) => p.id === id)?.name ?? "OpenCities", ...words, link: main ? pathOf(main.id) : "/", place: main, picture: main?.picture ? main.id : null };
   }
   return place.length ? all?.find((w) => w.link === `/${place.join("/")}`) : all?.[0];
 }

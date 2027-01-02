@@ -1,0 +1,29 @@
+{
+  "id": "w339274250",
+  "name": "Warkworth and District Museum",
+  "by": "nznavinoa",
+  "facts": {
+    "height": {
+      "value": 8,
+      "source": "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json",
+      "checked": "2027-01-01"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/339274250",
+    "https://commons.wikimedia.org/wiki/File:Warkworth_Museum_-_entrance.jpg",
+    "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json"
+  ],
+  "notes": "Height is the top the 2024 laser scan measured, 8 m. The white walls and the dark roof are from the photo of the entrance. The steep gable is a simple roof, not a copy of the porch or the garden.",
+  "sections": [
+    {
+      "outline": [[-36.4165545, 174.6688185], [-36.4164191, 174.6689618], [-36.416448, 174.6690038], [-36.4163857, 174.6690697], [-36.4163942, 174.6690819], [-36.4162141, 174.6692723], [-36.4162703, 174.6693536], [-36.4162354, 174.6693905], [-36.4162557, 174.6694199], [-36.4162911, 174.6693825], [-36.4162932, 174.6693855], [-36.4165376, 174.669127], [-36.4165316, 174.6691183], [-36.4165472, 174.6691018], [-36.4165404, 174.669092], [-36.4165543, 174.6690773], [-36.4165239, 174.6690333], [-36.4166273, 174.6689239]],
+      "top": 8,
+      "roof": "gable",
+      "roofHeight": 3.2,
+      "wall": "#f0eee8",
+      "roofColor": "#5c6164",
+      "windows": "separate"
+    }
+  ]
+}

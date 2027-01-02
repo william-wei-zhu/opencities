@@ -3,6 +3,8 @@ import { readdirSync } from "node:fs";
 import { isUndrawn } from "./undrawn.mjs";
 import { leavesStreets, overBridge } from "./paved.mjs";
 import { addFrance } from "./france.mjs";
+import { heightOf, LOCAL } from "./sections.mjs";
+import { addTops, corrected, GOOGLE_TOPS, topsHere, withTops } from "./openbuildings.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 
 /** Every city's own entry, from its file in `cities/`. Each covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. No two boxes overlap, so their order doesn't matter. */
@@ -24,11 +26,23 @@ export async function cityTrees(center, box, shapesOnly = false, say) {
 /** A survey that names trees already on the map, without planting new ones. */
 export const treeSurveyIn = (center) => cityAt(center)?.survey;
 
+/** Whether a city's own data takes precedence over a shared inventory. */
+export const hasCityTreeInventory = (center) => {
+  const city = cityAt(center);
+  return Boolean(city?.trees || city?.survey);
+};
+
 /** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
 export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
+/** The mountains behind a city whose own map has none, as `backdropFor` in `backdrop.mjs` takes them. */
+export const backdropIn = (center) => cityAt(center)?.backdrop;
+
 /** Whether this city's summits are raised to the heights on the map, as a park's are. */
-export const raisesPeaks = (center) => Boolean(cityAt(center)?.peaks);
+export const raisesPeaks = (center) => Boolean(cityAt(center)?.peaks) && cityAt(center).peaks !== "named";
+
+/** Whether this city's summits are on its map. With `peaks: "named"` the ground stays as it was measured. */
+export const namesPeaks = (center) => Boolean(cityAt(center)?.peaks);
 
 /** Whether this city's waterfalls are drawn, as a park's are. */
 export const drawsFalls = (center) => Boolean(cityAt(center)?.falls);
@@ -36,8 +50,13 @@ export const drawsFalls = (center) => Boolean(cityAt(center)?.falls);
 /** Grounds whose walls have a small tiled roof, as lists of [latitude, longitude] corners. */
 export const tiledWallsIn = (center) => cityAt(center)?.tiledWalls ?? [];
 
+/** Whether only the buildings inside this city's border are drawn, for a wide map whose neighboring towns would take their places. The ground goes on past the border, where the photo is blurred. */
+export const onlyOwn = (center) => Boolean(cityAt(center)?.own);
+
 /** How far apart this city's ground heights are, in meters, where a cliff needs them closer than usual. */
 export const groundStep = (center) => cityAt(center)?.step ?? null;
+/** How far the country around a mountain map is drawn, in meters from its middle, for a place that is known for a summit farther away than usual, such as Etna seen from Taormina. */
+export const farIn = (center) => cityAt(center)?.far;
 
 /** Whether raised railways are drawn as well as raised roads. */
 export const raisesRails = (center) => Boolean(cityAt(center)?.rails);
@@ -48,6 +67,16 @@ export const finerIn = (center) => cityAt(center)?.finer ?? null;
 /** Whether tall trees lean over this city's homes, and its scan doesn't tell them from roofs. */
 export const isWooded = (center) => Boolean(cityAt(center)?.wooded);
 
+/** How large a building's low sections may be to be left out as light wells: `most` square meters, and `under` that share of its full height. Undefined keeps them all. */
+export const lightWells = (center) => cityAt(center)?.wells;
+/** How far, in half meters, a corner of a building's section may stand out from a straight wall and still be left out. 0 keeps every corner. */
+export const slightCorners = (center) => cityAt(center)?.slight ?? 0;
+/** Whether outlines of whole blocks go where the map also has each of their houses. */
+export const leavesOldBlocks = (center) => Boolean(cityAt(center)?.oldBlocks);
+/** Whether a downloaded map gives this city the addresses of buildings that stand across the map's edge. */
+export const readsAcrossEdge = (center) => Boolean(cityAt(center)?.acrossEdge);
+/** Whether the map already holds most of this city's street trees, so a treetop in the scan beside one is the same tree. */
+export const matchesTrees = (center) => Boolean(cityAt(center)?.trees?.matched);
 /** Buildings that a scan only sees as branches, by map id, where the map's own height is better. Only `npm run measure` uses it. */
 export const underTreesIn = (center) => new Set(cityAt(center)?.underTrees);
 
@@ -65,9 +94,14 @@ export const binsIn = (center) => cityAt(center)?.bins ?? null;
 export const furnitureIn = ({ center, id }, folder) => cityAt(center)?.furniture?.(folder, id);
 /** Whether lawns that the map draws as a relation, with gaps for roads and buildings, are read too. */
 export const lawnsIn = (center) => Boolean(cityAt(center)?.lawns);
+/** Whether the ponds of a salt works are drawn, as water. */
+export const saltIn = (center) => Boolean(cityAt(center)?.salt);
 
 /** Dry docks that stay full of water, such as one with a museum ship in it, by map id. */
 export const floodedIn = (center) => cityAt(center)?.flooded ?? [];
+
+/** Parks that are really paved squares, by map id. They aren't drawn green, and the map draws each of their lawns by itself. */
+export const bareParksIn = (center) => cityAt(center)?.bareParks ?? [];
 
 /** The metro viaducts of a city that describes them, for `viaducts.mjs`. */
 export const viaductsIn = (center) => cityAt(center)?.viaducts;
@@ -116,21 +150,27 @@ export function measuredPaths(center, ways) {
   for (const [id, { name }] of Object.entries(lines ?? {})) if (name && !ways.some((w) => w.type === "way" && w.id === +id)) ways.push({ type: "way", id: +id, tags: { highway: "footway", bridge: "yes", name } });
   if (lines) for (const way of ways) if (lines[way.id] && way.type === "way") {
     way.geometry = lines[way.id].map(([lat, lon]) => ({ lat, lon }));
-    way.tags = { ...way.tags, across: lines[way.id].width ?? 3 };
+    way.tags = { ...way.tags, across: lines[way.id].width ?? 3, ...(lines[way.id].model && { surfaceKind: "model" }) };
     delete way.nodes;
   }
 }
 
 /** Whether walking streets and squares get paving where the map says they are paved with stones, and only there. */
 export const pavesWalks = (center) => Boolean(cityAt(center)?.paved);
+/** Adds the paving that a city's file gives in `surfaces`, by way id, where the map gives none or only says "paved". What the map says otherwise counts. */
+export function surfacedIn(center) {
+  const surfaces = cityAt(center)?.surfaces;
+  return (way) => (surfaces?.[way.id] && way.type !== "relation" && /^(paved)?$/.test(way.tags?.surface ?? "") ? { ...way, tags: { ...way.tags, surface: surfaces[way.id] } } : way);
+}
 
 /** Tells which ways are no streets for cars there, because `street.json` paves them. It only tells, and the ways stay in the map, so the houses on the two sides of such a street stay apart.
  * They also stay among the roads, marked with `asWalked`, so a bridge over one is worked out as before.
+ * `paved` may also be a list of map ids: walks that the map doesn't call paved with stones, but that would be asphalt inside a square it paves or through the arches of a model.
  * One that the roads raise as a bridge is still a street, also where only a contributed bridge says so. `known` are those bridges, and `p` is the map's projection. */
 export function pavedWalkIn(center, known = [], p) {
   if (!pavesWalks(center)) return () => false;
-  const bridged = overBridge(known, p);
-  return (way) => leavesStreets(way.tags) && !bridged(way);
+  const bridged = overBridge(known, p), surfaced = surfacedIn(center), { paved } = cityAt(center), inside = new Set(Array.isArray(paved) ? paved : []);
+  return (way) => (leavesStreets(surfaced(way).tags) || inside.has(way.id)) && !bridged(way);
 }
 
 /** The same footbridges for `heightsAlong`, as if each were a model with a measured road. `low` is the map's zero above the sea. */
@@ -148,6 +188,8 @@ export const lighterBlocks = (center) => cityAt(center)?.lighter;
 
 /** How many mapped trees are drawn, where that is more than usual. */
 export const mostTreesIn = (center) => cityAt(center)?.mostTrees;
+/** The same for the trees that a photo or a satellite adds. */
+export const mostCanopyIn = (center) => cityAt(center)?.mostCanopy;
 
 /** Whether a city's list of trees holds every tree there is, so none are made up for its parks and woods. */
 export const everyTreeIn = (center) => Boolean(cityAt(center)?.trees?.every);
@@ -162,8 +204,14 @@ export const treePlacementIn = (center) => cityAt(center)?.trees?.place;
 /** How many floors a building has, by map id, where the map's own height is plainly a mistake. Null means that nobody knows, so it gets the usual height for its size. */
 export const trueFloorsIn = (center) => cityAt(center)?.trueFloors ?? {};
 
+/** The map ids of bridges that only people cross, where OpenStreetMap calls them roads. */
+export const walkedBridgesIn = (center) => cityAt(center)?.walkedBridges ?? [];
+
 /** Whether a building without a height is compared only with its own kind, as `towers` in `LOCAL` does for a whole country. */
 export const comparesKinds = (center) => Boolean(cityAt(center)?.towers);
+
+/** Whether trees also keep clear of the edges of rock walls. On a height every 10 m, a tree on the brink of a tall cliff would throw its shadow far up into the sky. */
+export const clearsWalls = (center) => Boolean(cityAt(center)?.clearWalls);
 
 /** The satellite picture that shows how green a city without open aerial photos is, or undefined. */
 export const greeneryIn = (center) => cityAt(center)?.greenery;
@@ -219,6 +267,8 @@ export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
 export const needsCalm = (center) => Boolean(cityAt(center)?.calm);
 /** Whether a city's low ground is one even level, which is then drawn as sharply as a flat map. */
 export const isLevel = (center) => Boolean(cityAt(center)?.level);
+/** Whether a city stands in a lagoon, on islands with canals of their own. */
+export const inLagoon = (center) => Boolean(cityAt(center)?.lagoon);
 /** Whether streets for walking and cycling, and the bridges that carry them, are drawn. */
 export const drawsPaths = (center) => Boolean(cityAt(center)?.paths);
 /** Whether a coastal plain should stay flat so streets stay sharp instead of blurring across a wide terrain grid. */
@@ -270,15 +320,29 @@ export function towers(tags, line, m) {
   return floors > 0 && wide > 3000 && m > floors * 8 + 40;
 }
 
+/** Adds the city's own heights to buildings without one, and then Google's satellite heights where it has looked, unless the city's file reads those by itself. Returns whom to credit and what else the city has, or null if nothing was added. `tops` gives the satellite's height of a roof, by its outline. `hidden` says which outlines lie inside a contributed shape, where the satellite saw that shape instead. */
+export async function addRecords(buildings, center, box, country, say, drawn = [], ground = [], { look = topsHere, must = false, hidden = () => false } = {}) {
+  const own = await cityRecords(buildings, center, box, country, say, drawn, ground);
+  if (/2\.5D/.test(cityAt(center)?.source?.name)) return own;
+  // A new place can do without them, so a lost connection only says so, unless they `must` be there.
+  const at = await look(box).catch((e) => { if (must) throw e; say(`Google's satellite heights couldn't be read, so those buildings stay estimated: ${e.message}`); return null; });
+  if (!at) return own;
+  const known = buildings.flatMap((b) => { const [m, how] = heightOf(b.tags ?? {}, 0, LOCAL[country]?.home), ring = lineOf(b); return how && ring.length > 3 ? [{ ring, m }] : []; }), tops = corrected(known, at), added = addTops(buildings, at, (ring) => (hidden(ring) ? null : tops(ring)));
+  if (tops.by.some((k) => k !== 1)) say(`The satellite's heights are multiplied by ${tops.by.map((k) => k.toFixed(2)).join(", ")} for small, middle-sized and large buildings, to agree with what is known here.`);
+  if (added) say(`${added} more heights come from Google's satellite pictures of 2023.`);
+  if (!own) return added ? { added, source: GOOGLE_TOPS, tops } : null;
+  return { ...own, added: (own.added ?? 0) + added, also: [...(own.also ?? []), GOOGLE_TOPS], tops, ...(own.houses && { houses: own.houses.map((q) => (q.m || q.floors || q.official ? q : withTops([q], at, tops)[0])) }) };
+}
+
 /** Adds the city's height to buildings without one. Returns the city's credit line, or null if nothing was added. */
-export async function addRecords(buildings, center, box, country, say, drawn = [], ground = []) {
+async function cityRecords(buildings, center, box, country, say, drawn = [], ground = []) {
   const city = cityAt(center);
   // A French town that measures its own roofs asks for the national map itself.
   if (country === "fr" && !city?.roofs) { const got = await addFrance(buildings, center, box); city?.houseRoofs?.(buildings); return got; }
   if (!city) return null;
   if (city.clay) for (const b of buildings) b.clay = city.clay(b.tags ?? {}, lineOf(b), b.id);
   // Heights measured inside each outline on the map.
-  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); if (!got) return null; return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
+  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, ground, say }); if (!got) return null; return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
     const roofAt = roofsFrom(pieces);
@@ -292,8 +356,10 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
       if (said > 0 && city.wrong?.(b.tags, said, m)) { delete b.tags.height; said = NaN; }
       if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; const top = b.tags["roof:shape"] ? null : roofAt(line, m); if (top) { b.tags["roof:shape"] = top.roof; b.tags["roof:height"] ??= String(top.rise); if (top.colour && !b.tags["roof:material"]) b.tags["roof:colour"] ??= top.colour; } } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
+    // Where the map draws a whole block as one building, a city may know the houses in it.
+    const split = await city.split?.(buildings, center, box, say);
     const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.filter((b) => !isUndrawn(b.tags)).map(lineOf).filter((l) => l.length > 3), { center, ground }) ?? [] };
-    return added || extra.houses.length ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
+    return added || split?.houses || extra.houses.length ? { added, source: city.source, ...((split?.source || city.also) && { also: [...(split?.source ? [split.source] : []), ...(city.also ?? [])] }), ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
   }
   if (!city.read) return null;
   // Numbers ending in 000000 stand for "not known" and are shared by many buildings.
@@ -316,3 +382,6 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
 
 /** Whether trees that stand in a lane move to the curb, for a city whose trees are the tops of crowns that a laser scan found. */
 export const curbsTreesIn = (center) => Boolean(cityAt(center)?.trees?.curb);
+
+/** A city's own records of when its buildings were built, the best first. Before the year `rough`, a list is only right to about a decade. */
+export const yearsIn = (center) => cityAt(center)?.years ?? null;

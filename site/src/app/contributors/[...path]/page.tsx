@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/header";
 import { SeePlace } from "@/components/did";
 import { ShareCertificate } from "@/components/share";
+import { PetBanner } from "@/components/take";
 import { Back, T } from "@/components/text";
 import { NAME, ON_X, SITE } from "@/lib/brand";
 import { findCertificate } from "@/lib/contributors";
@@ -51,6 +52,7 @@ export default async function Certificate(props: Props) {
           <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={card} title={w.title} text={w.told}>
             <Link href={w.link} {...out} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{w.place ? <SeePlace place={w.place} /> : <T k="openmap" />}<span aria-hidden className="rtl:-scale-x-100">→</span></Link>
           </ShareCertificate>
+          {w.place?.kind === "city" && <div className="mt-5"><PetBanner place={w.place.id} user={w.user} /></div>}
         </div>
         <Footer />
       </main>

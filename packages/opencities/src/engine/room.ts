@@ -84,7 +84,7 @@ export function keepOver({ ceiling: { wall, dome, niche } }: Pick<RoomFile, "cei
 const TOP = 1.45;
 export const tiltedIn = (v: View, pitch: number) => (v === "behind" ? Math.max(-TOP, Math.min(PITCH.behind[1], pitch)) : tilted(v, pitch));
 /** How much someone looks up at the ceiling rather than at the room, from 0 to 1. At 0 the camera is as it is outside. */
-export const upward = (pitch: number) => { const k = Math.max(0, Math.min(1, (-pitch + PITCH.behind[0]) / 0.4)); return k * k * (3 - 2 * k); };
+export const upward = (pitch: number) => { const k = Math.max(0, Math.min(1, (-pitch - 0.5) / 0.4)); return k * k * (3 - 2 * k); };
 /** Looking up, the camera stays this far behind the person and this far under what it looks at, so they are below the picture and not in front of the ceiling. */
 const BEHIND = 1.7, UNDER = 1.2;
 

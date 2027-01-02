@@ -89,14 +89,16 @@ export function fillScan(scan, next, SIZE = 32, blocks = null) {
 export const depthOf = ({ bounds, span }, fills = false) => { let d = fills ? 7 : 10; while (d < 14 && (bounds[3] - bounds[0]) / 2 ** d / span > 1) d++; return d; };
 
 /** The pieces of a US scan that touch a square map. */
-async function piecesOf(root, center, half, depth) {
+export async function piecesOf(root, center, half, depth) {
   const box = (await getJson(`${root}ept.json`)).bounds, size = box[3] - box[0];
   const stretch = 1 / Math.cos((center[0] * Math.PI) / 180), mx = ((center[1] * Math.PI) / 180) * EARTH, my = Math.asinh(Math.tan((center[0] * Math.PI) / 180)) * EARTH, k = half * stretch;
   const near = (key) => { const [d, x, y] = key.split("-").map(Number), w = size / 2 ** d, e = box[0] + x * w, u = box[1] + y * w; return d <= depth && e < mx + k && e + w > mx - k && u < my + k && u + w > my - k; };
   const tiles = new Set();
   for (let pages = ["0-0-0-0"]; pages.length; ) {
     const more = [];
-    await Promise.all(pages.map(async (p) => { for (const [key, count] of Object.entries(await getJson(`${root}ept-hierarchy/${p}.json`))) if (near(key)) { if (count === -1) more.push(key); else if (count > 0) tiles.add(key); } }));
+    // One scan can have 19,000 pages. Asking for all of them at once makes the connections time out.
+    const left = [...pages], read = async () => { for (let p; (p = left.pop()); ) for (const [key, count] of Object.entries(await getJson(`${root}ept-hierarchy/${p}.json`))) if (near(key)) { if (count === -1) more.push(key); else if (count > 0) tiles.add(key); } };
+    await Promise.all(Array.from({ length: 48 }, read));
     pages = more.filter((p) => !tiles.has(p));
   }
   return tiles;

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type Listed, plain, textOf } from "@/lib/brand";
 import type { Columns } from "@/lib/columns";
 import type { Change } from "@/lib/contributors";
+import { whole } from "@/lib/find";
 import { localeOf, pathOf } from "@/lib/language";
 import { type Leader, matches, onMap, type Ranking, RANKINGS, ranked, type Type, typeOf, TYPES } from "@/lib/leaders";
 import { pagesIn } from "@/lib/paging";
@@ -12,6 +13,7 @@ import { useDid } from "./did";
 import { Footer, Header } from "./header";
 import { Pages } from "./pages";
 import { Back, usePlaces, useText } from "./text";
+import { PetBanner } from "./take";
 import { Ticket } from "./ticket";
 import { Tool } from "./tool";
 
@@ -26,7 +28,7 @@ type Row = { key: string; user: string; rank?: number; /** What stands beside th
 /** Everyone who built the map, beside a globe that shows it grow. The newest change comes first, and each one leads to its certificate. */
 export function Leaderboard({ changes, leaders, places: listed }: { changes: Change[]; leaders: Leader[]; places: Listed[] }) {
   const { t, count, language } = useText(), did = useDid(), router = useRouter(), places = usePlaces(listed), locale = localeOf(language);
-  const box = useRef<HTMLDivElement>(null), globe = useRef<Columns | null>(null), top = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null), globe = useRef<Columns | null>(null), top = useRef<HTMLDivElement>(null), /** The page of the list that someone left to see one person's work. */ left = useRef(0);
   const [tab, setTab] = useState<Tab>("recent"), [search, setSearch] = useState(""), [type, setType] = useState<Type | "all">("all"), [who, setWho] = useState(""), [page, setPage] = useState(0), [open, setOpen] = useState<string | null>(null), [ready, setReady] = useState(false), [day, setDay] = useState<number | null>(null), [growing, setGrowing] = useState(false), [now, setNow] = useState<number | null>(null);
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]), adder = useMemo(() => new Map(leaders.flatMap((l) => Object.keys(l.made.places).map((id) => [id, l.user] as const))), [leaders]);
   // The days on which places were added, for the slider that shows the map grow.
@@ -44,7 +46,7 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
   useEffect(() => {
     const read = () => {
       const by = new URLSearchParams(location.search).get("by"), user = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-      setTab(RANKINGS.includes(by as Ranking) ? (by as Ranking) : "recent"); setPage(0); setOpen(null); setWho(user);
+      setTab(RANKINGS.includes(by as Ranking) ? (by as Ranking) : "recent"); setPage(user ? 0 : left.current); setOpen(null); setWho(user);
     };
     read();
     addEventListener("popstate", read);
@@ -100,10 +102,10 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
   const seek = (words: string) => { askNames(); setSearch(words); setPage(0); setOpen(null); };
   const narrow = (to: Type | "all") => { setType(to); setPage(0); setOpen(null); };
   /** Opens everything one person did, at an address they can share. */
-  const visit = (user: string) => { history.pushState(null, "", `${location.pathname}${location.search}#${user}`); setWho(user.toLowerCase()); setPage(0); setOpen(null); setGrowing(false); setDay(null); top.current?.scrollIntoView(); };
-  const leave = () => { address(tab); setWho(""); setPage(0); setOpen(null); };
+  const visit = (user: string) => { history.pushState(null, "", `${location.pathname}${location.search}#${user}`); setWho(user.toLowerCase()); left.current = page; setPage(0); setOpen(null); setGrowing(false); setDay(null); top.current?.scrollIntoView(); };
+  const leave = () => { address(tab); setWho(""); setPage(left.current); setOpen(null); };
   const pick = (r: Row) => { if (r.rank) return visit(r.user); setGrowing(false); setDay(null); setOpen(open === r.key ? null : r.key); };
-  const shown = places.filter((p) => onMap(p.added, day)).length;
+  const shown = whole(places.filter((p) => onMap(p.added, day))).length;
   return (
     <>
       <div className="z-20 min-[900px]:sticky min-[900px]:top-0"><Header /></div>
@@ -124,6 +126,7 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
         </div>
         <main className="mx-auto grid w-full max-w-3xl min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 px-5 py-7 text-lg min-[900px]:px-8 min-[900px]:py-9">
           <h1 className="text-[clamp(2.75rem,5vw,3.75rem)] leading-none">{t("contributors")}</h1>
+          {!one && <PetBanner />}
           <div ref={top} className="grid scroll-mt-[46svh] grid-cols-[minmax(0,1fr)] gap-4 min-[900px]:scroll-mt-20">
             {one ? <>
               <button onClick={leave} className="-my-1 flex min-h-11 items-center gap-1.5 justify-self-start font-medium text-link"><Back /> {t("people.all")}</button>
@@ -144,15 +147,17 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
           <ol className="-mx-2 grid">
             {rows.map((r) => (
               <li key={r.key} className={`flex items-center gap-3 rounded-lg px-2 py-2 ${r.key === open ? "bg-surface outline-2 outline-[#f3c56b]" : "hover:bg-surface"}`}>
-                <button aria-pressed={r.key === open} onClick={() => pick(r)} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg text-start">
+                <div className="relative flex min-h-12 min-w-0 flex-1 items-center gap-3">
+                  {/* It covers the row, and the name's link lies above it, because a link can't be inside a button. */}
+                  <button aria-pressed={r.key === open} aria-labelledby={`row-${r.key}`} onClick={() => pick(r)} className="absolute inset-0 rounded-lg" />
                   {r.rank && <span className="w-7 shrink-0 text-center text-muted tabular-nums">{new Intl.NumberFormat(locale).format(r.rank)}</span>}
                   {!one && <Image src={`https://github.com/${r.user}.png`} alt="" width={44} height={44} className="size-11 shrink-0 rounded-full bg-surface" />}
-                  <span className="min-w-0 flex-1 leading-snug">
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-3"><span className={`min-w-0 wrap-anywhere ${one ? "" : "font-semibold"}`}>{one ? r.about : r.user}</span><span className={`text-muted tabular-nums ${r.rank ? "" : "text-sm"}`}>{r.side}</span></span>
+                  <span id={`row-${r.key}`} className="min-w-0 flex-1 leading-snug">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-3"><span className={`min-w-0 wrap-anywhere ${one ? "" : "font-semibold"}`}>{one ? r.about : <a href={`https://github.com/${r.user}`} target="_blank" rel="noopener noreferrer" className="relative hover:underline">{r.user}</a>}</span><span className={`text-muted tabular-nums ${r.rank ? "" : "text-sm"}`}>{r.side}</span></span>
                     {!one && r.about && <span className="line-clamp-2 text-base text-muted">{r.about}</span>}
                   </span>
                   {r.rank && <span aria-hidden className="text-xl text-muted rtl:-scale-x-100">›</span>}
-                </button>
+                </div>
                 {r.path && <Ticket user={r.user} path={r.path} />}
               </li>
             ))}
