@@ -555,6 +555,7 @@
       "license": "Copernicus Sentinel data terms (free, full and open)",
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
       "used": "Aerial photos"
-    }
+    },
+    {"name":"World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)","license":"CC BY 4.0","url":"https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree","used":"Average rain and warmth, for how wild grass looks"}
   ]
 }
