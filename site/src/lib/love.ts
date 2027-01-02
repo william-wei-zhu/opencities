@@ -10,6 +10,13 @@ export const LOVE = REPORTS;
 export const FROM = { hearts: 3, week: 10 };
 export const shownOf = ({ hearts, week }: Love) => ({ hearts: hearts >= FROM.hearts ? hearts : 0, week: week >= FROM.week ? week : 0 });
 
+/** What its builder sees of a place. */
+export type Loved = Love & { place: string };
+/** At how many hearts whoever put a place on the map gets a note on GitHub. Few and far apart, so each one stays a nice surprise. */
+export const MILESTONES = [100, 1000, 10_000];
+/** The biggest milestone that a total has passed, or 0. */
+export const reachedBy = (hearts: number) => MILESTONES.findLast((n) => hearts >= n) ?? 0;
+
 /** Reads what anyone may have sent, or gives null. */
 export function parse(sent: unknown, places: { has(id: string): boolean }): Sent | null {
   const { what, place, id } = (sent && typeof sent === "object" ? sent : {}) as Record<string, unknown>;

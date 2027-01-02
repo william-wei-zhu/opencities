@@ -125,6 +125,9 @@ export async function makers(id: string): Promise<Makers | null> {
   return withParts(of(id), partsOf(places).get(id) ?? [], of);
 }
 
+/** Who put each place on the map, and with which pull request. A place that came without one isn't in it, and one that was added again keeps its first. */
+export const addersOf = async () => new Map((await merged()).sort((a, b) => b.number - a.number).flatMap((p) => addedBy(p).map((id) => [id, { user: p.user.login, number: p.number }] as const)));
+
 /** What decides who can have a pet, and where. */
 export const petsKnown = async () => { const [added, works, places] = await Promise.all([published("credits.json") as Promise<Credit[]>, published("works.json") as Promise<Works>, allPlaces()]); return { added, works, places }; };
 

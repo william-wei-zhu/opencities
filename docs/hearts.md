@@ -14,6 +14,22 @@ Whoever builds a place should see that people enjoy it. So the name over a map h
 
 A place's answer is up to five minutes old, and one answer serves everybody.
 
+## What builders see
+
+![Someone's page with the hearts and visitors of their place](hearts-page.jpg)
+
+- **Their page,** at `/contributors#username`, lists the places they added or built in, those they added first, with the hearts and this week's visitors of each. The same small numbers stay out, and a page with nothing to say shows nothing. An answer is up to an hour old
+- **A note on GitHub** when a place reaches a milestone. See below
+
+### Milestones
+
+At 100, 1,000 and 10,000 hearts (`MILESTONES` in `site/src/lib/love.ts`), whoever put the place on the map gets one comment on the pull request that added it. GitHub sends them an email, so we need no address.
+
+- **Once for each milestone.** A hidden mark in the comment says which one it was, so hearts that are taken back and given again don't repeat it. A place that passed two at once gets only the bigger one
+- **At most 10 in one run.** The rest wait for the next day
+- **Nobody is told** about a pull request that was taken back, or a place that came without one
+- **It is off** until the repository variable `MILESTONES` is `on`. Until then the daily job only says what it would write. Try it with `node site/scripts/milestones.mjs`
+
 ## What is stored
 
 | List | What it holds |
@@ -33,6 +49,8 @@ One connection can give or take back 60 hearts in an hour, and give one place 10
 | --- | --- |
 | The name, the heart and the line under it | `site/src/components/love.tsx` |
 | What a page may send, when a number shows, and what the browser remembers | `site/src/lib/love.ts` |
+| Someone's own numbers on their page | `Thanks` in `site/src/components/love.tsx`, and `site/src/app/api/love/by` |
+| The notes on GitHub | `site/scripts/milestones.mjs` and `.github/workflows/milestones.yml` |
 | Taking, counting and deleting, and the limits | `site/src/lib/hearts.ts` and `site/src/app/api/love` |
 
 ## What to keep

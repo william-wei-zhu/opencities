@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clean, LIMITS, loveOf, receive } from "../src/lib/hearts.ts";
+import { milestones, MOST, told, words } from "../scripts/milestones.mjs";
+import { clean, LIMITS, loveOf, lovesOf, milestonesIn, receive } from "../src/lib/hearts.ts";
 import { DAY } from "../src/lib/limits.ts";
-import { firstToday, givenTo, parse, remember, shownOf } from "../src/lib/love.ts";
+import { firstToday, givenTo, parse, reachedBy, remember, shownOf } from "../src/lib/love.ts";
 
 const places = new Set(["fi/turku", "us/boston"]), id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 /** A database in memory with the same rules: all of it or none. */
@@ -76,4 +77,54 @@ test("a browser remembers its hearts, and each place once a day", () => {
 test("small numbers stay off the map", () => {
   assert.deepEqual(shownOf({ hearts: 2, week: 9 }), { hearts: 0, week: 0 });
   assert.deepEqual(shownOf({ hearts: 3, week: 10 }), { hearts: 3, week: 10 });
+});
+test("a builder sees each place with a number the map would show, in the order given", async () => {
+  const b = base();
+  for (const [place, n] of [["fi/turku", 128], ["us/boston", 2], ["fr/paris", 3]]) b.docs.set(`hearts/${place.replace("/", "~")}`, { place, n });
+  assert.deepEqual(await lovesOf(b, ["fr/paris", "us/boston", "fi/turku"]), [{ place: "fr/paris", hearts: 3, week: 0 }, { place: "fi/turku", hearts: 128, week: 0 }]);
+  assert.equal((await lovesOf(b, ["fr/paris", "fi/turku"], 1)).length, 1);
+  assert.deepEqual(await milestonesIn(b), [{ place: "fi/turku", hearts: 128 }]);
+  assert.deepEqual([99, 100, 999, 1000, 250_000].map(reachedBy), [0, 100, 100, 1000, 10_000]);
+});
+
+const line = (number, more) => ({ name: "Turku", path: "/turku", hearts: 128, reached: 100, user: "ana", number, ...more });
+/** GitHub with merged pull requests by ana, and the comments that were written. */
+function hub(list, { pull = {}, comments = {}, status = 200 } = {}) {
+  const posted = [], said = [];
+  const get = async (path, ...more) => {
+    const number = Number(/\/(\d+)/.exec(path)[1]);
+    if (more.includes("POST")) { posted.push([number, more.at(-1).slice(5)]); return {}; }
+    if (path.startsWith("pulls/")) return { merged_at: "2026-12-30T00:00:00Z", user: { login: "ana" }, labels: [], ...pull };
+    if (comments[number] === "broken") throw new Error("GitHub is away");
+    return /[?&]page=1$/.test(path) ? comments[number] ?? [] : [];
+  };
+  return { posted, said, run: (go = true) => milestones({ go, get, ask: async () => new Response(status === 200 ? JSON.stringify(list) : null, { status }), say: (s) => said.push(s) }) };
+}
+test("a milestone is told once, to whoever added the place", async () => {
+  const mine = (body) => [{ user: { login: "github-actions[bot]" }, body }], first = hub([line(31)]);
+  assert.equal(await first.run(), 0);
+  assert.equal(first.posted.length, 1);
+  assert.match(first.posted[0][1], /@ana, Turku just passed 100 hearts/);
+  const again = hub([line(31)], { comments: { 31: mine(first.posted[0][1]) } });
+  await again.run(); assert.equal(again.posted.length, 0);
+  const next = hub([line(31, { reached: 1000 })], { comments: { 31: mine(first.posted[0][1]) } });
+  await next.run(); assert.match(next.posted[0][1], /1,000 hearts/);
+  assert.ok(told(mine(words(line(31, { reached: 1000 }))), 100), "a smaller one never comes after a bigger one");
+  assert.ok(!told([{ user: { login: "eve" }, body: words(line(31)) }], 100), "nobody else can stop it");
+});
+test("nothing is written without --go, for work that was taken back, or from a broken line", async () => {
+  for (const [list, more, go] of [[[line(31)], {}, false], [[line(31)], { pull: { labels: [{ name: "taken-back" }] } }], [[line(31)], { pull: { user: { login: "ben" } } }], [[line(31)], { pull: { merged_at: null } }], [[line(31, { user: "a b" }), line(31, { path: "//evil.test" }), line("31"), line(31, { reached: 0 }), null], {}], [[line(31)], { status: 404 }]]) {
+    const h = hub(list, more);
+    assert.equal(await h.run(go ?? true), 0);
+    assert.equal(h.posted.length, 0);
+  }
+  await assert.rejects(hub([], { status: 503 }).run());
+});
+test("names can't mention anybody, one broken answer stops nobody else, and a run has a limit", async () => {
+  assert.ok(!words(line(31, { name: "@all [x](y) <b>" })).includes("@all"));
+  const some = hub([line(1), line(2)], { comments: { 1: "broken" } });
+  assert.equal(await some.run(), 1);
+  assert.deepEqual(some.posted.map(([n]) => n), [2]);
+  const many = hub(Array.from({ length: MOST + 5 }, (_, i) => line(i + 1)));
+  await many.run(); assert.equal(many.posted.length, MOST);
 });

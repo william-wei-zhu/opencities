@@ -11,6 +11,7 @@ import { type Leader, matches, onMap, type Ranking, RANKINGS, ranked, type Type,
 import { pagesIn } from "@/lib/paging";
 import { useDid } from "./did";
 import { Footer, Header } from "./header";
+import { Thanks } from "./love";
 import { Pages } from "./pages";
 import { Back, usePlaces, useText } from "./text";
 import { PetBanner } from "./take";
@@ -131,6 +132,7 @@ export function Leaderboard({ changes, leaders, places: listed }: { changes: Cha
             {one ? <>
               <button onClick={leave} className="-my-1 flex min-h-11 items-center gap-1.5 justify-self-start font-medium text-link"><Back /> {t("people.all")}</button>
               <h2 className="flex items-center gap-3 font-sans text-2xl font-semibold wrap-anywhere"><Image src={`https://github.com/${one}.png`} alt="" width={56} height={56} className="size-14 shrink-0 rounded-full bg-surface" /><a href={`https://github.com/${one}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{one}</a></h2>
+              <Thanks user={one} places={byId} />
             </> : <>
           <div className="flex gap-x-4 sm:gap-x-6 overflow-x-auto border-b border-line [scrollbar-width:none]">
             {TABS.map((x) => <button key={x} aria-pressed={x === tab} onClick={() => choose(x)} className={`min-h-12 shrink-0 border-b-3 text-base font-semibold sm:text-lg whitespace-nowrap ${x === tab ? "border-[#f3c56b]" : "border-transparent text-muted hover:text-ink"}`}>{t(x === "recent" ? "people.recent" : `leaders.by.${x}`)}</button>)}
