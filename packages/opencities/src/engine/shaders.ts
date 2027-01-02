@@ -2163,7 +2163,8 @@ export const streetVertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
   }
 `;
-export const streetFragment = /* glsl */ `
+/** `sidewalks` is what `sidewalkGlsl` made for a place whose sidewalks have a paving of their own. */
+export const streetFragmentOf = (sidewalks = "") => /* glsl */ `
   ${pitMask}
   ${fog}
   ${photo}
@@ -2217,6 +2218,7 @@ export const streetFragment = /* glsl */ `
     float stone = mix(0.5, hash(floor(sett)), fine) * 0.7 + 0.3 * soft(vec2(across, along) * 1.3);
     return mix(uSettDark, uSettLight, stone) * (1.0 + 0.12 * grain + 0.10 * (head - 0.45) - 0.42 * gap);
   }
+  ${sidewalks}
   void main() {
     #ifdef PITS
     cutPits(vPos.xz);
@@ -2265,6 +2267,13 @@ export const streetFragment = /* glsl */ `
       float stone = hash(floor(paver));
       c = mix(vec3(0.49,0.495,0.50),vec3(0.76,0.715,0.645),stone);
       if(edge<0.36) c = vec3(0.84,0.81,0.74)*(0.91+0.12*stone);
+      float grainStrength = 0.17;
+      ${sidewalks && `vec3 own;
+      // Use the road's half-width, leaving free for junctions and medians.
+      pave = max(0.7 * max(length(vec2(dFdx(edge), dFdx(along))), length(vec2(dFdy(edge), dFdy(along)))), 0.0005);
+      if (edge >= 0.36 && paving(vec2(edge - 0.36, along), vRoad.z >= 4.5, own)) {
+        c = own; grainStrength = 0.10; cut = 0.0; bevel = 0.0;
+      }`}
       #ifdef LOCAL_STREET
       // Painted curbs along main streets, worn in places, and grass between two roadways. Below -2, the strip is such a median, and the rest is half its width. Each roadway draws its own half.
       if(half_>4.4&&edge<0.36) c = mix(c,uCurb.rgb*(0.86+0.2*stone),uCurb.a*(0.72+0.28*smoothstep(0.2,0.5,soft(vPos.xz*2.3))));
@@ -2273,7 +2282,7 @@ export const streetFragment = /* glsl */ `
       cut *= 1.0-lawn; bevel *= 1.0-lawn;
       c = mix(c,uMedian.rgb*(0.8+0.4*soft(vPos.xz*1.7)),lawn);
       #endif
-      c *= (1.0+0.17*grain+0.16*bevel-0.49*cut);
+      c *= (1.0+grainStrength*grain+0.16*bevel-0.49*cut);
       if(edge<0.36){
         vec3 face=normalize(cross(dFdx(vPos),dFdy(vPos)));
         float upright=1.0-smoothstep(.1,.6,abs(face.y));
@@ -2362,6 +2371,7 @@ export const streetFragment = /* glsl */ `
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0 - smoothstep(210.0, 270.0, vDist));
   }
 `;
+export const streetFragment = streetFragmentOf();
 
 export const carVertex = /* glsl */ `
   varying vec3 vColor; varying vec3 vN; varying float vUp; varying float vEnd; varying float vDist; varying vec3 vAt; varying vec3 vPos;

@@ -465,6 +465,9 @@ What we have learned so far about building cities, towns and national parks, and
 - **To show cobbled streets**, add `"cobbles": {}` to `place.json`, then run `npm run road-facts`. When someone roams, every street with cars that OpenStreetMap gives the `surface` `sett`, `cobblestone` or `unhewn_cobblestone` is drawn in stones from curb to curb, without painted lines. `paving_stones` and `bricks` stay asphalt.
   - **Every city shares one drawing,** `setts` in `engine/shaders.ts`, also with the walking streets of `paved: true`. Never make a texture for one city. What differs goes in `cobbles`: `size` is the length and width of a stone in meters, and `colors` its darkest and lightest color, such as `{ "size": [0.2, 0.1], "colors": ["#666667", "#9e9991"] }`. Without them a stone is 14 cm and gray.
   - A place without `cobbles` stays as it is and downloads nothing more.
+- **What sidewalks are paved with** comes from one list for every city, `engine/sidewalk-kinds.mjs`, with 20 kinds besides the plain slabs, from New York's poured concrete to Barcelona's flower tiles. `USUAL` there says which kind a country or a city has on its wide streets and which on the others. The list marks guesses. A place without a match keeps the plain slabs. The map seldom says what a sidewalk is made of, so this is typical, and real sidewalks change from house to house.
+  - **To correct a place,** add it to `USUAL` with a page that says so, or put `"sidewalks": "bricks"` in its `place.json`. `["granite", "blocks"]` gives wide streets, 9 m or more, the first and the others the second.
+  - **A new kind** is one entry in `KINDS`. Most need only a size and colors, because `rows` draws every stone laid in rows. Never make a texture for one city.
 - **A speed without a unit is in km/h,** except where signs show miles. There it may be a mistake, so it is left out.
 
 ### Wild animals

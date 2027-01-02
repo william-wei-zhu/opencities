@@ -34,6 +34,7 @@ import { WAYS } from "./engine/explore/beast-ways.ts";
 import { checkHouses, checkYears } from "./houses.mjs";
 import { recordsOf } from "./builder/years-file.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
+import { KINDS as SIDEWALKS } from "./engine/sidewalk-kinds.mjs";
 import { FROM as PATHS_FROM, KINDS as FOOTPATHS, WIDE as PATH_WIDE } from "./engine/footpath-kinds.mjs";
 import { FROM as STAIRS_FROM, KINDS as STAIRS, WIDE } from "./engine/stair-kinds.mjs";
 import { KINDS as BOXES, postOf } from "./engine/postbox-kinds.mjs";
@@ -371,6 +372,10 @@ export function checkMappedSidewalks(options) {
     bad.push('"mappedSidewalks.quays" must list distinct street names of up to 300 characters without surrounding spaces');
   }
   return bad;
+}
+export function checkSidewalks(kinds) {
+  const list = Array.isArray(kinds) ? kinds : [kinds, kinds];
+  return list.length === 2 && list.every((k) => typeof k === "string" && Object.hasOwn(SIDEWALKS, k)) ? [] : [`"sidewalks" must be one of ${Object.keys(SIDEWALKS).join(", ")}, or a list of one for wide streets and one for the others`];
 }
 /** An empty object draws the streets that the map says are cobbled with the usual gray stones. */
 export function checkCobbles(options) {
@@ -1107,6 +1112,7 @@ export function checkPlace(folder) {
   if (place.woods) for (const m of checkWoods(place.woods)) say("place.json", m);
   if (place.named) for (const m of checkNamed(place.named)) say("place.json", m);
   if (place.cobbles !== undefined) for (const m of checkCobbles(place.cobbles)) say("place.json", m);
+  if (place.sidewalks !== undefined) for (const m of checkSidewalks(place.sidewalks)) say("place.json", m);
   if (place.mappedSidewalks !== undefined) for (const m of checkMappedSidewalks(place.mappedSidewalks)) say("place.json", m);
   if (!spot(place.center)) say("place.json", "\"center\" must be [latitude, longitude]");
   if (!place.sources?.some((s) => /OpenStreetMap/.test(s.name))) say("place.json", "must credit OpenStreetMap in \"sources\"");
