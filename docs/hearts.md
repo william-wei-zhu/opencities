@@ -16,6 +16,8 @@ A place's answer is up to five minutes old, and one answer serves everybody.
 
 ## What builders see
 
+![Someone's page with the hearts and visitors of their place](hearts-page.jpg)
+
 - **Their page,** at `/contributors#username`, lists the places they added or built in, those they added first, with the hearts and this week's visitors of each. The same small numbers stay out, and a page with nothing to say shows nothing. An answer is up to an hour old
 - **A note on GitHub** when a place reaches a milestone. See below
 
