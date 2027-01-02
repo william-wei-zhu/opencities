@@ -879,7 +879,8 @@ test("nobody is signed in again by a renewal that answers after they left", asyn
 test("a Go kept for a commit that is cleared already is forgotten, not sent again", () => {
   const head = headOf(1664), go = { sha: head, card: "", choice: "Go", note: "", head }, on = { head, state: "train", tab: "auto" };
   assert.equal(doneGo(go, on), true);
-  assert.equal(doneGo(go, { ...on, tab: "person" }), false, "one that needs a person again, as after two hours or a change on main, keeps its Go");
+  assert.equal(doneGo(go, { ...on, tab: "person" }), false, "one that needs a person again after a change on main keeps its Go");
+  for (const k of ["back", "speed"]) assert.equal(doneGo(go, { ...on, state: "reviewer", wait: { k } }), true, "a kept Go doesn't ask or submit again while waiting");
   assert.equal(doneGo(go, { ...on, state: "ready" }), false, "one that isn't cleared keeps it");
   assert.equal(doneGo(go, { ...on, head: headOf(1665) }), false, "and so does a Go for an older commit");
   assert.equal(doneGo({ ...go, note: "only after #1090" }, on), false, "words somebody wrote are never lost");

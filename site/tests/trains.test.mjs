@@ -92,6 +92,12 @@ test("where an approved one stands: riding, next, or stuck and why", () => {
   assert.equal(againTab(item, t({ 1: changed }), at(20)), item, "not before the page knows that newer main, or approving again would count for nothing");
   assert.equal(againTab(item, t(), at(25)), item);
   assert.equal(againTab(item, null, at(25)), item);
+  for (const k of ["train", "back"]) {
+    const waiting = { ...item, slow: true, ask: null, wait: { k, approved: at(10) }, ...(k === "back" && { state: "reviewer", cleared: null }) };
+    assert.equal(againTab(waiting, t(), at(25)).tab, "auto");
+    const moved = againTab(waiting, t({ 1: changed }), at(25));
+    assert.deepEqual([moved.tab, moved.ask, moved.wait], ["auto", null, { ...waiting.wait, file: "site/a.ts" }]);
+  }
   const slow = { ...item, tab: "person", ask: { k: "slow" } };
   assert.equal(againTab(slow, t({}, [{ cars: [1] }]), at(25)).tab, "auto", "one that rides needs nobody, however long ago it was approved");
   assert.equal(againTab(slow, t({ 1: word("the train is full", true) }), at(25)).tab, "auto", "nor does one that a train said comes later");

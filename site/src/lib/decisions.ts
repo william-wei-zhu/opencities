@@ -237,6 +237,11 @@ export function barred(i: Item, me: string | null, full: string[]): No | null {
   const held = small ? heldBy(i.owners ?? [], me, i.reach === "places", i.keepers ?? []) : [];
   return held.length ? { why: "assigned", who: held.join(", ") } : null;
 }
+
+/** The list, counts, saved choices and swipe stack all use the same eligibility. */
+export function decisionTab(i: Item, me: string | null, full: string[]): Tab {
+  return i.tab === "person" && barred(i, me, full) ? "waiting" : i.tab;
+}
 /** Whether it conflicts with main. A Go counts all the same. */
 export { conflicts as clashes } from "./queue.ts";
 /** What can go into a note to the author with a tap: what was found, and what the card asks. What Claude couldn't read and what the page adds from GitHub are no news to an author. */
@@ -247,9 +252,10 @@ export function withPoint(note: string, point: string): string {
   const longer = `${note.trimEnd()}${!note.trim() ? "" : /(?:^|\n)- [^\n]*$/.test(note.trimEnd()) ? "\n" : "\n\n"}- ${point}`;
   return longer.length > 4000 ? note : longer;
 }
-/** The tab of a pull request, why it asks a person there, and how old its card is. A maintainer's card for the newest commit always asks, until somebody says Go or Not yet to it, unless it is a draft. */
+/** A maintainer's card can ask about a small change, but can't make an unfinished change ready. */
 function placed(p: QueuePull, card: Shown | null, over: Over): Pick<Item, "tab" | "section" | "ask" | "group"> {
-  const group = !card ? "plain" : card.sha !== p.head ? "stale" : card.claude ? "claude" : "decide", own = group === "decide" && !p.draft && p.state !== "train" && !p.why.some((w) => w.k === "changes" && !!w.at && w.at > card!.at), tab = own ? "person" : tabOf(p), approved = p.why.flatMap((w) => (w.k === "approved" ? [w.who] : []))[0];
+  const group = !card ? "plain" : card.sha !== p.head ? "stale" : card.claude ? "claude" : "decide", own = group === "decide";
+  const tab = tabOf(own ? { ...p, small: false } : p), approved = p.why.flatMap((w) => (w.k === "approved" ? [w.who] : []))[0];
   const section = sectionOf(p, group === "decide" ? card : null, card, over);
   return { tab, group, section, ask: tab !== "person" ? null : own ? { k: "card", who: card!.by } : section === "ready" && over?.sha === p.head ? { k: "ready", who: over.who } : section === "answered" ? { k: "answered", who: p.spoke!.who } : p.slow ? { k: "slow" } : p.claude === "unsure" ? { k: "unsure" } : approved ? { k: "approved", who: approved } : p.kind === "building" && p.helper ? { k: "started", who: p.helper } : { k: "kind" } };
 }
@@ -265,6 +271,12 @@ export function boardOf(raw: RawPull[], queue: QueuePull[], trusted: string[], a
     // The two are read at different moments. Claude's card shows only beside its own commit and the answer of the very review that wrote it, never beside another's.
     const last = r && asked <= at ? r : null, head = last?.headRefOid ?? q.head, comments = r?.comments?.nodes ?? [], own = newestCard(comments, trusted, q.number), written = r && (r.claude !== undefined ? r.claude : claudeCardOf(r)), claude = !own && q.head === head && written?.review === q.review && written?.says === q.claude ? written : null, card = own ?? (claude && { ...claude, evidence: [...claude.evidence, ...wordsOf(comments, trusted)] }) ?? null;
     const p = { ...q, ...filesOf(q, head), head, draft: last?.isDraft ?? q.draft }, over = overOf(comments, trusted, q.author);
+    // The cards can see a push before the queue. Never offer the previous commit's checks or Go for that push.
+    if (head !== q.head) {
+      p.wait = p.readiness = p.cleared = p.spoke = null;
+      p.state = q.state === "hold" ? "hold" : "reviewer";
+      p.checks = []; p.why = []; p.claude = "none"; p.slow = false;
+    }
     items.push({ ...p, record: recordOf(q.hold, comments), ...placed(p, card, over), over, card, keepers: keepersOf(comments), pictures: [card?.pictures ?? [], r?.pictures ?? picturesIn(r?.body ?? null)].map((l) => l.filter((x) => ours(x.url, q.author))).find((l) => l.length) ?? [] });
   }
   const at0 = new Map(queue.map((q, n) => [q.number, n])), rank = (i: Item) => TABS.indexOf(i.tab) * 10 + (i.tab === "person" ? SECTIONS.indexOf(i.section) + ORDER.indexOf(i.group) / 10 : 0);
@@ -276,7 +288,7 @@ export type Review = Board & { queue: Omit<Queue, "pulls">; /** Who may merge ev
 /** An item as GitHub says it is now. Its card stays, with a word that it is older when new commits came, but Claude's goes once Claude answered again. */
 export function refreshed(i: Item, l: LiveAnswer["pulls"][number] | undefined): Item {
   if (!l) return i;
-  const { landing: _, closed: __, ...now } = l, { kinds, reads } = filesOf(i, l.head), p = { ...i, ...now, kinds, reads }, card = i.card?.claude && l.head === i.card.sha && (l.review !== i.card.review || l.claude !== i.card.says) ? null : i.card;
+  const { landing: _, closed: __, ...now } = l, { kinds, reads } = filesOf(i, l.head), p = { ...i, ...now, wait: l.wait, readiness: l.readiness, kinds, reads }, card = i.card?.claude && l.head === i.card.sha && (l.review !== i.card.review || l.claude !== i.card.says) ? null : i.card;
   return { ...p, card, ...placed(p, card, i.over) };
 }
 /** The pull requests as they stand this minute, so that the question before a choice names the right ones. Without an answer, as the page has them. */

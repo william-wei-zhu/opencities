@@ -88,7 +88,7 @@ function Waiting({ some, trains, may, taken }: { some: One[]; trains: Trains | n
   return (
     <>
       <Rows title="dev.train.next" some={of("next")}>{(i) => <><Words i={i}>{i.place.word && (rode(i.number) || !GROUP.test(i.place.word.why)) ? <Says why={i.place.word.why} /> : rode(i.number) && t("dev.train.missed")}</Words>{back(i)}</>}</Rows>
-      <Rows title="dev.part.again" some={of("again")} bad>{(i) => <><Words i={i}><T k="dev.train.changed" values={{ file: i.place.file! }} /></Words><a className="shrink-0 rounded-lg border border-line px-3 py-2 text-base font-medium text-link no-underline" href={`${addressIn(language, "/dev/approvals-queue")}#pr-${i.number}`}>{t("dev.part.again")}</a></>}</Rows>
+      <Rows title="dev.wait.review" some={of("again")} bad>{(i) => <><Words i={i}><T k="dev.train.changed" values={{ file: i.place.file! }} /></Words><a className="shrink-0 rounded-lg border border-line px-3 py-2 text-base font-medium text-link no-underline" href={`${addressIn(language, "/dev/approvals-queue")}#pr-${i.number}`}>{t(i.wait ? "dev.submit.see" : "dev.part.again")}</a></>}</Rows>
       <Rows title="dev.why.conflicts" some={of("conflicts")} bad>{(i) => <><Words i={i}>{i.author && <T k="dev.train.merge" values={{ who: i.author }} />}</Words>{back(i)}</>}</Rows>
       <Rows title="dev.train.out" some={of("out")} bad>{(i) => <><Words i={i}>{i.reach === "github" ? t("dev.cannot.github") : i.state !== "train" ? <Status i={i} /> : i.place.word && <Says why={i.place.word.why} />}</Words>{back(i)}</>}</Rows>
     </>

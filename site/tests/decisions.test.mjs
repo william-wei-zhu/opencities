@@ -111,7 +111,7 @@ test("the list holds every open pull request, each in one tab, with what needs a
     raw(7, [], { state: "MERGED" }),
     raw(8, [comment(card())], { baseRefName: "release" }),
   ], queue, TRUSTED, "2026-12-29T02:00:00Z");
-  assert.deepEqual(tabs(b), [[1, "person", "card", "decide"], [6, "person", "kind", "stale"], [5, "person", "kind", "plain"], [3, "person", "unsure", "plain"], [9, "auto", null, "plain"], [2, "author", null, "stale"], [4, "author", null, "plain"]], "one that the comments don't have yet shows without a card");
+  assert.deepEqual(tabs(b), [[1, "person", "card", "decide"], [6, "person", "kind", "stale"], [5, "person", "kind", "plain"], [3, "person", "unsure", "plain"], [9, "auto", null, "plain"], [2, "waiting", null, "stale"], [4, "author", null, "plain"]], "one that the comments don't have yet shows without a card");
   const three = b.items.find((i) => i.number === 3);
   assert.deepEqual(three.pictures, [{ url: ATTACHED, caption: "" }], "pictures from the description when there is no card");
   const other = "https://raw.githubusercontent.com/someone/opencities/main/a.png";
@@ -121,16 +121,17 @@ test("the list holds every open pull request, each in one tab, with what needs a
   assert.notEqual(revisionOf(b.items), revisionOf([{ ...b.items[0], head: OLD }, ...b.items.slice(1)]), "a new commit is a new board");
 });
 
-test("a maintainer's card for the newest commit asks a person, whatever the checks say, until somebody says Go or Not yet", () => {
+test("a maintainer's card asks only when ready, never over a hold, a failure or Not yet", () => {
   const seen = (more, r = {}) => tabs(boardOf([raw(1, [comment(card())], r)], [queued(1, more)], TRUSTED, ""))[0].slice(1, 3);
   assert.deepEqual(seen({ small: true }), ["person", "card"], "also when it could land by itself");
-  assert.deepEqual(seen(HELD), ["person", "card"]);
-  assert.deepEqual(seen({ claude: "fail", state: "author", why: [{ k: "claude" }] }), ["person", "card"]);
+  assert.deepEqual(seen(HELD), ["waiting", null]);
+  assert.deepEqual(seen({ readiness: { ready: false } }), ["waiting", null]);
+  assert.deepEqual(seen({ claude: "fail", state: "author", why: [{ k: "claude" }] }), ["author", null]);
   assert.deepEqual(seen({ state: "train", why: [{ k: "train", who: "andyszy" }] }), ["auto", null], "its answer is in");
   const at = boardOf([raw(1, [comment(card())])], [queued(1)], TRUSTED, "").items[0].card.at, asked = (since) => seen({ state: "author", why: [{ k: "changes", who: "andyszy", ...(since && { at: since }) }] });
   assert.deepEqual(asked("2027-01-01T00:00:00Z"), ["author", null], "Not yet is an answer too");
-  assert.deepEqual([asked(at), asked("2020-01-01T00:00:00Z"), asked()], [["person", "card"], ["person", "card"], ["person", "card"]], "a card that came after it asks again");
-  assert.deepEqual(seen({ state: "author", why: [{ k: "draft" }] }, { isDraft: true }), ["author", null], "a draft isn't ready to be asked about");
+  for (const when of [at, "2020-01-01T00:00:00Z", undefined]) assert.deepEqual(asked(when), ["author", null]);
+  assert.deepEqual(seen({ state: "author", why: [{ k: "draft" }] }, { isDraft: true }), ["waiting", null], "a draft isn't ready to be asked about");
 });
 
 test("a page that is open puts what GitHub says now on its list, and never keeps a card that no longer fits", () => {
@@ -140,6 +141,14 @@ test("a page that is open puts what GitHub says now on its list, and never keeps
   assert.equal(refreshed(mine, undefined), mine, "without news it stays as it is");
   const go = now(mine, { state: "train", why: [{ k: "train", who: "andyszy" }] });
   assert.deepEqual([go.tab, go.ask, go.card?.by, "landing" in go], ["auto", null, "andyszy", false]);
+  for (const k of ["back", "speed"]) {
+    const wait = { k }, waiting = now(mine, { wait });
+    assert.deepEqual([waiting.tab, waiting.ask], ["auto", null]);
+    assert.equal(now(waiting, { wait: null }).ask.k, "card");
+    assert.equal(now(waiting, { head: OLD, wait: null }).tab, "person");
+    const [newer] = boardOf([raw(1, [], { headRefOid: OLD })], [queued(1, { wait })], TRUSTED, "").items;
+    assert.deepEqual([newer.tab, newer.wait, newer.checks], ["auto", null, []], "the cards saw a push; wait for its own checks");
+  }
   const moved = now(mine, { head: OLD, claude: "none", checks: [{ name: "tests", result: "wait" }] });
   assert.deepEqual([moved.tab, moved.group, moved.card.sha], ["auto", "stale", HEAD], "the card says which commit it is about");
   assert.equal(now(claudes, {}).card, claudes.card);
@@ -290,7 +299,7 @@ test("Claude's card shows beside its own answer, and a maintainer's own always w
   const pulls = [from(1, { verdict: "pass" }), from(2, { verdict: "pass" }), from(3), from(4, { verdict: "stop" }), read(6, [review({}, { number: 6, updatedAt: "2026-12-30T01:00:00Z" }), comment(card())]), read(7, [comment(card({ sha: OLD })), review()]), read(8, []), read(9, []), from(10, { verdict: "pass" }), from(11, { verdict: "pass" })];
   const seen = (b) => b.items.map((i) => [i.number, i.tab, i.group, i.card?.by ?? null]);
   const b = boardOf(pulls, queue, TRUSTED, "");
-  assert.deepEqual(seen(b), [[6, "person", "decide", "andyszy"], [10, "person", "claude", CLAUDE], [7, "person", "stale", "andyszy"], [3, "person", "claude", CLAUDE], [8, "person", "plain", null], [1, "auto", "claude", CLAUDE], [11, "auto", "claude", CLAUDE], [2, "author", "claude", CLAUDE], [4, "author", "claude", CLAUDE], [9, "author", "plain", null]]);
+  assert.deepEqual(seen(b), [[6, "person", "decide", "andyszy"], [10, "person", "claude", CLAUDE], [7, "person", "stale", "andyszy"], [3, "person", "claude", CLAUDE], [8, "person", "plain", null], [1, "auto", "claude", CLAUDE], [11, "auto", "claude", CLAUDE], [2, "waiting", "claude", CLAUDE], [4, "author", "claude", CLAUDE], [9, "author", "plain", null]]);
   assert.deepEqual(seen(boardOf(pulls.map(slim), queue, TRUSTED, "")), seen(b), "the same from the cache");
   const three = b.items.find((i) => i.number === 3);
   assert.deepEqual(three.assigned, ["andyszy"], "one that somebody holds shows too, with who");

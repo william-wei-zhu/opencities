@@ -341,6 +341,7 @@ test("a choice says that it lets in only what would land right away", () => {
   const list = [one(1), one(2, { second: true }), one(3, { kinds: ["code", "words"] }), one(4, { author: "mia" }), one(5), one(6, { claude: "unsure" }), one(7, { checks: [] }), one(8, { state: "hold" }), one(9, { helper: "noor" }), one(10, { why: [{ k: "conflicts" }] })];
   assert.deepEqual([letsIn(list, now, ["code"]), letsIn(list, now, ["code", "words"]), letsIn(list, now, ["words"])], [[1], [1, 3], []]);
   assert.deepEqual(letsIn(list, { ...now, secondRead: false }, ["code"]), []);
+  assert.deepEqual(letsIn([one(11, { tab: "waiting", readiness: { ready: false } }), one(12, { tab: "auto", wait: { k: "speed" } }), one(13, { draft: true })], now, ["code"]), [11, 12], "display waits do not stop a rule, but drafts do");
   // While nothing is on yet, the page says what code would let in once it has its second read.
   const shown = (more) => wouldLetIn(list, { ...now, secondRead: false, ...more }, ["code", "words"]).map((i) => i.number);
   assert.deepEqual([shown(), shown({ off: true })], [[], [1, 3]]);
@@ -365,6 +366,7 @@ test("one that the rules bring to a person keeps the section that says what othe
   assert.deepEqual(at(item(), null), ["person", "go", "kind", null], "without the rules nothing moves");
   assert.deepEqual(at(item(), now({ words: on })), ["auto", "go", null, null]);
   assert.deepEqual(at(item(), now({ words: on }), T + 3 * H), ["person", "go", "slow", null]);
+  assert.deepEqual(at(item({ wait: { k: "speed" }, tab: "auto", ask: null }), now({ words: on }), T + 3 * H), ["auto", "go", null, null]);
   assert.deepEqual(at(item({ kinds: ["code"], second: true }), now({ code: on })), ["person", "decide", "kind", "second"], "the second read's no isn't under Claude's go");
   assert.deepEqual(at(item({ kinds: ["code"], second: true, section: "answered" }), now({ code: on })), ["person", "answered", "kind", "second"]);
   assert.deepEqual(at(item({ tab: "auto", ask: null, small: true }), now({ words: on }, [7])), ["person", "go", "kind", "first"]);

@@ -104,7 +104,7 @@ export function Swipe({ order, find, choices, can, asks, tells, line, word, mark
   const { t } = useText(), box = useRef<HTMLElement>(null), dialog = () => box.current as HTMLDialogElement | null, inner = useRef<HTMLDialogElement>(null), top = useRef<HTMLElement>(null), drag = useRef<{ id: number; x: number; y: number; at: number; dx: number; moved: boolean } | null>(null), pad = useRef({ dx: 0, over: false, least: Infinity, timer: 0 });
   const [past, setPast] = useState<{ n: number; before: Choice | undefined }[]>([]), [on, setOn] = useState<{ n: number; sha: string; card: string; before: Choice | undefined } | null>(null), [busy, setBusy] = useState(false), [more, setMore] = useState<"" | "answer" | "all">("");
   const seen = new Set(past.map((p) => p.n)), chosen = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
-  // The one on the screen stays there while the list behind it changes, until somebody goes on, it has landed, or it can't be approved anymore. One that somebody reads or answers in full stays even then.
+  // A refresh can take the open card out of the deck. Never move its editor onto the next one.
   const now = on && find(on.n), held = now && (more || chosen(now) || can(now) !== "no") ? now : undefined, rest = order.filter((i) => i !== held && !seen.has(i.number) && !chosen(i)), i = held ?? rest[0], [under, third] = held ? rest : rest.slice(1);
   /** What was chosen before "Not yet" or "No" on the card, until its note is done. */
   const sending = useRef<{ before: Choice | undefined; note: string } | null>(null), [flies, rests] = wide ? [FLIES_WIDE, REST_WIDE] : [FLIES, REST];
@@ -112,7 +112,13 @@ export function Swipe({ order, find, choices, can, asks, tells, line, word, mark
   const look = (x: Item, before = choices[x.number]) => setOn({ n: x.number, sha: x.head, card: cardKeyOf(x), before });
   // One that has landed makes way for the next, which can't be marked at once either.
   const rested = () => { setTimeout(() => setBusy(false), rests); };
-  useEffect(() => { if (!i || on?.n === i.number) return; drag.current = null; if (on) { setBusy(true); rested(); } look(i); });
+  useEffect(() => {
+    if (more && !held) { sending.current = null; setMore(""); }
+    if (!i || on?.n === i.number) return;
+    drag.current = null;
+    if (on) { setBusy(true); rested(); }
+    look(i);
+  });
   useEffect(() => { if (wide) return; if (!dialog()?.open) dialog()?.showModal(); box.current?.focus(); }, []);
   useEffect(() => { if (more && !inner.current?.open) inner.current?.showModal(); if (more && sending.current) { const field = inner.current?.querySelector("textarea"); field?.focus(); field?.setSelectionRange(field.value.length, field.value.length); } }, [more]);
 
@@ -234,7 +240,7 @@ export function Swipe({ order, find, choices, can, asks, tells, line, word, mark
     )} />
   );
   const leave = () => inner.current?.close(), face = (x: Item, m: boolean) => <Face i={x} back={backs(x)} asks={asks(x)} line={line(x)} word={word(x)} mark={mark(x)} moved={m} />;
-  const sheets = i && more && (
+  const sheets = i && held && more && (
     <dialog ref={inner} onClose={(e) => { e.stopPropagation(); setMore(""); unsend(i); if (held && moved) look(i, on?.before); }} onClick={(e) => { if (e.target === inner.current) leave(); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && chosen(i)) { e.preventDefault(); go(i); } }} aria-label={i.title || `#${i.number}`} className={`max-h-[90dvh] w-full overflow-y-auto overscroll-contain border ${wide ? "ph-no-capture m-auto max-w-2xl rounded-3xl" : "mx-auto mt-auto mb-0 max-w-lg rounded-t-3xl"} border-line bg-page p-0 text-ink backdrop:bg-black/50`}>
       <div className="grid grid-cols-1 gap-3 p-5 pb-0 text-lg wrap-anywhere">
         <h2 className="text-2xl leading-tight" dir="auto">{i.title}</h2>

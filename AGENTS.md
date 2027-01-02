@@ -745,6 +745,8 @@ See [Ground, photos and trees](BUILDING.md#ground-photos-and-trees) to tell a re
 
 ## Before you open a pull request
 
+Maintainers and their agents: [record readiness on GitHub](docs/decision-cards.md#ready-for-approval) with `npm run readiness`.
+
 **Don't add `hold` for routine work.** Keep unfinished work in draft until the required evidence, including any speed measurements, is ready. Drafts, CI and pending reviews already have their own gates. Only use `hold` for a deliberate exception, with a public reason, owner and release condition as in [On hold](docs/decision-cards.md#on-hold). Never release it just because checks passed or someone said Go.
 
 **A small change to one place, such as a building, merges by itself, and so does a change to the map and facts of a live place,** once GitHub's checks and Claude's review pass, also when it is your person's first contribution. Nobody may look at it before it is live, so check it well. [The exact rules](docs/reviewing.md#small-changes-merge-by-themselves)

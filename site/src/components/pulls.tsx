@@ -82,10 +82,13 @@ export function Dot({ tone, children }: { tone: keyof typeof DOT; children: Reac
   return <span className="flex items-baseline gap-2 text-[15px] font-medium text-ink"><Spot tone={tone} /><span>{children}</span></span>;
 }
 /** Where an open pull request stands, in a few words beside a dot. */
-export function Status({ i }: { i: Pick<QueuePull, "state" | "why" | "slow" | "checks" | "claude"> }) {
+export function Status({ i }: { i: Pick<QueuePull, "state" | "why" | "slow" | "checks" | "claude" | "wait" | "readiness"> }) {
   const { t } = useText();
   if (i.state === "hold") return <Dot tone="off">{t("dev.state.hold")}</Dot>;
   if (i.state === "author") return <Dot tone="bad">{i.why.map((w, n) => <span key={n}>{n > 0 && " · "}<WhyIs why={w} /></span>)}</Dot>;
+  if (i.wait) return <Dot tone={i.wait.blocked ? "unsure" : "go"}>{t(i.wait.blocked ? "dev.wait.speedBlocked" : i.wait.file && i.wait.k === "train" ? "dev.wait.review" : `dev.wait.${i.wait.k}`)}{i.wait.file && <> · <T k="dev.train.changed" values={{ file: i.wait.file }} /></>}{i.why.some((w) => w.k === "conflicts") && <> · {t("dev.why.conflicts")}</>}</Dot>;
+  if (i.why.some((w) => w.k === "conflicts")) return <Dot tone="unsure">{t("dev.why.conflicts")}</Dot>;
+  if (i.readiness?.ready === false) return <Dot tone="off">{t("dev.tab.waiting")}</Dot>;
   if (i.state === "train") return <Dot tone="go">{i.why.map((w, n) => <span key={n}>{n > 0 && " · "}<WhyIs why={w} /></span>)}</Dot>;
   if (i.slow) return <Dot tone="unsure">{t("dev.status.slow")}</Dot>;
   if (i.checks.some((c) => c.result !== "pass")) return <Dot tone="go">{t("dev.status.checks")}</Dot>;

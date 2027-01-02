@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { barred } from "../src/lib/decisions.ts";
+import { barred, decisionTab } from "../src/lib/decisions.ts";
 import * as holds from "../src/lib/lifts.ts";
 import { keepsLift, liftOf, releaseFor } from "../src/lib/lifts.ts";
 import { daysTo, flowsOf, groundOf, pulseOf, readPulls } from "../src/lib/metrics.ts";
@@ -156,18 +156,18 @@ test("a person is asked only about what nothing else will move", () => {
   const done = PASSED.map((c) => ({ ...c, completedAt: "2026-05-01T12:00:00Z" })), tab = (more, hours = 0) => { const p = pullOf(node(more), live, [], at(hours)); return p.slow ? `${tabOf(p)}, slow` : tabOf(p); };
   assert.equal(tab({}), "auto", "a small change that passed lands by itself");
   assert.equal(tab(SITE), "person");
-  assert.equal(tab({ mergeable: "CONFLICTING" }), "person", "a small change with a conflict, which nothing lands by itself");
+  assert.equal(tab({ mergeable: "CONFLICTING" }), "waiting", "resolve a conflict before offering the change");
   assert.equal(tab({ contexts: [...PASSED, claude("PENDING", "Claude isn't sure, so a person decides")] }), "person", "a small change that Claude isn't sure of");
   assert.equal(tab({ contexts: [...PASSED, claude("PENDING", "Two reviews answered at once, so a person decides")] }), "person", "every wait that ends with a person");
   assert.equal(tab({ reviews: { nodes: [said("COMMENTED")] } }), "person", "the job leaves one that somebody reviewed to them");
   assert.equal(tab({ mark: { state: "FAILURE", creator: { login: "andyszy" } } }), "person", "nor does it land one that somebody took off a train");
   assert.equal(pullOf(node({ mark: { state: "FAILURE", creator: { login: "andyszy" } } }), live).helper, "andyszy", "so its card names them");
-  assert.equal(tab({ ...SITE, labels: { nodes: [{ name: "hold" }] } }), "author");
-  assert.equal(tab({ ...SITE, isDraft: true }), "author");
+  assert.equal(tab({ ...SITE, labels: { nodes: [{ name: "hold" }] } }), "waiting");
+  assert.equal(tab({ ...SITE, isDraft: true }), "waiting");
   assert.equal(tab({ ...SITE, mark: { state: "SUCCESS", creator: { login: "andyszy" } } }), "auto");
   assert.equal(tab({ contexts: done }, 0.9), "auto", "Claude still has time");
-  assert.equal(tab({ contexts: done }, 1.1), "person, slow", "no word from Claude for an hour");
-  assert.equal(tab({ contexts: [...done, claude("PENDING", "Claude is reading it")] }, 1.1), "person, slow");
+  assert.equal(tab({ contexts: done }, 1.1), "waiting, slow", "no word from Claude for an hour");
+  assert.equal(tab({ contexts: [...done, claude("PENDING", "Claude is reading it")] }, 1.1), "waiting, slow");
   const NEW = { files: { totalCount: 1, nodes: [{ path: "places/us/quincy/place.json", changeType: "ADDED" }] } };
   for (const kind of [SITE, NEW]) for (const said of [[], [claude("PENDING", "Claude is reading it")], [claude("FAILURE")], [claude("SUCCESS", "Not read by Claude, a person decides", "github-actions", "https://github.com/x")]]) for (const hours of [0.1, 9]) {
     assert.equal(tab({ ...kind, contexts: [...done, ...said] }, hours), "person", "Claude doesn't read it, so nobody waits for that");
@@ -175,10 +175,140 @@ test("a person is asked only about what nothing else will move", () => {
   }
   assert.equal(pullOf(node({ contexts: [...done, claude("SUCCESS", "Not read by Claude, a person decides", "github-actions", "https://github.com/x")] }), live).claude, "none", "a building that wasn't read yet waits");
   const cleared = (hours) => tab({ ...SITE, contexts: done, mark: { state: "SUCCESS", createdAt: "2026-05-01T12:00:00Z", creator: { login: "andyszy" } } }, hours);
-  assert.deepEqual([cleared(1.9), cleared(2.1)], ["auto", "person, slow"], "a mark that no train has taken for two hours asks a person again");
+  assert.equal(cleared(2.1), "person, slow", "an unverified mark cannot hide a stalled pull request");
   assert.equal(tab({ ...SITE, contexts: [done[0], done[1], run("build", null)] }, 9), "auto", "a check that still runs isn't slow: GitHub stops it");
   const none = (hours) => { const n = node({ ...SITE, contexts: [] }); n.commits.nodes[0].commit.committedDate = "2026-05-01T12:00:00Z"; return tabOf(pullOf(n, live, [], at(hours))); };
-  assert.deepEqual([none(0.5), none(2)], ["auto", "person"], "checks that never started");
+  assert.deepEqual([none(0.5), none(2)], ["auto", "waiting"], "checks that never started");
+});
+
+const people = { trusted: ["andy", "places"], full: ["andy"] };
+test("only the current PR's latest readiness from Who can merge informs the list and live refresh", async () => {
+  const head = "a".repeat(40), url = "https://github.com/william-wei-zhu/opencities/pull/1", at = "2026-05-01T12:00:00Z";
+  const pending = { state: "PENDING", description: "Waiting for checks. Owner: Land. Next: review.", targetUrl: url, creator: { __typename: "User", login: "Andy" }, createdAt: at };
+  const read = async (mark, more = {}, oid = head) => {
+    const p = node({ files: { nodes: [{ path: "site/src/app/page.tsx" }] }, contexts: PASSED, ...more });
+    Object.assign(p.commits.nodes[0].commit, { oid, status: { context: null, readiness: mark } });
+    const ask = async (q) => q.includes("defaultBranchRef") ? { repository: {} } : q.includes("pullRequests(") ? page([p]) : { repository: { p1: { ...p, state: "OPEN" } } };
+    const q = await readQueue(ask, live, new Date(at), [], people), i = q.pulls[0];
+    const fresh = (await readLive(ask, q, "", new Date(at), 0, people)).pulls[1];
+    assert.deepEqual([tabOf(i), i.readiness], [tabOf(fresh), fresh.readiness]);
+    return [tabOf(i), i.readiness?.line, i.cleared];
+  };
+  assert.deepEqual(await read(pending), ["waiting", pending.description, null]);
+  const yes = { ...pending, state: "SUCCESS", description: "Ready: approve the queue change" };
+  assert.deepEqual(await read(yes), ["person", yes.description, null]);
+  assert.deepEqual(await read(yes, { isDraft: true }), ["waiting", undefined, null]);
+  assert.deepEqual(await read(pending, { isDraft: true }), ["waiting", pending.description, null]);
+  assert.deepEqual(await read(yes, { labels: { nodes: [{ name: "hold" }] } }), ["waiting", undefined, null]);
+  assert.equal((await read(yes, { contexts: [run("build", "FAILURE")] }))[0], "author");
+  assert.equal((await read(pending, { reviews: { nodes: [said("CHANGES_REQUESTED")] } }))[0], "author");
+  const local = { ...pending, creator: { __typename: "User", login: "places" } };
+  assert.equal((await read(local))[1], undefined, "a place reviewer cannot mark a site change");
+  assert.equal((await read(local, { files: node().files, contexts: [...PASSED, claude("SUCCESS")] }))[1], local.description);
+  for (const bad of [{ creator: { __typename: "Bot", login: "andy" } }, { creator: { __typename: "User", login: "other" } }, { targetUrl: `${url}2` }, { description: "one\ntwo" }, { state: "SUCCESS" }])
+    assert.deepEqual(await read({ ...pending, ...bad }), ["person", undefined, null]);
+  assert.deepEqual(await read(pending, {}, "b".repeat(40)), ["auto", undefined, null], "wait for the new commit's checks");
+});
+
+test("readiness writes only a short, pinned, informational status", async () => {
+  const { setReadiness } = await import("../scripts/readiness.mjs");
+  const head = "a".repeat(40), page = "## Who can merge\n\n| **Andy** (`andy`) | Everything |\n", writes = [];
+  const set = (state, words, change = {}) => setReadiness([`1@${head}`, state, words], async () => ({ viewer: { login: "andy" }, repository: { guide: { text: page }, pullRequest: { state: "OPEN", baseRefName: "main", headRefOid: head, labels: { nodes: [] }, ...change } } }), async (...args) => writes.push(args));
+  await set("success", "Approve the queue change");
+  assert.deepEqual(writes, [[head, { context: "readiness", state: "success", description: "Ready: Approve the queue change", target_url: "https://github.com/william-wei-zhu/opencities/pull/1" }]]);
+  for (const args of [["success", "a".repeat(134)], ["pending", "missing owner"], ["success", "x\ny"], ["success", "yes", { headRefOid: "b".repeat(40) }], ["success", "yes", { isDraft: true }], ["success", "yes", { labels: { nodes: [{ name: "hold" }] } }]]) await assert.rejects(set(...args));
+  assert.equal(writes.length, 1);
+  await set("pending", "Waiting for pictures. Owner: Land. Next: review.", { isDraft: true });
+  assert.equal(writes[1][1].state, "pending");
+  const scoped = async (path, author) => setReadiness([`1@${head}`, "success", "Approve the change"], async () => ({
+    viewer: { login: "andy" }, repository: { guide: { text: page.replace("Everything", "Cities and parks") },
+      pullRequest: { state: "OPEN", baseRefName: "main", headRefOid: head, author: { login: author }, labels: { nodes: [] }, files: { totalCount: 1, nodes: [{ path }] } } },
+  }), async (...args) => writes.push(args));
+  await assert.rejects(scoped("site/package.json", "ana"), /Who can merge/);
+  await assert.rejects(scoped("places/us/boston/place.json", "andy"), /Who can merge/);
+  await scoped("places/us/boston/place.json", "ana");
+  assert.equal(writes.length, 3);
+});
+
+test("a ready line can't put a blocked card in the decision count or swipe stack", () => {
+  const i = { ...pullOf(node(), live), tab: "person", group: "plain", readiness: { ready: true } };
+  const tab = (more) => decisionTab({ ...i, ...more }, "andy", ["andy"]);
+  assert.equal(tab({}), "person");
+  for (const more of [{ state: "hold" }, { draft: true }, { group: "stale" }, { reach: "github" }, { reach: "site", owners: ["other"] }]) assert.equal(tab(more), "waiting");
+});
+
+test("an exact Go waits for a train even after two hours; taking it back isn't another clearance", async () => {
+  const now = new Date("2026-05-01T16:00:00Z"), at = "2026-05-01T12:00:00Z", later = "2026-05-01T13:00:00Z", head = "a".repeat(40);
+  const url = "https://github.com/william-wei-zhu/opencities/pull/1", creator = { login: "andy", __typename: "User" };
+  const go = { state: "SUCCESS", creator, createdAt: at, targetUrl: url, description: "#1 cleared by andy for the next merge train, on main 124b8d5688ad" };
+  const off = { ...go, state: "FAILURE", createdAt: later, description: "#1 isn't cleared for a merge train any more" };
+  const marks = [off, go].map((m) => ({ context: "train", state: m.state.toLowerCase(), creator, created_at: m.createdAt, target_url: url, description: m.description }));
+  const read = async (mark, more = {}, history = marks) => {
+    const p = node({ mark, files: { totalCount: 1, nodes: [{ path: "site/src/app/page.tsx" }] }, comments: { nodes: [] }, holds: { nodes: [] }, ...more });
+    p.commits.nodes[0].commit.oid = head;
+    const l = await readLive(async () => ({ repository: { p1: { ...p, state: "OPEN" } } }), { at, pulls: [pullOf(p, live)] }, "", now, 0, { trusted: [...people.trusted, "will"], full: [...people.full, "will"], marks: async (sha) => { assert.equal(sha, head); return history; } });
+    const i = l.pulls[1];
+    return [tabOf(i), i.wait?.k, i.cleared?.who];
+  };
+  assert.deepEqual(await read(go), ["auto", "train", "andy"]);
+  const recent = { ...go, createdAt: "2026-05-01T15:00:00Z" }, after = "2026-05-01T15:15:00Z";
+  assert.equal((await read(recent, { holds: { nodes: [{ __typename: "UnlabeledEvent", label: { name: "hold" }, createdAt: after }] } }))[0], "person", "a release needs attention immediately");
+  assert.equal((await read(recent, { comments: { nodes: [{ author: creator, authorAssociation: "MEMBER", createdAt: after }] } }))[0], "person");
+  assert.deepEqual(await read(go, { reviews: { totalCount: 101, nodes: [] } }), ["waiting", "review", "andy"], "an incomplete history cannot confirm or undo the Go");
+  assert.deepEqual(await read(go, { mergeable: "CONFLICTING" }), ["auto", "train", "andy"]);
+  assert.deepEqual(await read(go, { headRefOid: "b".repeat(40) }), ["auto", undefined, undefined], "a new head doesn't inherit the old Go or checks");
+  assert.deepEqual(await read(null), ["person", undefined, undefined], "the new commit with its own passing checks needs a decision");
+  assert.deepEqual(await read({ ...go, targetUrl: `${url}2` }), ["person", undefined, undefined]);
+  assert.deepEqual(await read({ ...go, creator: { ...creator, login: "stranger" }, description: go.description.replace("andy", "stranger") }), ["person", undefined, undefined]);
+  assert.deepEqual(await read(off), ["auto", "back", undefined]);
+  const will = { ...creator, login: "will" };
+  assert.deepEqual(await read({ ...off, creator: will }, {}, [{ ...marks[0], creator: will }, marks[1]]), ["auto", "back", undefined]);
+  assert.deepEqual(await read(off, {}, [marks[0], { ...marks[1], creator: { login: "other" }, description: go.description.replace("andy", "other") }]), ["person", undefined, undefined]);
+  assert.deepEqual(await read(off, {}, [marks[0]]), ["person", undefined, undefined]);
+  assert.deepEqual(await read(off, {}, [marks[0], { ...marks[1], target_url: `${url}2` }]), ["person", undefined, undefined]);
+  assert.equal((await read({ ...off, state: "PENDING" }))[0], "author");
+  for (const mark of [go, off]) {
+    assert.equal((await read(mark, { comments: { nodes: [{ authorAssociation: "MEMBER", author: creator, createdAt: at, lastEditedAt: later }] } }))[0], "person");
+    assert.equal((await read(mark, { holds: { nodes: [{ __typename: "UnlabeledEvent", label: { name: "hold" }, createdAt: later }] } }))[0], "person");
+    assert.equal((await read(mark, { reviews: { nodes: [said("CHANGES_REQUESTED")] } }))[0], "author");
+  }
+});
+
+test("only a successful Frames bundle and its own unanswered comparison wait for speed, including on refresh", async () => {
+  const now = new Date("2026-05-01T16:00:00Z"), head = "a".repeat(40), base = "b".repeat(40);
+  const job = (name, id) => {
+    const c = run(name, "SUCCESS", "Frames");
+    return { ...c, id, completedAt: "2026-05-01T15:00:00Z", checkSuite: { ...c.checkSuite, id: "frames" } };
+  };
+  const answer = job("Speed test needed?", "answer"), pack = job("pack", "bundle");
+  const comparison = `1 main ${base} ${head}`, report = { author: { login: "github-actions", __typename: "Bot" }, body: `<!-- speed-test -->\n**No slowdown found.** Timed on a Mac mini\nMain \`${base}\`, head \`${head}\`.` };
+  const read = async ({ jobs = [answer, pack], compared = comparison, notice = "Speed test needed in fr/paris", comments = [], more = {} } = {}) => {
+    const p = node({ isCrossRepository: false, holds: { nodes: [] }, comments: { nodes: [] }, files: { nodes: [{ path: "site/src/app/page.tsx" }] }, contexts: [...PASSED, ...jobs], ...more });
+    p.commits.nodes[0].commit.oid = head;
+    const notices = [{ title: "Speed comparison", message: compared }, { title: "Speed test", message: notice }].map((n) => ({ ...n, annotationLevel: "NOTICE" }));
+    const ask = async (q) => q.includes("annotations(") ? { repository: { p1: { headRefOid: head, headRepository: { pushedAt: "2026-05-01T14:00:00Z" }, comments: { totalCount: comments.length, nodes: comments } } }, nodes: [{ id: "answer", annotations: { totalCount: 2, nodes: notices } }] }
+      : q.includes("defaultBranchRef") ? { repository: {} } : q.includes("pullRequests(") ? page([p]) : { repository: { p1: { ...p, state: "OPEN" } } };
+    const queue = await readQueue(ask, live, now), item = queue.pulls[0];
+    const fresh = (await readLive(ask, queue, "", now, 0)).pulls[1];
+    assert.deepEqual([tabOf(fresh), fresh.wait], [tabOf(item), item.wait]);
+    return [tabOf(item), item.wait?.k];
+  };
+  assert.deepEqual(await read(), ["auto", "speed"]);
+  assert.deepEqual(await read({ more: { mergeable: "CONFLICTING" } }), ["waiting", "speed"], "the comparison cannot proceed until the conflict is fixed");
+  assert.deepEqual(await read({ notice: "Speed test needed in fr/paris, gb/london, on foot too" }), ["auto", "speed"]);
+  assert.deepEqual(await read({ comments: [{ ...report, author: { __typename: "User", login: "ana" } }] }), ["auto", "speed"]);
+  assert.deepEqual(await read({ comments: [{ ...report, body: report.body.replace(head, base) }] }), ["auto", "speed"]);
+  assert.deepEqual(await read({ comments: [report] }), ["person", undefined]);
+  assert.deepEqual(await read({ comments: [{ ...report, body: report.body.replace("No slowdown found", "Slower in fr/paris (opening)") }] }), ["waiting", "speed"]);
+  for (const opt of [{ notice: "No speed test needed" }, { notice: "Speed test needed in fr/paris, fr/paris" }, { compared: comparison.replace(head, base) }, { compared: `2 main ${base} ${head}` }]) assert.deepEqual(await read(opt), ["person", undefined]);
+  for (const jobs of [[answer], [answer, { ...pack, checkSuite: { ...pack.checkSuite, id: "other" } }], [answer, { ...pack, conclusion: "FAILURE" }], [answer, { ...pack, conclusion: "SKIPPED" }]])
+    assert.deepEqual(await read({ jobs }), ["waiting", "speed"]);
+  const fork = (createdAt) => ({ isCrossRepository: true, labels: { nodes: [{ name: "speed-test" }] }, holds: { nodes: [{ __typename: "LabeledEvent", createdAt, label: { name: "speed-test" } }] } });
+  assert.deepEqual(await read({ more: { isCrossRepository: true } }), ["waiting", "speed"]);
+  assert.deepEqual(await read({ more: fork("2026-05-01T13:00:00Z") }), ["waiting", "speed"]);
+  assert.deepEqual(await read({ more: fork("2026-05-01T14:30:00Z") }), ["auto", "speed"]);
+  assert.deepEqual(await read({ more: { labels: { nodes: [{ name: "hold" }] } } }), ["waiting", undefined]);
+  for (const more of [{ mark: { state: "PENDING", creator: { __typename: "User", login: "andy" } } }, { contexts: [...PASSED, run("tests", "FAILURE"), answer, pack] }]) assert.deepEqual(await read({ more }), ["author", undefined]);
 });
 
 test("a second read leaves one to a person when it says anything but yes", () => {

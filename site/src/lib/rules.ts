@@ -53,7 +53,7 @@ export function stopped(p: Pick<QueuePull, "author" | "since" | "second"> & { ki
 }
 const leftBySecond = (p: Pick<QueuePull, "second">, kinds: Kind[]) => !!p.second && kinds.includes("code");
 /** Which of these would land by themselves if somebody chose these kinds, and don't now. Those that Claude doesn't read today are read first then. */
-export const letsIn = (list: Item[], now: RulesNow, plus: Choice[]): number[] => list.filter((i) => !["hold", "author", "train"].includes(i.state ?? "") && !conflicts(i) && ["pass", "unread"].includes(i.claude) && REQUIRED.every((name) => i.checks.find((c) => c.name === name)?.result === "pass")
+export const letsIn = (list: Item[], now: RulesNow, plus: Choice[]): number[] => list.filter((i) => !i.draft && !["hold", "author", "train"].includes(i.state ?? "") && !conflicts(i) && ["pass", "unread"].includes(i.claude) && REQUIRED.every((name) => i.checks.find((c) => c.name === name)?.result === "pass")
   && !byItself(i, now) && byItself(i, now, plus) && !leftBySecond(i, kindsBy(i, now))).map((i) => i.number);
 /** The same for a list that somebody reads before anything is on: code counts too, as if it had its second read. */
 export const wouldLetIn = (list: Item[], now: RulesNow, plus: readonly Choice[]): Item[] => { const all = new Set(letsIn(list, now.off ? { ...now, secondRead: true } : now, [...plus])); return list.filter((i) => all.has(i.number)); };
@@ -69,9 +69,10 @@ export const offersRule = (p: Parameters<typeof offers>[0] & Pick<QueuePull, "cl
 export type RuleItem = Item & { ruleAsk?: "first" | "kinds" | "second" };
 /** Moves one between the tabs of /dev/approvals-queue as the rules say. `at` is when GitHub was asked. */
 export function rulesTab(i: Item, now: RulesNow | null, at: number): RuleItem {
-  if (!now || i.state === "hold" || i.state === "author" || i.state === "train") return i;
+  if (!now || i.wait || i.tab === "waiting" || i.state === "hold" || i.state === "author" || i.state === "train") return i;
+  if (i.claude === "reading" || i.claude === "none" || i.checks.some((c) => c.result !== "pass")) return i;
   if (now.rules.first.includes(i.number)) return i.tab === "auto" ? { ...i, tab: "person", ask: { k: "kind" }, ruleAsk: "first" } : i;
-  if (conflicts(i) || i.claude !== "pass" || i.checks.some((c) => c.result !== "pass")) return i;
+  if (conflicts(i) || i.claude !== "pass") return i;
   if (byItself(i, now)) {
     const stop = i.small ? null : stopped(i, now, at);
     // What the second read found stands against the first read's yes, so it doesn't belong under "Claude says go".

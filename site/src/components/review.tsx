@@ -11,7 +11,7 @@ import { NotSent, NotUndone, Toast } from "@/components/toast";
 import { alone, decide, saveRules, sendLifts, undo, type CheckedLift } from "@/lib/ask";
 import { REPO } from "@/lib/brand";
 import { aged, doesOf, doneGo, goOf, isSent, saidOf, type Answer, type No, type Outcome } from "@/lib/decide";
-import { answers, approvedBefore, barred, canRelease, cardKeyOf, clashes, backOf, copied, frontOf, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
+import { answers, approvedBefore, barred, canRelease, cardKeyOf, clashes, backOf, copied, decisionTab, frontOf, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
 import { addressIn, type Key } from "@/lib/language";
 import { afterBack, heldPicks, holdNote, keepsLift, liftOf, submitProgress, type Held, type Lift } from "@/lib/lifts";
 import { GITHUB } from "@/lib/logos";
@@ -60,7 +60,6 @@ function Holds({ items, b, me, since, picks, results, busy, choose, undone }: { 
           {i.cleared ? <div>{t("dev.hold.marked")} {can && <UndoIt u={{ number: i.number, sha: i.head, what: "back" }} done={undone} />}</div>
             : !h ? <p>{t("dev.cannot.look")}</p> : can && <div className="flex flex-wrap gap-2">
               {button(liftOf(i, b, me, false))}
-              {button(liftOf(i, b, me, true))}
             </div>}
           {here && resultOf(here)}
         </div>;
@@ -74,7 +73,7 @@ const WORD: Record<(typeof PLAIN)[number], Key> = { "Go": "dev.decisions.choice.
 const read = <V,>(key: string, or: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? or; } catch { return or; } };
 const keep = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is blocked */ } };
 /** The tabs that the page shows. What lands by itself and what landed are under "All", and /dev/merge-queue has the rest. */
-const SHOWN = ["person", "author", "all"] as const;
+const SHOWN = ["person", "waiting", "author", "all"] as const;
 type Shown = (typeof SHOWN)[number];
 type RulePick = { checked: boolean; mode: "known" | "kinds"; words: string };
 /** What the box beside a Go needs. */
@@ -198,11 +197,11 @@ function Body({ i, c, set, now, rulesAllowed, rule, setRule, no, next, brief }: 
         </details>
       )}
       </>}
-      {no ? <p className="rounded-lg border border-unsure p-3 text-base"><NoGo no={no} /></p> : clashes(i) && <p className="rounded-lg border border-line p-3 text-base"><b><T k="dev.why.conflicts" />.</b> {t("dev.conflicts.go")}</p>}
+      {i.tab === "person" && !no && <>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={i.title || `#${i.number}`} onPointerDown={() => { byHand.current = true; }} onKeyDown={() => { byHand.current = false; }}>
         {[...options, ""].map((o) => (
           <label key={o || "later"} className="flex min-h-11 cursor-pointer items-center rounded-full border border-line px-3.5 font-medium has-[:disabled]:cursor-default has-[:disabled]:opacity-45 has-[:checked]:border-link has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-link)]">
-            <input type="radio" className="me-1.5 accent-link" name={`c-${i.number}`} value={o} checked={(chosen?.choice ?? "") === o} disabled={may && !!no && doesOf(o) === "go"} onChange={() => pick(o)} />
+            <input type="radio" className="me-1.5 accent-link" name={`c-${i.number}`} value={o} checked={(chosen?.choice ?? "") === o} onChange={() => pick(o)} />
             {o ? <Label o={o} /> : <span className="font-normal text-muted"><T k="dev.decisions.later" /></span>}
             {o && o === card?.recommendation && <span className={`ms-1.5 text-xs ${card.claude ? "text-muted" : "font-semibold text-good"}`}><T k={card.claude ? "dev.decisions.suggested" : "dev.decisions.recommended"} /></span>}
           </label>
@@ -218,6 +217,7 @@ function Body({ i, c, set, now, rulesAllowed, rule, setRule, no, next, brief }: 
         </div>
       )}
       {tells && i.author && <p className="text-sm text-muted"><T k="dev.submit.author" values={{ who: `\u2068@${i.author}\u2069` }} /></p>}
+      </>}
     </>
   );
 }
@@ -229,7 +229,7 @@ function Says({ i }: { i: Item }) {
 type One = Rulable & { i: RuleItem; at: string; c: Choice | undefined; set: (c: Choice) => void; writes: boolean };
 const VOICE = { pass: "good", unsure: "unsure", fail: "bad", reading: "go", none: "off", unread: "off" } as const;
 /** What is in question or what changes, or else why a person is asked. */
-const Line = ({ i, now }: { i: RuleItem; now: RulesNow | null }) => { const says = i.section === "answered" || i.section === "again" ? "" : glanceOf(i); return says ? <span dir="auto">{says}</span> : <Asks i={i} now={now} />; };
+const Line = ({ i, now }: { i: RuleItem; now: RulesNow | null }) => { const says = i.readiness?.line || (i.section === "answered" || i.section === "again" ? "" : glanceOf(i)); return says ? <span dir="auto">{says}</span> : <Asks i={i} now={now} />; };
 const Voice = ({ i }: { i: Item }) => { const { t } = useText(); return <span className="text-ink"><Spot tone={VOICE[i.claude]} /> {t("dev.claude")} {t(`dev.claude.${i.claude}`)}</span>; };
 /** Whom it is assigned to, where only the front of a card shows, so that nobody approves over somebody without knowing. */
 const Held = ({ i, me }: { i: Item; me: string | null }) => { const { t } = useText(), owners = i.owners ?? []; return owners.length > 0 && !owners.some((o) => o.toLowerCase() === me?.toLowerCase()) && <span>{t("dev.assigned")} <span dir="ltr">{owners.join(", ")}</span></span>; };
@@ -245,7 +245,7 @@ function Card({ i, at, open, turn, next, no, me, ...body }: One & { open: boolea
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className={`text-base font-medium ${open ? "" : "line-clamp-2"}`}><span className="text-muted" dir="ltr">#{i.number}</span> <span dir="auto">{i.title || t(`dev.kind.${i.kind}`)}</span></span>
             <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm text-muted">{chosen && <Chosen o={chosen} />}{i.author && <span dir="ltr">{i.author}</span>}<Voice i={i} />{!open && no?.why !== "assigned" && <Held i={i} me={me} />}</span>
-            {!open && <span className="truncate text-sm">{no ? <span className="text-ink"><Spot tone="unsure" /> <NoGo no={no} /></span> : <Line i={i} now={body.now} />}</span>}
+            {(!open || i.readiness) && <span className="break-words text-sm">{no ? <span className="text-ink"><Spot tone="unsure" /> <NoGo no={no} /></span> : <Line i={i} now={body.now} />}</span>}
           </span>
           <span aria-hidden="true" className={`mt-1 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
         </button>
@@ -265,8 +265,9 @@ function Card({ i, at, open, turn, next, no, me, ...body }: One & { open: boolea
   );
 }
 /** One pull request in a few lines, which folds open to its card. The card is only made then, because there can be hundreds. */
-function Row({ i, at, c, set, now, writes, rulesAllowed, rule, setRule, open, stay, undone, automatic, action, first, no }: One & { /** Why nobody can approve it yet. */ no: No | null; open: boolean; stay: () => void; undone: (a: NonNullable<Sent["answer"]>) => void; automatic: boolean; action: RuleAction | undefined; first: () => void }) {
+function Row({ i, at, c, set, now, writes, rulesAllowed, rule, setRule, open, stay, undone, automatic, action, first, no, own }: One & { /** Why nobody can approve it yet. */ no: No | null; own: boolean; open: boolean; stay: () => void; undone: (a: NonNullable<Sent["answer"]>) => void; automatic: boolean; action: RuleAction | undefined; first: () => void }) {
   const text = useText(), { t } = text, may = !!useAccount()?.who?.may, [shown, setShown] = useState(open);
+  const ready = i.tab === "person" && !no, status = i.readiness?.ready && !ready ? null : i.readiness, note = holdNote(i);
   useEffect(() => { if (open) setShown(true); }, [open]);
   return (
     <li id={`pr-${i.number}`} className="scroll-mt-20 border-b border-line py-3 last:border-0">
@@ -274,10 +275,12 @@ function Row({ i, at, c, set, now, writes, rulesAllowed, rule, setRule, open, st
         <summary className="cursor-pointer text-base font-medium"><Pull n={i.number} /> <span dir="auto">{i.title}</span> <span className="text-sm font-normal text-muted">{t(`dev.kind.${i.kind}`)}</span></summary>
         {shown && <div className="grid grid-cols-1 gap-3 py-3 text-lg"><Why i={i} now={now} /><Body i={i} c={c} set={set} now={now} rulesAllowed={rulesAllowed} rule={rule} setRule={setRule} no={no} /></div>}
       </details>
-      {no && <p className="text-base"><Spot tone="unsure" /> <NoGo no={no} /></p>}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><Status i={i} />{may && i.state === "train" && <UndoIt u={{ number: i.number, sha: i.head, what: "back" }} done={undone} />}</div>
+      {status ? <p className="break-words text-base"><bdi>{status.line}</bdi> · {user(status.by)} · <time dateTime={status.at} title={status.at}>{ago(text.language, status.at, at)}</time></p>
+        : ready ? <p><Line i={i} now={now} /></p>
+        : (i.tab === "waiting" || no) && <p>{own ? <strong className="text-unsure">{t("dev.wait.missing")}</strong> : <bdi>{note?.reason}</bdi>} {t("dev.hold.owner")} <bdi>{note?.owner ?? i.hold?.by ?? i.owners?.[0] ?? i.author ?? "?"}</bdi> · {ago(text.language, i.hold?.at ?? i.created, at)}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">{no ? <Dot tone="unsure"><NoGo no={no} /></Dot> : <Status i={i} />}{may && i.cleared && i.state !== "hold" && i.state !== "author" && <UndoIt u={{ number: i.number, sha: i.head, what: "back" }} done={undone} />}</div>
       {automatic && now && <p className="text-sm text-muted">{kindsText(kindsBy(i, now), text)}</p>}
-      {automatic && now && writes && i.state !== "train" && <button type="button" disabled={action?.busy} onClick={first} className="mt-2 min-h-10 w-fit rounded-lg border border-line px-4 font-semibold text-link disabled:opacity-50">{t("dev.rules.first")}</button>}
+      {automatic && now && writes && !i.wait && i.state !== "train" && <button type="button" disabled={action?.busy} onClick={first} className="mt-2 min-h-10 w-fit rounded-lg border border-line px-4 font-semibold text-link disabled:opacity-50">{t("dev.rules.first")}</button>}
       {action?.error && <p role="alert" className="mt-1 text-sm text-bad">{action.error}</p>}
       <Facts i={i} at={at} />
     </li>
@@ -353,8 +356,9 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
     const known = new Set(b.queue.merged.map((m) => m.number));
     return [...b.items.flatMap((i) => { const l = live?.pulls[i.number]?.landing; return l && !known.has(i.number) ? [{ number: i.number, title: i.title, author: i.author, ...l }] : []; }), ...b.queue.merged].sort((x, y) => y.at.localeCompare(x.at));
   }, [b, live]);
-  // Somebody's answer brings a pull request to Needs a person, also when a new commit sends it elsewhere. One that they opened or answered stays where it is until they change the tab, so that it doesn't vanish from under their hands.
-  const answered = (i: Item) => !!(choices[i.number]?.choice || choices[i.number]?.note), home = (i: Item): Tab => stay[i.number] ?? (answered(i) ? "person" : i.tab);
+  // A saved choice or an open row must never override a live wait.
+  const answered = (i: Item) => !!(choices[i.number]?.choice || choices[i.number]?.note), no = (i: Item) => barred(i, me, b.full);
+  const home = (i: Item) => decisionTab(i, me, b.full);
   // The open tab is in the address, as in #author, and #pr-123 opens the tab where that pull request is, whoever is chosen under "Show".
   // #swipe opens them one at a time, and going back closes that.
   const [swiping, setSwiping] = useState(false), [wide, setWide] = useState(false), [more, setMore] = useState(false), show = (to: Shown | "", n = 0) => { setPicked(to); setOpen(n); setStay({}); };
@@ -367,7 +371,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
   }, []);
-  const target = items.find((i) => i.number === open), homeOf = (i: Item): Shown => { const x = home(i); return x === "person" || x === "author" ? x : "all"; }, tab: Shown = picked || (target ? homeOf(target) : "all"), theirs = (i: Item) => i.assigned.some((a) => a.toLowerCase() === who), filter = who && target && !theirs(target) ? "" : who;
+  const target = items.find((i) => i.number === open), homeOf = (i: Item): Shown => { const x = home(i); return x === "auto" || x === "landed" ? "all" : x; }, tab: Shown = picked || (target ? homeOf(target) : "all"), theirs = (i: Item) => i.assigned.some((a) => a.toLowerCase() === who), filter = who && target && !theirs(target) ? "" : who;
   // The card above it closes when another one opens, so the page goes to where that one is now. One that opens in full view stays put.
   useEffect(() => {
     const row = open ? document.getElementById(`pr-${open}`) : null, top = row?.getBoundingClientRect().top ?? 0;
@@ -450,11 +454,9 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   };
   const shown = items.filter((i) => !filter || theirs(i)), decided = (i: Item) => answers(choices[i.number], i) && !!choices[i.number].choice;
   const inTab = (x: Tab) => shown.filter((i) => home(i) === x);
-  // What can't be approved yet is nobody's turn here, so it waits under All, with the reason, until it can. One that is open, or has an answer to what is on the page now, stays.
-  const kept = (i: Item) => answers(choices[i.number], i) && !!(choices[i.number].choice || choices[i.number].note), no = (i: Item) => barred(i, me, b.full), waiting = (i: Item) => !!no(i) && !kept(i) && i.number !== open;
   // Those that a maintainer has answered wait for their author, so they stay out of the list until somebody asks for them. One that is open, or was answered here later than that, shows anyway.
   const waits = inTab("person").filter((i) => i.section === "answered"), later = (i: Item) => answered(i) && (choices[i.number].read ?? "") > (i.spoke?.at ?? ""), aside = (i: Item) => !old && waits.includes(i) && !later(i) && !stay[i.number] && i.number !== open;
-  const persons = inTab("person").filter((i) => !aside(i) && !waiting(i)), mine = shown.filter((i) => !waiting(i) && !aside(i) && (home(i) === "person" || answered(i))), done = mine.filter(decided).length;
+  const persons = inTab("person").filter((i) => !aside(i)), mine = persons, done = mine.filter(decided).length;
   const taken = (i: Item) => !!i.card?.recommendation && i.group === "decide" && !(doesOf(i.card.recommendation) === "go" && no(i));
   // What Submit can send now. The others still need a note to the author, or something that a Go can't get past.
   const releases = Object.fromEntries(Object.values(lifts).filter(validLift).map((l) => [l.number, l]));
@@ -489,7 +491,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const forget = () => { try { localStorage.removeItem(KEY); } catch { /* storage is blocked */ } setChoices({}); setLifts({}); setRulePicks({}); setText(""); setSaid(""); };
   const main = may ? "submit" : account?.on && !account.who && b.queue.tip ? "signin" : "copy";
   const people = [...new Set([...b.trusted, ...b.items.flatMap((i) => i.assigned.map((a) => a.toLowerCase()))])].sort();
-  const extra = landed.length - b.queue.merged.length, counts: Record<Tab | "all", number> = { person: persons.length, auto: inTab("auto").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: shown.length + b.queue.mergedCount + extra };
+  const extra = landed.length - b.queue.merged.length, counts: Record<Tab | "all", number> = { person: persons.length, auto: inTab("auto").length, waiting: inTab("waiting").length, author: inTab("author").length, landed: b.queue.mergedCount + extra, all: shown.length + b.queue.mergedCount + extra };
   const runRules = async (key: string, changes: Parameters<typeof setRule>[0][]) => {
     setRuleActions((all) => ({ ...all, [key]: { busy: true } }));
     let failed = false, refused: Changed | null = null;
@@ -528,17 +530,17 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const refused = sent.filter((s) => !!s.answer && "why" in s.answer && !landed.some((m) => m.number === s.said.number)), badRules = ruleSent.filter((r) => !!r.answer && !rulesChanged(r.answer));
   const unmade = sent.filter((s) => s.stuck && !landed.some((m) => m.number === s.said.number)), stuckRules = ruleSent.filter((r) => r.error && !r.undone);
   const unsure = (s: Sent) => !!s.answer && "why" in s.answer && s.answer.why === "still";
-  const retry = (s: Sent) => { const i = byNumber.get(s.said.number); if (submitting || undoing || !me || !i) return; const lifts = heldPicks(releases, byNumber, i.number); if (lifts.length) setAsking({ list: [], lifts, me }); else if (answers(choices[i.number], i)) setAsking({ list: [sentOf(i)], lifts: [], me }); };
+  const retry = (s: Sent) => { const i = byNumber.get(s.said.number); if (submitting || undoing || !me || !i) return; const lifts = heldPicks(releases, byNumber, i.number); if (lifts.length) setAsking({ list: [], lifts, me }); else if (home(i) === "person" && answers(choices[i.number], i)) setAsking({ list: [sentOf(i)], lifts: [], me }); };
   const laneOf = (s: Sent) => { const i = b.items.find((x) => x.number === s.said.number); return i ? placeOf({ ...i, cleared: { who: "", at: "~" } }, null)?.lane ?? null : null; };
   const writes = mayChoose(account?.who, rulesNow, false), rulesAllowed = mayChoose(account?.who, rulesNow) && !!account?.who?.may;
   const oneProps = (i: RuleItem) => ({ i, at, c: choices[i.number], set: (c: Choice) => change(i, c), now: rulesNow, writes, rulesAllowed, rule: rulePicks[rulePickKey(i)], setRule: (pick: RulePick) => setRulePicks((all) => ({ ...all, [rulePickKey(i)]: pick })) });
-  const rows = (some: RuleItem[], automatic = false, person = false) => <ul>{some.map((i) => <Row key={i.number} {...oneProps(i)} no={person ? no(i) : null} open={open === i.number} stay={() => hold(i)} undone={undone} automatic={automatic} action={ruleActions[`first:${i.number}`]} first={() => void runRules(`first:${i.number}`, [{ first: i.number, on: true }]).then((moved) => { if (moved) setStay((all) => forgetOne(all, i.number)); })} />)}</ul>;
+  const rows = (some: RuleItem[], automatic = false) => <ul>{some.map((i) => <Row key={i.number} {...oneProps(i)} own={!!i.author && b.trusted.includes(i.author.toLowerCase())} at={since} no={i.tab === "person" ? no(i) : null} open={open === i.number} stay={() => hold(i)} undone={undone} automatic={automatic} action={ruleActions[`first:${i.number}`]} first={() => void runRules(`first:${i.number}`, [{ first: i.number, on: true }]).then((moved) => { if (moved) setStay((all) => forgetOne(all, i.number)); })} />)}</ul>;
   const landedRows = (some: Merged[]) => <ul>{some.map((m) => <Done key={m.number} m={m} at={at} live={landedLive(m, live)} now={rulesNow} writes={writes} action={ruleActions[`next:${m.number}`]} next={(kinds) => void runRules(`next:${m.number}`, kinds.map((kind) => ({ kind, on: false })))} />)}</ul>;
   const nothing = <p className="rounded-xl border border-line bg-surface p-5 text-base">{t(tab === "person" ? "dev.decisions.none" : "dev.empty")}</p>;
   const box = "rounded-xl border border-line bg-surface px-5 py-2";
   const swipes = {
-    order: deck, find: (n: number) => items.find((i) => i.number === n), choices, can: (i: Item) => (no(i) ? "no" as const : goOf(i) ? "yes" as const : "which" as const), set: mark, back,
-    line: (i: Item) => { const x = no(i); return x ? <><Spot tone="unsure" /> <NoGo no={x} /></> : frontOf(i) ? approvedBefore(choices[i.number], i) && <Before i={i} c={choices[i.number]} /> : <><Before i={i} c={choices[i.number]} /><Line i={i} now={rulesNow} /></>; }, word: (i: Item) => (frontOf(i) && i.card?.recommendation ? <Suggests i={i} /> : <Voice i={i} />), asks: (i: Item) => (frontOf(i) ? <Question i={i} /> : null), tells: (i: Item) => (may ? backOf(i) : null), mark: (i: Item) => <>{decided(i) && <Chosen o={choices[i.number].choice} />}{!wide && no(i)?.why !== "assigned" && <Held i={i} me={me} />}</>,
+    order: deck, find: (n: number) => deck.find((i) => i.number === n), choices, can: (i: Item) => (no(i) ? "no" as const : goOf(i) ? "yes" as const : "which" as const), set: mark, back,
+    line: (i: Item) => { const x = no(i); return x ? <><Spot tone="unsure" /> <NoGo no={x} /></> : frontOf(i) && !i.readiness ? approvedBefore(choices[i.number], i) && <Before i={i} c={choices[i.number]} /> : <><Before i={i} c={choices[i.number]} /><Line i={i} now={rulesNow} /></>; }, word: (i: Item) => (frontOf(i) && i.card?.recommendation ? <Suggests i={i} /> : <Voice i={i} />), asks: (i: Item) => (frontOf(i) ? <Question i={i} /> : null), tells: (i: Item) => (may ? backOf(i) : null), mark: (i: Item) => <>{decided(i) && <Chosen o={choices[i.number].choice} />}{!wide && no(i)?.why !== "assigned" && <Held i={i} me={me} />}</>,
     sheet: (i: Item, all: boolean, next: () => void) => <>{all && <><Facts i={i} at={at} /><Why i={i} now={rulesNow} /></>}<Body {...oneProps(i)} no={no(i)} next={next} brief={!all} />{all && <p><a className={LINK} href={`${REPO}/pull/${i.number}`} target="_blank" rel="noopener noreferrer">{t("dev.submit.see")}</a></p>}</>,
   };
   return (
@@ -547,7 +549,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
       {[{ some: refused.filter((s) => !unsure(s)), rules: badRules }, { some: refused.filter(unsure), rules: [] }].map(({ some, rules }, n) => (some.length > 0 || rules.length > 0) && <NotSent key={n} sent={some} rules={rules} head={(n) => all.find((x) => x.number === n)?.head} saw={(s) => saw(s.said.number, s.heard)} retry={retry} undone={(s, a) => { undoneOne(s, a); again(); }} close={() => { setSent((old) => old.filter((s) => !some.includes(s))); setRuleSent((old) => old.filter((r) => !rules.includes(r))); }} />)}
       {(unmade.length > 0 || stuckRules.length > 0) && <NotUndone sent={unmade} rules={stuckRules} undone={(s, a) => { undoneOne(s, a); again(); }} undoRule={(r) => void undoRuleResult(r)} close={() => { setSent((old) => old.map((s) => (s.stuck ? { ...s, stuck: undefined } : s))); setRuleSent((old) => old.map((r) => (r.error ? { ...r, error: "" } : r))); }} />}
       {toast && <Toast key={toast.pulls.join()} sent={sent.filter((s) => toast.pulls.includes(s.said.number))} rules={ruleSent.filter((r) => toast.rules.includes(r.key))} busy={progress.ordinaryBusy || !!toast.undoing} high={more} lane={laneOf} can={undos(toast).pulls.length + undos(toast).rules.length > 0} undo={() => void undoAll(toast)} close={() => setToast(null)} />}
-      {asking && <Confirm {...asking} valid={validLift} active={me === asking.me} now={rulesNow} needs={inTab("person")} close={() => setAsking(null)} saw={(d, at) => saw(d.number, at)} told={(a) => told(a, asking.list)} undone={undone} send={(list, asked, lifts) => void send(list, asked, lifts)} />}
+      {asking && <Confirm {...asking} valid={validLift} active={me === asking.me && asking.list.every(({ said }) => persons.some((i) => i.number === said.number && i.head === said.head))} now={rulesNow} needs={all} close={() => setAsking(null)} saw={(d, at) => saw(d.number, at)} told={(a) => told(a, asking.list)} undone={undone} send={(list, asked, lifts) => void send(list, asked, lifts)} />}
       {tab === "person" && !wide && left > 0 && <a href="#swipe" onClick={swipe} className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.swipe", { n: number(language, left) })}</a>}
       <nav aria-label={t("dev.approvals-queue")} className="flex flex-wrap gap-2">
         {SHOWN.map((x) => <a key={x} href={`#${x}`} aria-current={x === tab} className={PILL} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", `#${x}`); show(x); }}>{t(`dev.tab.${x}`)} <b className="font-normal opacity-70">{number(language, counts[x])}</b></a>)}
@@ -557,7 +559,7 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
         send={main === "submit" ? <button type="button" className={`min-h-14 w-full text-lg ${MAIN}`} disabled={!ready || submitting || undoing} onClick={() => { stop(); ask(); }}>{count("dev.submit", ready)}</button> : main === "signin" ? <SignIn className={`flex min-h-14 items-center justify-center text-lg no-underline ${MAIN}`}>{t("dev.submit.signin")}</SignIn> : null} />
         : wide && tab === "person" && deck.length > 0 && (
           <div className="mx-[calc(50%-50vw)] overflow-x-clip px-[max(2rem,calc(50vw-44rem))]">
-            <Swipe key={filter} {...swipes} send={null} close={() => {}} wide={{ line: (i) => { const words = i.pictures.length ? i.card?.summary : ""; return !no(i) && words ? <><Before i={i} c={choices[i.number]} /><span className="line-clamp-6" dir="auto"><Ids says={words} /></span></> : swipes.line(i); }, about: (i) => <Facts i={i} at={at} />, says: (i) => <Says i={i} /> }} />
+            <Swipe key={filter} {...swipes} send={null} close={() => {}} wide={{ line: (i) => { const words = i.pictures.length && !i.readiness ? i.card?.summary : ""; return !no(i) && words ? <><Before i={i} c={choices[i.number]} /><span className="line-clamp-6" dir="auto"><Ids says={words} /></span></> : swipes.line(i); }, about: (i) => <Facts i={i} at={at} />, says: (i) => <Says i={i} /> }} />
           </div>
         )}
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[15px] text-muted">
@@ -582,13 +584,12 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
           <ul className="rounded-xl border border-line bg-surface px-5 max-sm:px-3">{some.map((i) => <Card key={i.number} {...oneProps(i)} open={open === i.number} turn={() => turn(i)} next={() => next(i)} no={no(i)} me={me} />)}</ul>
         </section>
       )) : nothing)}
-      {tab === "author" && (inTab(tab).length ? <div className={box}>{rows(inTab(tab))}</div> : nothing)}
+      {(tab === "author" || tab === "waiting") && (inTab(tab).length ? <div className={box}>{rows(inTab(tab))}</div> : nothing)}
       {tab === "all" && TABS.map((x) => (
         <section key={x} className="grid grid-cols-1 gap-3">
           <h2 className="text-2xl font-semibold">{t(`dev.tab.${x}`)} <span className="text-muted">{number(language, x === "person" ? inTab(x).length : counts[x])}</span></h2>
-          {x === "auto" && inTab(x).length > 0 && <p className="text-base text-muted">{t("dev.auto")}</p>}
           {x === "landed" && b.queue.mergedCount > b.queue.merged.length && <p className="text-sm text-muted">{t("dev.newest", { count: number(language, b.queue.merged.length) })}</p>}
-          {(x === "landed" ? landed : inTab(x)).length > 0 && <div className={box}>{x === "landed" ? landedRows(landed) : rows(inTab(x), x === "auto", x === "person")}</div>}
+          {(x === "landed" ? landed : inTab(x)).length > 0 && <div className={box}>{x === "landed" ? landedRows(landed) : rows(inTab(x), x === "auto")}</div>}
         </section>
       ))}
       {said === "manual" && <textarea readOnly dir="ltr" className="h-64 w-full rounded-lg border border-line bg-surface p-3 font-mono text-sm" value={text} onFocus={(e) => e.target.select()} aria-label={t("dev.decisions.manual")} />}

@@ -1,20 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { graph } from "./github.ts";
-import { keptFor, once, queue } from "./dev.ts";
+import { keptFor, once, queue, readers } from "./dev.ts";
 import { readTrains, type Trains } from "./trains.ts";
 import { allPlaces } from "./places.ts";
-import { boardOf, fullOf, readPulls, trustedOf, type Pulls, type Review } from "./decisions.ts";
+import { boardOf, readPulls, type Pulls, type Review } from "./decisions.ts";
 import { isOld, type LiveAnswer, readLive, type Queue } from "./queue.ts";
 
 // The cards of /dev/approvals-queue, read on the server and shared by every visitor for 5 minutes, like the queue itself.
 // A failed answer isn't kept, so the next visit asks again.
-
-/** "Who can merge" as docs/reviewing.md says it in this version of the site, and who of them may merge everything. next.config.ts sends the file along with /dev. */
-async function people(): Promise<{ trusted: string[]; full: string[] }> {
-  const page = await readFile(join(/*turbopackIgnore: true*/ process.cwd(), "..", "docs/reviewing.md"), "utf8").catch(() => "");
-  return { trusted: trustedOf(page), full: fullOf(page) };
-}
 
 /** The open pull requests with their cards, kept for 5 minutes: 1 GraphQL question for each 100, at most 3. Needs GITHUB_TOKEN. */
 const pulls = keptFor("dev-decisions-words", 300, (): Promise<Pulls> => readPulls(graph));
@@ -23,7 +16,7 @@ const pulls = keptFor("dev-decisions-words", 300, (): Promise<Pulls> => readPull
  * so a refresh asks GitHub only for what has run out.
  */
 export async function review(): Promise<Review> {
-  const [{ pulls: open, ...q }, p, { trusted, full }] = await Promise.all([queue(), pulls(), people()]);
+  const [{ pulls: open, ...q }, p, { trusted, full }] = await Promise.all([queue(), pulls(), readers()]);
   return { ...boardOf(p.raw, open, trusted, p.at, p.cut || q.more, q.at), queue: q, full };
 }
 
@@ -38,7 +31,7 @@ export const live = once(async () => {
   if (!kept || Date.now() - kept.at > (kept.answer && isOld(kept.answer.read, kept.at) ? 10_000 : 20_000)) {
     const now = new Date();
     kept = { at: now.getTime(), answer: null };
-    const [q, p] = await Promise.all([queue(), pulls()]), answer = await readLive(graph, q, process.env.LIVE_COMMIT, now);
+    const [q, p, people] = await Promise.all([queue(), pulls(), readers()]), answer = await readLive(graph, q, process.env.LIVE_COMMIT, now, 2000, people);
     kept = { at: now.getTime(), answer: { ...answer, read: q.at < p.at ? q.at : p.at } };
   }
   if (!kept.answer) throw new Error("GitHub didn't answer a moment ago");
@@ -74,7 +67,7 @@ export const trains = once(async (): Promise<Trains> => {
 export async function recorded(): Promise<Review | null> {
   const file = process.env.DECISIONS_FIXTURE;
   if (!file) return null;
-  const { queue: q, raw, trusted, trains: _, at = new Date().toISOString(), ...more } = JSON.parse(await readFile(file, "utf8")), known = await people(), none: Omit<Queue, "pulls"> = { at, merged: [], mergedCount: 0, more: false, main: null, tip: null, running: false, behind: null };
+  const { queue: q, raw, trusted, trains: _, at = new Date().toISOString(), ...more } = JSON.parse(await readFile(file, "utf8")), known = await readers(), none: Omit<Queue, "pulls"> = { at, merged: [], mergedCount: 0, more: false, main: null, tip: null, running: false, behind: null };
   return { ...boardOf(raw, q, trusted ?? known.trusted, at), queue: { ...none, ...more }, full: known.full };
 }
 /** The merge trains in the same file. */
