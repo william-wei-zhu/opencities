@@ -82,6 +82,10 @@ export const palmsIn = (center) => cityAt(center)?.palms ?? null;
 
 /** The streets whose shops stand back under the floors above them. */
 export const arcadesIn = (center) => cityAt(center)?.arcades ?? [];
+/** Station halls that stand on the ground, though the map calls the tracks under their roof a tunnel, as outlines of [latitude, longitude]. Their tracks, platforms and trains are drawn, for a 3D model of the hall to stand over. */
+export const hallsIn = (center) => cityAt(center)?.halls ?? [];
+/** Reads the bare ground under a city's railways: `(box, say) => (lat, lon) => meters above the sea`. Only where the survey is fine enough to show their beds. */
+export const bedsIn = (center) => cityAt(center)?.beds;
 /** Squares whose 3D model has its own benches and bins, as outlines of [latitude, longitude], so roaming doesn't add them again. */
 export const furnishedIn = (center) => cityAt(center)?.furnished ?? [];
 /** A city's own list of its litter bins, in place of the map's. */

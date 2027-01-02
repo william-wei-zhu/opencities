@@ -504,6 +504,12 @@ export const PHOTOS = {
   },
   // Only around Punalur and Thenmala in Kerala, for the forest hills and the lake.
   punalur: { country: "in", area: PUNALUR, roads: { strength: 1 }, read: punalurPhoto, source: PUNALUR_PHOTO },
+  // Only around Sun Moon Lake. On April 16, 2025 there were no clouds, the hills were green and the sun stood high enough to light every slope.
+  sunMoonLake: {
+    country: "tw", area: [23.78, 120.84, 23.94, 121.01], roads: { strength: 1 },
+    at: satellite(["S2A_MSIL2A_20250416T023131_R046_T51QTG_20250416T070916"], { range: "1000,5000", gamma: 1.75 }),
+    source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
   // Only around Exmoor. June 23, 2020 had no clouds, the fields were green and the heather was dark. In a dry August the fields are brown.
   exmoor: {
     country: "gb", area: [51.0, -3.9, 51.3, -3.4],

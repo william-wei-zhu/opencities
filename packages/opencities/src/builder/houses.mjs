@@ -103,14 +103,19 @@ export function offStreets(rows, roads) {
   return rows.filter((_, i) => !hit.has(i));
 }
 
-/** Puts houses into a scene: those that `alone` picks with their own outline, and the rest joined into about `wanted` blocks. */
-export function putIn(scene, houses, { half, wanted, alone = () => false, square = false, plainer, gap = 1 }) {
-  const row = (id, high, ring) => [id, Math.max(4, Math.round(high * 2)), ...ring.flat()], own = houses.filter((b) => alone(b.c)), rest = houses.filter((b) => !alone(b.c)), streets = scene.roads.filter(([w]) => w > 3).map(([, ...l]) => pairs(l));
+/** The open tracks of `rails.json` as rows like a scene's raised roads: a width, then half meters east, north and up. */
+export const tracksOf = (rails) => (rails?.tracks ?? []).filter(([kind]) => kind < 8).map(([, ...f]) => { const at = [0, 0, 0]; return [3, ...f.map((v, i) => (at[i % 3] += v) / 5)]; });
+
+/** Puts houses into a scene: those that `alone` picks with their own outline, and the rest joined into about `wanted` blocks. None stands on a street or on one of the `tracks`. */
+export function putIn(scene, houses, { half, wanted, alone = () => false, square = false, plainer, gap = 1, tracks = [] }) {
+  const row = (id, high, ring) => [id, Math.max(4, Math.round(high * 2)), ...ring.flat()], offTracks = (rows) => (tracks.length ? offDecks(rows, { hills: scene.hills, decks: tracks }) : rows), on = new Set(offTracks(houses.map((b, i) => row(i, b.height, b.ring))).map(([i]) => i)), clear = houses.filter((_, i) => on.has(i));
+  // Tracks part two blocks as a street does.
+  const own = clear.filter((b) => alone(b.c)), rest = clear.filter((b) => !alone(b.c)), streets = [...scene.roads.filter(([w]) => w > 3).map(([, ...l]) => pairs(l)), ...tracks.map(([, ...f]) => pairs(f.filter((_, i) => i % 3 < 2)))];
   const joined = rest.length ? mergeHouses(rest.map(({ ring, height, size }) => ({ ring, height, size })), streets, half * 2, wanted, scene.hills?.steps ? groundFrom(scene.hills) : null, square, gap) : [];
   const blocks = plainer ? lighter(joined, plainer) : joined;
   // Where this command began, so it can run again.
   scene.filled = scene.buildings.length;
-  const open = (rows) => offDecks(offStreets(rows, scene.roads), scene), single = open(own.map((b) => row(b.id, b.height, b.ring))), many = open(blocks.map((b) => row(0, b.height, b.ring)));
+  const open = (rows) => offTracks(offDecks(offStreets(rows, scene.roads), scene)), single = open(own.map((b) => row(b.id, b.height, b.ring))), many = open(blocks.map((b) => row(0, b.height, b.ring)));
   scene.buildings.push(...single);
   // It counts every number that was ever given out, also those of buildings that a landmark took the place of.
   scene.joinedFrom = scene.buildings.length + (scene.gone?.length ?? 0);
@@ -154,6 +159,7 @@ export async function addHouses(folder, say = console.log, { read = mappedBuildi
   const open = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = open("place.json"), scene = open("scene.json"), { center, reach } = place, half = Math.round(reach * 1.05), p = project(center);
   if (scene.joinedFrom && scene.filled === undefined) throw new Error(`${place.name} already has all its houses. Those that didn't fit are joined into blocks.`);
   if (scene.filled !== undefined) { scene.buildings.length = scene.filled; delete scene.filled; delete scene.joinedFrom; }
+  const tracks = existsSync(join(folder, "rails.json")) ? tracksOf(open("rails.json")) : [];
   // What a landmark's model stands in for.
   const kept = join(folder, "models"), stands = (existsSync(kept) ? readdirSync(kept).filter((f) => f.endsWith(".json")) : []).map((f) => open(join("models", f))).flatMap((m) => [m.building, ...(m.replaces ?? [])]);
   const { squareBlocks } = await import("./records.mjs"), a = p.from([-half * 2, -half * 2]), b = p.from([half * 2, half * 2]);
@@ -167,7 +173,7 @@ export async function addHouses(folder, say = console.log, { read = mappedBuildi
   const corners = () => scene.buildings.slice(before + put.own).reduce((sum, b) => sum + b.length / 2 - 1, 0);
   for (const [k, [share, stray, least, gap, box]] of PLAINER.entries()) {
     scene.buildings.length = before;
-    put = putIn(scene, houses, { half, wanted: wanted * share, alone, square, gap, ...(stray && { plainer: { stray, least, box } }) });
+    put = putIn(scene, houses, { half, wanted: wanted * share, alone, square, gap, tracks, ...(stray && { plainer: { stray, least, box } }) });
     // Measuring a large map takes minutes, so only a step that may be plain enough is measured.
     if (k < PLAINER.length - 1 && corners() > most * 1.05) continue;
     const full = await load(folder, scene);

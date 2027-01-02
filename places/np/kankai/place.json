@@ -1,0 +1,88 @@
+{
+  "id": "np/kankai",
+  "name": "Kankai",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.65,
+    87.9
+  ],
+  "reach": 4000,
+  "population": 53148,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/jhapa/0413__kankai/",
+  "qualifies": "Kankai has about 53,148 people.",
+  "osm": "relation/10418478",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13072,
+    "drawn": 13072,
+    "recorded": 8114,
+    "floors": 1,
+    "guessed": 4957,
+    "sections": 0,
+    "bridges": 6,
+    "trees": 45722,
+    "mappedTrees": 39
+  },
+  "relief": 159,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      26.65,
+      87.9
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w519100010",
+      "name": "Kankai Municipal Office"
+    },
+    {
+      "id": "w516236135",
+      "name": "Jeevan, Surunga"
+    },
+    {
+      "id": "w309686041",
+      "name": "Main Block"
+    }
+  ],
+  "private": [
+    "w1352063717",
+    "w238829212"
+  ]
+}

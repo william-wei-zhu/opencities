@@ -7,4 +7,4 @@ The shapes of the landmarks were compared with these photos. Nothing was traced.
 - [Jamestown Lighthouse](https://commons.wikimedia.org/wiki/File:Jamestown_Lighthouse_20170122.jpg) by Gereon K., CC BY-SA 4.0
 - [Ghana National Mosque](https://commons.wikimedia.org/wiki/File:Ghana_National_Mosque_3.jpg) by daSupremo, CC BY-SA 4.0
 
-The arch and the mausoleum are our own 3D models, made for this map and given away under CC0 1.0.
+The arch and the mausoleum are plain blocks on purpose. Ghana has no copyright exception for buildings in public places ([Wikimedia Commons' summary](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Ghana#Freedom_of_panorama)), and both may still be protected.

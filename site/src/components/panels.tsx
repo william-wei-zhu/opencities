@@ -20,6 +20,7 @@ import { MostWanted } from "./wish";
 import { REPORTS } from "@/lib/report";
 import type { Target } from "./finds";
 import { ReportedList } from "./reported";
+import { Game } from "./game";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
@@ -51,7 +52,7 @@ export const ContributePanel = ({ subject, places, onPick, still, tab, onTab, on
     </>}
   </>;
 };
-export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <><Prompt title={text.t("use")} text={usePrompt(text, place)} /><Connect /></>; };
+export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <><Prompt title={text.t("use")} text={usePrompt(text, place)} /><Game t={text.t} /><Connect /></>; };
 /** A button to our page in Claude's directory, and one line for each other app, so that people can add our MCP server to it. No logo of Claude: Anthropic has to approve that first. */
 const SERVER = `${SITE}/api/mcp`, LISTED = "https://claude.ai/directory/opencities-3d", Connect = () => {
   const { t } = useText();

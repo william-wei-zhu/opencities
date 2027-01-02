@@ -142,11 +142,12 @@ export function paintTall(scene, plants, center, rain) {
   return kept.length + tall.length ? { ...rest, fields: [...kept, ...tall], ...(tall.some(([shade]) => shade >= 4) && { rain }) } : rest;
 }
 
-/** How wild grass looks in a place: by its climate, and by what "wildGrass" in `place.json` says otherwise. With `false` there, none grows. */
-export async function wildOf({ center, wildGrass }, climate = climateOf) {
+/** How wild grass looks in a place: by its climate, and by what "wildGrass" in `place.json` says otherwise. With `false` there, none grows. In a park, only the grassland on the map gets it: satellites also see grass between the rocks of Yosemite and on the ledges of the Grand Canyon. */
+export async function wildOf({ kind, center, wildGrass }, climate = climateOf) {
   if (wildGrass === false) return null;
   const { rain, warm } = await climate(center), own = { ...wildGrass, rain: wildGrass?.rain ?? rain };
-  return { ...wildIn({ rain: own.rain, warm }, center[0]), ...own };
+  const here = wildIn({ rain: own.rain, warm }, center[0]);
+  return { ...here, hills: here.hills && kind !== "park", ...own };
 }
 
 /** Adds credits to the list in the text of a `place.json`, and leaves everything else in it as it was written. */
