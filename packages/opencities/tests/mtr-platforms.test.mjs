@@ -40,11 +40,14 @@ test("every S-Train doorway at Wong Chuk Hang lands on its own half of the islan
   const { boarding, footing } = made;
   const piers = mtrPiers(aligned, center, footing);
   t.after(piers.dispose);
+  const clear = (p) => !piers.push({ ...p }, 0.35, 1.8);
   // Mid-dwell on the rebuilt timetable; the eastbound middle car runs backwards.
   for (const [clock, deck, first, train] of [[560, 21, 0, west], [272, 20, 3, east]]) {
     made.clock(clock);
     for (const [i, kind] of train.cars.entries()) {
       const car = boarding.coaches[first + i];
+      // Westbound the remaining stations are hidden. Eastbound riders can reach Ocean Park.
+      assert.equal(car.lastStop, train === west);
       assert.equal(car.doors.length, 5);
       for (const [j, door] of car.doors.entries()) {
         assert.equal(door.side, kind.startsWith("-") ? 1 : -1);
@@ -52,10 +55,30 @@ test("every S-Train doorway at Wong Chuk Hang lands on its own half of the islan
         const { x, y, z } = door.landing;
         assert.equal(topOf(footing.platform(deck), x, z), y);
         assert.equal(footing.deck(x, y, z), y);
-        assert.equal(boarding.near(door.landing, 6000, (p) => !piers.push({ ...p }, 0.35, 1.8))?.door, door);
+        assert.ok(clear(door.landing));
+        const entry = boarding.near(door.landing, 6000, clear);
+        if (train === west) assert.equal(entry, null);
+        else assert.equal(entry?.door, door);
       }
     }
   }
+});
+
+test("westbound riders can get off at Wong Chuk Hang before the subway disappears underground", async (t) => {
+  const { made } = await railway(t);
+  const { boarding, footing } = made;
+  made.clock(473); // Ocean Park
+  const p = { ...boarding.coaches[1].doors[0].landing };
+  const ride = boarding.board(p, 6000, () => true);
+  assert.ok(ride);
+  while (made.clock() < 560) {
+    made.update(0.25);
+    assert.notEqual(ride.along(boarding.coaches), null);
+  }
+  const exit = ride.exit();
+  assert.ok(exit);
+  ride.leave(exit);
+  assert.equal(footing.standingOn(p), footing.platform(21));
 });
 
 test("the two name piers stop walkers on the island but leave both sides and the center crossing clear", (t) => {
