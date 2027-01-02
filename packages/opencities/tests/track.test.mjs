@@ -115,6 +115,17 @@ test("a name passing behind another rises before touching, holds its order and e
   stack([near, other], true);
   assert.ok(other.lift > near.height);
 });
+test("when two walkers meet vertically at similar depth, the upper name rises without jumping past the lower", () => {
+  const upper = name(6), lower = name(6.1, { y: -0.2 });
+  let previous = bottom(upper);
+  for (let i = -20; i <= 8; i++) {
+    lower.y = i / 100;
+    stack([upper, lower]);
+    assert.ok(upper.shown && lower.shown && bottom(upper) > bottom(lower));
+    assert.ok(Math.abs(bottom(upper) - previous) < 0.011);
+    previous = bottom(upper);
+  }
+});
 test("names and arrows share space with the view, even at the top of the edge strip", () => {
   const person = name(2, { x: 0.7, y: 0.22 });
   const arrows = [4, 5, 6].map((d) => name(d, { x: 0.8, y: 0.26, height: 0.08, edge: true }));

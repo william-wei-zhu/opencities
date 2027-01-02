@@ -15,7 +15,13 @@ export function boxOf(): Box {
 function before(a: Box, b: Box) {
   const p = a.driver ?? a, q = b.driver ?? b;
   if (p === q) return a.seat < b.seat;
-  if (p.order >= 0 && q.order >= 0 && Math.abs(p.far - q.far) < Math.max(0.5, Math.min(p.far, q.far) * 0.08)) return p.order < q.order;
+  if (Math.abs(p.far - q.far) < Math.max(0.5, Math.min(p.far, q.far) * 0.08)) {
+    if (p.order >= 0 && q.order >= 0) return p.order < q.order;
+    // At first contact from below, lift the upper name a little rather than jumping over it.
+    const lower = p.y < q.y ? p : q, upper = lower === p ? q : p;
+    if (!lower.edge && !upper.edge && upper.y - lower.y > lower.height / 2 &&
+        lower.y + lower.height + GAP + upper.height <= 1) return lower === p;
+  }
   return p.far !== q.far ? p.far < q.far : p.y < q.y;
 }
 
