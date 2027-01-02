@@ -1,7 +1,7 @@
 // Adapted from Jetpack City, flora/body.ts, grow.ts, palms.ts and species/{banyan,ficus,monkeypod}.ts.
 // Copyright (c) 2026 dannomayernotabot, MIT (see DATA-LICENSE.md).
 import * as THREE from "three";
-import { cherryBoughs, crownOf, frondAt, trunkOf } from "../detail.ts";
+import { cherryBoughs, crownOf, frondAt, parasolBoughs, trunkOf } from "../detail.ts";
 import { BANYAN, BOTTLEBRUSH, CHERRY, COLUMN, CONE, EVERGREEN, formOf, JACARANDA, KANZAN, LAYERED, LIVEOAK, OLIVE, OPEN, OVAL, PALM, PARASOL, RED, ROUND, SLENDER, SPREADING, STRAWBERRY, UMBRELLA, WEEPING } from "../tree-shapes.mjs";
 
 const CARD = { oval: 0, lobed: 2, big: 4, glossy: 5, fig: 6, pod: 8, fir: 10, skirt: 12, cedar: 13, hemlock: 14, feather: 15 };
@@ -272,28 +272,47 @@ function* cherry(b: Body, r: ReturnType<typeof dice>, tips: Bunch[], shape: numb
 /** A spiral of bunches inside the plain tree's profile. Grow the long limbs first, then fork off them. */
 function* broadleaf(b: Body, r: ReturnType<typeof dice>, tips: Bunch[], shape: number, fork: number, radius: number) {
   const parts = crownOf(shape), top = shape === PARASOL ? 0.86 : shape === LAYERED || shape === JACARANDA || shape === OPEN ? 0.82 : 0.77;
-  const stem = [new V(0, fork), new V(r(-0.03, 0.03), mix(fork, top, 0.56), r(-0.03, 0.03)), new V(0, top)];
-  const trunk = [new V(0, -0.01), new V(0, 0.04), new V(0.006, fork * 0.6), ...stem];
-  const sizes = [radius * 1.08, radius, radius * 0.89, radius * 0.74, radius * 0.46, 0.004];
-  b.tube(trunk, sizes, 9, 0, 0, 0.47, 3);
-  yield;
+  const pine = shape === PARASOL, stagger = shape === ROUND || shape === LAYERED;
+  const lean = new V(r(-0.03, 0.03), mix(fork, top, 0.56), r(-0.03, 0.03));
+  const base = [new V(0, -0.01), new V(0, 0.04)];
   const leaders = [];
-  for (let k = 2; k < 5; k++) for (let i = k === 2 ? 3 : 0; i < 5; i++) {
-    const t = i / 5;
-    leaders.push({ at: trunk[k].clone().lerp(trunk[k + 1], t), size: mix(sizes[k], sizes[k + 1], t) });
+  if (pine) {
+    const { knee, top, limbs } = parasolBoughs(parts);
+    b.tube([...base, knee, top], [radius * 1.08, radius, radius * 0.87, radius * 0.64], 9, 0, 0, 0.47, 2);
+    leaders.push({ at: top, size: radius * 0.64 });
+    for (const { from, joint } of limbs) {
+      const elbow = from.clone().lerp(joint, 0.43).add(new V(lean.x * 0.45, 0.022, lean.z * 0.45));
+      b.tube([from, elbow, joint], [radius * 0.58, 0.012, 0.01], 5);
+      leaders.push({ at: joint, size: 0.01 });
+    }
+  } else {
+    const shoulder = stagger ? new V(-0.012, fork, 0.009) : new V(0, fork);
+    const trunk = [...base, new V(stagger ? 0.015 : 0.006, fork * 0.6), shoulder, lean, new V(0, top)];
+    const sizes = [radius * 1.08, radius, radius * 0.89, radius * 0.74, radius * 0.46, 0.004];
+    b.tube(trunk, sizes, 9, 0, 0, 0.47, 3);
+    // The lighter trunk skips both bends. Keep the forks on the wood at their original heights.
+    if (stagger && b.level) {
+      trunk[2].lerpVectors(trunk[0], shoulder, (trunk[2].y - trunk[0].y) / (fork - trunk[0].y));
+      lean.lerpVectors(shoulder, trunk[5], 0.56);
+    }
+    for (let k = 2; k < 5; k++) for (let i = k === 2 ? 3 : 0; i < 5; i++) {
+      const t = i / 5;
+      leaders.push({ at: trunk[k].clone().lerp(trunk[k + 1], t), size: mix(sizes[k], sizes[k + 1], t) });
+    }
   }
+  yield;
   const joints = [...leaders];
   const main: THREE.Vector3[] = [], bunches: THREE.Vector3[] = [];
   const heart = new V(0, mix(fork, top, 0.7));
   for (const [x, y, z, wide, high] of parts) {
-    const count = shape === PARASOL ? 6 : shape === OPEN ? 7 : shape === OVAL || shape === RED ? 10 : 8;
+    const count = pine ? 6 : shape === OPEN ? 7 : shape === OVAL || shape === RED ? 10 : 8;
     const phase = r(0, TAU), ends = [];
     for (let i = 0; i < count; i++) {
       const t = 2 * (i + 0.5) / count - 1, a = phase + i * TURN + r(-0.22, 0.22);
       const reach = i % 5 === 4 ? r(0.26, 0.5) : r(0.61, 0.84);
       const p = polar(a, Math.sqrt(1 - t * t) * wide * reach, t * high * 0.71);
       if (shape === SPREADING) p.multiplyScalar(0.91);
-      if (shape === PARASOL) p.y *= 0.86;
+      if (pine) p.y *= 0.86;
       ends.push(p.add(new V(x, y, z)));
     }
     ends.sort((a, b) => b.distanceToSquared(heart) - a.distanceToSquared(heart));
@@ -302,23 +321,30 @@ function* broadleaf(b: Body, r: ReturnType<typeof dice>, tips: Bunch[], shape: n
   }
   bunches.sort((a, b) => b.distanceToSquared(heart) - a.distanceToSquared(heart));
   yield;
-  for (const tip of [...main, ...bunches]) {
-    const big = main.includes(tip);
+  for (const [i, tip] of [...main, ...bunches].entries()) {
+    const big = i < main.length;
+    // The pine's cap continues the trunk. Each pair of lower lobes shares a fork.
     let best = joints[0], least = Infinity;
-    for (const j of big ? leaders : joints) {
+    if (pine && big) best = leaders[Math.ceil(i / 2)];
+    else for (const j of big ? leaders : joints) {
       const p = j.at, rise = Math.hypot(tip.x - p.x, tip.z - p.z) * (big ? 0.5 : 0.25);
       const d = p.distanceTo(tip) + Math.max(0, p.y + rise - tip.y) * 2.2;
       if (d < least) { least = d; best = j; }
     }
+    if (big && stagger) leaders.splice(leaders.indexOf(best), 1);
     const from = best.at, beat = r(), length = tip.distanceTo(from);
     const w = Math.min(best.size * 0.78, (big ? 0.035 : 0.025) * (length + 0.06));
     let last = from;
     if (big) {
-      const bend = from.clone().lerp(tip, 0.48).add(new V(r(-0.02, 0.02), length * 0.08, r(-0.02, 0.02)));
+      const bend = from.clone().lerp(tip, 0.48).add(new V(r(-0.02, 0.02), length * (pine || stagger ? 0.15 : 0.08), r(-0.02, 0.02)));
       if (b.level === 2) b.twig(from, tip, w * 1.15, beat);
-      else b.tube([from, bend, tip], [b.level ? Math.max(0.012, w) : w, w * 0.69, w * 0.38], 5, beat, 0.2);
+      else b.tube([from, bend, tip], [b.level ? Math.max(0.012, w) : w, w * 0.69, w * 0.38], pine ? 4 : 5, beat, 0.2);
       joints.push({ at: bend, size: w * 0.69 });
       last = bend;
+    } else if (pine && length > 0.08) {
+      // A long, straight shoot shows as a spike against the underside of the cap.
+      last = from.clone().lerp(tip, 0.56).add(polar(beat * TAU, length * 0.12, length * 0.14));
+      if (!b.level) b.tube([from, last, tip], [w * 0.8, w * 0.47, w * 0.16], 3, beat, 0.2);
     } else if (!b.level) b.tube([from, tip], [w, w * 0.31], 3, beat, 0.2);
     joints.push({ at: tip, size: w * 0.38 });
     tips.push({ from: last, tip, beat });
@@ -351,16 +377,18 @@ const thinner: Record<number, number[]> = {
 /** Short crossing sprays straddle each fork, so the ends make cushions rather than spikes. */
 function* parasol(b: Body, r: ReturnType<typeof dice>, tips: Bunch[]) {
   const count = [10, 4, 2][b.level], span = [0.128, 0.168, 0.218][b.level];
-  for (const { tip, beat } of tips) {
+  for (const { from, tip, beat } of tips) {
     const phase = r(0, TAU), center = tip.clone();
     center.x *= 1 - 0.023 * b.level; center.z *= 1 - 0.023 * b.level;
     center.y -= 0.004 * b.level;
     for (let j = 0; j < 10; j++) {
-      const a = phase + j * TURN, roll = j % 2 ? 1.12 : -0.45;
+      const a = phase + j * TURN, roll = (j % 2 ? 1.12 : -0.45) + 0.33 * Math.sin(a);
       const tilt = r(-0.3, 0.3), height = r(-0.018, 0.024), shade = r(-0.1, 0.1);
       if (j >= count) continue;
       const d = polar(a, 1, tilt), side = polar(a + Math.PI / 2, Math.cos(roll), Math.sin(roll));
-      const p = center.clone().add(polar(a + 1.3, 0.027, height));
+      // Even the lightest crown keeps a crossing pair over the end of the wood.
+      const p = j < 2 ? tip : center.clone().add(polar(a + 1.3, 0.027, height));
+      if (j === 2 || j === 3) p.lerp(from, 0.45);
       const n = new V(p.x, (p.y - 0.55) * 1.1, p.z).normalize().addScaledVector(side, 0.35).normalize();
       const light = 1 + (p.y - 0.86) * 1.9 + shade;
       const tile = j % 3 ? CARD.fir + j % 2 : CARD.hemlock;

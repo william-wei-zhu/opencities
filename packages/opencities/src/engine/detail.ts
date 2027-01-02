@@ -60,6 +60,18 @@ export function cherryBoughs(shape: number, steps: number) {
   return { limbs, branches };
 }
 
+/** A crooked leader and three rising limbs, each carrying two adjacent cushions of needles. */
+export function parasolBoughs(parts: number[][]) {
+  const knee = new THREE.Vector3(0.024, 0.36, -0.012), top = new THREE.Vector3(-0.012, trunkOf(PARASOL)[0], 0.016);
+  const limbs = [1, 3, 5].map((i, k) => {
+    const from = knee.clone().lerp(top, [0.59, 0.83, 1][k]);
+    const left = new THREE.Vector3().fromArray(parts[i]), right = new THREE.Vector3().fromArray(parts[i + 1]);
+    const joint = left.clone().lerp(right, [0.36, 0.62, 0.45][k]).multiplyScalar(0.62).setY([0.718, 0.752, 0.781][k]);
+    return { from, joint, left, right };
+  });
+  return { knee, top, limbs };
+}
+
 /** Each part of a crown: middle, radius, half its height, seed and how finely to draw it. */
 export function crownOf(kind: number) {
   const shape = formOf(kind);
@@ -90,7 +102,9 @@ export function crownOf(kind: number) {
     const parts = [[0, 1 - cap, 0, wide * 1.26, cap, 1]];
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3 + 0.07 * Math.sin(i * 4);
-      parts.push([Math.cos(a) * reach, y + Math.sin(i * 2) * high * 0.1, Math.sin(a) * reach, wide, high, i + 2, i % 2]);
+      const span = shape === PARASOL ? reach * (1 + 0.13 * Math.sin(i * 2.4 + 1)) : reach;
+      const lift = Math.sin(i * 2) * high * (shape === PARASOL ? 0.24 : 0.1);
+      parts.push([Math.cos(a) * span, y + lift, Math.sin(a) * span, wide, high, i + 2, i % 2]);
     }
     return parts;
   }
@@ -248,18 +262,30 @@ export function treeGeometry(fine: boolean, kind: number = ROUND, cushion = fals
       g.translate(0, way.length() / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize()));
       add(g.translate(a.x, a.y, a.z), 0);
     };
-    trunk(r, r * 0.73, fork);
-    for (const [x, y, z, , , k] of parts.slice(1)) {
-      const start = new THREE.Vector3(0, fork - 0.015 * (k % 3), 0), end = new THREE.Vector3(x, y, z);
-      if (shape === LIVEOAK) {
-        const elbow = new THREE.Vector3(x * 0.79, fork + 0.06, z * 0.79);
-        limb(start, elbow, r * 0.58, r * 0.38);
-        limb(elbow, end, r * 0.38, 0.008);
-      } else {
-        limb(start, end, r * 0.55, 0.007);
-        if (shape === BANYAN) {
-          const root = start.lerp(end, 0.5 + (k % 3) * 0.19);
-          limb(new THREE.Vector3(root.x, 0, root.z), root, 0.011, 0.007);
+    if (shape === PARASOL) {
+      const { knee, top, limbs } = parasolBoughs(parts);
+      limb(new THREE.Vector3(), knee, r, r * 0.87);
+      limb(knee, top, r * 0.87, r * 0.64);
+      limb(top, new THREE.Vector3().fromArray(parts[0]), r * 0.64, 0.004);
+      for (const { from, joint, left, right } of limbs) {
+        limb(from, joint, r * 0.58, 0.01);
+        limb(joint, left, 0.01, 0.004);
+        limb(joint, right, 0.009, 0.004);
+      }
+    } else {
+      trunk(r, r * 0.73, fork);
+      for (const [x, y, z, , , k] of parts.slice(1)) {
+        const start = new THREE.Vector3(0, fork - 0.015 * (k % 3), 0), end = new THREE.Vector3(x, y, z);
+        if (shape === LIVEOAK) {
+          const elbow = new THREE.Vector3(x * 0.79, fork + 0.06, z * 0.79);
+          limb(start, elbow, r * 0.58, r * 0.38);
+          limb(elbow, end, r * 0.38, 0.008);
+        } else {
+          limb(start, end, r * 0.55, 0.007);
+          if (shape === BANYAN) {
+            const root = start.lerp(end, 0.5 + (k % 3) * 0.19);
+            limb(new THREE.Vector3(root.x, 0, root.z), root, 0.011, 0.007);
+          }
         }
       }
     }

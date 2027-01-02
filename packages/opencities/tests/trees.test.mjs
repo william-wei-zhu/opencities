@@ -379,6 +379,49 @@ test("the stone pine's sprays stay in a shallow cap at every level", () => {
   }
 });
 
+test("main branches leave separate forks in the lightest leafy tree, in pairs on a pine", () => {
+  for (const shape of [ROUND, LAYERED, PARASOL]) {
+    const g = leafy(shape, 0, 2), { position, aBough, aLeaf } = g.attributes;
+    // Average the two sides at the fixed end of each moving twig, grouped by its wind phase.
+    const starts = new Map();
+    for (let i = 0; i < position.count; i++) {
+      const phase = aBough.getZ(i);
+      if (aLeaf.getX(i) || !phase || aBough.getY(i)) continue;
+      starts.set(phase, (starts.get(phase) ?? 0) + position.getY(i) / 2);
+    }
+    const heights = [...starts.values()].map((y) => Math.round(y * 100));
+    assert.ok(heights.length >= 4);
+    for (const y of heights) {
+      const count = heights.filter((h) => h === y).length;
+      assert.ok(count <= (shape === PARASOL ? 2 : 1), `${SHAPES[shape]}: ${count} branches at ${y}%`);
+    }
+    g.dispose();
+  }
+});
+
+test("each moving pine twig ends between crossing sprays through both handovers", () => {
+  for (const level of [0, 1, 2]) {
+    const g = leafy(PARASOL, 0, level), { position, aBough, aLeaf, aOffset } = g.attributes;
+    const tips = [], sprays = new Map();
+    for (let i = 0; i < position.count; i++) {
+      const phase = aBough.getZ(i), p = new THREE.Vector3().fromBufferAttribute(position, i);
+      if (aLeaf.getX(i)) {
+        // Each spray has four offsets about its center. Compare the planes, not the lighting normals.
+        const edge = (j) => new THREE.Vector3().fromBufferAttribute(aOffset, i + j).sub(new THREE.Vector3().fromBufferAttribute(aOffset, i));
+        if (!sprays.has(phase)) sprays.set(phase, []);
+        sprays.get(phase).push({ center: p, normal: edge(1).cross(edge(2)).normalize() });
+        i += 3;
+      } else if (phase && aBough.getY(i) >= 0.19) tips.push({ phase, p });
+    }
+    assert.ok(tips.length);
+    for (const { phase, p } of tips) {
+      const cover = sprays.get(phase).filter(({ center }) => center.distanceTo(p) < 0.007);
+      assert.ok(cover.some(({ normal }) => Math.abs(normal.dot(cover[0].normal)) < 0.95), `bare or flat twig at level ${level}`);
+    }
+    g.dispose();
+  }
+});
+
 test("up close on a phone, foliage has gaps but no bare crowns", async () => {
   const levels = await sheet(true);
   for (const [shape, name] of SHAPES.entries()) {
