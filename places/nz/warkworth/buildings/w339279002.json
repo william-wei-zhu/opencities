@@ -1,0 +1,29 @@
+{
+  "id": "w339279002",
+  "name": "Christ Church Anglican Church",
+  "by": "nznavinoa",
+  "facts": {
+    "height": {
+      "value": 7,
+      "source": "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json",
+      "checked": "2027-01-01"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/339279002",
+    "https://commons.wikimedia.org/wiki/File:Christ_Church,_Warkworth_(front).jpg",
+    "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json"
+  ],
+  "notes": "Height is the top the 2024 laser scan measured, 7 m. The white walls and green roof are from the 2024 photo. The little steeple is left out, because the scan does not give its own height.",
+  "sections": [
+    {
+      "outline": [[-36.4017923, 174.6645352], [-36.4017656, 174.6645543], [-36.401752, 174.6645249], [-36.401696, 174.6645649], [-36.4017076, 174.66459], [-36.401678, 174.6646111], [-36.4017428, 174.6647512], [-36.4017729, 174.6647298], [-36.401765, 174.6647128], [-36.4018174, 174.6646755], [-36.4018191, 174.6646792], [-36.401849, 174.6646579]],
+      "top": 7,
+      "roof": "gable",
+      "roofHeight": 2.4,
+      "wall": "#f0eee8",
+      "roofColor": "#3f6b4a",
+      "windows": "separate"
+    }
+  ]
+}

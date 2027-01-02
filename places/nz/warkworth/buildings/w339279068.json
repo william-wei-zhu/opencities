@@ -1,0 +1,29 @@
+{
+  "id": "w339279068",
+  "name": "Warkworth Town Hall",
+  "by": "nznavinoa",
+  "facts": {
+    "height": {
+      "value": 8.5,
+      "source": "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json",
+      "checked": "2027-01-01"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/339279068",
+    "https://commons.wikimedia.org/wiki/File:Warkworth_Town_Hall.jpg",
+    "https://github.com/linz/elevation/blob/master/stac/auckland/auckland-part-2_2024/dsm_1m/2193/collection.json"
+  ],
+  "notes": "Height is the top of the roof in the 2024 laser scan, 8.5 m above the ground around it. The cream walls and the red roof are from the 2024 photo. The Art Deco front is a plain parapet, and the hall behind it has a simple pitched roof. No attempt was made to copy the ceramic-block walls or the later extensions.",
+  "sections": [
+    {
+      "outline": [[-36.3994615, 174.665048], [-36.3995584, 174.6649799], [-36.3995276, 174.6649128], [-36.3996426, 174.664832], [-36.3996592, 174.6648682], [-36.3997043, 174.6648365], [-36.3996122, 174.6646358], [-36.3995661, 174.6646682], [-36.3995818, 174.6647025], [-36.3995665, 174.6647133], [-36.3995497, 174.6646765], [-36.399459, 174.6647402], [-36.3994764, 174.6647781], [-36.3993692, 174.6648533], [-36.3994291, 174.6649837], [-36.3994313, 174.6649821]],
+      "top": 8.5,
+      "roof": "gable",
+      "roofHeight": 2.2,
+      "wall": "#e6d3b4",
+      "roofColor": "#9c6450",
+      "windows": "separate"
+    }
+  ]
+}

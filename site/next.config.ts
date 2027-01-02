@@ -61,7 +61,7 @@ const config: NextConfig = {
       ...["/places/regions.json", "/places/:country/:place/place.json"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] })),
       // A folder of squares is named after what is in it, so its files never change.
       { source: "/places/:country/:place/squares/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-      ...["/opencities.js", "/viewer/:file", "/drive/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
+      ...["/opencities.js", "/viewer/:file", "/drive/:path*"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
     ];
   },
   // The review queue's earlier addresses, which many comments on GitHub hold, addresses from before December 2026, which began with a country, and contributors who changed their GitHub username. Links people already shared still work.
