@@ -32,8 +32,12 @@ const size = (r) => Math.abs(r.reduce((t, [x, y], i) => { const [a, b] = r[(i + 
 
 /** One building as a piece: its outer ring as [longitude, latitude] corners without the repeated last one, its height in meters where Overture has one, and who found it. */
 export function pieceOf(r) {
-  const source = r.sources?.find((s) => FOUND[s.dataset]);
-  if (!source || r.sources.some((s) => s.dataset === "OpenStreetMap") || r.is_underground) return null;
+  if (!r.sources?.length || r.is_underground || r.sources.some((s) => s.dataset === "OpenStreetMap")) return null;
+  // A source for the whole building covers only fields without their own source.
+  const geometry = r.sources.filter((s) => s.property === "/geometry");
+  const outlines = geometry.length ? geometry : r.sources.filter((s) => (s.property ?? "") === "");
+  const [source] = outlines;
+  if (!source || !Object.hasOwn(FOUND, source.dataset) || outlines.some((s) => s.dataset !== source.dataset)) return null;
   const g = r.geometry, ring = g?.type === "Polygon" ? g.coordinates[0] : g?.type === "MultiPolygon" ? g.coordinates.map((p) => p[0]).sort((a, b) => size(b) - size(a))[0] : null;
   if (!ring || ring.length < 4) return null;
   const m = Number(r.height);
