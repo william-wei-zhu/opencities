@@ -855,7 +855,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       const file = await unpack(r);
       await rest();
       if (closed || peaks) return;
-      const made = buildSkyline(readSkyline(file), sun, look.wild ?? look.green, data.beyond ? null : ground, detail.small);
+      const made = buildSkyline(readSkyline(file), sun, look.wild ?? look.green, ground, detail.small, data.beyond && groundOf(data.beyond));
       await made.load(`${base}/skyline${detail.small ? "-small" : ""}.webp`);
       if (!closed) await ready(made.mesh);
       if (closed || peaks) return made.dispose();
@@ -1107,6 +1107,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     retryScenery: detail.retryScenery,
     /** Makes traffic stop at red lights, behind other cars and for people, or not. */
     obey(next: Rules | null) { rules = next; if (!next) for (const c of cars) c.clear = undefined; lanes = next || gates ? lanesOf(cars) : []; },
+    /** Where the street lights glow, while they can be seen from above. */
+    lamps: () => (lamps.visible ? spots : []),
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; spill.changed(); },
     /** Everything built, in pieces that give their triangle corners when asked. */

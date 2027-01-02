@@ -1,0 +1,10 @@
+{
+  "about": "Cream, pale yellow and white plaster and bare blocks, with brown, rusty and gray metal roofs on red earth among green hills.",
+  "walls": ["#e6dabd", "#d9c8a3", "#ebe5d7", "#c8b99f", "#dec58c", "#b7ac9b", "#c69e81"],
+  "roofs": ["#94634d", "#8a8b88", "#a29b8f", "#785142"],
+  "ground": "#a09165",
+  "road": "#676567",
+  "green": "#5d8242",
+  "tiles": ["#98563e", "#85463a", "#5f7c8a", "#757d78"],
+  "glass": 0.3
+}

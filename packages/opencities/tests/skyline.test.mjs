@@ -98,6 +98,20 @@ test("the mountain stands at its real height and place, on a phone too, and only
   }
 });
 
+test("a skyline meets the backdrop at its height and fades into the same low haze at the coast", () => {
+  const data = { half: 20160, base: 5, turns: 8, rings: 6, grows: GROWS, up: Float32Array.from({ length: 48 }, (_, i) => [28, 40, 474, 400, 46, 4][i % 6]) };
+  for (const small of [false, true]) {
+    const { mesh } = buildSkyline(data, {}, "#889977", () => 0, small, () => 67);
+    const p = mesh.geometry.attributes.position;
+    assert.equal(p.getY(0), 67, "the first ring meets the country, not the map or the curved-earth height");
+    assert.equal(p.getY(small ? 1 : 2), 474, "the summit stays put");
+    assert.match(mesh.material[0].fragmentShader, /farHaze\(c, vDist, way, vPos\), highAir\(vPos\.y\)/);
+    const plain = buildSkyline(data, {}, "#889977", () => 0, small);
+    assert.equal(plain.mesh.geometry.attributes.position.getY(0), 0);
+    assert.match(plain.mesh.material[0].fragmentShader, /farHaze\(c, vDist, way, vPos\), uHigh\.y/);
+  }
+});
+
 test("woods lose the satellite's cold green, and snow stays white", () => {
   const [r, g, b] = warm(24, 52, 34);
   assert.ok(g > r && r > b, `${r} ${g} ${b}`);

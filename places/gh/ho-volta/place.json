@@ -1,0 +1,153 @@
+{
+  "id": "gh/ho-volta",
+  "name": "Ho",
+  "region": "Volta Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "Ho",
+      "region": "沃爾特大區"
+    },
+    "es": {
+      "name": "Ho",
+      "region": "Región Volta"
+    },
+    "fr": {
+      "name": "Ho",
+      "region": "Région Volta"
+    },
+    "ja": {
+      "name": "Ho",
+      "region": "ヴォルタ州"
+    },
+    "de": {
+      "name": "Ho",
+      "region": "Volta Region"
+    },
+    "pt": {
+      "name": "Ho",
+      "region": "Volta"
+    },
+    "it": {
+      "name": "Ho",
+      "region": "Regione del Volta"
+    },
+    "ko": {
+      "name": "Ho",
+      "region": "볼타주"
+    },
+    "hi": {
+      "name": "Ho",
+      "region": "Volta Region"
+    },
+    "pl": {
+      "name": "Ho",
+      "region": "Region Wolta"
+    },
+    "ru": {
+      "name": "Хо",
+      "region": "Вольта"
+    },
+    "he": {
+      "name": "Ho",
+      "region": "Volta Region"
+    },
+    "fi": {
+      "name": "Ho",
+      "region": "Voltan hallintoalue"
+    },
+    "ar": {
+      "name": "هو",
+      "region": "إقليم فولتا"
+    },
+    "id": {
+      "name": "Ho",
+      "region": "Region Volta"
+    },
+    "tr": {
+      "name": "Ho",
+      "region": "Volta Bölgesi"
+    },
+    "vi": {
+      "name": "Ho",
+      "region": "Volta Region"
+    },
+    "ne": {
+      "name": "Ho",
+      "region": "Volta Region"
+    },
+    "th": {
+      "name": "Ho",
+      "region": "Volta Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    6.608,
+    0.472
+  ],
+  "reach": 3500,
+  "population": 83715,
+  "populationSource": "https://www.openstreetmap.org/node/434449745",
+  "qualifies": "Ho has about 83,715 people.",
+  "osm": "node/434449745",
+  "wikidata": "Q615006",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/434449745",
+    "checked": "2027-01-01"
+  },
+  "style": "ho-volta",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 30655,
+    "drawn": 26000,
+    "recorded": 0,
+    "floors": 43,
+    "guessed": 25957,
+    "sections": 39,
+    "bridges": 0,
+    "trees": 41195,
+    "mappedTrees": 1130
+  },
+  "relief": 222,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "landmarks": [
+    {"id":"w365911489","name":"Sacred Heart Cathedral"},
+    {"id":"w924521910","name":"Volta Regional Museum","wikidata":"Q1282665","names":{"es":"Museo Regional de Volta","fr":"Musée régional de la Volta","de":"Volta Regional Museum"}},
+    {"id":"w684188422","name":"Evangelical Presbyterian Church"},
+    {"id":"w204681653","name":"Ho Municipal Assembly","wikidata":"Q3138855","names":{"es":"Ho","fr":"District municipal d'Ho","de":"Ho Municipal District","pt":"Ho Municipal","it":"Distretto municipale di Ho"}},
+    {"id":"w267256046","name":"Ho Sports Stadium","shape":[{"ends":[[6.601,0.466355],[6.6023,0.466355]],"width":130,"low":86,"high":98}]}
+  ],
+  "view": {"at": [6.61149, 0.4698], "facing": 330, "distance": 130, "rise": 0.36},
+  "walk": {
+    "at": [
+      6.61155,
+      0.46977
+    ],
+    "facing": 330,
+    "rise": 0.1
+  },
+  "private": [
+    "n5739266521",
+    "w924521909"
+  ]
+}

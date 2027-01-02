@@ -1,0 +1,164 @@
+{
+  "id": "gh/sekondi-takoradi",
+  "name": "Sekondi-Takoradi",
+  "region": "Western Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "塞康第-塔科拉迪",
+      "region": "西部大區"
+    },
+    "es": {
+      "name": "Sekondi-Takoradi",
+      "region": "Región Occidental"
+    },
+    "fr": {
+      "name": "Sékondi",
+      "region": "Région Occidentale"
+    },
+    "ja": {
+      "name": "セコンディ・タコラディ",
+      "region": "ウェスタン州"
+    },
+    "de": {
+      "name": "Sekondi-Takoradi",
+      "region": "Westregion"
+    },
+    "pt": {
+      "name": "Sekondi-Takoradi",
+      "region": "Ocidental"
+    },
+    "it": {
+      "name": "Sekondi-Takoradi",
+      "region": "Regione Occidentale"
+    },
+    "ko": {
+      "name": "세콘디타코라디",
+      "region": "서부주"
+    },
+    "hi": {
+      "name": "Sekondi-Takoradi",
+      "region": "Western Region"
+    },
+    "pl": {
+      "name": "Sekondi-Takoradi",
+      "region": "Region Zachodni"
+    },
+    "ru": {
+      "name": "Секонди-Такоради",
+      "region": "Западный регион"
+    },
+    "he": {
+      "name": "סקונדי-טקורדי",
+      "region": "Western Region"
+    },
+    "fi": {
+      "name": "Sekondi-Takoradi",
+      "region": "Western Region"
+    },
+    "ar": {
+      "name": "سيكوندي تاكورادي",
+      "region": "الإقليم الغربي الأعلى"
+    },
+    "id": {
+      "name": "Sekondi-Takoradi",
+      "region": "Region Barat"
+    },
+    "tr": {
+      "name": "Sekondi-Takoradi",
+      "region": "Batı Bölgesi"
+    },
+    "vi": {
+      "name": "Sekondi-Takoradi",
+      "region": "Western Region"
+    },
+    "ne": {
+      "name": "Sekondi-Takoradi",
+      "region": "Western Region"
+    },
+    "th": {
+      "name": "เซกันดี-ตาโกราดี",
+      "region": "Western Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    4.911,
+    -1.74
+  ],
+  "reach": 4500,
+  "population": 445000,
+  "populationSource": "https://www.openstreetmap.org/node/4563088958",
+  "qualifies": "Sekondi-Takoradi has about 445,000 people.",
+  "osm": "node/4563088958",
+  "wikidata": "Q243293",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/4563088958",
+    "checked": "2027-01-01"
+  },
+  "style": "sekondi-takoradi",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 13897,
+    "drawn": 13897,
+    "recorded": 0,
+    "floors": 32,
+    "guessed": 13865,
+    "sections": 21,
+    "bridges": 0,
+    "trees": 1071,
+    "mappedTrees": 128
+  },
+  "relief": 47,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "landmarks": [
+    {"id":"r21457027","name":"Fort Orange","wikidata":"Q2182050","names":{"zh":"奥兰治堡","fr":"Fort Orange","it":"Fort Orange","ar":"حصن أورنج","tr":"Orange Kalesi"}},
+    {"id":"w590730785","name":"Takoradi Market Circle"},
+    {"id":"w406926375","name":"Takoradi Railway Station"},
+    {"id":"w390130676","name":"Sekondi Railway Station"},
+    {"id":"w379345160","name":"Metropolitan Assembly","wikidata":"Q7447324","names":{"es":"Sekondi Takoradi","de":"Sekondi Takoradi Metropolitan District","pl":"Zgromadzenie Metropolitalne Sekondi Takoradi"}}
+  ],
+  "view": {"at": [4.93513, -1.70688], "facing": 320, "distance": 190, "rise": 0.36},
+  "walk": {
+    "at": [
+      4.93606,
+      -1.70766
+    ],
+    "facing": 140,
+    "rise": 0.05
+  },
+  "private": [
+    "n4832669622",
+    "n4832737821",
+    "n7761437285",
+    "w670891494",
+    "w670891497",
+    "w670891498",
+    "w670891501",
+    "w670891502",
+    "w670891503",
+    "w670891505",
+    "w670893717",
+    "w670894607",
+    "w670904100"
+  ]
+}

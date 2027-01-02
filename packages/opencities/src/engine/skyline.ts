@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { picture } from "./detail.ts";
+import type { Ground } from "./hills.ts";
 import { fog } from "./shaders.ts";
 
 /** What stands far behind a city, such as Mount Rainier from Seattle: which mountains can be seen, cut up by direction and distance. builder/skyline.mjs writes it. */
@@ -32,7 +33,7 @@ const vertex = /* glsl */ `
   }
 `;
 
-const fragment = /* glsl */ `
+const fragment = (backdrop: boolean) => /* glsl */ `
   ${fog}
   uniform sampler2D uColors; uniform float uKnown; uniform vec3 uWild;
   varying vec3 vPos, vLie; varying vec2 vTurn; varying float vDist;
@@ -41,12 +42,12 @@ const fragment = /* glsl */ `
     c = mix(c, vec3(.90, .92, .95), uSnow * .75);
     c *= mix(1., clamp(dot(normalize(vLie), uSun) / uSun.y, .4, 1.5), .6 * (1. - uHigh.z * .6)) * uGround;
     vec3 way = (vPos - cameraPosition) / max(vDist, 1.);
-    gl_FragColor = vec4(mix(airAt(way), farHaze(c, vDist, way, vPos), uHigh.y), 1.);
+    gl_FragColor = vec4(mix(airAt(way), farHaze(c, vDist, way, vPos), ${backdrop ? "highAir(vPos.y)" : "uHigh.y"}), 1.);
   }
 `;
 
-/** Draws them. `ground` is the map's own, so no gap shows where the map ends, and `small` halves the detail for a phone. */
-export function buildSkyline({ half, grows, base, turns, rings, up }: Skyline, uniforms: Record<string, THREE.IUniform>, wild: string, ground: ((x: number, z: number) => number) | null, small = false) {
+/** Draws them. Where the map has a backdrop, meet its heights and low haze instead of the map's own ground. `small` halves the detail for a phone. */
+export function buildSkyline({ half, grows, base, turns, rings, up }: Skyline, uniforms: Record<string, THREE.IUniform>, wild: string, ground: Ground, small = false, beyond?: Ground) {
   const skip = small ? 2 : 1, across = turns / skip, last = Math.ceil(rings / skip), position: number[] = [], normal: number[] = [], turn: number[] = [], index: number[] = [], from: number[] = [];
   const high = (a: number, k: number) => {
     // Halving keeps the highest of what it joins, or a summit would lose its tip.
@@ -67,7 +68,7 @@ export function buildSkyline({ half, grows, base, turns, rings, up }: Skyline, u
     const or = (i: number, j: number) => { const w = at(a + i, k + j); return Number.isNaN(w) ? v : w; };
     spot(a, k, v, p);
     // The foot of a hill goes under the ground, so it never hangs in the air.
-    if (k === 0 && ground) p.y = ground(p.x, p.z); else if (rim && v < 12) p.y = Math.min(v, -4);
+    if (k === 0) p.y = (beyond ?? ground)(p.x, p.z); else if (rim && v < 12) p.y = Math.min(v, -4);
     made[a * last + k] = position.length / 3;
     position.push(p.x, p.y, p.z);
     e.subVectors(spot(a + 1, k, or(1, 0), q), spot(a - 1, k, or(-1, 0), f)); const side = e.clone();
@@ -88,7 +89,7 @@ export function buildSkyline({ half, grows, base, turns, rings, up }: Skyline, u
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
   g.setAttribute("aTurn", new THREE.Float32BufferAttribute(turn, 2));
   g.setIndex(index);
-  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide, uniforms: { ...uniforms, uColors: colors, uKnown: known, uWild: { value: new THREE.Color(wild) } } });
+  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment(!!beyond), side: THREE.DoubleSide, uniforms: { ...uniforms, uColors: colors, uKnown: known, uWild: { value: new THREE.Color(wild) } } });
   const mesh = new THREE.Mesh(g, [material]);
   mesh.name = "skyline";
   mesh.renderOrder = 5;
