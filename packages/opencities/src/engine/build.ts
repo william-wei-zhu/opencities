@@ -274,6 +274,61 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
   return p;
 }
 
+export const CAR_PAINTS = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"];
+
+const plainCar = { wide: 1.82, tall: 2.86, long: MAP_CAR_HALF };
+export function carMatrix(seat: THREE.Object3D, p: ReturnType<typeof spotOf>, model = plainCar) {
+  seat.position.set(p.x, p.y, p.z);
+  seat.rotation.set(-p.pitch, Math.atan2(p.sin, p.cos), 0, "YXZ");
+  seat.scale.set(p.wide / model.wide, p.tall / model.tall, p.long / model.long);
+  seat.updateMatrix();
+  return seat.matrix;
+}
+
+/** Seed the same routes and vehicles without constructing the rest of the city. */
+export function roadFleet(data: SceneData, ground: Ground, extras: { country?: string; left?: boolean }) {
+  const decks = data.decks ?? [];
+  const single = new Set(data.oneWay?.roads), both = joined(data.roads.filter((r, i) => busy(r) && !single.has(i))), directed = joined(data.roads.filter((r, i) => busy(r) && single.has(i)), true), streets = [...both, ...directed], routes = streets.map(([, ...r]) => pairs(r));
+  const marked = Array.isArray(data.oneWay?.lanes) ? motorLanes(data.roads, data.oneWay, directed).byRoute : undefined;
+  /** The routes where all traffic goes one way. */
+  const oneWay = new Set(routes.slice(both.length)), singleDecks = new Set(data.oneWay?.decks);
+  const raised = new Map<THREE.Vector2[], number[]>(), widths = streets.map((s) => s[0]), country = extras.country ?? "";
+  for (const [i, [w, ...line]] of decks.entries()) {
+    if (data.deckPaths?.[i] && data.deckPaths[i] !== "lanes") continue;
+    if (w < 9 || Math.hypot(line[0], line[1]) > 12_000) continue;
+    const route = pairs(line.filter((_, i) => i % 3 < 2));
+    raised.set(route, line.filter((_, i) => i % 3 === 2).map((up) => up / 2));
+    routes.push(route);
+    widths.push(w);
+    if (singleDecks.has(i)) oneWay.add(route);
+  }
+  for (const pieces of data.drives ?? []) {
+    const { width, line } = driveOf(pieces, data.roads, decks, (x, y) => ground(x, -y)), route = pairs(line.filter((_, i) => i % 3 < 2).map((v) => v * 2));
+    raised.set(route, line.filter((_, i) => i % 3 === 2));
+    routes.push(route); widths.push(width); oneWay.add(route);
+  }
+  const cars: Car[] = [];
+  const weights = routes.map((points) => points.slice(1).map((p, i) => p.distanceTo(points[i])));
+  const totals = weights.map((w) => w.reduce((a, b) => a + b, 0));
+  // A car starts its route again at the end. On a one-way piece this short, that would look like jumping back and forth.
+  const room = totals.map((t, r) => (t < 100 && oneWay.has(routes[r]) ? 0 : t));
+  const all = room.reduce((a, b) => a + b, 0);
+  const wanted = Math.min(900, Math.round(all / 38));
+  let random = 7;
+  const rand = () => (random = (random * 16807) % 2147483647) / 2147483647;
+  while (cars.length < wanted) {
+    let pick = rand() * all;
+    let r = 0;
+    while (r < room.length - 1 && (pick > room[r] || !room[r])) pick -= room[r++];
+    const at = rand() * totals[r], way = rand() > 0.5 ? 1 : -1, speed = 9 + rand() * 7, one = oneWay.has(routes[r]);
+    const seed = seedOf(cars.length, r, at), kind = kindOf(country, (seed * 997) % 1, widths[r] >= 13 && totals[r] >= 400);
+    const lanes = marked?.get(r - both.length);
+    cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at, speed: one ? speed : way * speed, now: 9, route: r, ...(lanes ? carLane(lanes, way, !!extras.left) : { offset: laneCenter(widths[r]), ...(one && { lane: way }) }), kind, seed, rolled: 0, brake: 0 });
+  }
+  fitBuses(cars, country);
+  return { cars, streets, rand };
+}
+
 /** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
 export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
@@ -675,48 +730,11 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
 
   // Traffic on the main roads.
-  const single = new Set(data.oneWay?.roads), both = joined(data.roads.filter((r, i) => busy(r) && !single.has(i))), directed = joined(data.roads.filter((r, i) => busy(r) && single.has(i)), true), streets = [...both, ...directed], routes = streets.map(([, ...r]) => pairs(r));
-  const marked = Array.isArray(data.oneWay?.lanes) ? motorLanes(data.roads, data.oneWay, directed).byRoute : undefined;
-  /** The routes where all traffic goes one way. */
-  const oneWay = new Set(routes.slice(both.length)), singleDecks = new Set(data.oneWay?.decks);
-  const raised = new Map<THREE.Vector2[], number[]>(), widths = streets.map((s) => s[0]), country = extras.country ?? "";
-  for (const [i, [w, ...line]] of decks.entries()) {
-    if (data.deckPaths?.[i] && data.deckPaths[i] !== "lanes") continue;
-    if (w < 9 || Math.hypot(line[0], line[1]) > 12_000) continue;
-    const route = pairs(line.filter((_, i) => i % 3 < 2));
-    raised.set(route, line.filter((_, i) => i % 3 === 2).map((up) => up / 2));
-    routes.push(route);
-    widths.push(w);
-    if (singleDecks.has(i)) oneWay.add(route);
-  }
-  for (const pieces of data.drives ?? []) {
-    const { width, line } = driveOf(pieces, data.roads, decks, (x, y) => ground(x, -y)), route = pairs(line.filter((_, i) => i % 3 < 2).map((v) => v * 2));
-    raised.set(route, line.filter((_, i) => i % 3 === 2));
-    routes.push(route); widths.push(width); oneWay.add(route);
-  }
-  const cars: Car[] = [];
-  const weights = routes.map((points) => points.slice(1).map((p, i) => p.distanceTo(points[i])));
-  const totals = weights.map((w) => w.reduce((a, b) => a + b, 0));
-  // A car starts its route again at the end. On a one-way piece this short, that would look like jumping back and forth.
-  const room = totals.map((t, r) => (t < 100 && oneWay.has(routes[r]) ? 0 : t));
-  const all = room.reduce((a, b) => a + b, 0);
-  const wanted = Math.min(900, Math.round(all / 38));
-  let random = 7;
-  const rand = () => (random = (random * 16807) % 2147483647) / 2147483647;
-  while (cars.length < wanted) {
-    let pick = rand() * all;
-    let r = 0;
-    while (r < room.length - 1 && (pick > room[r] || !room[r])) pick -= room[r++];
-    const at = rand() * totals[r], way = rand() > 0.5 ? 1 : -1, speed = 9 + rand() * 7, one = oneWay.has(routes[r]);
-    const seed = seedOf(cars.length, r, at), kind = kindOf(country, (seed * 997) % 1, widths[r] >= 13 && totals[r] >= 400);
-    const lanes = marked?.get(r - both.length);
-    cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at, speed: one ? speed : way * speed, now: 9, route: r, ...(lanes ? carLane(lanes, way, !!extras.left) : { offset: laneCenter(widths[r]), ...(one && { lane: way }) }), kind, seed, rolled: 0, brake: 0 });
-  }
-  fitBuses(cars, country);
+  const { cars, streets, rand } = roadFleet(data, ground, extras);
   const body: THREE.BufferGeometry = new THREE.BoxGeometry(3.8, 3, 2 * MAP_CAR_HALF).translate(0, 1.6, 0);
   const traffic = new THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>(body, new THREE.ShaderMaterial({ defines: dark, vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }), cars.length);
   traffic.frustumCulled = false;
-  const paints = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"].map((c) => new THREE.Color(c));
+  const paints = CAR_PAINTS.map((c) => new THREE.Color(c));
   cars.forEach((_, i) => traffic.setColorAt(i, paints[i % paints.length]));
   const seat = new THREE.Object3D();
   let real = false;
@@ -774,11 +792,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       if (real) {
         const p = solid[i];
         place!(i, p, dt, rules?.who);
-        seat.position.set(p.x, p.y, p.z);
-        seat.rotation.set(-p.pitch, Math.atan2(p.sin, p.cos), 0, "YXZ");
-        seat.scale.set(p.wide / 1.82, p.tall / 2.86, p.long / MAP_CAR_HALF);
-        seat.updateMatrix();
-        traffic.setMatrixAt(i, seat.matrix);
+        traffic.setMatrixAt(i, carMatrix(seat, p));
         continue;
       }
       let rest = c.at, s = 0;

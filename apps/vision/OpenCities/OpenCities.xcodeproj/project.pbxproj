@@ -1,0 +1,377 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		106620CECD9AED2E95702147 /* OpenCitiesKit in Frameworks */ = {isa = PBXBuildFile; productRef = 717BE55BEAF20548F8B907C7 /* OpenCitiesKit */; };
+		376E83C8E4BEABEB24F8A9C8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9C198B866A41E4304D9AEF /* AppModel.swift */; };
+		7716E9896DC3ED335CE17D49 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155BEB443EB007A476FBF0D3 /* MainView.swift */; };
+		999D2EE87F2E633C34086E48 /* ImmersiveCityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09297C823572C0DDE7712399 /* ImmersiveCityView.swift */; };
+		A7A3441F0E1E8C1C261946D4 /* Performance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B941883E90CAF3A86EAC1 /* Performance.swift */; };
+		BA1CFEA34A58DC70294265B0 /* TabletopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B4F56D178E5F4B79E9DC45 /* TabletopView.swift */; };
+		F1060D72BD79177445080603 /* OpenCitiesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313D096CCA1899DFFF199C50 /* OpenCitiesApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		09297C823572C0DDE7712399 /* ImmersiveCityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveCityView.swift; sourceTree = "<group>"; };
+		0E1EDCB57F4D4818CF007692 /* OpenCitiesKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenCitiesKit; path = ../OpenCitiesKit; sourceTree = SOURCE_ROOT; };
+		155BEB443EB007A476FBF0D3 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		313D096CCA1899DFFF199C50 /* OpenCitiesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCitiesApp.swift; sourceTree = "<group>"; };
+		C6B4F56D178E5F4B79E9DC45 /* TabletopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletopView.swift; sourceTree = "<group>"; };
+		D67B941883E90CAF3A86EAC1 /* Performance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Performance.swift; sourceTree = "<group>"; };
+		DC9C198B866A41E4304D9AEF /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E230B541DBCA3B944CCF745E /* OpenCities.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenCities.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1EF81084EB0F69BC9C80958D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				106620CECD9AED2E95702147 /* OpenCitiesKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01969E3D27658F84AA84B213 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E230B541DBCA3B944CCF745E /* OpenCities.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		43F7B8676349B18D42641214 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				DC9C198B866A41E4304D9AEF /* AppModel.swift */,
+				09297C823572C0DDE7712399 /* ImmersiveCityView.swift */,
+				155BEB443EB007A476FBF0D3 /* MainView.swift */,
+				313D096CCA1899DFFF199C50 /* OpenCitiesApp.swift */,
+				D67B941883E90CAF3A86EAC1 /* Performance.swift */,
+				C6B4F56D178E5F4B79E9DC45 /* TabletopView.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		52D441406E9222B8F1FBB56B /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0E1EDCB57F4D4818CF007692 /* OpenCitiesKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		B9D26583B79A5EBEE7AFA0B4 = {
+			isa = PBXGroup;
+			children = (
+				52D441406E9222B8F1FBB56B /* Packages */,
+				43F7B8676349B18D42641214 /* Sources */,
+				01969E3D27658F84AA84B213 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		29335A6102948F3842A0D6B9 /* OpenCities */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 58030B3A9EAD39DB86DFBE92 /* Build configuration list for PBXNativeTarget "OpenCities" */;
+			buildPhases = (
+				F6D22888EF0C62DA7941A18C /* Install bundled OpenCities engine */,
+				EB1B6E3F782DC15DFE354CCA /* Sources */,
+				1EF81084EB0F69BC9C80958D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenCities;
+			packageProductDependencies = (
+				717BE55BEAF20548F8B907C7 /* OpenCitiesKit */,
+			);
+			productName = OpenCities;
+			productReference = E230B541DBCA3B944CCF745E /* OpenCities.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D37CA9677B9F374C2B431EB4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					29335A6102948F3842A0D6B9 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 401F9D91D52D433AED1B7BD0 /* Build configuration list for PBXProject "OpenCities" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B9D26583B79A5EBEE7AFA0B4;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				042F876ACA72A669D6314239 /* XCLocalSwiftPackageReference "../OpenCitiesKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 01969E3D27658F84AA84B213 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				29335A6102948F3842A0D6B9 /* OpenCities */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F6D22888EF0C62DA7941A18C /* Install bundled OpenCities engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Generated",
+			);
+			name = "Install bundled OpenCities engine";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/headless.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/EngineNotices.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\nfor file in headless.js EngineNotices.txt; do\n  if [ ! -s \"$SRCROOT/Generated/$file\" ]; then\n    echo \"error: Missing Generated/$file. Run apps/vision/Tools/engine.sh from the repository root before building.\" >&2\n    exit 1\n  fi\ndone\nif ! grep -Fq movers-static \"$SRCROOT/Generated/headless.js\"; then\n  echo 'error: Outdated engine. Run apps/vision/Tools/engine.sh without arguments to regenerate it.' >&2\n  exit 1\nfi\ncp \"$SRCROOT/Generated/headless.js\" \"$SCRIPT_OUTPUT_FILE_0\"\ncp \"$SRCROOT/Generated/EngineNotices.txt\" \"$SCRIPT_OUTPUT_FILE_1\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EB1B6E3F782DC15DFE354CCA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				376E83C8E4BEABEB24F8A9C8 /* AppModel.swift in Sources */,
+				999D2EE87F2E633C34086E48 /* ImmersiveCityView.swift in Sources */,
+				7716E9896DC3ED335CE17D49 /* MainView.swift in Sources */,
+				F1060D72BD79177445080603 /* OpenCitiesApp.swift in Sources */,
+				A7A3441F0E1E8C1C261946D4 /* Performance.swift in Sources */,
+				BA1CFEA34A58DC70294265B0 /* TabletopView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		392C2BF47986872DAA76D124 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		50D999199D9C6CD94E4F9532 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.opencities.vision;
+				SDKROOT = xros;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Release;
+		};
+		69D026AF83D83491C7294774 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.opencities.vision;
+				SDKROOT = xros;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Debug;
+		};
+		FCE60D83149A85A913DDC3A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		401F9D91D52D433AED1B7BD0 /* Build configuration list for PBXProject "OpenCities" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				392C2BF47986872DAA76D124 /* Debug */,
+				FCE60D83149A85A913DDC3A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		58030B3A9EAD39DB86DFBE92 /* Build configuration list for PBXNativeTarget "OpenCities" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69D026AF83D83491C7294774 /* Debug */,
+				50D999199D9C6CD94E4F9532 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		042F876ACA72A669D6314239 /* XCLocalSwiftPackageReference "../OpenCitiesKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../OpenCitiesKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		717BE55BEAF20548F8B907C7 /* OpenCitiesKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OpenCitiesKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D37CA9677B9F374C2B431EB4 /* Project object */;
+}

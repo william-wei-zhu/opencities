@@ -1,0 +1,62 @@
+# The Xcode project is generated from this file: run `xcodegen generate` here after changing it.
+name: OpenCities
+options:
+  deploymentTarget:
+    visionOS: "26.0"
+packages:
+  OpenCitiesKit:
+    path: ../OpenCitiesKit
+targets:
+  OpenCities:
+    type: application
+    platform: visionOS
+    sources:
+      - Sources
+    preBuildScripts:
+      - name: Install bundled OpenCities engine
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Generated
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/headless.js
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/EngineNotices.txt
+        script: |
+          set -eu
+          for file in headless.js EngineNotices.txt; do
+            if [ ! -s "$SRCROOT/Generated/$file" ]; then
+              echo "error: Missing Generated/$file. Run apps/vision/Tools/engine.sh from the repository root before building." >&2
+              exit 1
+            fi
+          done
+          cp "$SRCROOT/Generated/headless.js" "$SCRIPT_OUTPUT_FILE_0"
+          cp "$SRCROOT/Generated/EngineNotices.txt" "$SCRIPT_OUTPUT_FILE_1"
+    dependencies:
+      - package: OpenCitiesKit
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: OpenCities
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Stream San Francisco map tiles from your local server.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.opencities.vision
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "7"
+schemes:
+  OpenCities:
+    build:
+      targets:
+        OpenCities: all
+    run:
+      config: Debug

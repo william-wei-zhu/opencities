@@ -22,7 +22,7 @@ export const KINDS: Kind[] = [
 ];
 
 /** How high each shape is along its middle, from back to front: meters ahead of its middle, then meters up. Measured from the models in `traffic.bin`. */
-const TOPS: Record<Kind["body"], [ahead: number, high: number][]> = {
+export const TOPS: Record<Kind["body"], [ahead: number, high: number][]> = {
   saloon: [[-2.2, 1.01], [-1.8, 1.1], [-1.2, 1.35], [-0.6, 1.44], [0, 1.45], [0.4, 1.35], [1, 0.98], [1.6, 0.89], [2.2, 0.7]],
   hatchback: [[-2.1, 0.73], [-1.7, 1.4], [-0.7, 1.5], [0.1, 1.48], [0.5, 1.35], [1.1, 0.99], [1.7, 0.87], [2.1, 0.5]],
   pickup: [[-2.6, 0.9], [-1.2, 0.9], [-0.8, 1.67], [0, 1.85], [0.6, 1.8], [1.4, 1.23], [2.2, 1.16], [2.8, 0.89]],

@@ -737,7 +737,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     return { ...r, line, at, scale: at[at.length - 1] / r.long, support: chicago?.paved.supports(line, at, 0.12) };
   });
   await rest();
-  type Running = { index: number; way: (typeof ways)[number]; cars: { kind: string; behind: number; long: number; back: boolean; mover: Mover }[]; time: ReturnType<typeof timeline>; start: number; round: number };
+  type Running = { index: number; way: (typeof ways)[number]; cars: { kind: string; behind: number; long: number; back: boolean; mover: Mover; slot: number }[]; time: ReturnType<typeof timeline>; start: number; round: number };
   /** Every car, for people who stand on it. One that is out of sight lies far below the map. */
   const movers: Mover[] = [], moverOf = (car: Coach) => { const m: Mover = { x: 0, y: -1e4, z: 0, sin: 0, cos: 1, pitch: 0, long: car.long / 2, wide: SHELL[3][0], top: (ahead, side) => carTop(car, ahead, side) }; movers.push(m); return m; };
   const running: Running[] = [], many: Record<string, number> = {};
@@ -745,7 +745,14 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     let behind = 0;
     const cars = data.trains[name].cars.map((c) => { const back = c.startsWith("-"), kind = back ? c.slice(1) : c, long = data.cars[kind].long, middle = behind + long / 2; behind += long + GAP; return { kind, behind: middle, long, back }; });
     const time = timeline(data.routes[route], behind, data.trains[name].speed), rounds = Math.ceil(time.total / data.period);
-    for (let k = 0; k < rounds; k++) { running.push({ index: route, way: ways[route], cars: cars.map((c) => ({ ...c, mover: moverOf(data.cars[c.kind]) })), time, start: start + k * data.period, round: rounds * data.period }); for (const c of cars) many[c.kind] = (many[c.kind] ?? 0) + 1; }
+    for (let k = 0; k < rounds; k++) {
+      const coaches = cars.map((c) => {
+        const slot = many[c.kind] ?? 0;
+        many[c.kind] = slot + 1;
+        return { ...c, mover: moverOf(data.cars[c.kind]), slot };
+      });
+      running.push({ index: route, way: ways[route], cars: coaches, time, start: start + k * data.period, round: rounds * data.period });
+    }
   }
   await rest();
   const meshes: Record<string, THREE.InstancedMesh> = {}, LOOKS = { coach: 0, loco: 1, wagon: 2 };
@@ -794,7 +801,6 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
   /** Where the trains are, by their names, with their middle cars' spots. */
   const seen: { name: string; x: number; y: number; z: number; heading: number }[] = [];
   const place = () => {
-    const next: Record<string, number> = {};
     seen.length = 0;
     for (const b of busy) b.length = 0;
     for (const r of running) {
@@ -802,7 +808,7 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
       const wait = chicago && !away ? r.time.waitAt(t) : undefined;
       if (!away) { const last = r.cars[r.cars.length - 1]; busy[r.index].push([(front - last.behind - last.long / 2 - 4) * r.way.scale, (front + 90) * r.way.scale]); }
       r.cars.forEach((car, i) => {
-        const mesh = meshes[car.kind], n = (next[car.kind] = (next[car.kind] ?? -1) + 1), s = front - car.behind, reach = car.long * 0.34;
+        const mesh = meshes[car.kind], n = car.slot, s = front - car.behind, reach = car.long * 0.34;
         const half = car.long / 2, span = r.way.hidden.find(([a, b]) => s + half > a && s - half < b);
         if (away || s - half < -0.7 || s + half > r.way.long + 0.7 || (span && s - half >= span[0] + LIGHT && s + half <= span[1] - LIGHT)) { mesh.setMatrixAt(n, none); car.mover.y = -1e4; return; }
         // Distances into the bore increasing along local +z and -z. The shader
@@ -837,6 +843,11 @@ export async function buildRails(data: Rails, ground: Ground, skin: Skin, rest: 
     /** Everything but the beds, in the groups that can come one after another. Ask once the crossings are known, because their lights are one of them. */
     get inTurn() { return [...inTurn, ...(lights ? [[lights.group]] : [])].filter((parts) => parts.length); },
     trains: seen,
+    observeCabins: lifts?.observeCabins,
+    /** Slots are assigned by coach kind in timetable order, including hidden cars. */
+    coaches() {
+      return running.flatMap((r) => r.cars.map(({ kind, mover, slot }) => ({ mover, kind, mesh: meshes[kind], slot })));
+    },
     pickTrain: (ray: THREE.Ray) => coaches[0]?.parent === group ? chicago?.pickTrain(ray, pickable) : undefined,
     /** What people can stand on. */
     footing,
