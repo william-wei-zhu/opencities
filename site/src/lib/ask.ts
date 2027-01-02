@@ -1,5 +1,7 @@
-import { BATCH, doesOf, type Answer, type No, type Said, type Undo } from "./decide.ts";
+import { BATCH, doesOf, type Answer, type No, type Outcome, type Release, type Said, type Undo } from "./decide.ts";
+import { releaseFor, type Lift } from "./lifts.ts";
 import { signing, type Locks } from "./one.ts";
+import type { Changed } from "./rules.ts";
 
 // How /dev/approvals-queue sends decisions to /api/decide and hears what became of them. The page's own part is components/submit.tsx.
 
@@ -27,7 +29,61 @@ export async function undo(u: Undo, ways: Ways = {}): Promise<Answer> {
 /** How long a Submit waits for the one of another tab, in milliseconds. A phone can put a tab to sleep in the middle of one. */
 const TURN = 180_000;
 /** Runs one Submit at a time in all tabs, to the end of its answer, so that no two of them send the same decision. Take back never waits for it. It fails, and never runs, when its turn doesn't come. */
-export const alone = <T,>(work: () => Promise<T>, locks: Locks | undefined = navigator.locks): Promise<T> => (locks ? locks.request("opencities-submit", { signal: AbortSignal.timeout(TURN) }, work) as Promise<T> : work());
+export const alone = <T,>(work: () => Promise<T>, locks: Locks | undefined = globalThis.navigator?.locks): Promise<T> => (locks ? locks.request("opencities-submit", { signal: AbortSignal.timeout(TURN) }, work) as Promise<T> : work());
+
+const notReleased = (why: No["why"]): Outcome => ({ released: false, blocked: { why } });
+const signedOut = (a: Answer | Changed | No | null | undefined) => !!a && "why" in a && a.why === "signin";
+const endedRelease = (o: Outcome) => (o.blocked !== "marked" && signedOut(o.blocked)) || signedOut(o.approval);
+async function askRelease(release: Release, { post, locks, quiet = QUIET }: Ways): Promise<Outcome> {
+  const off = AbortSignal.timeout(quiet), r = await orNull(ask({ release }, post, locks, off), off);
+  if (r?.status === 401) return notReleased("signin");
+  if (r && NOTHING.includes(r.status)) return notReleased("look");
+  const out = r?.ok ? await orNull(r.json().catch(() => null), off) as Outcome | null : null;
+  return out && (typeof out.released === "boolean" || out.released === null) ? out : { released: release.confirmed ? null : false, blocked: { why: "look" } };
+}
+
+export type CheckedLift = { lift: Lift; out: Outcome };
+export const maySendLift = ({ out }: CheckedLift) => out.released === false && !out.blocked && !out.approval;
+
+/** Even a dry check can renew the sign-in, so wait for it before asking about the next hold. */
+export async function checkLifts(all: Lift[], tell: (checked: CheckedLift) => void, { ended = false, ...ways }: Ways & { ended?: boolean } = {}): Promise<boolean> {
+  for (const lift of all) {
+    const out = ended ? notReleased("signin") : await askRelease(releaseFor(lift, false), ways).catch(() => notReleased("look"));
+    ended ||= endedRelease(out);
+    tell({ lift, out });
+  }
+  return ended;
+}
+
+/** Hear the end of a sign-in even when nobody is still looking at the question. */
+export async function checkSubmit(all: Said[], lifts: Lift[], tell: (a: Answer, at: number) => void, hold: (c: CheckedLift) => void, end: () => void, open: () => boolean, ways: Ways = {}): Promise<boolean> {
+  let ended = false;
+  const stop = () => { if (!ended) { ended = true; end(); } };
+  await decide(null, all, (a, at) => { if (signedOut(a)) stop(); if (open()) tell(a, at); }, ways);
+  if (open()) await checkLifts(lifts, (c) => { if (endedRelease(c.out)) stop(); if (open()) hold(c); }, { ...ways, ended });
+  return ended;
+}
+
+/** An ended sign-in leaves the rest of the rules and releases unsent. */
+export async function saveRules<R>(rules: R[], write: (rule: R) => Promise<Changed | null>, tell: (rule: R, a: Changed | null) => void, ended = false): Promise<boolean> {
+  for (const rule of rules) {
+    const a = ended ? { why: "signin" as const } : await write(rule);
+    ended ||= signedOut(a);
+    tell(rule, a);
+  }
+  return ended;
+}
+
+/** A hold gets its own turn and is never asked again when the answer is lost. */
+export async function sendLifts(all: CheckedLift[], tell: (lift: Lift, out: Outcome) => void, { ended = false, valid, ...ways }: Ways & { ended?: boolean; valid?: (lift: Lift) => boolean } = {}): Promise<boolean> {
+  for (const { lift } of all.filter(maySendLift)) {
+    const out = ended ? notReleased("signin") : await alone(() => valid && !valid(lift) ? Promise.resolve(notReleased("moved"))
+      : askRelease(releaseFor(lift, true), ways).catch((): Outcome => ({ released: null })), ways.locks).catch(() => notReleased("down"));
+    ended ||= endedRelease(out);
+    tell(lift, out);
+  }
+  return ended;
+}
 
 /** With these our own server says that it did nothing at all. */
 const NOTHING = [400, 403, 413, 503];

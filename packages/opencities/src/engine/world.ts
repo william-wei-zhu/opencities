@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { zoomAt, type Spot } from "./gesture.ts";
 import { airfield, type Airfield } from "./airfield.ts";
 import { siteModel } from "../builder/site-model.mjs";
 import { modelGeometry } from "./models.ts";
@@ -355,14 +356,18 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
   const wake = () => { clearTimeout(rest); if (!closed && !frame && !document.hidden) frame = requestAnimationFrame(draw); };
 
   const fingers = new Map<number, [number, number]>();
-  const zoomBy = (much: number) => { goal.distance = Math.min(30_000, Math.max(90, goal.distance * much)); wake(); };
+  const zoomBy = (much: number, from: Spot, to = from) => {
+    zoomAt(goal, camera, view.getBoundingClientRect(), Math.min(30_000, Math.max(90, goal.distance * much)), from, to);
+    wake();
+  };
   const on: [EventTarget, string, (e: never) => void][] = [
     [view, "pointerdown", (e: PointerEvent) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); view.setPointerCapture(e.pointerId); }],
     [view, "pointermove", (e: PointerEvent) => {
       const was = fingers.get(e.pointerId);
       if (!was) return;
       const dx = e.clientX - was[0], dy = e.clientY - was[1], other = [...fingers].find(([id]) => id !== e.pointerId)?.[1], gap = (p: [number, number]) => (other ? Math.hypot(p[0] - other[0], p[1] - other[1]) : 1);
-      if (other) zoomBy(gap(was) / Math.max(1, gap([e.clientX, e.clientY])));
+      if (other) zoomBy(gap(was) / Math.max(1, gap([e.clientX, e.clientY])),
+        [(was[0] + other[0]) / 2, (was[1] + other[1]) / 2], [(e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2]);
       else if (e.buttons & 2 || e.ctrlKey || e.shiftKey) { goal.angle -= dx * 0.006; goal.rise = Math.min(1.45, Math.max(0.07, goal.rise + dy * 0.005)); }
       else {
         const per = (2 * goal.distance * Math.tan((camera.fov * Math.PI) / 360)) / height, side = -dx * per, along = (-dy * per) / Math.max(0.35, Math.sin(goal.rise));
@@ -373,7 +378,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
       wake();
     }],
     [view, "pointerup", (e: PointerEvent) => void fingers.delete(e.pointerId)], [view, "pointercancel", (e: PointerEvent) => void fingers.delete(e.pointerId)],
-    [view, "wheel", (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022)); }],
+    [view, "wheel", (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022), [e.clientX, e.clientY]); }],
     [view, "contextmenu", (e: Event) => e.preventDefault()], [document, "visibilitychange", () => wake()],
   ];
   for (const [who, name, run] of on) who.addEventListener(name, run as EventListener, { passive: false });

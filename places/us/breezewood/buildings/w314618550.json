@@ -1,0 +1,21 @@
+{
+  "id": "w314618550",
+  "name": "Former service building",
+  "by": "ericksoa",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/314618550",
+    "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+    "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-78.24075,39.9981,-78.233,40.0007&bboxSR=4326&imageSR=3857&size=1322,580&adjustAspectRatio=false&format=jpg&f=image",
+    "https://commons.wikimedia.org/wiki/File:2015-12-14_11_19_59_View_east_along_the_non-freeway_portion_of_Interstate_70_and_west_along_U.S._Route_30_in_Breezewood,_Pennsylvania.jpg",
+    "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania.jpg"
+  ],
+  "notes": "The source map marks this building abandoned. A low body and separate cap reflect the broad 3.1 m band and 4.03 m high returns of the laser scan. Flat colors and covered openings are estimates.",
+  "sections": [
+    {"outline":[[39.99906628,-78.24026453],[39.99901691,-78.24040733],[39.99895083,-78.2403684],[39.9990002,-78.2402256]],"top":3.1,"wall":"#c7bca8","windows":"none","roofColor":"#a09782"},
+    {"outline":[[39.99901068,-78.24040127],[39.99899231,-78.2404544],[39.99894024,-78.24042372],[39.9989586,-78.24037059]],"top":3.05,"wall":"#c8bfae","windows":"none","roofColor":"#acaa9f"},
+    {"outline":[[39.99906858,-78.24026486],[39.99901877,-78.24040894],[39.99899994,-78.24039784],[39.99904975,-78.24025376]],"top":3.99,"wall":"#807f78","windows":"none","roofColor":"#575850","base":2.82,"roof":"gable","roofHeight":0.97},
+    {"outline":[[39.99906542,-78.24027187],[39.99905226,-78.24030992],[39.99905005,-78.24030862],[39.99906321,-78.24027057]],"top":2.55,"wall":"#746b5e","windows":"none","base":0.71},
+    {"outline":[[39.99905016,-78.24031601],[39.999037,-78.24035406],[39.99903479,-78.24035276],[39.99904795,-78.24031471]],"top":2.55,"wall":"#746b5e","windows":"none","base":0.71},
+    {"outline":[[39.99903456,-78.24036112],[39.99902141,-78.24039917],[39.9990192,-78.24039787],[39.99903235,-78.24035982]],"top":2.55,"wall":"#746b5e","windows":"none","base":0.71}
+  ]
+}

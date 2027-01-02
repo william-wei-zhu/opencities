@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { barred } from "../src/lib/decisions.ts";
+import * as holds from "../src/lib/lifts.ts";
+import { keepsLift, liftOf, releaseFor } from "../src/lib/lifts.ts";
 import { daysTo, flowsOf, groundOf, pulseOf, readPulls } from "../src/lib/metrics.ts";
 import { filesFor, isGone, isOld, kindOf, landingOf, pullOf, questionFor, readLive, readQueue, shapeQueue, tabOf } from "../src/lib/queue.ts";
 import { kindsOf } from "../scripts/kinds.mjs";
@@ -24,12 +26,51 @@ const node = (more = {}) => ({
 const said = (state, login = "will", authorAssociation = "OWNER") => ({ state, authorAssociation, author: { login }, commit: { oid: "a".repeat(40) } });
 const stateOf = (more) => { const p = pullOf(node(more), live); return [p.state, p.why]; };
 
+test("taking back a Go from a held row keeps the ordinary note", () => {
+  const saved = { 1: { choice: "Go: Send it", note: "Keep this." }, 2: { choice: "Not yet", note: "Needs a look." } };
+  assert.equal(holds.afterBack(saved, { number: 1, why: "look" }), saved);
+  assert.deepEqual(holds.afterBack(saved, { number: 1, ok: "back" }), { ...saved, 1: { choice: "", note: "Keep this." } });
+  assert.equal(holds.afterBack(saved, { number: 2, ok: "back" })[2], saved[2]);
+});
+
+test("the ordinary toast can finish while releases still count toward Submit progress", () => {
+  const sent = [{ answer: { ok: "train" } }, { answer: null, wrote: true }], releases = [{ released: false }, null];
+  assert.deepEqual(holds.submitProgress(sent, releases, false), { ordinaryBusy: true, done: 3, total: 4 });
+  sent[1].answer = { ok: "train" };
+  assert.equal(holds.submitProgress(sent, releases, true).ordinaryBusy, true, "still saving a rule");
+  assert.deepEqual(holds.submitProgress(sent, releases, false), { ordinaryBusy: false, done: 3, total: 4 });
+});
+
+test("retrying one selected hold opens only that release", () => {
+  const one = { number: 1 }, two = { number: 2 }, i = { number: 1 }, items = new Map([[1, i], [2, { number: 2 }]]);
+  assert.deepEqual(holds.heldPicks({ 1: one, 2: two }, items, 1), [{ lift: one, i }]);
+  assert.deepEqual(holds.heldPicks({ 1: one, 2: two }, items, 3), []);
+});
+
 test("Release hold and approve respects another maintainer's GitHub change request", () => {
   const held = pullOf(node({ labels: { nodes: [{ name: "hold" }] }, reviews: { nodes: [said("CHANGES_REQUESTED")] } }), live);
   assert.equal(held.state, "hold");
   const released = { ...held, state: "reviewer" };
   assert.deepEqual(barred(released, "andyszy", ["andyszy"]), { why: "changes", who: "will" });
   assert.equal(barred(released, "will", ["will"]), null);
+});
+
+test("a chosen release keeps its original reading and is dropped when the hold evidence changes", () => {
+  const me = "will", b = { at: "2026-05-01T00:00:00Z", queue: { tip: "b".repeat(40) }, full: [me] };
+  const hold = { id: "event", by: me }, record = { event: hold.id, key: "note@1" }, card = { url: "card", at: "1", sha: "c".repeat(40), options: ["Go: After checking", "Not yet"] };
+  const i = { ...pullOf(node({ labels: { nodes: [{ name: "hold" }] } }), live), hold, record, card };
+  const lift = liftOf(i, b, me, false);
+  const newer = { ...b, at: "2026-05-02T00:00:00Z", queue: { tip: "d".repeat(40) } };
+  assert.equal(keepsLift(lift, i, newer, me), true);
+  assert.deepEqual(releaseFor(lift, true).decision, { number: i.number, head: i.head, sha: i.head, read: b.at, main: b.queue.tip, card: "card@1", choice: "Go", note: "" });
+  for (const changed of [{ head: "e".repeat(40) }, { hold: { ...hold, id: "again" } }, { record: { ...record, key: "note@2" } }, { card: { ...card, at: "2" } }, { cleared: { who: me } }, { state: "reviewer" }]) {
+    assert.equal(keepsLift(lift, { ...i, ...changed }, newer, me), false, JSON.stringify(changed));
+  }
+  assert.equal(keepsLift(lift, i, newer, "another"), false);
+  const approve = liftOf({ ...i, card: { ...card, sha: i.head } }, b, me, true);
+  assert.ok(approve);
+  assert.equal(keepsLift(approve, { ...i, claude: "fail" }, b, me), false);
+  assert.equal(keepsLift(approve, { ...i, card: { ...card, options: ["Not yet"] } }, b, me), false);
 });
 
 const kinds = (paths, total = paths.length) => kindOf(paths.map((p) => typeof p === "string" ? { path: p, changeType: "MODIFIED" } : p), total, live);
@@ -124,9 +165,15 @@ test("a person is asked only about what nothing else will move", () => {
   assert.equal(tab({ ...SITE, labels: { nodes: [{ name: "hold" }] } }), "author");
   assert.equal(tab({ ...SITE, isDraft: true }), "author");
   assert.equal(tab({ ...SITE, mark: { state: "SUCCESS", creator: { login: "andyszy" } } }), "auto");
-  assert.equal(tab({ ...SITE, contexts: done }, 0.9), "auto", "Claude still has time");
-  assert.equal(tab({ ...SITE, contexts: done }, 1.1), "person, slow", "no word from Claude for an hour");
-  assert.equal(tab({ ...SITE, contexts: [...done, claude("PENDING", "Claude is reading it")] }, 1.1), "person, slow");
+  assert.equal(tab({ contexts: done }, 0.9), "auto", "Claude still has time");
+  assert.equal(tab({ contexts: done }, 1.1), "person, slow", "no word from Claude for an hour");
+  assert.equal(tab({ contexts: [...done, claude("PENDING", "Claude is reading it")] }, 1.1), "person, slow");
+  const NEW = { files: { totalCount: 1, nodes: [{ path: "places/us/quincy/place.json", changeType: "ADDED" }] } };
+  for (const kind of [SITE, NEW]) for (const said of [[], [claude("PENDING", "Claude is reading it")], [claude("FAILURE")], [claude("SUCCESS", "Not read by Claude, a person decides", "github-actions", "https://github.com/x")]]) for (const hours of [0.1, 9]) {
+    assert.equal(tab({ ...kind, contexts: [...done, ...said] }, hours), "person", "Claude doesn't read it, so nobody waits for that");
+    assert.equal(pullOf(node({ ...kind, contexts: [...done, ...said] }), live).claude, "unread");
+  }
+  assert.equal(pullOf(node({ contexts: [...done, claude("SUCCESS", "Not read by Claude, a person decides", "github-actions", "https://github.com/x")] }), live).claude, "none", "a building that wasn't read yet waits");
   const cleared = (hours) => tab({ ...SITE, contexts: done, mark: { state: "SUCCESS", createdAt: "2026-05-01T12:00:00Z", creator: { login: "andyszy" } } }, hours);
   assert.deepEqual([cleared(1.9), cleared(2.1)], ["auto", "person, slow"], "a mark that no train has taken for two hours asks a person again");
   assert.equal(tab({ ...SITE, contexts: [done[0], done[1], run("build", null)] }, 9), "auto", "a check that still runs isn't slow: GitHub stops it");

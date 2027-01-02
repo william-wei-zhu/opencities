@@ -1,0 +1,11 @@
+{
+  "about": "Ordinary houses use the wall colors alabaster, pearl lusta, coastal grey blue, muted sage, putty and modern charcoal. Pitched roofs use ironsand, flaxpod, grey friars, karaka green, pioneer red and sandstone grey. The aerial photo still shows the real roofs.",
+  "walls": ["#edebe4", "#eae3d2", "#a6b2b8", "#9ba698", "#c8c1b4", "#323437"],
+  "roofs": ["#a9adad", "#8b9092", "#c6c8c5"],
+  "ground": "#9c9b84",
+  "road": "#5d6063",
+  "green": "#5b7f3f",
+  "tiles": ["#47413b", "#2e3032", "#52585e", "#3e4a36", "#6e352c", "#8c8a83"],
+  "wild": "#55723f",
+  "glass": 0.35
+}

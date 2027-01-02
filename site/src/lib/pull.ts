@@ -1,5 +1,5 @@
 /** Each contributed file, by its path without `places/` and `.json`, as prepare.mjs lists them. */
-export type Works = Record<string, { name: string; /** The same thing in two files, such as a building's facts and its 3D model, counts once. */ id: string; /** How much detail it has. */ size: number; /** Who made it. */ by?: string; /** It came from its maker's own project, so whoever opened the pull request only brought it here. */ imported?: boolean }>;
+export type Works = Record<string, { name: string; /** The same thing in two files, such as a building's facts and its 3D model, counts once. */ id: string; /** How much detail it has. */ size: number; /** Who made it. */ by?: string; /** It came from its maker's own project, so whoever opened the pull request only brought it here. */ imported?: boolean; /** No pet can stay here. */ calm?: boolean }>;
 export type Changed = { filename: string; status: string };
 type Place = { id: string; name: string };
 /** What a postcard of a pull request should show, so the picture is of the thing its words name: one thing (`work` is its file without `places/` and `.json`), a new place's opening view, or nothing in particular among the places it changed. */

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { alone, ask, decide } from "../src/lib/ask.ts";
+import * as requests from "../src/lib/ask.ts";
+import { alone, ask, checkLifts, decide, sendLifts } from "../src/lib/ask.ts";
+import { releaseFor } from "../src/lib/lifts.ts";
 import { aged, BATCH, batchOf, closedSince, doesOf, doneGo, isSent, LATEST, saidOf, SPARE, submit, undo, undoOf, withoutGo } from "../src/lib/decide.ts";
 import { leave } from "../src/lib/one.ts";
 import { release, releaseOf } from "../src/lib/decide.ts";
@@ -96,6 +98,21 @@ test("only explicit confirmed release removes the one label, with no approval", 
   assert.deepEqual(h.state.get(1).labels, ["other"]);
   assert.equal(h.wrote.length, 1);
 });
+test("a release cannot be sent as a different signed-in reviewer", async () => {
+  const h = hub([held()]);
+  const request = releaseFor({ ...said(1), by: "william-wei-zhu", event: "event", record: "", approve: false }, true);
+  assert.equal(releaseOf({ release: request })?.by, "william-wei-zhu");
+  assert.deepEqual(await lift(h, { by: request.by }), { released: false, blocked: { why: "role" } });
+  assert.deepEqual(h.wrote, []);
+  assert.deepEqual(await lift(h, { by: "Andyszy" }), { released: true });
+});
+test("plain release refuses a card added after its dry check", async () => {
+  const h = hub([held()]);
+  assert.deepEqual(await lift(h, { confirmed: false }), { released: false });
+  h.state.get(1).comments.push(card(1));
+  assert.deepEqual(await lift(h), { released: false, blocked: { why: "card" } });
+  assert.deepEqual(h.wrote, []);
+});
 test("plain release rechecks comments at confirmation and respects outstanding change requests", async () => {
   const h = hub([held()]);
   assert.deepEqual(await lift(h, { confirmed: false }), { released: false });
@@ -119,9 +136,10 @@ test("release refuses stale evidence, permissions, assignments, changed heads an
   assert.equal((await lift(hub([held()], { me: "mia" }))).blocked.why, "role");
   assert.deepEqual(h.wrote, []);
 });
+const BUILDING = ["places/us/boston/buildings/w1.json"];
 test("release and approve checks Go before deleting, then runs a fresh Go after removal", async () => {
   const approve = { approve: true };
-  for (const change of [{ draft: true }, { checks: checks("FAILURE") }, { claude: ["FAILURE", "No"] }, { files: [".github/workflows/check.yml"] }]) {
+  for (const change of [{ draft: true }, { checks: checks("FAILURE") }, { files: BUILDING, claude: ["FAILURE", "No"] }, { files: [".github/workflows/check.yml"] }]) {
     const h = hub([{ ...held(), ...change }]);
     assert.ok((await lift(h, approve)).blocked);
     assert.deepEqual(h.wrote, []);
@@ -180,7 +198,7 @@ test("sending the same again writes nothing twice", async () => {
 
 test("a dry run says what can't be sent, and writes nothing", async () => {
   const cases = {
-    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, checks: { checks: checks("FAILURE") }, claude: { claude: ["FAILURE", "Found something"] }, waiting: { claude: ["PENDING", "Claude is reading it"] },
+    moved: { head: "b".repeat(40) }, closed: { state: "CLOSED" }, merged: { state: "MERGED" }, draft: { draft: true }, hold: { labels: ["hold"] }, checks: { checks: checks("FAILURE") }, claude: { files: BUILDING, claude: ["FAILURE", "Found something"] }, waiting: { files: BUILDING, claude: ["PENDING", "Claude is reading it"] },
     github: { files: [".github/workflows/check.yml"] }, assigned: { assigned: ["mia"] }, card: { comments: [card(11)] },
   };
   const list = Object.values(cases).map((c, i) => ({ number: i + 1, ...c, ...(c.comments && { comments: [card(i + 1)] }) }));
@@ -649,12 +667,17 @@ test("reading many marks never uses up the time for the last look", async () => 
 });
 
 test("William's Go on his own pull request needs no review by Claude, and nobody else's Go on it, nor his on another, does without", async () => {
-  const unread = { claude: ["PENDING", "William's own, so Claude doesn't read it and a person decides"] }, go = async (author, me, more = {}) => (await send(hub([{ number: 1, author, ...unread, ...more }], { me }), [said(1)]))[1];
+  const unread = { files: BUILDING, claude: ["PENDING", "William's own, so Claude doesn't read it and a person decides"] }, go = async (author, me, more = {}) => (await send(hub([{ number: 1, author, ...unread, ...more }], { me }), [said(1)]))[1];
   assert.equal((await go("william-wei-zhu", "william-wei-zhu")).ok, "train");
   assert.equal((await go("william-wei-zhu", "andyszy")).why, "waiting");
   assert.equal((await go("andyszy", "andyszy")).why, "waiting");
   assert.equal((await go("ana", "william-wei-zhu")).why, "waiting");
   assert.equal((await go("william-wei-zhu", "william-wei-zhu", { checks: checks("FAILURE") })).why, "checks");
+});
+test("a Go on a new city or code needs no review by Claude, and one on a live place still does", async () => {
+  const go = async (files, claude) => (await send(hub([{ number: 1, files, claude }]), [said(1)]))[1], answers = [["SUCCESS", "Not read by Claude, a person decides"], ["PENDING", "Claude is reading it"], ["FAILURE", "Found something"]];
+  for (const files of [["places/us/quincy/place.json"], ["places/us/boston/scene.json", "places/us/bath/scene.json"], ["site/src/lib/a.ts"]]) for (const answer of answers) assert.equal((await go(files, answer)).ok, "train", `${files} ${answer}`);
+  for (const files of [BUILDING, ["places/us/boston/scene.json"]]) for (const answer of answers.slice(1)) assert.match((await go(files, answer)).why, /^(waiting|claude)$/, `${files} ${answer}`);
 });
 test("a pull request that changed since is never closed, and Claude's new answer never makes a note go out twice", async () => {
   const h = hub([{ number: 1 }], { refuse: (_, path) => { if (path.endsWith("/comments")) h.state.get(1).head = "b".repeat(40); return 0; } });
@@ -762,6 +785,87 @@ test("one Submit at a time in all tabs, and Take back never waits for it", async
   await ask({ undo: 1 }, async () => { did.push("back"); return new Response(""); }, locks);
   assert.deepEqual(did, ["first", "back"]);
   end(); await Promise.all([first, second]); assert.deepEqual(did, ["first", "back", "first ends", "second"]);
+});
+
+const lifts = (...numbers) => numbers.map((number) => ({ ...said(number), by: "will", approve: true, event: `event-${number}`, record: "" }));
+
+test("a closed confirmation still handles the ended sign-in as soon as the check answers", async () => {
+  for (const stays of [false, true]) {
+    const asked = [], heard = [];
+    let finish, open = true;
+    const post = async (_, { body }) => {
+      const n = JSON.parse(body).release.decision.number;
+      asked.push(n);
+      if (asked.length === 1) await new Promise((done) => { finish = done; });
+      return new Response(null, { status: 401 });
+    };
+    const checking = requests.checkSubmit([], lifts(1, 2), () => assert.fail("no ordinary decisions"), (c) => heard.push(`${c.lift.number}:${c.out.blocked.why}`), () => heard.push("signin"), () => open, { post });
+    await new Promise(setImmediate);
+    open = stays;
+    finish();
+    assert.equal(await checking, true);
+    assert.deepEqual(asked, [1, 1]);
+    assert.deepEqual(heard, stays ? ["signin", "1:signin", "2:signin"] : ["signin"]);
+  }
+});
+
+test("a rule that ends the sign-in stops later rules and releases", async () => {
+  const wrote = [], told = [], posted = [];
+  const checked = lifts(1).map((lift) => ({ lift, out: { released: false } }));
+  const ended = await requests.saveRules([1, 2, 3], async (n) => { wrote.push(n); return { why: n === 1 ? "role" : "signin" }; }, (n, a) => told.push([n, a.why]));
+  assert.equal(await sendLifts(checked, (lift, out) => told.push([`hold ${lift.number}`, out.blocked.why]), { ended, post: async () => { posted.push(true); return new Response(null, { status: 401 }); } }), true);
+  assert.deepEqual(wrote, [1, 2]);
+  assert.deepEqual(told, [[1, "role"], [2, "signin"], [3, "signin"], ["hold 1", "signin"]]);
+  assert.deepEqual(posted, []);
+});
+
+test("a confirmed release rejected by the site is known not to have run", async () => {
+  const checked = lifts(400, 403, 413, 503, 502).map((lift) => ({ lift, out: { released: false } })), told = [];
+  await sendLifts(checked, (lift, out) => told.push([lift.number, out.released]), { post: async (_, { body }) => new Response(null, { status: JSON.parse(body).release.decision.number }) });
+  assert.deepEqual(told, [[400, false], [403, false], [413, false], [503, false], [502, null]]);
+});
+
+test("only dry-checked releases go out, one at a time, even when a confirmed answer is lost", async () => {
+  const asked = [], checked = [], told = [], turns = [];
+  const locks = { request: async (name, ...args) => { if (name === "opencities-submit") turns.push(name); return args.at(-1)(); } };
+  const post = async (_, { body }) => {
+    const { release: { decision: { number }, confirmed } } = JSON.parse(body);
+    asked.push(`${number}:${confirmed}`);
+    if (!confirmed) return Response.json(number === 2 ? { released: false, blocked: { why: "checks" } } : { released: false });
+    if (number === 1) throw new Error("lost connection");
+    assert.deepEqual(told.map(([n]) => n), [1]);
+    return Response.json({ released: true });
+  };
+  await checkLifts(lifts(1, 2, 3), (c) => checked.push(c), { post, locks });
+  await sendLifts(checked, (l, out) => told.push([l.number, out.released]), { post, locks });
+  assert.deepEqual(asked, ["1:false", "2:false", "3:false", "1:true", "3:true"]);
+  assert.deepEqual(told, [[1, null], [3, true]]);
+  assert.equal(turns.length, 2);
+});
+
+test("a known refusal doesn't stop other releases, but an ended sign-in does", async () => {
+  const asked = [], checked = [], told = [];
+  const post = async (_, { body }) => {
+    const { release: { decision: { number }, confirmed } } = JSON.parse(body);
+    if (!confirmed) return Response.json({ released: false });
+    asked.push(number);
+    return number === 2 ? new Response(null, { status: 401 }) : Response.json({ released: false, blocked: "marked" });
+  };
+  await checkLifts(lifts(1, 2, 3), (c) => checked.push(c), { post });
+  assert.equal(await sendLifts(checked, (l, out) => told.push([l.number, out.blocked]), { post }), true);
+  assert.deepEqual(asked, [1, 2, 2]);
+  assert.deepEqual(told, [[1, "marked"], [2, { why: "signin" }], [3, { why: "signin" }]]);
+});
+
+test("a release that goes stale after its dry check isn't sent confirmed", async () => {
+  const checked = [], told = [];
+  const post = async (_, { body }) => {
+    assert.equal(JSON.parse(body).release.confirmed, false);
+    return Response.json({ released: false });
+  };
+  await checkLifts(lifts(1), (c) => checked.push(c), { post });
+  await sendLifts(checked, (_, out) => told.push(out), { post, valid: () => false });
+  assert.deepEqual(told, [{ released: false, blocked: { why: "moved" } }]);
 });
 
 test("nobody is signed in again by a renewal that answers after they left", async () => {

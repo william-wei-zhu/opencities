@@ -1,0 +1,29 @@
+# Forest Lake, Brisbane
+
+Sources checked on 2 January 2027, Brisbane time. The map credits in `place.json` also appear in the viewer.
+
+## Map and terrain
+
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The [BBBike Brisbane extract](https://download.bbbike.org/osm/bbbike/Brisbane/) supplied streets, paths, water, parkland, mapped buildings and amenities. [Forest Lake](https://www.openstreetmap.org/relation/11675364) supplies the population and place identity.
+- [Suburb boundaries](https://data.brisbane.qld.gov.au/explore/dataset/suburb-boundaries/), © Brisbane City Council 2026 and © State of Queensland (Department of Resources) 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Projected the Forest Lake boundary into local metres to choose the centre and reach. The map does not redistribute this polygon.
+- [Overture Maps Foundation](https://docs.overturemaps.org/attribution/), release 2026-12-16.0, [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), ODbL 1.0. Added outlines where the map lacked buildings. Heights provided with these outlines are model estimates. Two school buildings were linked to their campus relations. Removed a solid block inferred from the shade sails beside the lake.
+- Geoscience Australia (2015), [Digital Elevation Model (DEM) of Australia derived from LiDAR 5 Metre Grid](https://doi.org/10.26186/89644), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Resampled the [5 m service](https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer) onto the terrain grid and used finer cells around the main lake. Set the open water to the sampled 36.5 m AHD and kept the islands and banks. These are ground elevations. They do not measure roof heights.
+- [Mapzen Terrain Tiles, hosted by AWS](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), with the underlying open data credits at that link. The Brisbane builder uses them along the water.
+- [ESA WorldCover project 2021](https://doi.org/10.5281/zenodo.7254221), CC BY 4.0. Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Used the land-cover classes to estimate trees outside mapped parks. Ground colour and vegetation estimates contain modified Copernicus Sentinel data 2026 under the [Sentinel data terms](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+- [The Living Forest, Forest Lake Brisbane, p. 28](https://www.celestephilp.com/pdf%20files/Forest%20Lake%20Book.pdf#page=28) describes the plantings. Used the named trees to choose the closest catalogue groups, including gums, paperbarks, sweetgum and poinciana. Species proportions and individual tree positions are estimates except where mapped.
+
+## Landmarks
+
+[The Lake Parklands](https://www.brisbane.qld.gov.au/parks-and-recreation/parks-and-greenspaces/book-a-park-site/lake-parklands) has two distinct venues. Brisbane City Council's [park designated sites for bookings](https://data.brisbane.qld.gov.au/explore/dataset/park-designated-sites-for-bookings/) (© Brisbane City Council 2026, CC BY 4.0) identifies sites B-RE-2099-N007 and B-RE-2099-N018. Used their locations to distinguish the covered stage on the north shore from the amphitheatre on the east bank. The [pier](https://www.openstreetmap.org/relation/2717198) gives the deck dimensions and angle. The [steps](https://www.openstreetmap.org/way/113683463) and [curving path](https://www.openstreetmap.org/way/113683467) locate the seating. Both park models are original work by djhampson, MIT. The sails, railings, tiers and lights are approximations.
+
+[QIC](https://www.qic.com/Investment-Capabilities/Real-Estate/Real-Estate-Assets/Forest-Lake-Shopping-Centre) describes Forest Lake Shopping Centre on Forest Lake Boulevard and its clock tower. The model follows the [OSM footprint](https://www.openstreetmap.org/way/13914944), ODbL 1.0. The red gable, arched parapet, clock faces and arcade use proportions estimated from the photograph below. The approximately 24 m height to the finial is also an estimate.
+
+The [high school's directions](https://forestlakeshs.eq.edu.au/our-school/maps-and-transport) identify its High Street site. [St John's Anglican College](https://stjohnsanglicancollege.com.au/enrolments/onboarding/) identifies College Avenue as the secondary campus. Each stop uses one roof within the corresponding [high school](https://www.openstreetmap.org/relation/1783407) or [college](https://www.openstreetmap.org/relation/1783408) grounds. These are campus stops, with no claim about the use of the individual rooms.
+
+## Photographic references
+
+Only the shapes and colours were studied. No photographs or photographic textures are included.
+
+- Chris Olszewski, *Forest Lake in Forest Lake, Queensland, 2026*, [01](https://commons.wikimedia.org/wiki/File:Forest_Lake_in_Forest_Lake,_Queensland,_2026,_01.jpg), [02](https://commons.wikimedia.org/wiki/File:Forest_Lake_in_Forest_Lake,_Queensland,_2026,_02.jpg) and [04](https://commons.wikimedia.org/wiki/File:Forest_Lake_in_Forest_Lake,_Queensland,_2026,_04.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Lakeside houses, stage, shade fabrics and tree cover.
+- John Robert McPherson, *The Lakes Parkland Forest Lake Blvd Forest Lake*, [P1360021](https://commons.wikimedia.org/wiki/File:The_Lakes_Parkland_Forest_Lake_Blvd_Forest_Lake_P1360021.jpg) and [P1360025](https://commons.wikimedia.org/wiki/File:The_Lakes_Parkland_Forest_Lake_Blvd_Forest_Lake_P1360025.jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Seating, stairs and masonry.
+- Shiftchange, [*Forest Lake Shopping Centre*](https://commons.wikimedia.org/wiki/File:Forest_Lake_Shopping_Centre.JPG), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Entrance and clock tower.

@@ -1,0 +1,81 @@
+{
+  "id": "np/duhabi",
+  "name": "Duhabi",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "kind": "city",
+  "center": [
+    26.5667,
+    87.2833
+  ],
+  "reach": 4000,
+  "elevation": 90.6,
+  "population": 66074,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/sunsari/0606__duhabi/",
+  "qualifies": "Duhabi has about 66,074 people.",
+  "osm": "relation/12380141",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 19619,
+    "drawn": 19619,
+    "recorded": 9311,
+    "floors": 10,
+    "guessed": 10298,
+    "sections": 2,
+    "bridges": 2,
+    "trees": 40009,
+    "mappedTrees": 29
+  },
+  "relief": 20,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "view": {
+    "at": [
+      26.5667,
+      87.2833
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w517629401",
+      "name": "Budhiganga Gaunpalika Office"
+    },
+    {
+      "id": "w907794421",
+      "name": "Duhabi Municipal Office"
+    }
+  ]
+}

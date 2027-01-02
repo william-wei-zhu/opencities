@@ -96,6 +96,41 @@ export function arrowOf() {
   };
 }
 
+/** Cuts a text into rows, so a long one fits on a phone. Languages without spaces are cut between words too, and no row begins with a comma. */
+export function rowsOf(text: string, wide: (text: string) => number, most: number) {
+  const rows = [""];
+  // Older browsers can only cut at spaces.
+  for (const segment of Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: "word" }).segment(text), (s) => s.segment) : text.split(/(?<= )/)) { const now = rows[rows.length - 1]; if (now.trim() && !/^[\p{P}\p{M}\s]+$/u.test(segment) && wide(now + segment) > most) rows.push(segment); else rows[rows.length - 1] += segment; }
+  return rows.map((r) => r.trim());
+}
+
+/** A few words in a white bubble, such as a welcome. */
+export function speechOf(text: string) {
+  const sprite = new THREE.Sprite(over()), canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "600 46px system-ui, sans-serif", edge = 14, row = 56, still = matchMedia("(prefers-reduced-motion: reduce)");
+  g.font = font;
+  const rows = rowsOf(text, (t) => g.measureText(t).width, 520), high = 36 + row * rows.length, wide = Math.ceil(Math.max(...rows.map((r) => g.measureText(r).width))) + 64;
+  canvas.width = wide + edge * 2; canvas.height = high + 24 + edge * 2;
+  // Changing the size clears what was set.
+  g.font = font; g.direction = /[\u0590-\u08ff]/.test(text) ? "rtl" : "ltr"; g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = "#fff";
+  g.beginPath(); g.roundRect(edge, edge, wide, high, 34);
+  const x = canvas.width / 2, y = edge + high - 1;
+  g.moveTo(x + 18, y); g.lineTo(x, y + 24); g.lineTo(x - 18, y); g.fill();
+  g.shadowColor = "transparent"; g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; rows.forEach((r, i) => g.fillText(r, x, edge + 18 + row * (i + 0.5) + 2));
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.NoColorSpace;
+  sprite.material.map = map; sprite.center.set(0.5, edge / canvas.height); sprite.renderOrder = 24; sprite.visible = false;
+  return {
+    sprite,
+    /** `age` is how many seconds ago it began, or null before that, and `long` how many it stays. */
+    step(head: THREE.Vector3, eye: THREE.Vector3, age: number | null, long: number, scale = 1) {
+      sprite.visible = age !== null && age < long;
+      if (!sprite.visible) return;
+      const tall = (canvas.height / 144) * Math.max(0.3, eye.distanceTo(head) * NAME * 1.5 * scale) * (still.matches ? 1 : Math.max(0.01, Math.min(1, age! / 0.18) + Math.sin(Math.min(1, age! / 0.4) * Math.PI) * 0.12));
+      sprite.scale.set((tall * canvas.width) / canvas.height, tall, 1); sprite.position.copy(head); sprite.material.opacity = Math.min(1, (long - age!) / 0.5);
+    },
+    dispose() { sprite.removeFromParent(); map.dispose(); sprite.material.dispose(); },
+  };
+}
+
 /** A name over someone's head. */
 export function labelOf() {
   const sprite = new THREE.Sprite(over());

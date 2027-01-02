@@ -1,0 +1,211 @@
+{
+  "id": "us/breezewood",
+  "name": "Breezewood",
+  "region": "Pennsylvania",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "Breezewood",
+      "region": "宾夕法尼亚"
+    },
+    "es": {
+      "name": "Breezewood",
+      "region": "Pensilvania"
+    },
+    "fr": {
+      "name": "Breezewood",
+      "region": "Pennsylvanie"
+    },
+    "ja": {
+      "name": "Breezewood",
+      "region": "ペンシルベニア州"
+    },
+    "de": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "pt": {
+      "name": "Breezewood",
+      "region": "Pensilvânia"
+    },
+    "it": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "ko": {
+      "name": "Breezewood",
+      "region": "펜실베이니아"
+    },
+    "hi": {
+      "name": "Breezewood",
+      "region": "पेनसिल्वेनिया"
+    },
+    "pl": {
+      "name": "Breezewood",
+      "region": "Pensylwania"
+    },
+    "ru": {
+      "name": "Breezewood",
+      "region": "Пенсильвания"
+    },
+    "he": {
+      "name": "Breezewood",
+      "region": "פנסילבניה"
+    },
+    "fi": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "ar": {
+      "name": "Breezewood",
+      "region": "بنسيلفانيا"
+    },
+    "id": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "tr": {
+      "name": "Breezewood",
+      "region": "Pensilvanya"
+    },
+    "vi": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "ne": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    },
+    "th": {
+      "name": "Breezewood",
+      "region": "Pennsylvania"
+    }
+  },
+  "kind": "city",
+  "center": [
+    39.9995,
+    -78.237
+  ],
+  "reach": 1650,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Breezewood is a city, a town or a village.",
+  "osm": "node/158316704",
+  "wikidata": "Q4960352",
+  "style": "city",
+  "maintainers": [
+    "ericksoa"
+  ],
+  "photos": [
+    330,
+    759,
+    1733
+  ],
+  "counts": {
+    "mapped": 85,
+    "drawn": 85,
+    "recorded": 0,
+    "floors": 1,
+    "guessed": 84,
+    "sections": 1,
+    "bridges": 31,
+    "trees": 44367,
+    "mappedTrees": 24,
+    "canopy": 17589,
+    "measured": 84,
+    "notMeasured": 1
+  },
+  "relief": 236,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2019 laser scan"
+    },
+    {
+      "name": "ericksoa",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/tree/main/places/us/breezewood",
+      "used": "Original 3D forecourt models and the Lincoln Highway roadside sign landscape"
+    }
+  ],
+  "measured": "2027-01-02",
+  "heights": "Measured by the 2019 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      39.99938322,
+      -78.23673029
+    ],
+    "facing": 90,
+    "distance": 260,
+    "rise": 0.168,
+    "lookUp": 4.8
+  },
+  "walk": {
+    "at": [
+      39.9995521,
+      -78.23785604
+    ],
+    "facing": 87,
+    "rise": -0.03
+  },
+  "landmarks": [
+    {
+      "id": "w49582359",
+      "name": "Lincoln Highway signs by the restaurants",
+      "facing": 90
+    },
+    {
+      "id": "w152998490",
+      "name": "Gateway Travel Plaza",
+      "facing": 338
+    },
+    {
+      "id": "w792978590",
+      "name": "Holiday Inn Express",
+      "facing": 326
+    },
+    {
+      "id": "w153005173",
+      "name": "Sheetz fuel canopy",
+      "facing": 350
+    },
+    {
+      "id": "w153105310",
+      "name": "Former Classic American Diner",
+      "facing": 142
+    }
+  ],
+  "within": null,
+  "alone": {
+    "source": "https://en.wikipedia.org/wiki/Breezewood,_Pennsylvania",
+    "checked": "2027-01-02"
+  }
+}

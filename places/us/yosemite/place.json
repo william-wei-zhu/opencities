@@ -168,5 +168,32 @@
       "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
       "used": "Aerial photos, and where trees stand in parks"
     }
+  ],
+  "animals": [
+    {
+      "kind": "mule-deer",
+      "source": "https://www.nps.gov/yose/learn/nature/mammals.htm",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "black-bear",
+      "source": "https://www.nps.gov/yose/learn/nature/mammals.htm",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "mountain-lion",
+      "source": "https://www.nps.gov/yose/learn/nature/mammals.htm",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "coyote",
+      "source": "https://api.gbif.org/v1/occurrence/search?taxonKey=5219153&geoDistance=37.737,-119.603,8.4km&license=CC0_1_0&license=CC_BY_4_0&year=2000,2026&occurrenceStatus=PRESENT&limit=0",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "bobcat",
+      "source": "https://api.gbif.org/v1/occurrence/search?taxonKey=2435246&geoDistance=37.737,-119.603,8.4km&license=CC0_1_0&license=CC_BY_4_0&year=2000,2026&occurrenceStatus=PRESENT&limit=0",
+      "checked": "2026-12-31"
+    }
   ]
 }

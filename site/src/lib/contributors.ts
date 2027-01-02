@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Listed, REPO } from "./brand";
 import { withoutCountry } from "./countries.ts";
+import { type Fresh, freshPlace, hasPicture } from "./fresh.ts";
 import { github } from "./github.ts";
 import { filesOf, isGood, keep, listToSave, type Pull, SAVED } from "./merged.ts";
 import { pathOf } from "./language.ts";
@@ -124,6 +125,9 @@ export async function makers(id: string): Promise<Makers | null> {
   return withParts(of(id), partsOf(places).get(id) ?? [], of);
 }
 
+/** What decides who can have a pet, and where. */
+export const petsKnown = async () => { const [added, works, places] = await Promise.all([published("credits.json") as Promise<Credit[]>, published("works.json") as Promise<Works>, allPlaces()]); return { added, works, places }; };
+
 /** The general certificates to offer: only for work that no pull request of theirs already has one for. */
 export async function generalOf(c: Contributor) {
   if (c.founder || !c.pulls.length) return c.certificates;
@@ -135,18 +139,34 @@ export async function generalOf(c: Contributor) {
 /** The certificate at an address such as `gdilla`, `gdilla/3` (a pull request) or `gdilla/vancouver`. It is "soon" for a pull request that this version of the site doesn't know while GitHub refuses to say more. */
 export async function findCertificate(path: string): Promise<Certificate | "soon" | undefined> {
   const list = await credited(), number = Number(path.match(/^[^/]+\/(\d{1,7})$/)?.[1]);
-  if (!number || list.some((p) => p.number === number)) return certificateIn(list, path);
-  let pull: Pull | null;
-  try { pull = await newer(number); } catch (e) { console.warn(`Certificate ${number} has to wait:`, (e as Error).message); return "soon"; }
-  return pull ? certificateIn([...(await credited([pull])), ...list], path) : undefined;
+  let all = list, fresh: Fresh[] = [];
+  try {
+    if (number && !list.some((p) => p.number === number)) {
+      const pull = await newer(number);
+      if (!pull) return undefined;
+      all = [...(await credited([pull])), ...list];
+    }
+    // The list can also be a little newer than the maps beside it, so every pull request is asked about.
+    const pull = number ? all.find((p) => p.number === number) : undefined;
+    if (pull) fresh = await unreleased(pull);
+  } catch (e) { console.warn(`Certificate ${number} has to wait:`, (e as Error).message); return "soon"; }
+  const work = await certificateIn(all, path, fresh), shown = work?.picture ? null : work?.place?.id ?? (work?.shows && "place" in work.shows ? work.shows.place : null);
+  // A picture that came after this version of the site is on main already.
+  return work && shown && (await hasPicture(shown)) ? { ...work, picture: shown } : work;
 }
-async function certificateIn(list: Pull[], path: string): Promise<Certificate | undefined> {
+/** The places that a pull request added and this version of the site doesn't have yet, because they wait for the next release. */
+async function unreleased(pull: Pull): Promise<Fresh[]> {
+  const ids = addedBy(pull), known = ids.length ? new Set((await allPlaces()).map((p) => p.id)) : null;
+  return known ? (await Promise.all(ids.filter((id) => !known.has(id)).map(freshPlace))).flatMap((p) => p ?? []) : [];
+}
+async function certificateIn(list: Pull[], path: string, fresh: Fresh[]): Promise<Certificate | undefined> {
   const people = await contributors(list), [user, ...place] = path.toLowerCase().split("/"), person = people.find((c) => c.user.toLowerCase() === user), all = person?.certificates;
   if (person && place.length === 1 && /^\d+$/.test(place[0])) {
     const pull = person.pulls.find((p) => String(p.number) === place[0]), saved = list.find((p) => String(p.number) === place[0]);
     if (!pull || !saved) return undefined;
-    const files = filesOf(saved.files), [works, places] = await Promise.all([published("works.json") as Promise<Works>, allPlaces()]), { place: id, ...words } = tell(person.user, pull.title, ownOf(person.user, files, people), works, places), main = places.find((p) => p.id === id) ?? null;
-    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? "OpenCities", ...words, link: main ? pathOf(main.id) : "/", place: main, picture: main?.picture ? main.id : null };
+    const files = filesOf(saved.files), [works, places] = await Promise.all([published("works.json") as Promise<Works>, allPlaces()]), makers = fresh.flatMap((p) => p.maintainers.map((user) => ({ user, pulls: people.find((c) => c.user.toLowerCase() === user.toLowerCase())?.pulls ?? [], places: [{ place: p, did: { added: 1 } }] })));
+    const { place: id, ...words } = tell(person.user, pull.title, ownOf(person.user, files, [...people, ...makers]), works, [...places, ...fresh]), main = places.find((p) => p.id === id) ?? null;
+    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? fresh.find((p) => p.id === id)?.name ?? "OpenCities", ...words, link: main ? pathOf(main.id) : "/", place: main, picture: main?.picture ? main.id : null };
   }
   return place.length ? all?.find((w) => w.link === `/${place.join("/")}`) : all?.[0];
 }

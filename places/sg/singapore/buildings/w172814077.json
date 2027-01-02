@@ -1,0 +1,13 @@
+{
+ "id": "w172814077",
+ "name": "Jinrikisha Station",
+ "by": "rajivjc",
+ "facts": {
+  "year": {
+   "value": "1903",
+   "source": "https://eresources.nlb.gov.sg/infopedia/articles/SIP_485_2005-01-03.html",
+   "checked": "2026-12-28",
+   "corrects": "the map said 1990"
+  }
+ }
+}

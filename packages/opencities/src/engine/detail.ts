@@ -368,7 +368,8 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, c
   const cells = new Set<Cell>();
   /** What the shadows are drawn with. It is kept, because making it again waits for everything the graphics chip still has to do. */
   const plain = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), sending = sender(plain), owned: { dispose: () => void }[] = [blank, plain, sending];
-  const grove = { cells, change: 0, usual: conifers ? CONE : ROUND, uWalker: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrown: trees };
+  const grove = { cells, change: 0, usual: conifers ? CONE : ROUND, uWalker: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrown: trees,
+    uWind: { value: 0 }, uDapple: { value: null as THREE.DataTexture | null } };
   let loaded = false, grown = false, gone = false, planted: Int16Array | null = null;
 
   const maps = new Map<string, THREE.WebGLRenderTarget>();

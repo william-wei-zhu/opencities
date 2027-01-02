@@ -1,0 +1,220 @@
+{
+  "id": "gh/accra",
+  "name": "Accra",
+  "region": "Greater Accra Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "阿克拉",
+      "region": "大阿克拉大區"
+    },
+    "es": {
+      "name": "Acra",
+      "region": "Región Gran Acra"
+    },
+    "fr": {
+      "name": "Accra",
+      "region": "Région du Grand Accra"
+    },
+    "ja": {
+      "name": "アクラ",
+      "region": "グレーター・アクラ州"
+    },
+    "de": {
+      "name": "Accra",
+      "region": "Groß-Accra Region"
+    },
+    "pt": {
+      "name": "Acra",
+      "region": "Grande Acra"
+    },
+    "it": {
+      "name": "Accra",
+      "region": "Regione della Grande Accra"
+    },
+    "ko": {
+      "name": "아크라",
+      "region": "그레이터아크라주"
+    },
+    "hi": {
+      "name": "अक्रा",
+      "region": "Greater Accra Region"
+    },
+    "pl": {
+      "name": "Akra",
+      "region": "Region Wielka Akra"
+    },
+    "ru": {
+      "name": "Аккра",
+      "region": "Большая Аккра"
+    },
+    "he": {
+      "name": "אקרה",
+      "region": "Greater Accra Region"
+    },
+    "fi": {
+      "name": "Accra",
+      "region": "Greater Accra"
+    },
+    "ar": {
+      "name": "أكرا",
+      "region": "إقليم أكرا الكبرى"
+    },
+    "id": {
+      "name": "Accra",
+      "region": "Region Greater Accra"
+    },
+    "tr": {
+      "name": "Akra",
+      "region": "Büyük Akra Bölgesi"
+    },
+    "vi": {
+      "name": "Accra",
+      "region": "Greater Accra Region"
+    },
+    "ne": {
+      "name": "Accra",
+      "region": "Greater Accra Region"
+    },
+    "th": {
+      "name": "อักกรา",
+      "region": "Greater Accra Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    5.56,
+    -0.197
+  ],
+  "reach": 5500,
+  "population": 2388000,
+  "populationSource": "https://www.openstreetmap.org/relation/12803764",
+  "qualifies": "Accra has about 2,388,000 people.",
+  "osm": "relation/12803764",
+  "wikidata": "Q3761",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/relation/12803764",
+    "checked": "2027-01-01"
+  },
+  "style": "accra",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 75493,
+    "drawn": 26000,
+    "recorded": 17832,
+    "floors": 5068,
+    "guessed": 3100,
+    "sections": 5186,
+    "bridges": 213,
+    "trees": 13404,
+    "mappedTrees": 5391,
+    "joined": 49493,
+    "blocks": 23049
+  },
+  "relief": 61,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "dickinsonre",
+      "license": "CC0-1.0",
+      "url": "https://github.com/dickinsonre/opencities",
+      "used": "Shape of Independence Arch"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "landmarks": [
+    {"id":"w169866122","name":"Independence Arch","wikidata":"Q1661042","names":{"es":"Arco de la Independencia","fr":"Arche de l'indépendance","de":"Independence Arch"}},
+    {"id":"w316143864","name":"Kwame Nkrumah Mausoleum","wikidata":"Q13848097","names":{"zh":"夸梅·恩克魯瑪紀念館","es":"Mausoleo de Kwame Nkrumah","fr":"Mausolée de Kwame Nkrumah","de":"Kwame-Nkrumah-Mausoleum","pt":"Parque Memorial Kwame Nkrumah","ru":"Мавзолей Кваме Нкрумы","ar":"ضريح كوامي نكروما"}},
+    {"id":"w316143859","name":"Jamestown Lighthouse","wikidata":"Q32945367","names":{"ja":"ジェームスタウン灯台","pl":"Latarnia morska Jamestown"}},
+    {"id":"w156362159","name":"National Theatre","wikidata":"Q6978924","names":{"zh":"國家劇院","fr":"Théâtre national","ja":"国立劇場","de":"Nationaltheater","he":"התיאטרון הלאומי","ar":"المسرح الوطني"}},
+    {"id":"r13161605","name":"Ghana National Mosque","wikidata":"Q105555389","names":{"zh":"迦納國家清真寺","ar":"مسجد غانا الوطني","id":"Masjid Nasional Ghana"}}
+  ],
+  "view": {
+    "at": [
+      5.54721,
+      -0.19256
+    ],
+    "facing": 168,
+    "distance": 130,
+    "rise": 0.2
+  },
+  "walk": {
+    "at": [
+      5.5471,
+      -0.19254
+    ],
+    "facing": 168,
+    "rise": 0.1
+  },
+  "private": [
+    "n6267958011",
+    "n6976560804",
+    "n6976961681",
+    "n6983704703",
+    "n6983737331",
+    "n7012078890",
+    "n7016371089",
+    "n7019452305",
+    "r9838633",
+    "r9911732",
+    "w1061094315",
+    "w1245919264",
+    "w1466594894",
+    "w378459621",
+    "w414615661",
+    "w423121802",
+    "w458233898",
+    "w508792007",
+    "w584458601",
+    "w615188127",
+    "w631360843",
+    "w633139352",
+    "w634435278",
+    "w654768759",
+    "w666785985",
+    "w705716144",
+    "w705988489",
+    "w705990379",
+    "w706163052",
+    "w707448540",
+    "w707833848",
+    "w707848118",
+    "w708026574",
+    "w708030894",
+    "w708057071",
+    "w710514588",
+    "w710523554",
+    "w711045038",
+    "w711079756",
+    "w711089994",
+    "w711850062",
+    "w711894140",
+    "w752906397",
+    "w773082479",
+    "w775913784",
+    "w777406104",
+    "w980253532"
+  ]
+}

@@ -76,7 +76,7 @@ async function walk(t, spots, small, usual = ROUND) {
   });
   const [near] = treeShapes(usual === CONE).sort(Float32Array.from(spots.flat()), new Float32Array(spots.length * 3));
   const cell = { middle: new THREE.Vector3(), near: near.map(({ spots, feet }) => ({ geometry: { attributes: { aTree: spots, aGround: feet } } })) };
-  const uWalker = { value: new THREE.Vector4(0, 0, 0, 0) }, scene = new THREE.Scene(), grove = { cells: new Set([cell]), usual, change: 0, uWalker };
+  const uWalker = { value: new THREE.Vector4(0, 0, 0, 0) }, scene = new THREE.Scene(), grove = { cells: new Set([cell]), usual, change: 0, uWalker, uWind: { value: 0 }, uDapple: { value: null } };
   const leaves = leavesOf({ scene, grove, skin: {}, closeUp: { small } }, { getContext: () => ({ getContextAttributes: () => ({ antialias: true }) }) });
   const at = new THREE.Vector3(), follow = () => leaves.follow(at, 0.05);
   follow();
@@ -85,6 +85,29 @@ async function walk(t, spots, small, usual = ROUND) {
   assert.ok(urls.length === 3 && urls.every((url) => url.endsWith("-small.webp") === small));
   return { motion, clock, cell, grove, scene, uWalker, leaves, follow, at };
 }
+
+test("the shade follows the leafy wind clock and stops with reduced motion or on leaving", async (t) => {
+  const { scene, grove, motion, follow, leaves } = await walk(t, [[4, 0, 12, 0.137]], false);
+  for (let i = 0; i < 30; i++) follow();
+  assert.ok(grove.uDapple.value && grove.uWind.value > 0);
+  const gaps = grove.uDapple.value.image.data;
+  const mean = gaps.reduce((sum, gap) => sum + gap, 0) / (255 * gaps.length);
+  assert.ok(Math.abs(mean - 0.139) < 0.005, "the gaps must balance the shade added between them");
+  assert.ok(gaps.some((gap) => gap > 200) && gaps.some((gap) => gap === 0));
+  let freed = false;
+  grove.uDapple.value.addEventListener("dispose", () => freed = true);
+  assert.equal(scene.children[0].material.uniforms.uWind, grove.uWind);
+  motion.matches = true;
+  follow();
+  assert.equal(grove.uWind.value, 0);
+  motion.matches = false;
+  follow();
+  assert.ok(grove.uWind.value > 0);
+  leaves.dispose();
+  assert.equal(grove.uWind.value, 0);
+  assert.equal(grove.uDapple.value, null);
+  assert.ok(freed);
+});
 
 test("a phone grows only nearby kinds, keeping unfinished trees plain and both round variants stable", async (t) => {
   const spots = Array.from({ length: 17 }, (_, i) => [i + 1, 0, i === 16 ? 312 : i > 1 ? 212 : 12, i === 1 ? 0.135 : 0.137]);
@@ -100,6 +123,7 @@ test("a phone grows only nearby kinds, keeping unfinished trees plain and both r
   assert.deepEqual(full.map((m) => m.geometry.instanceCount), [1, 1, 14]);
   assert.equal(scene.children.length, 6); // one more batch for each of round, cone and palm
   assert.ok(first.material.alphaToCoverage && first.material.uniforms.uWind.value > 0);
+  assert.equal(grove.uDapple.value, null);
   const buffers = scene.children.map((m) => m.geometry.attributes.aTree);
   const versions = buffers.map((a) => a.version);
   clock.mock.resetCalls();
