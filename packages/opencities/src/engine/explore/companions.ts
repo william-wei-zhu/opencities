@@ -2,15 +2,16 @@ import * as THREE from "three";
 
 // Adapted from Jetpack City's animals, walkers, wear and poses. Share the
 // primitives across the whole crowd, including the moving parts of each dog.
-const MOST = 16, DARK = 0x202327, STEEL = 0x55595c, LEAD = 0x842e29, COAT = 0xb98a55;
+const DARK = 0x202327, STEEL = 0x55595c, LEAD = 0x842e29, COAT = 0xb98a55;
+const SHIRTS = [0xe79936, 0x309790, 0xc65253, 0x546bb1], SKIN = [0xc18b64, 0x925e40, 0xe6b38a];
 
-export function companions() {
+export function companions(limit: number) {
   const group = new THREE.Group(), material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   const color = new THREE.Color(), local = new THREE.Matrix4(), size = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0), direction = new THREE.Vector3(), rotation = new THREE.Quaternion();
   const batches: THREE.InstancedMesh[] = [];
   function batch(geometry: THREE.BufferGeometry, perPerson: number) {
-    const mesh = new THREE.InstancedMesh(geometry, material, MOST * perPerson);
+    const mesh = new THREE.InstancedMesh(geometry, material, limit * perPerson);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(mesh.count * 3), 3).setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
@@ -79,9 +80,28 @@ export function companions() {
     part(hood, o, 0x324963, 0, 0.58, -0.76, 0.215, 0.36, 0.22, 0.4);
   }
 
+  // A running cartoon, made entirely from the crowd's shared shapes, not scans or photographs.
+  function playing(o: THREE.Matrix4, who: number, step: number) {
+    const shirt = SHIRTS[who % SHIRTS.length], skin = SKIN[who % SKIN.length];
+    const swing = Math.sin(step), lift = Math.cos(step), hip = 0.53 + 0.045 * swing * swing;
+    part(round, o, shirt, 0, hip + 0.19, -0.03, 0.16, 0.24, 0.12, -0.16);
+    part(round, o, skin, 0, hip + 0.55, -0.08, 0.16, 0.18, 0.16);
+    part(hood, o, who % 2 ? 0x51332a : 0x302d31, 0, hip + 0.59, -0.06, 0.17, 0.16, 0.18);
+    for (const side of [-1, 1]) {
+      const knee = -0.08 - side * swing * 0.15, heel = 0.05 + Math.max(0, side * lift) * 0.19;
+      part(round, o, DARK, side * 0.06, hip + 0.55, -0.227, 0.014, 0.021, 0.012);
+      rod(o, 0x33476c, 0.065, side * 0.075, hip, 0, side * 0.08, 0.31, knee);
+      rod(o, 0x33476c, 0.052, side * 0.08, 0.31, knee, side * 0.08, heel, -side * swing * 0.24);
+      part(round, o, 0xe9e5dc, side * 0.08, heel, -side * swing * 0.24 - 0.035, 0.062, 0.05, 0.105);
+      const elbow = side * swing * 0.17;
+      rod(o, shirt, 0.052, side * 0.12, hip + 0.33, -0.055, side * 0.19, hip + 0.16, elbow);
+      rod(o, skin, 0.04, side * 0.19, hip + 0.16, elbow, side * 0.19, hip + 0.18 - elbow * 0.7, elbow - 0.18);
+    }
+  }
+
   // The right wrist (R_Hand) drives every grip. The pram bar spans both hands.
   function add(pose: string, o: THREE.Matrix4, hand: THREE.Vector3, phase: number) {
-    if (count >= MOST) return;
+    if (count >= limit) return;
     const { x, y, z } = hand;
     switch (pose) {
       case "leash":
@@ -118,7 +138,7 @@ export function companions() {
   }
 
   return {
-    group, add,
+    group, add, playing,
     begin() {
       count = 0;
       for (const mesh of batches) mesh.count = 0;

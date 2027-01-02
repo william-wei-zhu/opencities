@@ -489,7 +489,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
     try {
       const [{ walkers }, f, park] = await Promise.all([import("./walkers.ts"), file, parks?.()]);
       if (signal.aborted) return;
-      const made = await walkers({ url, signal, scene: stage, map: lie, roads: net, paths: f?.paths, parks: park, benches: () => things.furniture, dark: () => city.light.uNight.value > 0.5, snowy: () => city.skin.uniforms.uSnow.value > 0.3, ground, floor: (x, z) => streets.floor(x, ground(x, z), z), clear, small: city.closeUp.small, country: city.country });
+      const made = await walkers({ url, signal, scene: stage, uniforms: surface, map: lie, roads: net, paths: f?.paths, parks: park, benches: () => things.furniture, dark: () => city.light.uNight.value > 0.5, snowy: () => city.skin.uniforms.uSnow.value > 0.3, ground, floor: (x, z) => streets.floor(x, ground(x, z), z), clear, small: city.closeUp.small, country: city.country });
       if (signal.aborted) made?.dispose(); else crowd = made;
     } catch (e) { if (!signal.aborted) throw e; }
   };

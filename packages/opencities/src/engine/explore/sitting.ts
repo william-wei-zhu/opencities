@@ -1,5 +1,6 @@
 import { rollOf } from "../facades.ts";
 import type { Ground } from "../hills.ts";
+import type { Equipment } from "./parks.ts";
 import type { Furnishing } from "./things.ts";
 
 // People who sit on benches and lawns, adapted from Jetpack City's sitting.ts. They are scenery, like the walkers.
@@ -14,6 +15,54 @@ const BENCH = 0.45, LAWN = 0.3;
 const STEPS = [1, 3, 5, 9, 11, 13];
 
 const pick = <T,>(list: T[], t: number) => list[Math.floor(t * list.length)];
+
+type Spot = { x: number; z: number };
+export type Game = Spot & { seed: number };
+const RUN = 1.8, ROOM = RUN + 0.6;
+
+/** Find a whole clear circuit, not just a starting point. Search from the middle out so moving the camera doesn't move a game. */
+export function* gamesAround(x: number, z: number, yards: number[][], equipment: Equipment[], ground: Ground, free: (x: number, z: number, r: number) => boolean): Generator<void, { games: Game[]; lamps: Spot[] }> {
+  const games: Game[] = [], lamps: Spot[] = [];
+  for (const ring of yards) {
+    let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      west = Math.min(west, ring[i] / 2); east = Math.max(east, ring[i] / 2);
+      north = Math.min(north, -ring[i + 1] / 2); south = Math.max(south, -ring[i + 1] / 2);
+    }
+    if (west > x + FAR || east < x - FAR || north > z + FAR || south < z - FAR) continue;
+    let lamp: Spot | undefined;
+    for (let k = 0; k < 41; k++) {
+      yield;
+      const a = k * 2.4, t = Math.sqrt(k / 41) / 2;
+      const px = (west + east) / 2 + Math.cos(a) * (east - west) * t, pz = (north + south) / 2 + Math.sin(a) * (south - north) * t;
+      if (Math.hypot(px - x, pz - z) > FAR || lamps.some((p) => Math.hypot(p.x - px, p.z - pz) < 12)) continue;
+      // Even a little yard packed with swings can have room for a lamp.
+      if (!lamp && !equipment.some((p) => Math.hypot(p.x - px, p.z - pz) < 2) && free(px, pz, 0.4)) lamp = { x: px, z: pz };
+      if (equipment.some((p) => Math.hypot(p.x - px, p.z - pz) < ROOM + 2)) continue;
+      if (!free(px, pz, ROOM) || !leanOf(ground, px, pz, ROOM)) continue;
+      const y = ground(px, pz);
+      let clear = true;
+      for (let i = 0; i < 16 && clear; i++) {
+        const u = px + Math.cos(i * Math.PI / 8) * RUN, v = pz + Math.sin(i * Math.PI / 8) * RUN;
+        clear = free(u, v, 0.55) && Math.abs(ground(u, v) - y) < 0.18;
+      }
+      if (clear) {
+        lamp = { x: px, z: pz };
+        games.push({ ...lamp, seed: rollOf(px, pz) });
+        break;
+      }
+    }
+    if (lamp) lamps.push(lamp);
+  }
+  const nearest = (a: Spot, b: Spot) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z);
+  return { games: games.sort(nearest), lamps: lamps.sort(nearest) };
+}
+
+/** Three children chase each other. Their feet follow distance traveled rather than the frame rate. */
+export function playing({ x, z, seed }: Game, time: number, i: number) {
+  const distance = (2 + seed * 0.6) * time + i * 2 * Math.PI * RUN / 3, angle = seed * 2 * Math.PI + distance / RUN;
+  return { x: x + Math.cos(angle) * RUN, z: z + Math.sin(angle) * RUN, yaw: Math.PI - angle, distance, who: Math.floor(seed * 12) + i };
+}
 
 /** One or two people on a bench. It faces -z before it turns, and so do they. */
 export function onBench({ x, z, turn }: Pick<Furnishing, "x" | "z" | "turn">, count: number, chance = BENCH): Seated[] {

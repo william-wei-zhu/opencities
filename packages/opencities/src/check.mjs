@@ -25,6 +25,7 @@ import { onFloor } from "./engine/room.ts";
 import { fingerprint } from "./engine/road-facts.ts";
 import { checkFences } from "./builder/fences.mjs";
 import { checkPower } from "./builder/power.mjs";
+import { checkParks } from "./builder/parks.mjs";
 import { checkLayers, dueLayers, NOTED } from "./builder/layers.mjs";
 import { KINDS as PLANTS, LIMITS as SIZES, TALL, unpack, WILDS } from "./engine/garden-kinds.mjs";
 import { FLOORS, MOST as WATER, SIZES as POOL } from "./engine/pool-kinds.mjs";
@@ -42,6 +43,8 @@ import { checkWithin, placesIn } from "./within.mjs";
 import { CLOSED } from "./sources.mjs";
 import { inOrder } from "./side-by-side.mjs";
 import { adviseOn, allChangedSince, asBefore, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS, placesTouched } from "./changed.mjs";
+
+export { checkParks };
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[nwr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
@@ -796,22 +799,6 @@ export function checkFootpaths({ source, license, read, paths, squares, ...more 
   };
   for (const [id, kind, line, wide, ...rest] of paths) { test(id, kind, [line], 2); if (rest.length || !(wide >= PATH_WIDE.least && wide <= PATH_WIDE.most)) bad.push(`${id}: has a width we don't use`); }
   for (const [id, kind, ...rings] of squares) test(id, kind, rings.length ? rings : [null], 3);
-  return bad;
-}
-/** `parks.json` is made by a command: [map id, outline] for each park, each spot to keep off and each square, and [map id, line, width] for each path. */
-export function checkParks({ source, license, read, parks, off, paths, squares, ...more }, { center, reach }) {
-  if (source !== PATHS_FROM.source || license !== PATHS_FROM.license || Object.keys(more).length || !DAY.test(read ?? "") || ![parks, off, paths, squares].every(Array.isArray)) return ["must be made with npm run parks"];
-  const bad = [], { exact } = project(center);
-  for (const [list, least] of [[parks, 3], [off, 3], [paths, 2], [squares, 3]]) {
-    const ids = new Set();
-    for (const [id, line, wide, ...rest] of list) {
-      if (!/^[wr]\d{1,15}(-\d{1,4})?$/.test(id ?? "") || ids.has(id)) bad.push(`${id}: needs its own map id`);
-      ids.add(id);
-      if (rest.length || (list === paths ? !(wide >= PATH_WIDE.least && wide <= PATH_WIDE.most) : wide !== undefined)) bad.push(`${id}: has a width we don't use`);
-      if (!Array.isArray(line) || line.length % 2 || line.length < least * 2 || !line.every(Number.isInteger)) bad.push(`${id}: needs a line of ${least} or more corners`);
-      else if (unpack(line).some(([lat, lon]) => !(Math.max(...exact({ lat, lon }).map(Math.abs)) / 2 <= reach + 5))) bad.push(`${id}: is outside this map`);
-    }
-  }
   return bad;
 }
 /** Tiled stairs, in `place.json`. Only their colors are drawn, because the pictures on them belong to their artists. */

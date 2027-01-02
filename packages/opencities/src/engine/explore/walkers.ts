@@ -7,8 +7,9 @@ import type { Body } from "../traffic.ts";
 import { LIMIT, loadCrowd } from "./crowd.ts";
 import { footpaths, type Path } from "./walks.ts";
 import type { Roads } from "./roads.ts";
-import type { Parks } from "./parks.ts";
-import { type Seated, seatedAround } from "./sitting.ts";
+import type { Equipment, Parks } from "./parks.ts";
+import { playgrounds } from "./playgrounds.ts";
+import { type Game, gamesAround, playing, type Seated, seatedAround } from "./sitting.ts";
 import type { Paths } from "./streets.ts";
 import type { Furnishing } from "./things.ts";
 
@@ -126,18 +127,21 @@ export function advance(p: Walker, dt: number, x: number, z: number, others: Wal
   return p.way;
 }
 
-export async function walkers({ url, signal, scene, map: data, roads, paths: mapped, parks, benches, dark = () => false, snowy = () => false, ground, floor, clear, small, country }: { url: string; signal: AbortSignal; scene: THREE.Scene; map: MapData; roads: Roads; paths: Paths | undefined; /** Where people walk and sit in its parks. */ parks?: Parks | null; /** The street furniture that stands around the visitor now. */ benches?: () => readonly Furnishing[]; /** Few sit on a lawn at night, and nobody in the snow. */ dark?: () => boolean; snowy?: () => boolean; ground: Ground; /** The ground with its paving, which their feet stand on. */ floor: Ground; clear: Clearance; small: boolean; country: boolean }) {
+export async function walkers({ url, signal, scene, uniforms, map: data, roads, paths: mapped, parks, benches, dark = () => false, snowy = () => false, ground, floor, clear, small, country }: { url: string; signal: AbortSignal; scene: THREE.Scene; uniforms: Record<string, THREE.IUniform>; map: MapData; roads: Roads; paths: Paths | undefined; /** Where people walk, sit and play. */ parks?: Parks | null; /** The street furniture that stands around the visitor now. */ benches?: () => readonly Furnishing[]; /** Few sit on a lawn at night, and nobody in the snow. */ dark?: () => boolean; snowy?: () => boolean; ground: Ground; /** The ground with its paving, which their feet stand on. */ floor: Ground; clear: Clearance; small: boolean; country: boolean }) {
   const crowd = await loadCrowd(url, signal);
   if (signal.aborted) { crowd.dispose(); return null; }
   const wet = withinRings(data.water), island = withinRings(data.islands), land = !data.inland && data.land.length ? withinRings(data.land) : null;
   const green = withinRings(data.green), inPark = parks?.parks.length ? withinRings(parks.parks) : null, off = withinRings(parks?.off ?? []);
+  const yard = withinRings(parks?.yards ?? []), play = parks?.yards.length ? playgrounds(crowd.group, uniforms, floor) : null;
   // The walks of parks join the ones that a few places draw with their streets.
   const paths = parks ? { cycles: [], blue: [], ...mapped, walk: [...(mapped?.walk ?? []), ...parks.walks], plazas: [...(mapped?.plazas ?? []), ...parks.squares] } as Paths : mapped;
   const dry = (x: number, z: number) => ((!land || land(x, z)) && !wet(x, z)) || island(x, z);
   const safe = (x: number, z: number, r: number) => Math.max(Math.abs(x), Math.abs(z)) + r < data.reach && dry(x, z) && dry(x - r, z) && dry(x + r, z) && dry(x, z - r) && dry(x, z + r) && clear(x, z, r);
-  const find = footpaths(roads, paths, ground, safe, country);
+  const find = footpaths(roads, paths, ground, (x, z, r) => !yard(x, z) && safe(x, z, r), country);
   const plaza = withinRings(paths?.plazas ?? []);
-  const grass = (x: number, z: number, r: number) => green(x, z) && !off(x, z) && !plaza(x, z) && safe(x, z, r) && roads.edge(x, z) >= r && find.offPath(x, z, r);
+  const room = (x: number, z: number, r: number) => !off(x, z) && !plaza(x, z) && safe(x, z, r) && roads.edge(x, z) >= r && find.offPath(x, z, r);
+  const grass = (x: number, z: number, r: number) => green(x, z) && !yard(x, z) && room(x, z, r);
+  const space = (x: number, z: number, r: number) => yard(x, z) && room(x, z, r);
   const lawn = (x: number, z: number, r: number) => {
     if (snowy() || !grass(x, z, r)) return false;
     const y = ground(x, z);
@@ -147,6 +151,7 @@ export async function walkers({ url, signal, scene, map: data, roads, paths: map
   const view = new THREE.Frustum(), bounds = new THREE.Sphere(new THREE.Vector3(), 1.8);
   let cx = Infinity, cz = Infinity, heading = 0, raining = false, people: Walker[] = [], seated: Walker[] = [], time = 0, search: ReturnType<typeof find.search> | null = null;
   let sitting: ReturnType<typeof seatedAround> | null = null, known: readonly Furnishing[] | undefined, again = 0;
+  let games: Game[] = [], equipment: Equipment[] = [], looking: ReturnType<typeof gamesAround> | undefined, playgroundX = Infinity, playgroundZ = Infinity;
   /** Whoever is drawn now, so animals and vehicles can keep away from them. */
   const who: Body[] = [];
   addTraveler(scene, crowd.group);
@@ -157,15 +162,22 @@ export async function walkers({ url, signal, scene, map: data, roads, paths: map
       who.length = 0;
       if (!crowd.group.visible) return;
       time += dt;
+      const night = dark();
       if (!search && (rain !== raining || Math.hypot(at.x - cx, at.z - cz) >= AGAIN || Math.cos(yaw - heading) < 0.7)) {
         cx = at.x; cz = at.z; raining = rain; heading = yaw;
         search = find.search(cx, cz, most * 2, camera ? yaw : undefined);
         again = 0;
       }
+      if (play && parks && Math.hypot(at.x - playgroundX, at.z - playgroundZ) >= AGAIN) {
+        playgroundX = at.x; playgroundZ = at.z;
+        const away = (p: Equipment) => Math.hypot(p.x - at.x, p.z - at.z);
+        equipment = parks.equipment.filter((p) => away(p) < RANGE).sort((a, b) => away(a) - away(b));
+        looking = gamesAround(at.x, at.z, parks.yards, equipment, ground, space);
+      }
       // The benches of a street are placed one after another, so look again when there are others.
       if (!search && !sitting && time >= again && (again === 0 || benches?.() !== known)) {
         known = benches?.(); again = time + 2;
-        sitting = seatedAround(at.x, at.z, { benches: known ?? [], count: crowd.count, ground, park: inPark, free: grass, wet: rain || snowy(), dark: dark() });
+        sitting = seatedAround(at.x, at.z, { benches: known ?? [], count: crowd.count, ground, park: inPark, free: grass, wet: rain || snowy(), dark: night });
       }
       for (const until = performance.now() + SEARCH; search && performance.now() < until;) {
         const { done, value } = search.next();
@@ -177,7 +189,16 @@ export async function walkers({ url, signal, scene, map: data, roads, paths: map
         const next = residents(paths, crowd.count, most * 6, lawn, raining);
         people = next.map((p) => people.find((old) => old.path.seed === p.path.seed && old.way === p.way && old.side === p.side && old.path.long === p.path.long) ?? p);
       }
-      for (const until = performance.now() + SEARCH; !search && sitting && performance.now() < until;) {
+      for (const until = performance.now() + SEARCH; !search && (looking || sitting) && performance.now() < until;) {
+        if (looking && play) {
+          const { done, value } = looking.next();
+          if (!done) continue;
+          looking = undefined;
+          games = value.games;
+          play.place(value.lamps, equipment.filter((p) => space(p.x, p.z, 1.7)));
+          continue;
+        }
+        if (!sitting) break;
         const { done, value } = sitting.next();
         if (!done) continue;
         sitting = null;
@@ -187,13 +208,28 @@ export async function walkers({ url, signal, scene, map: data, roads, paths: map
         seated = value.filter((p) => taken.every((q) => Math.hypot(p.x - q.x, p.z - q.z) > 1)).sort((a, b) => away(a) - away(b)).map((p) => seated.find((old) => old.path.seed === p.seed && old.way === p.way) ?? settled(p));
       }
       crowd.begin();
+      play?.night(night);
       if (camera) view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       let drawn = 0;
-      // Up to half of the figures sit, so the paths never empty.
+      if (!night && !rain && !snowy()) for (const game of games) {
+        if (drawn + 3 > most / 2) break;
+        for (let i = 0; i < 3; i++) {
+          const p = playing(game, time, i), { x, z } = p, y = floor(x, z);
+          if (Math.hypot(x - at.x, y - at.y, z - at.z) > RANGE || !yard(x, z)) continue;
+          bounds.center.set(x, y + 0.65, z);
+          if (camera && !view.intersectsSphere(bounds)) continue;
+          who.push({ x, y, z, r: 0.28 });
+          matrix.makeRotationY(p.yaw).setPosition(x, y + 0.01, z);
+          crowd.put(p.who, "play", time, p.distance, matrix, 0);
+          drawn++;
+        }
+      }
+      // Seats and games share half the budget so the paths never empty.
       for (const p of [...seated, ...people]) {
         const pose = advance(p, dt, at.x, at.z, people);
         if (drawn >= (p.path.long ? most : most / 2)) continue;
         const { x, z } = spotOf(p, p.along);
+        if (yard(x, z)) continue;
         const y = floor(x, z);
         if (Math.hypot(x - at.x, y - at.y, z - at.z) > RANGE) continue;
         bounds.center.set(x, y + 1, z);
@@ -207,6 +243,6 @@ export async function walkers({ url, signal, scene, map: data, roads, paths: map
       }
       crowd.end();
     },
-    dispose: crowd.dispose,
+    dispose() { play?.dispose(); crowd.dispose(); },
   };
 }

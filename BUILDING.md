@@ -446,6 +446,12 @@ What we have learned so far about building cities, towns and national parks, and
 - **Ratings aren't saved.** Google's terms don't allow its ratings on another map.
 - **Buildings above a street:** a `layer` tag isn't enough to raise one, because people also give it to ordinary buildings over a tunnel. The United States Capitol has one. The map must give the underside's height, call it a bridge, or show a station with a street beneath it. The height is a typical 5 m when the map doesn't say.
 
+### School grounds and playgrounds
+
+With Street life on, `parks.json` supplies school grounds and playgrounds as well as park walks and lawns. `npm run parks -- places/us/boston` reads the outlines from [OpenStreetMap by way of Overture Maps](https://docs.overturemaps.org/schema/reference/base/types/land_use_class/) (`school`, `schoolyard`, `playground`). It reads `playground=swing`, `slide` and `seesaw` directly from OpenStreetMap or a local `--extract` file. A playground outline alone never adds equipment. Its size, colors and the direction of equipment mapped as a point are estimates.
+
+The children are anonymous cartoons made from the shared crowd's shapes. Their games and the yard lamps are scenery, not a record of who is there, when a school opens or where the lamps stand. Children play only by day, on clear ground away from paths and equipment. After dark the grounds are lit and empty. Older park files still work; refresh them separately with `npm run layers -- places/us/boston --only parks`.
+
 ### What the map says about a street
 
 `road-facts.json` holds what OpenStreetMap says about each street in `scene.json`: its name, which way traffic goes, lanes, the speed limit, the sidewalk and bike lane on each side, and whether it is cobbled. Raised roads have the same facts. `npm run new` and `npm run roads` write it, and `npm run road-facts` reads it again without touching the map.

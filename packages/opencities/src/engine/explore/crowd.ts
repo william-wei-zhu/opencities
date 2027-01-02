@@ -82,7 +82,7 @@ export async function loadCrowd(url: string, signal: AbortSignal) {
   const { figures, clips, image } = readCrowd(data);
   const picture = await createImageBitmap(image, { premultiplyAlpha: "none" }), map = new THREE.Texture(picture);
   map.needsUpdate = true;
-  const group = new THREE.Group(), props = companions();
+  const group = new THREE.Group(), props = companions(LIMIT);
   const shadows = new THREE.InstancedMesh(new THREE.CircleGeometry(0.44, 12).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     vertexShader: `varying vec2 v;
       void main() { v = position.xz / .44; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
@@ -126,12 +126,16 @@ export async function loadCrowd(url: string, signal: AbortSignal) {
       for (const { mesh } of bodies.flat()) mesh.count = 0;
     },
     put(who: number, pose: string, time: number, distance: number, origin: THREE.Matrix4, away: number) {
+      shadows.setMatrixAt(shadows.count++, origin);
+      if (pose === "play") {
+        props.playing(origin, who, distance * 2 * Math.PI / 1.4);
+        return;
+      }
       const { mesh, frame: frames } = bodies[who][away < NEAR ? 0 : 1], figure = figures[who], clip = clips[pose];
       const phase = (clip.secs ? time / clip.secs : distance / (pose === "run" ? 2.03 : figure.stride)) % 1;
       const frame = clip.first + phase * clip.count, i = Math.floor(frame);
       frames.setX(mesh.count, frame);
       mesh.setMatrixAt(mesh.count++, origin);
-      shadows.setMatrixAt(shadows.count++, origin);
       hand.fromArray(figure.hand, i * 3).lerp(next.fromArray(figure.hand, (i + 1) * 3), frame - i).multiplyScalar(0.001);
       props.add(pose, origin, hand, phase);
     },
