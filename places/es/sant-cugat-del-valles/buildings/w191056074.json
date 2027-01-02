@@ -1,0 +1,91 @@
+{
+ "id": "w191056074",
+ "name": "Teatre-Auditori",
+ "by": "Mindbreaker81",
+ "facts": {
+  "height": {
+   "value": 28.4,
+   "source": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+   "checked": "2027-01-01"
+  }
+ },
+ "shapeSources": [
+  "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+  "https://www.openstreetmap.org/way/191056074",
+  "https://commons.wikimedia.org/wiki/File:Teatre_Auditori_Sant_Cugat_Catalunya.jpg"
+ ],
+ "notes": "Plain blocks only, because Spain's exception for buildings in public places names pictures and not 3D models. The walls and sloping roofs follow the laser scan, which reaches about 8 m farther east than the outline on OpenStreetMap. Colors are estimated from a photo of 2009. The entrance, windows and sign are left out.",
+ "sections": [
+  {
+   "outline": [
+    [41.4693411, 2.0891791],
+    [41.4693749, 2.0899607],
+    [41.4696242, 2.0899415],
+    [41.4695905, 2.0891599]
+   ],
+   "top": 15.25,
+   "windows": "none",
+   "wall": "#d9d0be",
+   "roofColor": "#8d8f8d"
+  },
+  {
+   "outline": [
+    [41.4693687, 2.0893163],
+    [41.4693858, 2.0897137],
+    [41.4695993, 2.0896972],
+    [41.4695821, 2.0892999]
+   ],
+   "base": 14.95,
+   "top": 21.35,
+   "windows": "none",
+   "wall": "#d9d0be",
+   "roof": "slope",
+   "roofHeight": 3.4,
+   "slopeToward": 267,
+   "roofColor": "#8d8f8d"
+  },
+  {
+   "outline": [
+    [41.4693858, 2.0897137],
+    [41.4693964, 2.089959],
+    [41.4696242, 2.0899415],
+    [41.4696136, 2.0896961]
+   ],
+   "base": 14.95,
+   "top": 28.45,
+   "windows": "none",
+   "wall": "#5a5e60",
+   "roof": "slope",
+   "roofHeight": 3.8,
+   "slopeToward": 267,
+   "roofColor": "#4b4f52"
+  },
+  {
+   "outline": [
+    [41.4695946, 2.0892557],
+    [41.4696016, 2.0894172],
+    [41.4697074, 2.0894091],
+    [41.4697004, 2.0892475]
+   ],
+   "top": 9.85,
+   "windows": "none",
+   "wall": "#d9d0be",
+   "roof": "slope",
+   "roofHeight": 2.1,
+   "slopeToward": 87,
+   "roofColor": "#8d8f8d"
+  },
+  {
+   "outline": [
+    [41.4696016, 2.0894172],
+    [41.4696205, 2.0898541],
+    [41.4697335, 2.0898454],
+    [41.4697146, 2.0894085]
+   ],
+   "top": 5.95,
+   "windows": "none",
+   "wall": "#d9d0be",
+   "roofColor": "#8d8f8d"
+  }
+ ]
+}

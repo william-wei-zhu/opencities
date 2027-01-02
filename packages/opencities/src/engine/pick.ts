@@ -9,7 +9,7 @@ import { footing, type Ground } from "./hills.ts";
 import { type Yard, yardOf } from "./yard.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { contributed?: boolean; id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** Original rows for street trim on ordinary buildings only. */ flat?: Rows["b"][number]; mansard?: { part: Part; group: RoofGroup }; /** A construction site, or its fence at street level. */ site?: boolean; /** The dirt behind the fence, on one piece of each site's fence. */ yard?: Yard; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
+export type Solid = { contributed?: boolean; id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** Original rows for street trim on ordinary buildings only. */ flat?: Rows["b"][number]; /** The same for a block of joined houses without a map id, only in places that dress theirs. */ house?: Rows["b"][number]; mansard?: { part: Part; group: RoofGroup }; /** A construction site, or its fence at street level. */ site?: boolean; /** The dirt behind the fence, on one piece of each site's fence. */ yard?: Yard; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
 type RoofGroup = { foot: number; sum: number; count: number; height: number };
 /** A straight way through a building, in meters: from a to b, half its width, and the height of its ceiling. */
 export type Gate = { ax: number; az: number; bx: number; bz: number; half: number; top: number };
@@ -41,7 +41,7 @@ export const only = (rows: Rows, ids: Set<string>): Rows => {
 };
 
 /** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
-export function solidsOf(data: SceneData, ground: Ground, all = false, street?: { flat: Rows["b"]; ordinary: (id: string | 0) => boolean }): Solid[] {
+export function solidsOf(data: SceneData, ground: Ground, all = false, street?: { flat: Rows["b"]; ordinary: (id: string | 0) => boolean; /** Whether the place dresses its small houses, joined blocks included. */ houses?: boolean }): Solid[] {
   const out: Solid[] = [];
   const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean, gates?: Gate[], shape?: Float32Array, front?: boolean, site?: boolean, contributed = false) => {
     if ((!id && !all) || ring.length < 3) return;
@@ -58,6 +58,7 @@ export function solidsOf(data: SceneData, ground: Ground, all = false, street?: 
     // listed() puts the original flat roofs first, before the ones given a pitched roof.
     const row = street?.flat[i];
     if (solid && row && row[0] < (data.joinedFrom ?? Infinity) && street.ordinary(id)) solid.flat = row;
+    else if (solid && row && !id && street.houses) solid.house = row;
   }
   // partGeometry uses the lowest corner and the mean across the whole group, not each collision solid.
   const groups = new Map<number, RoofGroup>();
@@ -132,7 +133,9 @@ export function beside<T extends { id: string; reach: number }>(buildings: T[], 
 }
 
 /** The first building a ray meets. With the ground, a building behind a hill doesn't count. */
-export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | null {
+export const pick = (ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | null => meet(ray, solids, ground)?.solid ?? null;
+/** The same, with how far along the ray it is. */
+export function meet(ray: THREE.Ray, solids: Solid[], ground?: Ground): { solid: Solid; far: number } | null {
   let best: Solid | null = null, near = Infinity;
   const hit = new THREE.Vector3(), { origin: o, direction: d } = ray;
   for (const s of solids) {
@@ -157,7 +160,7 @@ export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | 
   }
   // Steps grow with the distance. The last part is the building's own foot, which may be in a slope.
   if (best && ground) for (let k = 2; k < near - 6; k += Math.max(2, k * 0.03)) if (ground(o.x + d.x * k, o.z + d.z * k) > o.y + d.y * k + 0.5) return null;
-  return best;
+  return best && { solid: best, far: near };
 }
 
 /** A see-through shell around the chosen building. */

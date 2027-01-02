@@ -1,0 +1,161 @@
+{
+  "id": "gh/sunyani",
+  "name": "Sunyani",
+  "region": "Bono Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "蘇尼亞尼",
+      "region": "博諾大區"
+    },
+    "es": {
+      "name": "Sunyani",
+      "region": "Región de Bono"
+    },
+    "fr": {
+      "name": "Sunyani",
+      "region": "Région de Bono"
+    },
+    "ja": {
+      "name": "スンヤニ",
+      "region": "ボノ州"
+    },
+    "de": {
+      "name": "Sunyani",
+      "region": "Region Bono"
+    },
+    "pt": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "it": {
+      "name": "Sunyani",
+      "region": "Regione di Bono"
+    },
+    "ko": {
+      "name": "수니아니",
+      "region": "Bono Region"
+    },
+    "hi": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "pl": {
+      "name": "Sunyani",
+      "region": "Region Bono"
+    },
+    "ru": {
+      "name": "Суньяни",
+      "region": "Боно (область)"
+    },
+    "he": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "fi": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "ar": {
+      "name": "سونياتي",
+      "region": "إقليم بونو"
+    },
+    "id": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "tr": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "vi": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "ne": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    },
+    "th": {
+      "name": "Sunyani",
+      "region": "Bono Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    7.338,
+    -2.329
+  ],
+  "reach": 3500,
+  "population": 248500,
+  "populationSource": "https://www.openstreetmap.org/node/2026026298",
+  "qualifies": "Sunyani has about 248,500 people.",
+  "osm": "node/2026026298",
+  "wikidata": "Q406037",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/2026026298",
+    "checked": "2027-01-01"
+  },
+  "style": "sunyani",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 16162,
+    "drawn": 16162,
+    "recorded": 4,
+    "floors": 41,
+    "guessed": 16117,
+    "sections": 36,
+    "bridges": 0,
+    "trees": 44358,
+    "mappedTrees": 268
+  },
+  "relief": 63,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "landmarks": [
+    {"id":"w211140528","name":"Cocoa House"},
+    {"id":"w359505832","name":"St Anselm's Anglican Cathedral"},
+    {"id":"w169964538","name":"Christ the King Cathedral"},
+    {"id":"w427751340","name":"Sunyani Municipal Assembly","wikidata":"Q1786388","names":{"es":"Sunyani","fr":"Sunyani municipalité","ja":"スンヤニ郡","de":"Sunyani Municipal District","pt":"Sunyani","it":"Distretto municipale di Sunyani","pl":"Dystrykt Sunyani"}},
+    {"id":"w631569450","name":"Holy Spirit Catholic Church"}
+  ],
+  "view": {
+    "at": [
+      7.33278,
+      -2.32823
+    ],
+    "facing": 20,
+    "distance": 170,
+    "rise": 0.32
+  },
+  "walk": {
+    "at": [
+      7.33292,
+      -2.32818
+    ],
+    "facing": 20,
+    "rise": 0.1
+  },
+  "private": [
+    "w634020778",
+    "w678616369"
+  ]
+}

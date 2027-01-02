@@ -4,10 +4,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { UNSURE, resultOf } from "../scripts/claude-review.mjs";
+import { NOT_READ, UNSURE, resultOf } from "../scripts/claude-review.mjs";
+import { NOT_ITS_OWN, forPlaces, onlyPlaces } from "../scripts/clearing.mjs";
 import { clear, look, wordsOf } from "../scripts/decided.mjs";
 import { MARKER } from "../src/lib/decisions.ts";
-import { backWhy, clearWords, joinMain, openHeads, mayClear, onlyMissing, mergers, mergersOf, ownReview, ownRuns, placesAt, pullUrl, readOne, twinsFor, twinsNow, twinsOf, minutesLeft, readPull, reasonFor, broken, landed, smallOnes, still, stopped, toThank } from "../scripts/auto-merge.mjs";
+import { OWNER, backWhy, clearWords, joinMain, openHeads, mayClear, onlyMissing, mergers, mergersOf, ownReview, ownRuns, placesAt, pullUrl, readOne, twinsFor, twinsNow, twinsOf, minutesLeft, readPull, reasonFor, broken, landed, smallOnes, still, stopped, toThank } from "../scripts/auto-merge.mjs";
 
 const file = (path, more) => ({ path, change: "ADDED", mode: "100644", text: "{}", ...more });
 const good = { draft: false, conflicts: false, labels: [], touched: undefined, review: "SUCCESS", checks: ["places", "tests", "build"].map((name) => ({ name, app: "github-actions", from: "pull_request /william-wei-zhu/opencities/actions/workflows/check.yml", result: "SUCCESS" })), files: [file("places/pl/krakow/buildings/w1.json"), file("places/pl/krakow/SOURCES.md", { change: "MODIFIED", text: "Sources" })] };
@@ -79,7 +80,7 @@ const pages = (twins, other) => async (q) => q.startsWith("pullRequests(") ? { p
 const claude = (state, description, createdAt = day(19)) => ({ context: "claude-review", state, description, createdAt, creator: { login: "github-actions" } });
 const checkRuns = good.checks.map((c) => ({ name: c.name, conclusion: "SUCCESS", checkSuite: { app: { slug: c.app }, workflowRun: { event: "pull_request", workflow: { resourcePath: c.from.slice(13) } } } }));
 const reads = async (mark, { says: answer = claude("SUCCESS", "Claude passed it"), oid = "a", trains = true, table = async () => people, checks = checkRuns, twins = pair(), changed = null, since = async () => null, main = null, cwd = ".", ...more } = {}) => (await readPull(7, { quick: true, trains, changed, since, main, cwd, table: table ?? undefined, asks: pages(twins, { pullRequest: {
-  number: 7, title: "New code", state: "OPEN", isDraft: false, mergeable: "MERGEABLE", baseRefName: "main", headRefName: "x", headRefOid: "a", author: { login: "cat" }, labels: list(), comments: list(), reviews: list(), files: list({ path: "site/x.mjs", changeType: "ADDED" }),
+  number: 7, title: "New code", state: "OPEN", isDraft: false, mergeable: "MERGEABLE", baseRefName: "main", headRefName: "x", headRefOid: "a", author: { login: "cat" }, labels: list(), released: list(), comments: list(), reviews: list(), files: list({ path: "site/x.mjs", changeType: "ADDED" }),
   commits: { nodes: [{ commit: { oid, status: mark && { context: mark }, statusCheckRollup: { contexts: list(...checks, answer) } } }] }, ...more,
 } }) }));
 const says = async (...a) => (await reads(...a)).why;
@@ -94,6 +95,58 @@ test("a maintainer clears one commit for a train, also when it is code", async (
   assert.equal(await says(cleared()), null);
   for (const mark of [null, undefined]) assert.match(await says(mark), /it changes site/);
   assert.match(await says(cleared(), { oid: "older" }), /just changed/);
+});
+const small = list({ path: "places/pl/krakow/buildings/w1.json", changeType: "ADDED" });
+/** What the check can say when Claude didn't pass it, also nothing at all. */
+const NOT_PASSED = [claude("SUCCESS", NOT_READ), claude("PENDING", "Claude is reading it"), claude("PENDING", UNSURE, day(21)), claude("FAILURE", "Claude found something to change"), claude("ERROR", "Claude couldn't review it, so a person decides"), { context: "other", state: "SUCCESS" }];
+const added = (...paths) => list(...paths.map((path) => ({ path, changeType: "ADDED" })));
+/** New places, parks, several places, and everything that isn't a place, as a main with Krakow alone sees them. */
+const FOR_PEOPLE = [added("places/us/quincy/place.json", "places/us/quincy/scene.json"), added("places/pl/krakow/place.json", "places/us/quincy/place.json"), added("places/pl/krakow/scene.json", "packages/opencities/src/builder/roads.mjs"), added("packages/opencities/src/builder/cities/pl-krakow.mjs", "places/pl/krakow/scene.json"), added("site/src/app/page.tsx"), added("docs/reviewing.md"), { totalCount: 101, nodes: small.nodes }];
+/** Runs `then` on a repository whose main has Krakow alone. */
+const onKrakow = async (then) => {
+  const cwd = mkdtempSync(join(tmpdir(), "krakow-")), git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" }).trim();
+  try {
+    git("init", "-q"); mkdirSync(join(cwd, "places/pl/krakow"), { recursive: true }); writeFileSync(join(cwd, "places/pl/krakow/place.json"), "{}"); git("add", "."); git("commit", "-qm", "x");
+    await then({ cwd, main: git("rev-parse", "HEAD") });
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+};
+test("a new city, several places and code never land without a person, whatever the check says", () => onKrakow(async (at) => {
+  for (const files of FOR_PEOPLE) for (const answer of [claude("SUCCESS", "Claude passed it"), ...NOT_PASSED]) assert.notEqual(await says(null, { ...at, files, says: answer }), null, `${files.nodes[0].path} ${answer.description}`);
+}));
+test("a new city, several places and code that somebody cleared don't wait for Claude, and for everything else as before", () => onKrakow(async (at) => {
+  for (const files of FOR_PEOPLE) for (const answer of NOT_PASSED) {
+    const more = { ...at, files, says: answer }, name = `${files.nodes[0].path} ${answer.description}`;
+    assert.equal(await says(cleared(), more), null, name);
+    assert.match(await says(cleared(), { ...more, checks: checkRuns.slice(1) }), /the check/, name);
+    assert.match(await says(cleared(), { ...more, labels: list({ name: "hold" }) }), /hold/, name);
+    assert.match(await says(cleared(), { ...more, reviews: list({ author: { login: "ben" }, authorAssociation: "MEMBER", state: "CHANGES_REQUESTED", submittedAt: day(18) }) }), /ben asked for changes/, name);
+    assert.match(await says(cleared(), { ...more, since: async () => "main has changed it since someone read it" }), /main has changed/, name);
+    assert.notEqual(await says(cleared({ creator: { login: "eve", __typename: "User" } }), more), null, `${name}, by somebody who may not`);
+  }
+}));
+test("a building and a live place's map never land without Claude's own pass, cleared or not", () => onKrakow(async (at) => {
+  for (const answer of NOT_PASSED) {
+    for (const files of [small, added("places/pl/krakow/scene.json", "places/pl/krakow/place.json"), added("places/pl/krakow/LESSONS.md")]) assert.match(await says(cleared(), { ...at, files, says: answer }), /Claude/, `${files.nodes[0].path} ${answer.description}, cleared`);
+    const said = answer.context === "claude-review" ? { review: answer.state, answer: { text: answer.description, at: answer.createdAt } } : { review: undefined, answer: undefined };
+    for (const ruled of [false, true]) assert.match(why({ ...said, ruled }), /Claude/, `${answer.description}, by itself${ruled ? " because of a rule" : ""}`);
+  }
+  for (const ruled of [false, true]) assert.equal(why({ ruled, answer: { text: "Claude found nothing to stop it", at: day(19) } }), null, "with it, they still land by themselves");
+  assert.match(await says(cleared(), { ...at, files: small, says: { ...claude("SUCCESS", "Claude passed it"), creator: { login: "cat" } } }), /hasn't passed/, "only GitHub's own job says so");
+}));
+test("while nobody can say which places are on main, a new city waits for Claude as before", async () => assert.match(await says(cleared(), { files: FOR_PEOPLE[0], says: claude("SUCCESS", NOT_READ) }), /Claude/));
+test("William's own pull request, cleared by himself, doesn't wait for Claude, and nobody else's does without", async () => {
+  const will = { login: "William-Wei-Zhu", __typename: "User" }, table = async () => new Map([...people, [OWNER, "all"]]), mine = { table, author: { login: OWNER } };
+  for (const answer of [claude("PENDING", "Claude is reading it"), claude("PENDING", UNSURE, day(21)), claude("FAILURE", "Claude found something to change"), { context: "other", state: "SUCCESS" }]) {
+    assert.equal(await says(cleared({ creator: will }), { ...mine, says: answer }), null, answer.description);
+    assert.equal(await says(cleared({ creator: will }), { ...mine, files: small, says: answer }), null, "a small one of his own");
+    assert.match(await says(cleared({ creator: will }), { table, files: small, says: answer }), /Claude/, "somebody else's, cleared by William");
+    assert.match(await says(cleared(), { ...mine, files: small, says: answer }), /Claude/, "William's, cleared by somebody else");
+    assert.match(await says(cleared(), { table, author: { login: "bo" }, files: small, says: answer }), /Claude/, "another maintainer's own");
+  }
+  const reading = { says: claude("PENDING", "Claude is reading it") };
+  assert.match(await says(null, { ...mine, ...reading }), /it changes site/, "not cleared");
+  assert.match(await says(cleared({ creator: will }), { ...mine, ...reading, checks: checkRuns.slice(1) }), /the check/, "GitHub's checks stay");
+  assert.match(await says(cleared({ creator: will }), { ...mine, ...reading, labels: list({ name: "hold" }) }), /hold/);
 });
 test("a mark names the main that was read, and stops counting once main changed one of its files", async () => {
   for (const read of ["", "0123456789a", "0123456789AB", "0123456789ab "]) assert.match(await says(cleared({ description: `#7 cleared by bo for the next merge train${read && `, on main ${read}`}` })), /it changes site/, read);
@@ -136,15 +189,16 @@ test("those who merge only cities and parks clear only files of places, all of t
 });
 test("they also clear a place's own build script and drawing scripts, when the place itself changes and it is clear whose they are", () => {
   const main = ["pl/krakow", "us/san-jose", "mx/san-jose-del-cabo", "es/granada", "ni/granada", "us/portland", "us/bath"], ok = (files, login = "ann", author = "cat", places = main) => mayClear(people, login, author, files, places);
-  const krakow = "places/pl/krakow/scene.json", builder = (id) => `packages/opencities/src/builder/cities/${id}.mjs`, art = (name) => `site/scripts/art/${name}`;
-  for (const extra of [builder("pl-krakow"), art("krakow.mjs"), art("krakow.json"), art("krakow-old-town.mjs")]) assert.ok(ok([krakow, extra]), extra);
+  const krakow = "places/pl/krakow/scene.json", builder = (id) => `packages/opencities/src/builder/cities/${id}.mjs`, art = (name) => `site/scripts/art/${name}`, data = (name) => `packages/opencities/src/builder/cities/data/${name}.json`;
+  for (const extra of [builder("pl-krakow"), art("krakow.mjs"), art("krakow.json"), art("krakow-old-town.mjs"), art("krakow-plan.py"), data("pl-krakow"), data("pl-krakow-roofs")]) assert.ok(ok([krakow, extra]), extra);
   assert.ok(ok([krakow, builder("pl-krakow"), art("krakow-wawel.mjs"), art("krakow-wawel.json")]));
   assert.equal(ok([builder("pl-krakow"), art("krakow.mjs")]), false, "scripts alone");
   assert.equal(ok([krakow, art("krakow.mjs")], "ann", "Ann"), false, "their own");
+  assert.equal(ok([data("pl-krakow")]), false, "data alone");
   assert.equal(ok([krakow, art("krakow.mjs")], "cy"), false, "somebody in another row");
   assert.equal(ok([krakow, art("krakow.mjs")], "ann", "cat", []), false, "without the places on main nobody knows whose it is");
   // Another place's, shared code, and everything else.
-  for (const extra of [builder("us-bath"), art("bath.mjs"), builder("us-krakow"), art("krakowska.mjs"), art("car.mjs"), art("deep/krakow.mjs"), art("krakow.sh"), "packages/opencities/src/builder/cities/data/pl-krakow.json", "packages/opencities/src/builder/cities/pl-krakow.json", "packages/opencities/src/builder/poland.mjs", "packages/opencities/src/engine/x.ts", "packages/opencities/tests/krakow.test.mjs", "site/tests/krakow.test.mjs", "BUILDING.md", "package.json", ".github/workflows/check.yml", "site/scripts/art/../krakow.mjs", "site/scripts/krakow.mjs"]) assert.equal(ok([krakow, builder("pl-krakow"), extra]), false, extra);
+  for (const extra of [builder("us-bath"), art("bath.mjs"), builder("us-krakow"), art("krakowska.mjs"), art("car.mjs"), art("deep/krakow.mjs"), art("krakow.sh"), data("us-bath"), data("us-krakow"), data("pl-krakowska"), data("deep/pl-krakow"), "packages/opencities/src/builder/cities/data/pl-krakow.mjs", "packages/opencities/src/builder/cities/pl-krakow.json", "packages/opencities/src/engine/x.ts", "packages/opencities/tests/fixtures/krakow.test.mjs", "packages/opencities/tests/krakow.mjs", "site/tests/krakow.test.mjs", "package.json", ".github/workflows/check.yml", "site/scripts/art/../krakow.mjs", "site/scripts/krakow.mjs"]) assert.equal(ok([krakow, builder("pl-krakow"), extra]), false, extra);
   // Names that begin alike: the longest that fits decides.
   const jose = "places/us/san-jose/scene.json", cabo = "places/mx/san-jose-del-cabo/scene.json";
   assert.ok(ok([jose, art("san-jose-cathedral.mjs")])); assert.ok(ok([cabo, art("san-jose-del-cabo-church.mjs")]));
@@ -152,7 +206,9 @@ test("they also clear a place's own build script and drawing scripts, when the p
   assert.equal(ok([jose, builder("mx-san-jose-del-cabo")]), false);
   // The same name in two countries: a drawing script could be either's, but the builder's file names the country.
   const granada = "places/es/granada/scene.json";
-  assert.equal(ok([granada, art("granada-alhambra.mjs")]), false); assert.equal(ok([granada, "places/ni/granada/scene.json", art("granada.mjs")]), false); assert.ok(ok([granada, builder("es-granada")]));
+  assert.equal(ok([granada, art("granada-alhambra.mjs")]), false); assert.equal(ok([granada, "places/ni/granada/scene.json", art("granada.mjs")]), false); assert.ok(ok([granada, builder("es-granada"), data("es-granada-walls")]));
+  assert.equal(ok(["places/us/portland-maine/place.json", data("us-portland-maine")]), false, "data that could be Portland's");
+  assert.ok(ok(["places/fr/albi/place.json", data("fr-albi-walls")]));
   // A new place counts with its place.json, and also makes a name unclear.
   assert.ok(ok(["places/fr/albi/place.json", builder("fr-albi"), art("albi.mjs"), art("albi-cathedral.mjs")]));
   assert.equal(ok(["places/us/krakow-wawel/place.json", art("krakow-wawel.mjs")]), false, "a new place never takes a script that fits a place on main");
@@ -160,6 +216,29 @@ test("they also clear a place's own build script and drawing scripts, when the p
   assert.equal(ok(["places/us/car/x.json", art("car.mjs")]), false, "a lone file makes no place");
   assert.equal(ok(["places/gb/bath/place.json", art("bath-abbey.mjs")]), false);
   assert.ok(ok([krakow, "site/x.mjs"], "bo", "bo"), "those with everything still clear everything");
+});
+test("they also clear the shared code that builds maps, when it comes with a place", () => {
+  const main = ["pl/krakow", "us/bath"], krakow = "places/pl/krakow/scene.json", ok = (files, login = "ann", author = "cat") => mayClear(people, login, author, files, main), own = "packages/opencities/src/builder/cities/pl-krakow.mjs";
+  const shared = ["packages/opencities/src/builder/records.mjs", "packages/opencities/src/builder/streets/lanes.mjs", "packages/opencities/src/plants/acer.json", "packages/opencities/bin/opencities.mjs", "packages/opencities/tests/trees.test.mjs", "BUILDING.md"];
+  for (const f of shared) { assert.ok(ok([krakow, own, f]), f); assert.equal(ok([f]), false, `${f} alone`); assert.equal(ok([krakow, f], "ann", "Ann"), false, "their own"); assert.equal(ok([krakow, f], "cy"), false, "somebody in another row"); assert.equal(onlyPlaces([krakow, f], main), false, `${f} still goes in the slow lane`); }
+  assert.ok(ok([krakow, own, ...shared])); assert.equal(ok(shared), false, "all of it without a place");
+  for (const f of ["packages/opencities/src/builder/cities/us-bath.mjs", "packages/opencities/src/builder/../engine/x.mjs", "packages/opencities/src/builder/x.ts", "packages/opencities/src/check.mjs", "packages/opencities/src/engine/hills.ts", "packages/opencities/npm/README.md", "packages/opencities/package.json", "site/scripts/clearing.mjs", "site/scripts/art/car.mjs", "docs/reviewing.md", "AGENTS.md", "package-lock.json", ".agents/skills/land/SKILL.md", ".github/workflows/check.yml"]) assert.equal(ok([krakow, ...shared, f]), false, f);
+  assert.ok([null, undefined, []].every((files) => forPlaces(files, main) === false));
+});
+test("a place's own test counts as its own, by its whole name", () => {
+  const main = ["pl/krakow", "es/granada", "ni/granada", "us/chicago", "hk/hong-kong"], ok = (files, places = main) => onlyPlaces(files, places), own = (name) => `packages/opencities/tests/${name}.test.mjs`, map = (id) => `places/${id}/place.json`;
+  for (const name of ["krakow", "pl-krakow"]) assert.ok(ok([map("pl/krakow"), own(name)]), name);
+  assert.equal(ok([own("krakow")]), false, "a test alone");
+  assert.equal(ok([map("pl/krakow"), own("krakow")], []), false, "without the places on main nobody knows whose it is");
+  assert.equal(ok([map("us/chicago"), own("chicago-trains")]), false, "a name that only begins with the place's");
+  assert.equal(ok([map("hk/hong-kong"), own("hong-kong")]), false, "a test of shared code with a place's name");
+  assert.equal(ok([map("es/granada"), own("granada")]), false, "two places with that name"); assert.ok(ok([map("es/granada"), own("es-granada")]));
+  assert.ok(ok([map("fr/albi"), own("albi")]), "a new place");
+  assert.equal(ok([map("us/krakow"), own("krakow")]), false, "a new place never takes the test of one on main");
+});
+test("a test on the list of those that test other code never counts as a place's own", () => {
+  for (const name of NOT_ITS_OWN) for (const id of [`xx/${name}`, name.replace("-", "/")]) assert.equal(onlyPlaces([`places/${id}/place.json`, `packages/opencities/tests/${name}.test.mjs`], [id]), false, `${name} for ${id}`);
+  assert.ok(onlyPlaces(["places/xx/lyon/place.json", "packages/opencities/tests/lyon.test.mjs"], ["xx/lyon"]), "one that isn't on it counts");
 });
 test("a train reads the places from the main that it goes onto, and counts a mark on a place with its own scripts", async () => {
   const at = mkdtempSync(join(tmpdir(), "places-")), git = (...a) => execFileSync("git", a, { cwd: at, encoding: "utf8" }).trim();
@@ -244,6 +323,15 @@ test("a cleared one still needs everything else", async () => {
   assert.match(await says(cleared(), { checks: checkRuns.slice(1) }), /hasn't passed/);
   assert.match(await says(cleared(), { comments: { totalCount: 101, nodes: [] } }), /too many/);
 });
+test("taking the label hold off ends what was cleared before, and a new clearing counts", async () => {
+  const off = (at, name = "hold") => list({ createdAt: day(at), label: { name } });
+  for (const at of [20, 21]) assert.equal(await says(cleared(), { released: off(at) }), "its label hold came off after it was cleared", "also in the same second, and whoever took it off");
+  assert.equal(await says(cleared({ createdAt: day(22) }), { released: off(21) }), null);
+  assert.equal(await says(cleared(), { released: off(21, "waiting-on-contributor") }), null, "another label says nothing about landing");
+  // Someone put it on and took it off twice, and the later time decides.
+  assert.match(await says(cleared(), { released: list(...off(18).nodes, ...off(21).nodes) }), /came off/);
+  for (const released of [undefined, null, {}]) assert.match(await says(cleared(), { released }), /didn't say whether it was on hold/);
+});
 test("whoever speaks up after the clearing stops it", async () => {
   const comment = (login, authorAssociation, createdAt) => ({ comments: list({ author: { login }, authorAssociation, createdAt }) }), review = (login, authorAssociation, state, submittedAt) => ({ reviews: list({ author: { login }, authorAssociation, state, submittedAt }) });
   assert.match(await says(cleared(), comment("ben", "COLLABORATOR", day(21))), /ben said something/);
@@ -256,7 +344,8 @@ test("whoever speaks up after the clearing stops it", async () => {
   assert.match(await says(cleared(), review("ben", "MEMBER", "CHANGES_REQUESTED", day(18))), /ben asked for changes/);
   for (const more of [review("bo", "MEMBER", "CHANGES_REQUESTED", day(18)), review("ben", "MEMBER", "COMMENTED", day(18))]) assert.equal(await says(cleared(), more), null);
 });
-test("clearing decides only where Claude read it all and wasn't sure before it, never a no, a failed review or none", async () => {
+test("clearing a small one decides only where Claude read it all and wasn't sure before it, never a no, a failed review or none", async () => {
+  const says = async (mark, more) => (await reads(mark, { files: small, ...more })).why;
   const unsure = "Claude isn't sure, so a person decides";
   assert.equal(await says(cleared(), { says: claude("PENDING", unsure) }), null);
   assert.match(await says(cleared(), { says: claude("PENDING", unsure, day(21)) }), /hasn't passed it/);
@@ -405,18 +494,31 @@ const cardOf = (at, more) => word("bo", `${MARKER}\n\`\`\`json\n${JSON.stringify
 const decided = async ({ me = "bo", mark = null, answer = claude("SUCCESS", "Claude passed it"), checks = checkRuns, said = [cardOf(18)], card = said[0]?.url ?? null, assigned = [], joins = [{ path: "site/x.mjs", mode: "100644" }], reviewed = { sha: COMMIT, main: "0123456789ab" }, since = async () => null, ran = async () => null, now = {}, later = said, ...more } = {}) => {
   let n = 0;
   const asks = pages(list({ number: 7, headRefOid: COMMIT }), { pullRequest: {
-    number: 7, title: "New code", state: "OPEN", isDraft: false, mergeable: "MERGEABLE", baseRefName: "main", headRefName: "x", headRefOid: COMMIT, author: { login: "cat" }, labels: list(), assignees: list(...assigned.map((login) => ({ login }))), comments: list(...said), reviews: list(), files: list({ path: "site/x.mjs", changeType: "ADDED" }),
+    number: 7, title: "New code", state: "OPEN", isDraft: false, mergeable: "MERGEABLE", baseRefName: "main", headRefName: "x", headRefOid: COMMIT, author: { login: "cat" }, labels: list(), released: list(), assignees: list(...assigned.map((login) => ({ login }))), comments: list(...said), reviews: list(), files: list({ path: "site/x.mjs", changeType: "ADDED" }),
     commits: { nodes: [{ commit: { oid: COMMIT, status: { context: mark, claude: answer }, statusCheckRollup: { contexts: list(...checks, answer) } } }] }, ...more,
   } });
   const r = await look({ number: 7, sha: COMMIT, card }, { read: READ, me, main: "0123456789abcdef", page: PAGE, cwd: "/", joined: async () => joins, asks: async (...q) => { const a = await asks(...q); return a.pullRequest && n++ ? { ...a, pullRequest: { ...a.pullRequest, comments: list(...later) } } : a; }, quick: true, ran, since, reviewed: () => reviewed, ...now });
   return r.why ? `${r.what}: ${r.why}` : r.what;
 };
+/** What Claude reads, so a Go on it still waits for that. */
+const BUILDING = { joins: [{ path: "places/pl/krakow/buildings/w1.json", mode: "100644" }], files: list({ path: "places/pl/krakow/buildings/w1.json", changeType: "ADDED" }) };
+test("a Go on code doesn't wait for Claude, and its comment says so", async () => {
+  for (const answer of NOT_PASSED) assert.equal(await decided({ answer }), "clear", answer.description);
+  for (const answer of NOT_PASSED) assert.match(await decided({ ...BUILDING, answer }), /^leave: .*Claude/, answer.description);
+  const words = (more) => wordsOf({ number: 7, sha: COMMIT }, { me: "bo", read: READ, unsure: false, ...more });
+  assert.match(words({ unread: true }), /Claude doesn't read this kind of change/);
+  assert.doesNotMatch(words({ unread: true }), /review passed/);
+  assert.match(words({}), /Claude's review passed/);
+});
 test("a Go on the board clears a commit that was read, and only by somebody who may", async () => {
   assert.equal(await decided(), "clear");
   assert.equal(await decided({ said: [] }), "clear", "without a card");
   assert.equal(await decided({ assigned: ["Bo"] }), "clear");
   for (const me of ["eve", "ann", "github-actions[bot]"]) assert.match(await decided({ me }), /^leave: .* can't clear it/, me);
   assert.match(await decided({ assigned: ["ann"] }), /^leave: it is assigned to ann/);
+  const joins = [{ path: "places/pl/krakow/LESSONS.md", mode: "100644" }];
+  assert.equal(await decided({ assigned: ["ann"], joins }), "clear", "a city or a building that is assigned to somebody else");
+  assert.match(await decided({ assigned: ["ann"], joins, said: [cardOf(18), word("ann", "keeping this", 17)] }), /^leave: it is assigned to ann/, "unless they are keeping it");
   assert.match(await decided({ reviewed: { why: "nobody read it" } }), /^read: .*npm run review -- 7 --train$/);
   let asked = 0;
   assert.match(await decided({ since: async () => (asked++ ? "main has changed site/x.mjs since someone read it" : null) }), /^read: main has changed site\/x\.mjs/);
@@ -424,8 +526,8 @@ test("a Go on the board clears a commit that was read, and only by somebody who 
 test("a Go doesn't overrule what stops a train", async () => {
   for (const [more, why] of [
     [{ headRefOid: "d".repeat(40) }, /newer commit/], [{ state: "CLOSED" }, /isn't open/], [{ joins: null }, /doesn't join/], [{ joins: [{ path: ".github/workflows/x.yml", mode: "100644" }] }, /changes \.github/],
-    [{ labels: list({ name: "hold" }) }, /label hold.*take the label off yourself/], [{ isDraft: true }, /draft/], [{ checks: checkRuns.slice(1) }, /check "places" hasn't passed/], [{ ran: async () => "its checks ran on something else" }, /ran on something else/],
-    [{ answer: claude("FAILURE", "Claude found something") }, /Claude/], [{ answer: claude("SUCCESS", "x"), reviews: list({ author: { login: "ann" }, authorAssociation: "MEMBER", state: "CHANGES_REQUESTED", submittedAt: day(19) }) }, /ann asked for changes/],
+    [{ labels: list({ name: "hold" }) }, /label hold.*take the label off yourself, then choose Go again/], [{ released: list({ createdAt: day(23), label: { name: "hold" } }) }, /hold came off after the board was read/], [{ isDraft: true }, /draft/], [{ checks: checkRuns.slice(1) }, /check "places" hasn't passed/], [{ ran: async () => "its checks ran on something else" }, /ran on something else/],
+    [{ ...BUILDING, answer: claude("FAILURE", "Claude found something") }, /Claude/], [{ answer: claude("SUCCESS", "x"), reviews: list({ author: { login: "ann" }, authorAssociation: "MEMBER", state: "CHANGES_REQUESTED", submittedAt: day(19) }) }, /ann asked for changes/],
     [{ mark: cleared({ state: "FAILURE", creator: { login: "ann", __typename: "User" }, description: "ann took it off the train" }) }, /off the train/],
     [{ said: [cardOf(18), word("ann", "Wait", 23)] }, /ann said something after the board was read/], [{ said: [cardOf(18), word("bo", "Wait", 23)] }, /bo said something after/], [{ said: [cardOf(18), word("ann", "Wait", 17, { lastEditedAt: day(23) })] }, /ann said/],
   ]) assert.match(await decided(more), new RegExp(`^leave: .*${why.source}`), JSON.stringify(more).slice(0, 90));
@@ -450,16 +552,16 @@ test("a Go counts for the card it was made on", async () => {
   assert.match(await decided({ said: [cardOf(18, { first: "Main has to be green again" })] }), /^leave: its card names something that has to happen first/);
 });
 test("where Claude isn't sure, a Go also needs the reason in a comment of the same person", async () => {
-  const unsure = (...said) => decided({ answer: claude("PENDING", UNSURE), said: [cardOf(18), ...said] }), reason = `Clearing ${COMMIT}: both cases can't happen here.`;
+  const unsure = (...said) => decided({ ...BUILDING, answer: claude("PENDING", UNSURE), said: [cardOf(18), ...said] }), reason = `Clearing ${COMMIT}: both cases can't happen here.`;
   assert.match(await unsure(), /^leave: Claude isn't sure\. Say why/);
   assert.equal(await unsure(word("bo", reason, 21)), "clear");
   assert.equal(await unsure(word("bo", reason, 23)), "clear", "also after the board was read");
   for (const other of [word("ann", reason, 21), word("bo", `Clearing ${COMMIT}: `, 21), word("bo", `Clearing ${COMMIT} would be a mistake. Do not merge.`, 21), word("bo", `Clearing ${"d".repeat(40)}: fine`, 21), word("bo", `Claude is right about ${COMMIT}`, 21), word("bo", reason, 21, { editor: { login: "ann" } })]) assert.match(await unsure(other), /^leave: Claude isn't sure/, other.body);
   assert.match(await unsure(word("bo", reason, 23), word("bo", "Wait", 24)), /^leave: bo said something after/);
-  assert.match(await decided({ answer: claude("PENDING", UNSURE, day(23)), said: [cardOf(18), word("bo", reason, 24)] }), /^leave: .*Claude/, "an answer that is newer than the board");
+  assert.match(await decided({ ...BUILDING, answer: claude("PENDING", UNSURE, day(23)), said: [cardOf(18), word("bo", reason, 24)] }), /^leave: .*Claude/, "an answer that is newer than the board");
 });
 test("the comment that says whose Go it was takes nothing back, and has to stay as it is", async () => {
-  const words = wordsOf({ number: 7, sha: COMMIT }, { me: "bo", read: READ, unsure: false }), ours = (more) => word("bo", words, 23, more), said = { said: true };
+  const words = wordsOf({ number: 7, sha: COMMIT }, { me: "bo", read: READ, unsure: false, unread: true }), ours = (more) => word("bo", words, 23, more), said = { said: true };
   assert.match(words, new RegExp(`^bo said Go to commit ${COMMIT} `));
   assert.equal(await decided({ said: [cardOf(18), ours()], now: said }), "clear");
   for (const gone of [[], [ours({ lastEditedAt: day(24) })], [{ ...ours(), author: { login: "ann" } }], [word("bo", `${words} `.replace("bo said", "Bo said"), 23)]]) assert.match(await decided({ said: [cardOf(18), ...gone], now: said }), /^leave: /);
@@ -500,7 +602,7 @@ test("a Go is said, looked at again, marked and looked at once more, and whoever
   for (const now of [[], [theirs]]) assert.deepEqual(await run([go, go, no], [[], now], fails), ["failed", unmarked], "a mark that nobody can call its own stays");
 });
 test("a reason that changes while it is being looked at counts as a new comment", async () => {
-  const why = word("bo", `Clearing ${COMMIT}: it only moves a label.`, 23), unsure = (last) => decided({ answer: claude("PENDING", UNSURE), said: [cardOf(18), why], later: [cardOf(18), last] });
+  const why = word("bo", `Clearing ${COMMIT}: it only moves a label.`, 23), unsure = (last) => decided({ ...BUILDING, answer: claude("PENDING", UNSURE), said: [cardOf(18), why], later: [cardOf(18), last] });
   assert.equal(await unsure(why), "clear");
   assert.match(await unsure({ ...why, lastEditedAt: day(24) }), /^leave: bo said something/);
 });

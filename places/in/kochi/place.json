@@ -220,5 +220,8 @@
       "url": "https://sites.research.google/gr/open-buildings/temporal/",
       "used": "Heights that nobody recorded"
     }
+  ],
+  "famousTrees": [
+    {"species": "Samanea saman", "streets": ["Parade Road", "Ridsdale Road"], "rows": true, "apart": 20, "tall": 20, "source": "https://dreamofacity.com/2017/12/11/a-stroll-through-fort-cochin/", "checked": "2026-12-30"}
   ]
 }

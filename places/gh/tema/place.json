@@ -1,0 +1,154 @@
+{
+  "id": "gh/tema",
+  "name": "Tema",
+  "region": "Greater Accra Region",
+  "country": "Ghana",
+  "names": {
+    "zh": {
+      "name": "特马",
+      "region": "大阿克拉大區"
+    },
+    "es": {
+      "name": "Tema",
+      "region": "Región Gran Acra"
+    },
+    "fr": {
+      "name": "Tema",
+      "region": "Région du Grand Accra"
+    },
+    "ja": {
+      "name": "テマ",
+      "region": "グレーター・アクラ州"
+    },
+    "de": {
+      "name": "Tema",
+      "region": "Groß-Accra Region"
+    },
+    "pt": {
+      "name": "Tema",
+      "region": "Grande Acra"
+    },
+    "it": {
+      "name": "Tema",
+      "region": "Regione della Grande Accra"
+    },
+    "ko": {
+      "name": "테마",
+      "region": "그레이터아크라주"
+    },
+    "hi": {
+      "name": "Tema",
+      "region": "Greater Accra Region"
+    },
+    "pl": {
+      "name": "Tema",
+      "region": "Region Wielka Akra"
+    },
+    "ru": {
+      "name": "Тема",
+      "region": "Большая Аккра"
+    },
+    "he": {
+      "name": "Tema",
+      "region": "Greater Accra Region"
+    },
+    "fi": {
+      "name": "Tema",
+      "region": "Greater Accra"
+    },
+    "ar": {
+      "name": "تيما",
+      "region": "إقليم أكرا الكبرى"
+    },
+    "id": {
+      "name": "Tema",
+      "region": "Region Greater Accra"
+    },
+    "tr": {
+      "name": "Tema",
+      "region": "Büyük Akra Bölgesi"
+    },
+    "vi": {
+      "name": "Tema",
+      "region": "Greater Accra Region"
+    },
+    "ne": {
+      "name": "Tema",
+      "region": "Greater Accra Region"
+    },
+    "th": {
+      "name": "Tema",
+      "region": "Greater Accra Region"
+    }
+  },
+  "kind": "city",
+  "center": [
+    5.65,
+    -0.005
+  ],
+  "reach": 4500,
+  "population": 160000,
+  "populationSource": "https://www.openstreetmap.org/node/735505132",
+  "qualifies": "Tema has about 160,000 people.",
+  "osm": "node/735505132",
+  "wikidata": "Q726143",
+  "within": null,
+  "alone": {
+    "source": "https://www.openstreetmap.org/node/735505132",
+    "checked": "2027-01-01"
+  },
+  "style": "tema",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 53749,
+    "drawn": 26000,
+    "recorded": 0,
+    "floors": 15,
+    "guessed": 25985,
+    "sections": 46,
+    "bridges": 27,
+    "trees": 898,
+    "mappedTrees": 26,
+    "joined": 27749,
+    "blocks": 14586
+  },
+  "relief": 38,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "landmarks": [
+    {"id":"w621224831","name":"Tema Metropolitan Assembly","wikidata":"Q2723511","names":{"es":"Tema","fr":"Tema métropolitain","de":"Tema Metropolitan District","pt":"Tema Municipal","it":"Distretto metropolitano di Tema","pl":"Dystrykt Tema"}},
+    {"id":"w764528091","name":"Tema Library"},
+    {"id":"w596065130","name":"Greenwich Meridian Church"},
+    {"id":"w666986855","name":"Community 1 Train Station","wikidata":"Q133492151","names":{"fr":"Tema Community 1"}},
+    {"id":"w372627564","name":"Tema Joint Church"}
+  ],
+  "view": {"at": [5.62966, 0.00935], "facing": 330, "distance": 800, "rise": 0.3},
+  "walk": {
+    "at": [
+      5.64337,
+      0.00101
+    ],
+    "facing": 180,
+    "rise": 0.06
+  },
+  "private": [
+    "w642138377"
+  ]
+}

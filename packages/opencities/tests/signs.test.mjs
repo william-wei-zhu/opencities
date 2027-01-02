@@ -12,7 +12,7 @@ import { solidsOf } from "../src/engine/pick.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
 import { postsOf, signalsNear } from "../src/engine/explore/posts.ts";
-import { fontsFor, measure, toSVG } from "../src/engine/explore/signs/index.js";
+import { fontsFor, measure, styleFor, toSVG } from "../src/engine/explore/signs/index.js";
 import { faceOf, mountSigns, street, streetSigns } from "../src/engine/explore/street-signs.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
 
@@ -145,10 +145,51 @@ test("local plates stop at the city edge and historical examples are not default
   assert.equal(measure("warsaw", { name: "ulica Marszałkowska" }).width, 1.05);
 });
 
-test("Santiago keeps plain signs because the drawing only documents Ñuñoa", () => {
+test("Santiago uses Centro blades only at the two documented Huérfanos crossings", () => {
   const read = (f) => JSON.parse(readFileSync(new URL(`../../../places/cl/santiago/${f}.json`, import.meta.url)));
   assert.equal(signStyle(read("place")), "generic");
-  assert.equal(read("signs").style, "generic");
+  const data = { ...read("signs"), id: "cl/santiago" };
+  const local = [];
+  for (const c of data.corners) {
+    for (const i of [2, 4]) {
+      const blade = street(data, c, c[i], c[i + 1]);
+      if (blade.style === "generic") continue;
+      assert.equal(blade.style, "santiago-centro");
+      local.push([data.names[c[i]][0], data.names[c[6 - i]][0]]);
+    }
+  }
+  assert.deepEqual(local.sort(), [["Ahumada", "Huérfanos"], ["Huérfanos", "Ahumada"], ["Huérfanos", "Miraflores"], ["Miraflores", "Huérfanos"]]);
+});
+
+const words = (id, sign) => [...toSVG(id, sign).matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1]);
+
+test("Chilean plates keep range order and omit missing arrow panels", () => {
+  for (const id of ["temuco", "santiago-centro"]) {
+    assert.deepEqual(words(id, { name: "Miraflores", range: { from: 399, to: 301 } }), ["MIRAFLORES", "399", "301"]);
+  }
+  assert.deepEqual(words("talca", { name: "Calle 9 Norte" }), ["CALLE", "9 NORTE"]);
+  const id = styleFor({ city: "Barrio El Golf", country: "CL" });
+  const sign = { name: "Isidora Goyenechea", block: 3621 };
+  assert.deepEqual(words(id, sign), ["ISIDORA", "GOYENECHEA", "3621"]);
+  assert.equal(measure(id, sign).outline.length, 1);
+  assert.equal(measure(id, { ...sign, arrow: "both" }).outline.length, 2);
+});
+
+test("Kielce abbreviates the street type once", () => {
+  for (const name of ["Wojska Polskiego", "ul. Wojska Polskiego", "ulica Wojska Polskiego"]) {
+    assert.deepEqual(words("kielce", { name }), ["ul. Wojska Polskiego"]);
+  }
+  assert.deepEqual(words("kielce", { name: "Aleje Solidarności" }), ["Aleje Solidarności"]);
+});
+
+test("Turkish identifiers stay separate from house numbers and neighbourhoods", () => {
+  const sign = { name: "Şehit Cengiz Erdoğan Sokağı", name2: "İncirköy Mahallesi", district: "Beykoz",
+    block: 29, range: { from: 28, to: 2 }, arrow: "right" };
+  assert.deepEqual(words("istanbul", sign), ["ŞEHİT", "CENGİZ", "ERDOĞAN", "SOKAĞI", "28", "2", "İNCİRKÖY MAHALLESİ", "BEYKOZ", "(TN: 29)"]);
+  assert.match(toSVG("istanbul", sign), /#c6579a/);
+  assert.deepEqual(words("istanbul", { name: "Şehitler Caddesi" }), ["ŞEHİTLER", "CADDESİ"]);
+  assert.deepEqual(words(styleFor({ city: "İzmir", country: "TR" }), { name: "Fransa Sokağı", block: 9, name2: "Kültür Mahallesi" }),
+    ["FRANSA", "SOKAĞI", "(TN: 9)", "KÜLTÜR MAHALLESİ"]);
 });
 
 test("generated street corners reach the local drawing instead of falling back to plain signs", () => {
@@ -201,6 +242,15 @@ test("Seoul uses its own local face, with the same bundled fallback as other Kor
   assert.notEqual(toSVG(seoul, { ...sign, outer: "left" }), toSVG(seoul, { ...sign, outer: "right" }));
 });
 
+test("Korean plates end in a rounded white cap, wider than the rest of their edge", () => {
+  const sign = { name: "인사동6길", name2: "Insadong 6-gil", outer: "left" };
+  const shapes = [...toSVG("korea", sign).matchAll(/ d="(M[^"]+)Z"/g)].slice(0, 2)
+    .map(([, d]) => d.slice(1).split(" ").map(p => p.split(",").map(Number)));
+  const [white, blue] = shapes.map(points => ({ points, left: Math.min(...points.map(p => p[0])), top: Math.min(...points.map(p => p[1])) }));
+  assert.ok(blue.left - white.left > 3 * (blue.top - white.top));
+  assert.ok(white.points.filter(([x]) => x - white.left < 3).length > 4, "the tip is round");
+});
+
 test("restyling removes bridge approaches without moving the other names onto different nodes", () => {
   const place = { id: "br/sao-paulo", center: [-23.56, -46.66] };
   const data = { ...file, nodes: [11, 12, 13], names: [["Ponte das Bandeiras"], ["Rua Augusta"], ["Avenida Brasil"], ["Alameda Jaú"]],
@@ -237,6 +287,14 @@ test("numbered streets stay, but not unsigned alley numbers or labels too wide f
     assert.deepEqual(crossing(la, avenue, t).names, []);
   }
   assert.deepEqual(crossing(la, avenue, { ...long, short_name: "Kosciuszko Way" }).names, [["Avenue 26"], ["Kosciuszko Way"]]);
+});
+
+test("Los Angeles blades stop at the city line, not the regional bounding box", () => {
+  const la = signPlace(new URL("../../../places/us/los-angeles/", import.meta.url).pathname, { id: "us/los-angeles", center: [34.09, -118.285] });
+  assert.equal(signStyle(la, [34.1016, -118.3267]), "los-angeles");
+  assert.equal(signStyle(la, [34.090697, -118.344075]), "generic");
+  assert.equal(signStyle({ id: "us/culver-city", center: [34.02112, -118.39647] }), "generic");
+  assert.equal(signStyle({ id: "us/beverly-hills", center: [34.06965, -118.39631] }), "beverly-hills");
 });
 
 test("a district's lettering stops at its boundary even if the map center is outside", () => {

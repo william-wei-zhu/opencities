@@ -9,6 +9,7 @@ import { placeModel } from "./models.mjs";
 import { cityRoofs } from "./roofs.mjs";
 import * as survey from "./scan.mjs";
 import { EMPTY, fillScan } from "./scan.mjs";
+import { LEVEL, slim } from "./sections.mjs";
 
 const pairs = (f) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
 const ranked = (list, q) => list[Math.min(list.length - 1, Math.floor(list.length * q))];
@@ -151,6 +152,37 @@ export function belowTrees(points, size, ground, top) {
   return [...(even.length >= 8 ? [up(even, 0.55)] : []), up(points, 0.2)].find((v) => v - ground >= 2 && v - ground <= most) ?? null;
 }
 
+/**
+ * A section too low for windows has none, but a scan can show that it is a whole wall. Then it gets the look of the largest other section of its building,
+ * so a church stays bare. One with a wall color keeps its look, because metal and stone have a color and a low section can't be told from them.
+ */
+export function lookAgain(p, was, group = []) {
+  const size = (q) => Math.abs(area(pairs(q.slice(10))));
+  if (p[5] !== 3 || p[6] || p[2] || !slim(size(p), was) || slim(size(p), (p[0] - p[1]) / 2)) return;
+  p[5] = group.filter((q) => q !== p).sort((a, b) => size(b) - size(a))[0]?.[5] ?? 0;
+}
+
+/**
+ * Brings the heights in `facts.json` in line with the highest roof the scan saw on each building. `seen` holds the rows whose height is the scan's own.
+ * A height worked out from floors, or a missing one, gives way to the scan. A recorded one is the highest point, which a scan can miss, so it only changes
+ * when the roof stands well above it. Then it was the lobby's. A building stays as it was if a part the scan missed stands well above the rest, if the scan
+ * has it far below its floors, or if it is from the `year` of the oldest scan or later, because it may not have been finished.
+ */
+export function factsAfter(facts, { buildings, parts }, seen, year = Infinity) {
+  const tops = new Map(), above = (a, b) => a - b > Math.max(CLOSE, b * 0.1);
+  let changed = 0;
+  for (const [id, half, row] of [...buildings.map((b) => [b[0], b[1], b]), ...parts.map((p) => [p[9], p[0], p])]) { const [top, up] = tops.get(id) ?? [0, 0]; tops.set(id, [Math.max(top, half / 2), seen.has(row) ? Math.max(up, half / 2) : up]); }
+  for (const [id, [top, up]] of tops) {
+    const f = facts[id], was = f?.height, floors = (was - 0.6) / LEVEL;
+    // Nothing is drawn lower than 2.5 m, so that one isn't a measurement.
+    if (!f || was === up || up <= 2.5 || above(top, up) || parseInt(f.year) >= year || up < was * 0.6) continue;
+    if (was !== undefined && Math.abs(floors - Math.round(floors)) > 0.01 && !above(up, was)) continue;
+    f.height = up;
+    changed++;
+  }
+  return changed;
+}
+
 export async function measure(folder, say = console.log, { scansFor = survey.scansFor, readScan = survey.readScan, canopyFor: photo } = {}) {
   const open = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = open("place.json"), scene = open("scene.json"), { center } = place;
   if (!place.built) throw new Error(`${place.name} was measured before this command existed.`);
@@ -234,12 +266,12 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
   }
 
   const known = existsSync(join(folder, "facts.json")) ? open("facts.json") : {};
-  const rows = [], keep = [], counts = { city: 0, scan: 0, kept: 0, split: 0, sections: 0 };
+  const rows = [], keep = [], measured = new Set(), counts = { city: 0, scan: 0, kept: 0, split: 0, sections: 0 };
   let group = Math.max(0, ...groups.keys());
-  const parts = (b, tops) => { group++; const [look, wall, roof] = b.row?.slice(5, 8) ?? [0, "", ""]; for (const [ring, top] of tops) rows.push([Math.max(5, Math.round(top * 2)), 0, 0, 0, 0, look, wall, roof, group, b.id, ...ring.flat()]); counts.split++; };
+  const parts = (b, tops) => { group++; const [look, wall, roof] = b.row?.slice(5, 8) ?? [0, "", ""]; for (const [ring, top, seen = true] of tops) { const p = [Math.max(5, Math.round(top * 2)), 0, 0, 0, 0, look, wall, roof, group, b.id, ...ring.flat()]; lookAgain(p, b.was); if (seen) measured.add(p); rows.push(p); } counts.split++; };
   const newer = [], empty = homes.filter((b) => b.id && b.cells > 11 && b.open >= b.cells * 0.75).map((b) => b.id);
   for (const b of homes) {
-    const from = b.from ?? b.row, set = (h) => { from[b.from ? 1 : 0] = Math.max(5, Math.round(h * 2)); (b.from ? keep : rows).push(from); };
+    const from = b.from ?? b.row, set = (h, seen = true) => { from[b.from ? 1 : 0] = Math.max(5, Math.round(h * 2)); if (b.row) lookAgain(from, b.was); if (seen) measured.add(from); (b.from ? keep : rows).push(from); };
     if (b.cells && b.covered >= b.cells * 0.6) {
       counts.city++;
       const roofs = b.roofs.map((r) => ({ ...r, ring: tidy(simplify(r.ring.map((p) => p.map(Math.round)), 1)) })).filter((r) => r.ring && area(r.ring) >= 8);
@@ -247,22 +279,23 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
       let run = 0;
       const mid = sorted.find((r) => (run += r.size) >= total / 2);
       if (mid && roofs.length > 1 && roofs.some((r) => Math.abs(r.up - mid.up) > 1.5 && r.size > Math.max(12, total * 0.03))) {
-        const ground = under(roofs.flatMap((r) => r.ring)), sections = roofs.map((r) => [r.ring, r.up - ground]);
-        if (total < b.cells * 0.92) sections.push([b.ring, sorted[0].up - ground - 0.5]);
+        const ground = under(roofs.flatMap((r) => r.ring)), sections = roofs.map((r) => [r.ring, r.up - ground, r.up === r.seen]);
+        if (total < b.cells * 0.92) sections.push([b.ring, sorted[0].up - ground - 0.5, false]);
         parts(b, sections);
-      } else set((mid?.up ?? b.was + b.ground) - b.ground);
+      } else set((mid?.up ?? b.was + b.ground) - b.ground, Boolean(mid) && mid.up === mid.seen);
       continue;
     }
-    if (underTrees.has(b.id)) { counts.kept++; set(b.was); continue; }
+    if (underTrees.has(b.id)) { counts.kept++; set(b.was, false); continue; }
     const s = fromScan(b.ring, b.got, b.cells), tall = known[b.id]?.height ?? 0;
     // Unnamed buildings can lack facts, but guesses stay below 28 m. A recorded height far above the scan means it was built since, unless the map says it is older.
     const since = s && b.was > 28 && (!known[b.id] || tall > 28) && s.peak - b.ground < b.was * 0.6 && !stoodBefore(known[b.id], ...used.map((s) => s.year));
     // Dublin's old scan also found building sites, with little more than a fence.
     const up = s ? s.main - b.ground : 0, site = s && found.unsorted && ((b.was > 6 && s.peak - b.ground < 2) || (b.was > 12 && up < 4.5) || (tall > 12 && up < tall * 0.5));
-    if (!s || since || site) { if (s) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was); continue; }
+    if (!s || since || site) { if (s) newer.push([b.id, b.was, s.peak - b.ground]); counts.kept++; set(b.was, false); continue; }
     if (b.leafy && b.size < 800) {
       const up = belowTrees(b.got, b.size, b.ground, s.main);
-      if (up !== s.main) { if (up === null) { counts.kept++; set(b.was); } else { counts.scan++; set(up - b.ground); } continue; }
+      // Worked out from what shows between the leaves, so it is no measurement.
+      if (up !== s.main) { if (up === null) { counts.kept++; set(b.was, false); } else { counts.scan++; set(up - b.ground, false); } continue; }
     }
     counts.scan++;
     const high = s.split > Math.max(8, (s.low - b.ground) * 0.35) ? b.got.filter((p) => p[2] >= s.line) : [];
@@ -288,11 +321,12 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
     const ground = under(g.flatMap((p) => pairs(p.slice(10)))), old = g.map((p) => [p[0] / 2, p[1] / 2]), tall = Math.max(...old.map(([t]) => t));
     // If the scan saw the tall part, the building is older than the scan, and its low parts can be trusted too.
     const standing = g.some((p, i) => { const { size, seen } = views[nth.get(p)]; return old[i][0] > tall * 0.8 && seen.length >= Math.max(6, size * 0.5) && ranked(seen.sort((x, y) => x - y), 0.5) - ground > old[i][0] * 0.75; });
-    const fresh = g.map((p, i) => {
+    const scanned = [], fresh = g.map((p, i) => {
       const { size, seen, said } = views[nth.get(p)], q = p[2] ? 0.95 : 0.5;
       let a = seen.length >= Math.max(6, size * 0.5) ? ranked(seen.sort((x, y) => x - y), q) - ground : null;
       // A taller neighbor leaning over a small roof isn't its peak.
       if (a !== null && p[2] && ranked(seen, 0.5) - ground < a * 0.6) a = null;
+      scanned[i] = a;
       const c = said.length >= Math.max(6, size * 0.5) ? ranked(said.sort((x, y) => x - y), 0.5) - ground : null;
       const top = old[i][0];
       // A dome or a spire tops out above the city's flat outline of it, so only the scan can correct one.
@@ -314,10 +348,13 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
     next.forEach(([base, top], i) => {
       const p = g[i];
       p[0] = Math.max(2, Math.round(top * 2)); p[1] = Math.min(p[0] - 1, Math.max(0, Math.round(base * 2))); p[3] = Math.min(p[3], p[0] - p[1]);
+      if (fresh[i] !== null && fresh[i] === scanned[i]) measured.add(p);
     });
+    g.forEach((p, i) => lookAgain(p, old[i][0] - old[i][1], g));
   }
   scene.buildings = keep;
   scene.parts = [...sections, ...rows];
+  counts.facts = factsAfter(known, scene, measured, Math.min(...used.map((s) => s.year)));
 
   counts.bridges = liftDecks(scan, scene.decks ?? [], at);
   // Supports move with the road they hold up.
@@ -340,7 +377,7 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
     }
   }
   // A map that may draw more buildings may draw more trees too.
-  const trees = planted ? treesOf(scan, label, drawn, at, scene, spans, place.most > 26000 ? 90000 : 45000) : readFileSync(join(folder, "trees.bin"));
+  const trees = planted ? treesOf(scan, label, drawn, at, scene, spans, place.most > 26000 ? 90000 : 45000, { old: readFileSync(join(folder, "trees.bin")), spot: place.photoSpots?.near && spot(place.photoSpots.near) }) : readFileSync(join(folder, "trees.bin"));
   return { place, scene, trees, counts, newer, empty, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);
     place.heights = `Measured by the ${laser}${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
@@ -348,6 +385,7 @@ export async function measure(folder, say = console.log, { scansFor = survey.sca
     place.sources = [...place.sources, { ...found.source, used: `${planted ? "Building heights, ground heights and trees" : "Building heights and ground heights"} from the ${laser}` }, ...(city ? [city.source] : [])];
     writeFileSync(join(folder, "place.json"), JSON.stringify(place, null, 2) + "\n");
     writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
+    if (counts.facts) writeFileSync(join(folder, "facts.json"), `{\n${Object.entries(known).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
     writeFileSync(join(folder, "trees.bin"), trees);
   } };
 }
@@ -375,9 +413,20 @@ export function greenOf(other, built, n, half, green) {
   return out;
 }
 
-/** One tree at each local top of the plants in the scan, thinning out far from the center, where the photo already shows them. */
-function treesOf(scan, label, drawn, at, scene, spans, most = 45000) {
-  const { n, half, plant } = scan, tops = [];
+/** The trees the map came with that stand where the scan holds nothing at all, such as past the border of the city that made it. */
+export function unscanned(scan, old, block = 32) {
+  const { n, half } = scan, wide = Math.ceil(n / block), seen = new Uint8Array(wide * wide), out = [];
+  for (const kind of [scan.ground, scan.plant, scan.roof]) for (let k = 0; k < kind.length; k++) if (kind[k] !== EMPTY) seen[Math.floor(Math.floor(k / n) / block) * wide + Math.floor((k % n) / block)] = 1;
+  for (let i = 0; i + 5 < old.length; i += 6) {
+    const [x, y, t] = [old.readInt16LE(i), old.readInt16LE(i + 2), old.readInt16LE(i + 4)], c = Math.floor(x / 2 + half), r = Math.floor(half - y / 2);
+    if (c < 0 || r < 0 || c >= n || r >= n || !seen[Math.floor(r / block) * wide + Math.floor(c / block)]) out.push(x, y, t);
+  }
+  return out;
+}
+
+/** One tree at each local top of the plants in the scan, thinning out far from the center, where the photo already shows them. A wide map can have its sharpest photo elsewhere, at `spot`, and is thinned from there, a little less. */
+function treesOf(scan, label, drawn, at, scene, spans, most, { old, spot }) {
+  const { n, half, plant } = scan, tops = [], from = spot ?? [0, 0], least = spot ? 0.25 : 0.2;
   const roll = (k) => { const x = Math.sin((k % 100003) * 12.9898) * 43758.5453; return x - Math.floor(x); };
   // Where the sea is in view, everything outside the land is water, and what the scan calls plants there is boats.
   const wet = new Uint8Array(n * n).fill(scene.land.length ? 1 : 0);
@@ -402,12 +451,13 @@ function treesOf(scan, label, drawn, at, scene, spans, most = 45000) {
     // Light poles, signs and the edges of buildings are tall but narrow. A real tree's crown is wide for its height.
     let crown = 0;
     if (tall > 12) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const o = plant[k + j * n + i]; if (o !== EMPTY && o > v - tall * 5) crown++; } if (crown < tall * 1.2) continue; }
-    tops.push([x, y, Math.min(28, tall), Math.hypot(x, y) / 2, roll(k)]);
+    tops.push([x, y, Math.min(28, tall), Math.hypot(x - from[0], y - from[1]) / 2, roll(k)]);
   }
   const share = (away, k) => Math.min(1, Math.max(0.1, k * (1.2 - away / half)));
   let k = 4;
-  while (k > 0.2 && tops.reduce((s, t) => s + share(t[3], k), 0) > most) k *= 0.93;
-  const kept = tops.filter((t) => t[4] < share(t[3], k)).sort((a, b) => a[3] - b[3]), out = new Int16Array(kept.length * 3);
+  while (k > least && tops.reduce((s, t) => s + share(t[3], k), 0) > most) k *= 0.93;
+  const kept = tops.filter((t) => t[4] < share(t[3], k)).sort((a, b) => a[3] - b[3]), rest = unscanned(scan, old), out = new Int16Array(kept.length * 3 + rest.length);
   kept.forEach(([x, y, t], i) => out.set([Math.round(x), Math.round(y), Math.round(t * 10)], i * 3));
+  out.set(rest, kept.length * 3);
   return Buffer.from(out.buffer);
 }
