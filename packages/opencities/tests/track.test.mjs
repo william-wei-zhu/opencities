@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LATE, nearestOf, trackOf, apart, edgeOf } from "../src/engine/explore/track.ts";
+import { LATE, nearestOf, trackOf, edgeOf } from "../src/engine/explore/track.ts";
+import { boxOf, layoutOf } from "../src/engine/explore/labels.ts";
 
 const step = (x, more = {}) => ({ x, y: 0, z: 0, turn: 0, air: false, hover: false, ...more });
 
@@ -53,9 +54,65 @@ test("an arrow points to whoever is out of view", () => {
   assert.ok(see(0, -100, -10).turn < -1.5);
   for (let a = 0; a < 6.3; a += 0.1) for (const y of [-300, 0, 300]) { const e = see(Math.sin(a) * 100, y, Math.cos(a) * 100); if (e) assert.ok(Math.abs(e.x) < 0.97 && e.y > -0.43 && e.y < 0.31, `${a} ${y}`); }
 });
-test("names at the edge stay apart", () => {
-  const ys = apart([0, 0.01, 0, -0.4], 0.1).sort((a, b) => a - b);
-  for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] > 0.0999);
-  assert.ok(ys[0] >= -0.4201);
-  assert.deepEqual(apart([0.2, -0.2], 0.1), [0.2, -0.2]);
+const name = (far, more) => ({ ...boxOf(), far, half: 0.23, height: 0.16, ...more });
+const bottom = (a) => a.y + a.lift;
+const stack = (rows, still = false) => {
+  const layout = layoutOf();
+  for (const row of rows) layout.add(row);
+  layout.place(1 / 60, still, () => {});
+  for (const a of rows) if (a.shown) {
+    assert.ok(bottom(a) + a.height <= 1.00001);
+    for (const b of rows) if (b.shown && a !== b && Math.abs(a.x - b.x) < a.half + b.half) {
+      assert.ok(bottom(a) > bottom(b) + b.height || bottom(b) > bottom(a) + a.height, "visible names have a gap");
+    }
+  }
+};
+test("four people on a ride keep seat order through a turn, even with the back row lower", () => {
+  const driver = name(8), riders = [driver, ...[1, 2, 3].map((seat) => name(8, { seat, driver }))];
+  for (let angle = 0; angle < 6.3; angle += 0.1) {
+    for (const r of riders) {
+      r.x = (r.seat % 2 ? -1 : 1) * Math.sin(angle) * 0.09;
+      r.y = (r.seat < 2 ? 0.1 : -0.1) * Math.cos(angle);
+      r.far = 8 - 2 * r.y;
+    }
+    stack([riders[3], riders[1], driver, riders[2]]);
+    assert.ok(riders.every((a, i) => a.shown && (!i || bottom(a) > bottom(riders[i - 1]))));
+  }
+});
+test("a dense crowd leaves the nearest names whole and omits overflow", () => {
+  const rows = Array.from({ length: 50 }, (_, i) => name(2 + i, { y: 0.25 }));
+  stack([...rows].reverse());
+  const count = rows.filter((a) => a.shown).length;
+  assert.ok(count >= 3 && count < rows.length);
+  assert.ok(rows.every((a, i) => a.shown === (i < count) && a.half === 0.23 && a.height === 0.16));
+});
+test("a name passing behind another rises before touching, holds its order and eases back", () => {
+  const near = name(6), other = name(6.1, { x: -0.52 });
+  stack([near, other]);
+  assert.ok(other.lift > 0 && other.lift < near.height);
+  for (const x of [-0.45, -0.1, 0, 0.1, 0.45]) {
+    other.x = x;
+    other.far = 6 + x / 2;
+    stack([other, near]);
+    assert.ok(other.lift > near.height && !near.lift);
+  }
+  other.x = 1;
+  stack([near, other]);
+  assert.ok(other.lift > 0 && other.lift < near.height);
+  stack([near, other], true);
+  assert.equal(other.lift, 0, "reduced motion doesn't animate the release");
+  other.x = 0;
+  stack([near, other], true);
+  assert.ok(other.lift > near.height);
+});
+test("names and arrows share space with the view, even at the top of the edge strip", () => {
+  const person = name(2, { x: 0.7, y: 0.22 });
+  const arrows = [4, 5, 6].map((d) => name(d, { x: 0.8, y: 0.26, height: 0.08, edge: true }));
+  stack([person, ...arrows]);
+  assert.ok(arrows.every((a) => a.shown && bottom(a) + 0.04 >= -0.42 && bottom(a) + 0.04 <= 0.3));
+});
+test("isolated names stay at their heads without a sprite update", () => {
+  const layout = layoutOf();
+  for (const x of [-0.9, 0, 0.9]) layout.add(name(10, { x }));
+  layout.place(0.1, false, () => assert.fail("nothing to move"));
 });

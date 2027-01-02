@@ -7,7 +7,8 @@ import { loadAvatar, type Seat } from "./avatar.ts";
 import { aboveHead, arrowOf, bubbleOf, fits, labelOf, NAME } from "./bubble.ts";
 import { isGear, isRide, type PaintName, type Seen } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
-import { apart, edgeOf, nearestOf, type Step, trackOf } from "./track.ts";
+import { edgeOf, nearestOf, sampleOf, type Step, trackOf } from "./track.ts";
+import { boxOf, layoutOf } from "./labels.ts";
 
 /** Another person in the city, in the scene's meters. */
 export type Other = Step & { way: Seen; coat: PaintName };
@@ -16,8 +17,12 @@ type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
 export type Host = { x: number; y: number; z: number; turn: number; air: boolean; speed: number; seats?: THREE.Object3D[]; /** How the people they take along sit. */ sit?: Seat };
 /** The person at this screen, as the one who takes others along. */
 export const ME = "me";
+export function tagOf(label: ReturnType<typeof labelOf>, bubble: ReturnType<typeof bubbleOf>, arrow?: ReturnType<typeof arrowOf>) {
+  return { ...boxOf(), name: label.sprite, emoji: bubble.sprite, pointer: arrow?.sprite, unit: 0 };
+}
+type Tag = ReturnType<typeof tagOf>;
 /** `body` is what is seen of them, once it has loaded. */
-type One = { avatar: string; now: Other; track: ReturnType<typeof trackOf>; far: number; bubble: ReturnType<typeof bubbleOf>; label: ReturnType<typeof labelOf>; arrow: ReturnType<typeof arrowOf>; /** What they are called, or empty without a name. */ name: string; body: Avatar | null; ride: Ride | null; /** What the ride is, or is becoming. */ riding: string; wanted: boolean; coming: boolean; grown: number; air: boolean; tries: number; /** Whose ride they are on, and in which seat. */ on: string | null; seat: number; /** On skis: what they wear, their snow once they have been a snowball, the ball while they are one, and how long they still climb out of it. */ skis: import("./ski.ts").Skis | null; snow: ReturnType<Kit["snowOf"]> | null; ball: { x: number; y: number; z: number; vx: number; vz: number; air: boolean; radius: number; rolled: number } | null; climb: number };
+type One = { tag: Tag; edge: { x: number; y: number; turn: number }; avatar: string; now: Other; track: ReturnType<typeof trackOf>; far: number; bubble: ReturnType<typeof bubbleOf>; label: ReturnType<typeof labelOf>; arrow: ReturnType<typeof arrowOf>; /** What they are called, or empty without a name. */ name: string; body: Avatar | null; ride: Ride | null; /** What the ride is, or is becoming. */ riding: string; wanted: boolean; coming: boolean; grown: number; air: boolean; tries: number; /** Whose ride they are on, and in which seat. */ on: string | null; seat: number; /** On skis: what they wear, their snow once they have been a snowball, the ball while they are one, and how long they still climb out of it. */ skis: import("./ski.ts").Skis | null; snow: ReturnType<Kit["snowOf"]> | null; ball: { x: number; y: number; z: number; vx: number; vz: number; air: boolean; radius: number; rolled: number } | null; climb: number };
 
 /** How many people are drawn, how far away, in meters, and how many of them in cars. */
 const MOST = 12, REACH = 400, CARS = 4;
@@ -124,37 +129,113 @@ export function othersOf({ scene, light, renderer, ground, folder, car, named }:
     body.step(dt);
   };
   /** Names over everybody in view, however far, and arrows toward the nearest people out of view. */
-  const local = new THREE.Vector3(), spot = new THREE.Vector3();
-  const point = (dt: number, camera: THREE.PerspectiveCamera, now: number) => {
-    const eye = camera.position, up = Math.tan((camera.fov * Math.PI) / 360), across = up * camera.aspect, fit = fits(camera), hidden: { o: One; far: number; edge: NonNullable<ReturnType<typeof edgeOf>> }[] = [];
+  const local = new THREE.Vector3(), spot = new THREE.Vector3(), vertical = new THREE.Vector3(), right = new THREE.Vector3();
+  const layout = layoutOf<Tag>(), hidden: One[] = [], sample = sampleOf(), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const move = (tag: Tag) => {
+    if (!tag.shown) {
+      tag.name.visible = tag.emoji.visible = false;
+      if (tag.pointer) tag.pointer.visible = false;
+      return;
+    }
+    const by = tag.lift * tag.unit;
+    if (tag.name.visible) tag.name.position.addScaledVector(vertical, by);
+    if (tag.emoji.visible) tag.emoji.position.addScaledVector(vertical, by);
+    if (tag.pointer?.visible) tag.pointer.position.addScaledVector(vertical, by);
+  };
+  const overhead = (tag: Tag, up: number, aspect: number) => {
+    const { name, emoji } = tag;
+    if ((!name.visible && !emoji.visible) || local.z >= 0) { tag.lift = 0; tag.order = -1; return; }
+    const unit = tag.unit = -local.z * up;
+    const width = Math.max(name.visible ? name.scale.x : 0, emoji.visible ? emoji.scale.x : 0);
+    const low = emoji.visible ? Math.min(0, -emoji.scale.y * emoji.center.y) : 0;
+    const high = Math.max(name.visible ? name.scale.y : 0, emoji.visible ? emoji.scale.y * (1 - emoji.center.y) : 0);
+    const fit = Math.min(1, 2 * aspect * unit / width, 2 * unit / (high - low));
+    if (fit < 1) {
+      if (name.visible) name.scale.multiplyScalar(fit);
+      if (emoji.visible) emoji.scale.multiplyScalar(fit);
+    }
+    tag.half = width * fit / (2 * unit);
+    tag.height = (high - low) * fit / unit;
+    tag.edge = false;
+    const x = local.x / unit, y = (local.y + low * fit) / unit;
+    tag.x = Math.max(tag.half - aspect, Math.min(aspect - tag.half, x));
+    tag.y = Math.max(-1, Math.min(1 - tag.height, y));
+    if (tag.x !== x || tag.y !== y) {
+      spot.copy(right).multiplyScalar((tag.x - x) * unit).addScaledVector(vertical, (tag.y - y) * unit);
+      if (name.visible) name.position.add(spot);
+      if (emoji.visible) emoji.position.add(spot);
+    }
+    layout.add(tag);
+  };
+  // Use exactly the same instant as the bodies, after the local passenger has taken their seat.
+  let when = 0;
+  const point = (dt: number, camera: THREE.PerspectiveCamera, self?: Tag, aboard?: { id: string; seat: number } | null) => {
+    if (!all.size) {
+      if (self) { self.driver = null; self.lift = 0; self.order = -1; }
+      return;
+    }
+    const eye = camera.position, up = 1 / camera.projectionMatrix.elements[5], across = up * camera.aspect, fit = fits(camera), names = named();
+    vertical.setFromMatrixColumn(camera.matrixWorld, 1);
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    if (self) {
+      self.driver = aboard ? all.get(aboard.id)?.tag ?? null : null;
+      self.seat = aboard?.seat ?? 0;
+      const at = self.name.visible ? self.name.position : self.emoji.position;
+      self.far = eye.distanceTo(at);
+      local.copy(at).applyMatrix4(camera.matrixWorldInverse);
+      overhead(self, up, camera.aspect);
+    }
     for (const o of all.values()) {
-      const p = o.track.at(now);
-      head.set(p.x, p.y + Math.max(aboveHead(o.now.way), o.ball ? o.ball.radius * 2 + 0.4 : 0), p.z);
+      const tag = o.tag;
+      tag.driver = o.on === ME ? self ?? null : o.on ? all.get(o.on)?.tag ?? null : null;
+      tag.seat = o.seat;
+      if (o.body && (o.on || o.ride?.seat)) head.copy(o.body.group.position).y += aboveHead("walk");
+      else {
+        const p = o.track.at(when, sample);
+        head.set(p.x, p.y + Math.max(aboveHead(o.now.way), o.ball ? o.ball.radius * 2 + 0.4 : 0), p.z);
+      }
       o.arrow.sprite.visible = false;
-      // Whoever sits right beside this person needs no arrow, and their own word on where they are comes late.
-      if (o.on === ME) { o.label.sprite.visible = false; if (o.body) head.copy(o.body.group.position).y += aboveHead("walk"); o.bubble.step(dt, head, eye); continue; }
-      const far = eye.distanceTo(head), edge = edgeOf(...local.copy(head).applyMatrix4(camera.matrixWorldInverse).toArray(), across, up);
-      if (edge) { o.label.sprite.visible = false; o.bubble.step(dt, head, eye); o.bubble.sprite.visible = false; hidden.push({ o, far, edge }); continue; }
-      if (far > PULL) head.sub(eye).multiplyScalar(PULL / far).add(eye);
+      local.copy(head).applyMatrix4(camera.matrixWorldInverse);
+      const far = tag.far = eye.distanceTo(head);
+      if (edgeOf(local.x, local.y, local.z, across, up, o.edge)) {
+        o.label.sprite.visible = false; o.bubble.step(dt, head, eye); o.bubble.sprite.visible = false;
+        if (o.on === ME) continue;
+        let i = hidden.length;
+        while (i && hidden[i - 1].tag.far > far) i--;
+        if (i < ARROWS) {
+          for (let j = Math.min(ARROWS - 1, hidden.length); j > i; j--) hidden[j] = hidden[j - 1];
+          hidden[i] = o;
+        }
+        continue;
+      }
+      if (tag.edge) tag.lift = 0;
+      if (far > PULL) { head.sub(eye).multiplyScalar(PULL / far).add(eye); local.multiplyScalar(PULL / far); }
       // Half the size from 300 meters on, so a crowd in the distance doesn't cover the city.
       const scale = 1 - 0.5 * Math.min(1, Math.max(0, (far - 40) / 260));
-      head.y += o.label.step(head, eye, named() && far > 1.5 && (o.name !== "" || !o.body), scale * fit);
-      o.bubble.step(dt, head, eye, scale);
+      const above = o.label.step(head, eye, names && far > 1.5 && (o.name !== "" || !o.body) && (o.on !== ME || !!(self && o.body)), scale * fit);
+      o.bubble.step(dt, head, eye, scale, above);
+      overhead(tag, up, camera.aspect);
     }
-    hidden.sort((a, b) => a.far - b.far).length = Math.min(hidden.length, ARROWS);
     // A flat sheet right in front of the camera. Half of the screen's height is `up` meters for each meter ahead.
-    const ahead = camera.near * 2 + 5, high = NAME * 0.6 * fit * ahead, size = high * 0.9;
-    for (const side of [-1, 1]) {
-      const here = hidden.filter((h) => Math.sign(h.edge.x || 1) === side), ys = apart(here.map((h) => h.edge.y), (high * 1.2) / (up * ahead));
-      here.forEach(({ o, edge }, i) => {
-        const x = edge.x * across * ahead - (side * size) / 2, y = ys[i] * up * ahead, long = Math.min(Math.abs(x) * 2, size / 2 + (high * o.label.wide) / 2 + high * 0.1);
-        o.arrow.show(spot.set(x, y, -ahead).applyMatrix4(camera.matrixWorld), size, edge.turn);
-        if (!named()) { o.label.sprite.visible = false; return; }
-        o.label.aside(spot.set(x - side * long, y, -ahead).applyMatrix4(camera.matrixWorld), high);
-      });
+    const ahead = camera.near * 2 + 5, unit = up * ahead, usual = NAME * 0.6 * fit * ahead;
+    for (let i = 0; i < hidden.length; i++) {
+      const { tag, edge, arrow, label } = hidden[i], side = Math.sign(edge.x || 1);
+      const high = names ? Math.min(usual, 2 * across * ahead / (1 + label.wide)) : usual, size = high * 0.9;
+      const wide = names ? high * label.wide + high * 0.1 : 0, y = edge.y * unit;
+      const x = side * Math.max(Math.abs(edge.x) * across * ahead - size / 2, size / 2 + wide - across * ahead);
+      arrow.show(spot.set(x, y, -ahead).applyMatrix4(camera.matrixWorld), size, edge.turn);
+      if (names) label.aside(spot.set(x - side * (size / 2 + high * 0.1 + high * label.wide / 2), y, -ahead).applyMatrix4(camera.matrixWorld), high);
+      if (!tag.edge) tag.lift = 0;
+      tag.edge = true; tag.unit = unit;
+      tag.half = (size + wide) / (2 * unit); tag.height = high / unit;
+      tag.x = (x - side * wide / 2) / unit; tag.y = edge.y - tag.height / 2;
+      layout.add(tag);
     }
+    hidden.length = 0;
+    layout.place(dt, still.matches, move);
   };
   return {
+    point,
     /** Someone moved, or arrived. */
     set(id: string, avatar: string, step: Other, name = "", now = performance.now() / 1000) {
       const had = all.get(id);
@@ -162,7 +243,7 @@ export function othersOf({ scene, light, renderer, ground, folder, car, named }:
       const bubble = bubbleOf(), label = labelOf(), arrow = arrowOf();
       label.name(name || "🙂");
       addTraveler(scene, bubble.sprite, label.sprite, arrow.sprite);
-      all.set(id, { avatar, now: step, track: trackOf(step, now), far: Infinity, bubble, label, arrow, name, body: null, ride: null, riding: "", wanted: false, coming: false, grown: 0, air: false, tries: 0, on: null, seat: 0, skis: null, snow: null, ball: null, climb: 0 });
+      all.set(id, { avatar, now: step, track: trackOf(step, now), far: Infinity, bubble, label, arrow, tag: tagOf(label, bubble, arrow), edge: { x: 0, y: 0, turn: 0 }, name, body: null, ride: null, riding: "", wanted: false, coming: false, grown: 0, air: false, tries: 0, on: null, seat: 0, skis: null, snow: null, ball: null, climb: 0 });
       since = 1;
     },
     /** Someone got on a ride, or off it. `on` is whose, or `ME`. */
@@ -249,7 +330,7 @@ export function othersOf({ scene, light, renderer, ground, folder, car, named }:
       }
       const taken = guest && all.get(guest.on);
       if (guest && taken) seated(guest.body, hostOf(taken, now), guest.seat, dt, high(hostOf(taken, now)));
-      point(dt, camera, now);
+      when = now;
     },
     dispose() { gone = true; this.clear(); shelf.dispose(); },
   };

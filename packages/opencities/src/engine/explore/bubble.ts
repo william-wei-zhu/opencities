@@ -31,7 +31,8 @@ function picture(emoji: string) {
 }
 
 /** How high over someone's feet there is room for a bubble, in meters. */
-export const aboveHead = (way: Seen) => ({ coupe: 1.9, bike: 2, cloud: 2.4, carpet: 2.2, duck: 2.5, tub: 2.3 } as Partial<Record<Seen, number>>)[way] ?? 1.8;
+const heights: Partial<Record<Seen, number>> = { coupe: 1.9, bike: 2, cloud: 2.4, carpet: 2.2, duck: 2.5, tub: 2.3 };
+export const aboveHead = (way: Seen) => heights[way] ?? 1.8;
 
 /** Names and emoji are never hidden behind a building. */
 const over = () => new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false });
@@ -48,14 +49,15 @@ export function bubbleOf() {
     sprite,
     say(emoji: string) { sprite.material.map = picture(emoji); sprite.material.needsUpdate = true; age = 0; },
     /** `head` is just above the head. Far away it is drawn larger, so it can still be read. */
-    step(dt: number, head: THREE.Vector3, eye: THREE.Vector3, scale = 1) {
+    step(dt: number, head: THREE.Vector3, eye: THREE.Vector3, scale = 1, above = 0) {
       age += dt;
       sprite.visible = age < LONG;
       if (!sprite.visible) return;
       const pop = still.matches ? 1 : Math.min(1, age / 0.18), bounce = pop + (still.matches ? 0 : Math.sin(Math.min(1, age / 0.4) * Math.PI) * 0.15), size = Math.max(1.7, eye.distanceTo(head) * 0.17 * scale) * Math.max(0.01, bounce);
       sprite.scale.set(size, size, 1);
       sprite.position.copy(head);
-      if (!still.matches) sprite.position.y += Math.sin(age * 3) * 0.03;
+      // Screen up, not world up: looking straight down mustn't put the emoji on the name.
+      sprite.center.y = 14 / SIZE - (above + (still.matches ? 0 : Math.sin(age * 3) * 0.03)) / size;
       sprite.material.opacity = Math.min(1, (LONG - age) / 0.5);
     },
     dispose() { sprite.removeFromParent(); sprite.material.dispose(); },
@@ -146,10 +148,11 @@ export function labelOf() {
       wide = 0;
       if (!text) return;
       const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, font = "600 44px system-ui, sans-serif";
-      g.font = font;
+      const direction = /[\u0590-\u08ff]/.test(text) ? "rtl" : "ltr";
+      g.font = font; g.direction = direction;
       canvas.width = Math.ceil(g.measureText(text).width) + 48; canvas.height = 72;
       // Changing the size clears what was set.
-      g.font = font;
+      g.font = font; g.direction = direction;
       g.fillStyle = "rgba(10,10,10,.72)";
       g.beginPath(); g.roundRect(0, 0, canvas.width, 72, 20); g.fill();
       g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";

@@ -14,7 +14,7 @@ import { carryOf } from "./carry.ts";
 import { besideOf } from "./beside.ts";
 import { aboveHead, bubbleOf, fits, labelOf } from "./bubble.ts";
 import { glintsOf, type Headlights } from "./glints.ts";
-import { type Host, ME, type Other, othersOf } from "./others.ts";
+import { type Host, ME, type Other, othersOf, tagOf } from "./others.ts";
 import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
 import { ontoDock, pavedOn, worldOf } from "./collide.ts";
@@ -351,6 +351,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
   } else if (start.high !== undefined) aloft(start.high, start.facing);
   if (await pauseEntry()) return null;
   const lamp = city.lamp, bubble = bubbleOf(), label = labelOf(), head = new THREE.Vector3(), gaze = new THREE.Vector3();
+  const self = tagOf(label, bubble);
   avatar.group.position.copy(at);
   // Out of sight until all of it is ready. The map is still seen from above meanwhile, and it keeps moving.
   const stage = new Stage(prepare);
@@ -1041,6 +1042,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         avatar.group.visible = false;
         crowd?.follow(at, dt, city.raining(), yaw);
         others?.step(dt, at, camera, 1);
+        others?.point(dt, camera);
         bubble.sprite.visible = label.sprite.visible = false;
         return aim.set(at.x, at.y + 1.5, at.z);
       }
@@ -1060,6 +1062,7 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
         trim.follow(camera, contact);
         crowd?.follow(at, dt, city.raining(), yaw, camera);
         others?.step(dt, at, camera, driving && !car!.seat ? 1.7 : 1, { x: at.x, y: at.y, z: at.z, turn, air, speed: swift, seats: driving ? car!.seats : undefined, sit: driving ? car!.along ?? car!.sit : undefined }, aboard && { body: avatar, on: aboard.id, seat: aboard.seat });
+        others?.point(dt, camera);
         // After the others, which place this body on another's ride. Nobody sees themselves.
         avatar.group.visible = false;
         if (car) car.group.visible = driving;
@@ -1125,9 +1128,11 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
       trim.follow(camera, contact);
       crowd?.follow(at, dt, city.raining(), yaw, camera);
       others?.step(dt, at, camera, coupe ? 1.7 : 1, mine, guest);
-      head.set(at.x, at.y + Math.max(aboveHead(now), skis?.ball ? skis.ball.radius * 2 + 0.4 : 0), at.z);
-      head.y += label.step(head, eye, named && away > 1.5, fits(camera));
-      bubble.step(dt, head, eye);
+      if (aboard || (driving && car?.seat)) head.copy(avatar.group.position).y += aboveHead("walk");
+      else head.set(at.x, at.y + Math.max(aboveHead(now), skis?.ball ? skis.ball.radius * 2 + 0.4 : 0), at.z);
+      const lift = label.step(head, eye, named && away > 1.5, fits(camera));
+      bubble.step(dt, head, eye, 1, lift);
+      others?.point(dt, camera, self, aboard);
       return aim;
     },
     leave() { if (gone) return; finish(false); gone = true; moving++; asked++; void people(null); city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.off(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); raised?.dispose(); garden?.dispose(); meadow?.dispose(); climbs?.dispose(); fenced?.dispose(); trim.dispose(); homes?.dispose(); posts.dispose(); glints.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); lines?.dispose(); names?.dispose(); items?.dispose(); animals?.dispose(); company?.dispose(); void rouse(false); stage.removeFromParent(); },
