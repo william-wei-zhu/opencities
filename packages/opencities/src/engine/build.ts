@@ -1,3 +1,4 @@
+import { porchUniforms } from "./porch-shadows.ts";
 import { darkens } from "./tunnel-light.ts";
 import * as THREE from "three";
 import { inSeason } from "./season.ts";
@@ -350,7 +351,11 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null, ports: ReturnType<typeof buildPorts> | null = null, footpaths: Awaited<ReturnType<typeof buildFootpaths>> | null = null, pools: Pools | null = null, solar: ReturnType<typeof buildSolar> | null = null;
   const ground = groundOf(withRoads(data.hills, data.roads)), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers, scrub: look.scrub || look.stone === "tuff", cushions: look.scrub }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
-  const extra = { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
+  const residential = extras.style === "islamabad" || extras.style === "rawalpindi";
+  const extra = residential ? {
+    defines: { ...detail.defines, PORCHES: 1 },
+    uniforms: { ...detail.uniforms, ...porchUniforms() }
+  } : { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
   const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0, edge?: string) => {
@@ -1005,7 +1010,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** The sun as it stands now, for its flare in the lens. */
     sun: () => ({ disc: light.uniforms.uDisc.value as THREE.Vector3, tint: light.uniforms.uGlare.value as THREE.Vector3, much: (1 - light.uniforms.uNight.value) * (1 - storm.value) }),
     /** What a new surface needs to share the city's light, shadows and weather. */
-    skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
+    skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: residential },
     terrain: data.hills?.level ? undefined : hills?.material,
     /** The businesses whose names hang on an upper floor. */
     upstairs: () => upstairs,

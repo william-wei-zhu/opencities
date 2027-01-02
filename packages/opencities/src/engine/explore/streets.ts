@@ -75,7 +75,7 @@ export function throughAt(at: readonly [x: number, y: number], own: readonly [x:
 /** Real streets around a person: asphalt or concrete, sidewalks, lines and crossings. The map alone has only a picture of the ground. The widths come from the map, and the markings are the usual ones of the place, from `road-marks.ts`. `single` holds the one-way roads. */
 export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, country = false, pits: Pit[] = [], arms = armsOf(roads), small = false, junctions: (x: number, z: number) => Junctions = () => ({ boxes: new Map(), middles: [] }), marks: Marks = PLAIN, single: ReadonlySet<Road> = new Set(), walks: Walks = [], concrete = false, style?: StreetLook) {
   const cut = inPit(pits), mirror = mirrorOf(small), painted = markUniforms(marks);
-  // Islamabad RC3: one shared, repeatable 256px mipmapped channel for road aggregate.
+  // The two cities share one 256px mipmapped channel across asphalt and paving.
   let chips: THREE.DataTexture | undefined;
   if (skin.localPaving) {
     const side = 256, pixels = new Uint8Array(side * side);
@@ -100,8 +100,8 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   const tone = (hex?: string) => { const n = parseInt(hex?.slice(1) ?? "0", 16); return new THREE.Vector4((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, hex ? 1 : 0); };
   const own = style?.curb || style?.median ? { uCurb: { value: tone(style.curb) }, uMedian: { value: tone(style.median) } } : null;
   const mesh = (order: number, walk: number) => {
-    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk === 0 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
-    if (chips && walk === 0) m.material.uniforms.uAggregate = { value: chips };
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk <= 1 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
+    if (chips && walk <= 1) m.material.uniforms.uAggregate = { value: chips };
     m.renderOrder = order; m.frustumCulled = false;
     scene.add(m);
     return m;

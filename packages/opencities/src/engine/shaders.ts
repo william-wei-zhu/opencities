@@ -1,3 +1,4 @@
+import { porchLighting } from "./porch-shadows.ts";
 import { rooms, spill } from "./spill.ts";
 import { concrete } from "./concrete.ts";
 import { mirror } from "./mirror.ts";
@@ -223,6 +224,9 @@ export const buildingVertex = /* glsl */ `
 export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6, flood: 7 } as const;
 
 export const buildingFragment = /* glsl */ `
+  #ifdef PORCHES
+  ${porchLighting}
+  #endif
   #ifdef MODEL
   #define ROOF 0.25
   #else
@@ -816,6 +820,12 @@ export const buildingFragment = /* glsl */ `
     #endif
     if (facade > 6.5) lit = mix(lit, paint * vec3(0.98, 1.0, 1.03) * (roof ? 0.36 : 0.58 + 0.34 * abs(n.x * 0.8 + n.z * 0.6)) * (0.86 + 0.24 * exp(-max(over, 0.0) / 16.0)), night);
     else if (facade > 5.5) lit = mix(lit, mix(paint, vec3(1.0, 0.76, 0.46), 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), night);
+    #ifdef PORCHES
+    if (vDist < 120.) {
+      lit *= 1.-.35*porchShadow(vPos);
+      lit += paint*lampLight(vPos,n,uNight)*.42;
+    }
+    #endif
     gl_FragColor = vec4(haze(lit, vDist, vPos) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), uShow);
   }
 `;
@@ -1147,6 +1157,9 @@ const stones = /* glsl */ `
 `;
 
 export const terrainFragment = /* glsl */ `
+  #ifdef PORCHES
+  ${porchLighting}
+  #endif
   ${fog}
   uniform float uStorm; uniform float uTime; uniform vec3 uSky;
   ${water}
@@ -1457,6 +1470,12 @@ export const terrainFragment = /* glsl */ `
     #ifndef COUNTRY
     vec3 pool = spilled(vPos.xz);
     c += street * lampGlow(vec3(0.14, 0.08, 0.033), vec3(0.30, 0.17, 0.07)) + own * pool * dry;
+    #endif
+    #ifdef PORCHES
+    if (vDist < 120.) {
+      c *= 1.-.41*porchShadow(vPos);
+      c += lampLight(vPos,n,uNight)*.19;
+    }
     #endif
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0);
   }
@@ -2168,6 +2187,9 @@ export const streetVertex = /* glsl */ `
   }
 `;
 export const streetFragment = /* glsl */ `
+  #ifdef PORCHES
+  ${porchLighting}
+  #endif
   ${pitMask}
   ${fog}
   ${photo}
@@ -2278,6 +2300,30 @@ export const streetFragment = /* glsl */ `
       c = mix(c,uMedian.rgb*(0.8+0.4*soft(vPos.xz*1.7)),lawn);
       #endif
       c *= (1.0+0.17*grain+0.16*bevel-0.49*cut);
+      #ifdef LOCAL_PAVING
+      // Small staggered units, a darker edge course and joints across the curb.
+      vec2 paving = vec2((edge-.36)/.24,along/.42);
+      paving.y += .5*mod(floor(paving.x),2.);
+      float footprint = max(fwidth(paving.x),fwidth(paving.y));
+      float coarse = texture2D(uAggregate,vPos.xz/8.).r-.5;
+      if (edge >= .36) {
+        vec2 border = abs(fract(paving)-.5);
+        float line = smoothstep(.464-min(.15,footprint*.5),.5,max(border.x,border.y));
+        float crisp = 1.-smoothstep(.1,.66,footprint);
+        vec3 sand = mix(vec3(.62,.575,.51),vec3(.74,.688,.605),mix(.5,hash(floor(paving)),crisp));
+        if (edge < .61) sand *= vec3(.81,.665,.56);
+        float patches = soft(vPos.xz*.67);
+        float stain = soft(vPos.xz*.29+.18*patches);
+        float aged = smoothstep(.53,.74,stain+.16*patches);
+        float chip = smoothstep(.2,.38,coarse)*line;
+        sand *= mix(vec3(1.),vec3(.75,.76,.72),aged);
+        c = mix(c,sand*(.91+.16*patches+.24*coarse-(.36*line+.29*chip)*crisp+.13*grain),close);
+      } else {
+        float jointLine = 1.-smoothstep(.004,.021,abs(fract(along/.92)-.5));
+        float contact = 1.-smoothstep(.0,.055,abs(edge-.34));
+        c *= (.85+.26*coarse+.13*soft(vPos.xz*3.))*(1.-(.32*jointLine+.25*contact)*close);
+      }
+      #endif
       if(edge<0.36){
         vec3 face=normalize(cross(dFdx(vPos),dFdy(vPos)));
         float upright=1.0-smoothstep(.1,.6,abs(face.y));
@@ -2362,6 +2408,12 @@ export const streetFragment = /* glsl */ `
     // Lamps and lit windows pool on the street after dark, over a faint even glow.
     vec3 pool = spilled(vPos.xz);
     c = c * uGround + c * (lampGlow(vec3(0.24, 0.16, 0.085), vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417))) + pool);
+    #ifdef PORCHES
+    if (vDist < 120.) {
+      c *= 1.-.47*porchShadow(vPos);
+      c += lampLight(vPos,vec3(0.,1.,0.),uNight)*.24;
+    }
+    #endif
     if (rain > 0.01) c = mirror(c, water, across, along, half_);
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0 - smoothstep(210.0, 270.0, vDist));
   }
