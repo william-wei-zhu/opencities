@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import test from "node:test";
-import { stairsFrom } from "../src/builder/stairs.mjs";
+import { notDrawn, stairsFrom } from "../src/builder/stairs.mjs";
 import { grandStairs } from "../src/builder/wide-stairs.mjs";
 import { checkMosaics, checkStairs } from "../src/check.mjs";
 import { DESKTOP, planting, sheetOf } from "../src/engine/explore/garden.ts";
@@ -25,6 +25,11 @@ test("only stairs outdoors at street level are read, each under its own map id",
     row("w4", [[0, 0], [10, 0]], { level_rules: [{ value: -1 }] }), row("w5", [[0, 0], [1500, 0]]), row("w6", [[0, 0], [10, 0]], { class: "footway" })];
   assert.deepEqual(stairsFrom(rows, place).flights.map(([id, kind, , wide]) => [id, kind, wide]), [["w1", "trail", 3], ["w2", "steps", undefined], ["w2-2", "steps", undefined]]);
   assert.deepEqual(stairsFrom(rows, place), stairsFrom([...rows].reverse(), place));
+});
+test("stairs that a place's own model draws are left to it, with all their parts", () => {
+  const flights = stairsFrom([row("w1", [[0, 0], [10, 0]]), row("w1", [[10, 0], [20, 0]]), row("w2", [[0, 9], [10, 9]]), row("w12", [[0, 20], [10, 20]]), row("w3", [[0, 30], [10, 30]])], place).flights;
+  assert.deepEqual(flights.filter(notDrawn([{ building: "w1" }, { building: "r9", replaces: ["w3"] }, { building: "w7" }])).map(([id]) => id), ["w2", "w12"]);
+  assert.equal(flights.filter(notDrawn([])).length, 5);
 });
 test("a short path between two flights is their landing, and a long one isn't", () => {
   const rows = (gap) => [row("w1", [[0, 0], [10, 0]], { connectors: [joint("a", 0), joint("b", 1)] }), row("w2", [[10 + gap, 0], [30 + gap, 0]], { connectors: [joint("c", 0)] }), row("w3", [[0, 0], [10 + gap, 0], [100, 0]].slice(1).map((p, i) => (i ? p : [10, 0])), { class: "footway", connectors: [joint("b", 0), joint("c", gap / 90)] })];

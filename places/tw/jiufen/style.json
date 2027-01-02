@@ -1,0 +1,37 @@
+{
+  "about": "Gray plastered concrete, pink and cream tile and some brick, two or three floors high, under black tarred roofs and gray decks, as photos of the old town show them.",
+  "front": {
+    "bay": 3.2,
+    "inset": 0.15,
+    "sill": 0.33,
+    "frame": -0.2,
+    "brick": 1.95
+  },
+  "walls": [
+    "#8f8f8b",
+    "#a7a49c",
+    "#c9a396",
+    "#d8d1be",
+    "#7e7f7d",
+    "#b98f7f",
+    "#c2bfb5",
+    "#d9c9a4"
+  ],
+  "roofs": [
+    "#4a4b4c",
+    "#6d6e6c",
+    "#57585a",
+    "#8b8a86"
+  ],
+  "ground": "#8d8a80",
+  "road": "#5f6165",
+  "green": "#4d6f38",
+  "tiles": [
+    "#3f4245",
+    "#4c4f52",
+    "#7a4f42",
+    "#5d6b66"
+  ],
+  "wild": "#3f5f30",
+  "glass": 0.25
+}

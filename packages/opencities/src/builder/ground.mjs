@@ -19,6 +19,7 @@ import { COLOGNE_PHOTO } from "./cologne.mjs";
 import { DUBLIN, DUBLIN_PHOTO, dublinPhoto } from "./dublin.mjs";
 import { MELBOURNE, MELBOURNE_PHOTO, melbournePhoto } from "./melbourne.mjs";
 import { METERS } from "./geo.mjs";
+import { jiufenLanes, softRoofs } from "./jiufen.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { KYOTO, KYOTO_PHOTO, kyotoPhoto, photoOn } from "./kyoto.mjs";
 import { HACHIJO, HACHIJO_PHOTO, hachijoPhoto } from "./hachijo.mjs";
@@ -509,6 +510,13 @@ export const PHOTOS = {
     country: "tw", area: [23.78, 120.84, 23.94, 121.01], roads: { strength: 1 },
     at: satellite(["S2A_MSIL2A_20250416T023131_R046_T51QTG_20250416T070916"], { range: "1000,5000", gamma: 1.75 }),
     source: { name: "Contains modified Copernicus Sentinel data 2025", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
+  // Only around Jiufen. April 29, 2024 had no clouds here, and the hills were green after the winter's rain.
+  jiufen: {
+    country: "tw", area: [25.05, 121.77, 25.17, 121.92], roads: { strength: 1, pathColor: "#a29d94", pathStrength: 0.9 },
+    paths: jiufenLanes, pathsSource: { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Lanes and steps painted into the satellite photo" },
+    read: async (box, size) => softRoofs(await getBytes(satellite(["S2A_MSIL2A_20240429T022531_R046_T51RUH_20240429T062258"], { range: "1000,9000", gamma: 2.2 })(box, size)[0], { timeout: 90_000 })),
+    source: { name: "Contains modified Copernicus Sentinel data 2024", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
   },
   // Only around Exmoor. June 23, 2020 had no clouds, the fields were green and the heather was dark. In a dry August the fields are brown.
   exmoor: {

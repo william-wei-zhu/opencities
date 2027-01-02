@@ -1,0 +1,208 @@
+{
+  "id": "tw/jiufen",
+  "name": "Jiufen",
+  "region": "New Taipei",
+  "country": "Taiwan",
+  "names": {
+    "zh": {
+      "name": "九份",
+      "region": "新北市"
+    },
+    "fr": {
+      "name": "Jiufen",
+      "region": "New Taipei"
+    },
+    "ja": {
+      "name": "九份",
+      "region": "新北市"
+    },
+    "it": {
+      "name": "Jiufen",
+      "region": "Nuova Taipei"
+    },
+    "ko": {
+      "name": "九份",
+      "region": "신베이시"
+    }
+  },
+  "kind": "city",
+  "center": [
+    25.1085,
+    121.8435
+  ],
+  "reach": 5000,
+  "population": 34998,
+  "populationSource": "https://data.gov.tw/dataset/125790",
+  "qualifies": "Jiufen and the towns around it, all in Ruifang District, have 34,998 people.",
+  "osm": "node/303558350",
+  "wikidata": "Q31093",
+  "style": "jiufen",
+  "maintainers": [
+    "rajivjc"
+  ],
+  "photos": [
+    1000,
+    2300,
+    5250
+  ],
+  "photoSpots": {
+    "near": [
+      25.1087,
+      121.8436
+    ]
+  },
+  "counts": {
+    "mapped": 941,
+    "drawn": 941,
+    "recorded": 0,
+    "floors": 43,
+    "guessed": 898,
+    "sections": 83,
+    "bridges": 73,
+    "trees": 99570,
+    "mappedTrees": 99983
+  },
+  "relief": 562,
+  "built": "2026-12-29",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "內政部地政司 (Department of Land Administration, Ministry of the Interior), 2024 20 m digital terrain model, through Mapterhorn, edited by OpenCities",
+      "license": "Open Government Data License, version 1.0 (Taiwan)",
+      "url": "https://data.gov.tw/en/datasets/169807",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
+      "short": "Meta & WRI CHMv2, imagery © 2016 Vantor",
+      "license": "CC BY 4.0",
+      "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+      "used": "Where trees stand and how tall they are, estimated from canopy peaks"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2024",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Lanes and steps painted into the satellite photo"
+    },
+    {
+      "name": "新北市政府 (New Taipei City Government), 新北市門牌位置數值資料 2026, edited by OpenCities",
+      "license": "Open Government Data License, version 1.0 (Taiwan)",
+      "url": "https://data.ntpc.gov.tw",
+      "used": "Where the houses along Shuqi Road and Jishan Street stand"
+    },
+    {
+      "name": "rajivjc",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/jiufen.mjs",
+      "used": "Shape of Gold Shrine"
+    },
+    {
+      "name": "Photographers on Wikimedia Commons",
+      "license": "CC BY, CC BY-SA and others, listed for each photo",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/tw/jiufen/SOURCES.md",
+      "used": "Photos that the landmarks are drawn after"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "n4786064121",
+      "name": "Jiufen Old Street",
+      "names": {
+        "zh": "九份老街",
+        "ja": "九份老街",
+        "ko": "지우펀 옛거리"
+      },
+      "facing": 200
+    },
+    {
+      "id": "w968457224",
+      "name": "Thirteen Levels",
+      "names": {
+        "zh": "十三層遺址",
+        "fr": "Vestiges des 13 niveaux",
+        "ja": "十三層遺跡"
+      },
+      "wikidata": "Q61969017",
+      "facing": 194
+    },
+    {
+      "id": "w295376008",
+      "name": "Golden Waterfall",
+      "names": {
+        "zh": "黃金瀑布",
+        "ja": "黄金瀑布"
+      },
+      "wikidata": "Q55816842",
+      "facing": 172
+    },
+    {
+      "id": "w284349157",
+      "name": "Gold Shrine",
+      "names": {
+        "zh": "黃金神社",
+        "ja": "黄金神社"
+      },
+      "facing": 250
+    },
+    {
+      "id": "n10279583679",
+      "name": "Houtong Cat Village",
+      "names": {
+        "zh": "猴硐貓村",
+        "ja": "猴硐猫村",
+        "ko": "허우퉁 고양이 마을",
+        "fi": "Houtongin kissakylä"
+      },
+      "wikidata": "Q15903162",
+      "facing": 215
+    }
+  ],
+  "view": {
+    "at": [
+      25.10893,
+      121.84341
+    ],
+    "facing": 133,
+    "distance": 26,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      25.1076022,
+      121.8437246
+    ],
+    "facing": 8
+  },
+  "private": [
+    "w507047823",
+    "w271695204",
+    "w759509342",
+    "w724246967",
+    "w284349834"
+  ],
+  "within": {
+    "city": "New Taipei",
+    "wikidata": "Q244898",
+    "source": "https://en.wikipedia.org/wiki/Jiufen",
+    "checked": "2027-01-02"
+  }
+}

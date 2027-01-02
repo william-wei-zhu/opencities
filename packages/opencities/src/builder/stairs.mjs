@@ -1,6 +1,6 @@
 // Outdoor stairs: long flights up a hill, and sidewalks that are steps. `npm run new` runs this, and `npm run stairs` reads them again. It writes only stairs.json, so nothing else about a place changes.
 // They are OpenStreetMap's `highway=steps`, read by way of Overture Maps, which keeps each piece's surface and level.
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pack } from "../engine/garden-kinds.mjs";
 import { FROM, LANDING, WIDE } from "../engine/stair-kinds.mjs";
@@ -63,6 +63,9 @@ export function stairsFrom(rows, { center, reach }, squares = []) {
   return { flights, terraces: [...new Map(grand.terraces.filter((t) => t.ring.every(on)).map((t) => [t.id, t])).values()].map((t) => [t.id, packed(simplify([...t.ring, t.ring[0]], 0.1).slice(0, -1))]) };
 }
 
+/** Whether the map still has to draw a flight or a terrace. Not when a place's own 3D model stands for its way: as its `building`, or in its `replaces`. */
+export const notDrawn = (models) => { const own = new Set(models.flatMap((m) => [m.building, ...(m.replaces ?? [])])); return ([id]) => !own.has(id.replace(/-\d+$/, "")); };
+
 /** Writes `stairs.json`. `read` gives Overture's rows in a box, for tests and for reading many places at once. */
 export async function addStairs(folder, say, { read } = {}) {
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), file = join(folder, "stairs.json"), [lat, lon] = place.center;
@@ -73,7 +76,8 @@ export async function addStairs(folder, say, { read } = {}) {
     await overtureRows("transportation/segment", "stairs", box, COLUMNS, (r) => { if (/^(steps|footway|pedestrian|path)$/.test(r.class)) rows.push(r); }, say);
     if (rows.some((r) => r.class === "steps")) await overtureRows("base/land_use", "squares", box, AREA_COLUMNS, (r) => { if (r.subtype === AREA) squares.push(r); }, say);
   }
-  const { flights, terraces } = stairsFrom(rows, place, squares);
+  const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(folder, "models", f), "utf8"))) : [], all = stairsFrom(rows, place, squares);
+  const flights = all.flights.filter(notDrawn(models)), terraces = all.terraces.filter(notDrawn(models));
   if (!flights.some((f) => f[1] !== "landing")) { if (existsSync(file)) rmSync(file); return say(`Stairs: the map has none outdoors in ${place.name}.`); }
   writeFileSync(file, `{"source":"${FROM.source}","license":"${FROM.license}","read":"${new Date().toISOString().slice(0, 10)}","flights":[\n${flights.map((p) => JSON.stringify(p)).join(",\n")}\n]${terraces.length ? `,"terraces":[\n${terraces.map((t) => JSON.stringify(t)).join(",\n")}\n]` : ""}}\n`);
   const landings = flights.filter((f) => f[1] === "landing").length, wide = flights.filter((f) => Array.isArray(f[3])).length;
