@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { nearFragment, nearVaryings } from "./near-shaders.ts";
+import { UNGLINT } from "./glint-shader.ts";
 
 /** How many of the tufts are left at a distance. Farther out there are fewer and wider ones, so the grass reaches far for few triangles. The vertex shader has the same rule. */
 function share(distance: number, close: number, radius: number) {
@@ -115,7 +116,7 @@ export function lawn(index: Uint32Array, place: Uint16Array, normal: Int8Array, 
   const material = new THREE.ShaderMaterial({
     vertexShader: vertex, fragmentShader: nearFragment, side: THREE.DoubleSide, defines: { ...defines, BLADES: 1 },
     // The same soft cutouts as the landmark's own pictures.
-    alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, ...UNGLINT,
     uniforms: { ...uniforms, uFeet: { value: feet }, uTrail: { value: trail }, uLawnOrigin: { value: origin }, uRadius: { value: radius }, uClose: { value: close }, uDensity: { value: density }, uWide: { value: 1.75 / density }, uTime: time },
   });
   const mesh = new THREE.Mesh(geometry, material);

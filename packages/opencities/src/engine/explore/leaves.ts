@@ -7,6 +7,7 @@ import { treeGust, treeLight, treeTop } from "../shaders.ts";
 import { CONE, ROUND, SHAPES } from "../tree-shapes.mjs";
 import { grow, middle, type Level } from "./grow.ts";
 import { twigs } from "./twigs.ts";
+import { UNGLINT } from "../glint-shader.ts";
 
 type City = Awaited<ReturnType<typeof buildCity>>;
 type Batch = THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
@@ -333,7 +334,7 @@ export function leavesOf(city: City, renderer: THREE.WebGLRenderer, prepare: (wh
     if (gone) return loaded.dispose();
     pictures = loaded;
     const cover = !!renderer.getContext().getContextAttributes()?.antialias;
-    const settings = { vertexShader, fragmentShader, side: THREE.DoubleSide, alphaToCoverage: cover, alphaTest: 0.5,
+    const settings = { vertexShader, fragmentShader, side: THREE.DoubleSide, alphaToCoverage: cover, alphaTest: 0.5, ...UNGLINT,
       defines: { ...skin.defines, TWIGS: 1, ...(grove.usual === CONE && { CONIFERS: 1 }), ...(cover && { COVER: 1 }) },
       uniforms: { ...skin.uniforms, uWalker, uGrown, uWind, uTwigs: { value: loaded.sheet }, uSlopes: { value: loaded.bumps }, uBark: { value: loaded.bark } } };
     const near = new THREE.ShaderMaterial(settings), middle = new THREE.ShaderMaterial({ ...settings, defines: { ...settings.defines, MIDDLE: 1 } });

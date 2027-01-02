@@ -16,6 +16,12 @@ export const coldAt = (latitude: number) => Math.max(0, latitude > 23 ? 5000 - 7
 /** The same height above a map's zero, which is `zero` meters above the sea. It never comes down to the streets near the zero, so whoever chooses rain for a town gets rain. */
 export const snowLine = (latitude: number, zero: number) => Math.max(coldAt(latitude) - zero, 2 * MELT);
 
+/** Rain stops before pavement dries. Use the same exponential step as the weather, but let the surface dry much more slowly. */
+export function streetWetness(wet: number, rain: number, step: number) {
+  const left = step < 1 ? wet * (1 - step) ** 0.025 : wet;
+  return Math.max(rain, left >= 0.01 ? left : 0);
+}
+
 type Point = { x: number; y: number; z: number };
 
 /** Moves the box of falling rain or snow with the view. `moved` is what the shader takes off each drop's place in the box, so a drop keeps falling where it is while the box goes past it. */

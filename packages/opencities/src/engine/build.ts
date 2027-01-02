@@ -41,7 +41,8 @@ import type { Gate } from "./gates.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
 import { MEADOW, wildColor } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
-import { BOX, fallBox, floorOf, MELT, snowLine } from "./weather.ts";
+import { BOX, fallBox, floorOf, MELT, snowLine, streetWetness } from "./weather.ts";
+import { KEEPS_GLINTS, marksGlints } from "./glint-shader.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Bare soil, young crops, lush ones, and tall grass, whose stems `explore/meadow.ts` draws close by. */
@@ -275,7 +276,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 }
 
 /** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
-export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
+export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; glints?: "capped" | "plate"; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
   const light = buildLight();
@@ -285,6 +286,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   lamp.off();
   scene.add(lamp.group);
   const storm = { value: 0 }, falling = { value: 0 }, snow = { value: 0 }, bloom = { value: Number(inSeason(extras.blossoms, extras.day ?? undefined)) }, merry = { value: 0 };
+  const streetWet = { value: 0 };
   /** What stands on each square, kept so that Christmas lights can be hung on it. */
   const homes: Rows[] = [];
   const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
@@ -304,7 +306,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uRain: falling, uBloom: bloom, ...(extras.christmas && { uFestive: merry, uTime: time, uMiddle: { value: new THREE.Vector3(0, 0, 0) } }) };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown = { value: 1 }) => {
-    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFuncMask: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: KEEPS_GLINTS, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
     return shadow;
   };
@@ -349,7 +351,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null, ports: ReturnType<typeof buildPorts> | null = null, footpaths: Awaited<ReturnType<typeof buildFootpaths>> | null = null, pools: Pools | null = null, solar: ReturnType<typeof buildSolar> | null = null;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers, scrub: look.scrub || look.stone === "tuff", cushions: look.scrub }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
-  const extra = { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
+  const glints: Record<string, number> = extras.glints === "plate" ? { GLINTS: 1, GLINT_PLATE: 1 } : extras.glints && !detail.small ? { GLINTS: 1 } : {};
+  const extra = { defines: { ...detail.defines, ...glints }, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
   const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0, edge?: string) => {
@@ -369,8 +372,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const shore = coastal ? flat(flatGeometry(data.land.map(pairs)), look.ground, 0) : null;
   // The land comes first and marks its place, so the waves are never worked out under it. Shadows and cars count with 1.
   if (shore) {
-    Object.assign(shore, { stencilWrite: true, stencilRef: 2, stencilZPass: THREE.ReplaceStencilOp });
-    Object.assign(sea, { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.NotEqualStencilFunc });
+    Object.assign(shore, { stencilWrite: true, stencilRef: 2, stencilWriteMask: KEEPS_GLINTS, stencilZPass: THREE.ReplaceStencilOp });
+    Object.assign(sea, { stencilWrite: true, stencilRef: 2, stencilFuncMask: KEEPS_GLINTS, stencilFunc: THREE.NotEqualStencilFunc });
   }
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
@@ -434,6 +437,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     });
     // Plain blocks have no paint buffer. Zero alpha means no recorded color.
     if (!PAINT) Object.assign(material.defaultAttributeValues, { aPaint: [0, 0, 0, 0] });
+    if (glints.GLINTS && !glints.GLINT_PLATE && show.value === 1) marksGlints(material, light.uniforms.uGlintPlate);
     return material;
   };
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
@@ -764,7 +768,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     const { vehiclesOf } = await import("./explore/vehicles.ts");
     if (turn !== visit) return;
     if (!garage) scene.add(garage = new Stage((what) => getReady(what)));
-    const made = await vehiclesOf(garage, traffic, solid, light.uniforms, uFar, storm, detail.small, url, (x, y, z) => light.tunnels.at(x, y, z).day);
+    const made = await vehiclesOf(garage, traffic, solid, light.uniforms, uFar, storm, detail.small, url, (x, y, z) => light.tunnels.at(x, y, z).day, glints);
     if (turn !== visit) made.dispose(); else fleet = made;
   };
   const drive = (dt: number) => {
@@ -1004,7 +1008,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** The sun as it stands now, for its flare in the lens. */
     sun: () => ({ disc: light.uniforms.uDisc.value as THREE.Vector3, tint: light.uniforms.uGlare.value as THREE.Vector3, much: (1 - light.uniforms.uNight.value) * (1 - storm.value) }),
     /** What a new surface needs to share the city's light, shadows and weather. */
-    skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
+    skin: { defines: extra.defines, uniforms: { uTime: time, uRoadWet: streetWet, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
     terrain: data.hills?.level ? undefined : hills?.material,
     /** The businesses whose names hang on an upper floor. */
     upstairs: () => upstairs,
@@ -1214,6 +1218,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       toward(helping, help);
       toward(storm, gray);
       toward(falling, weather ? 1 : 0);
+      if (glints.GLINTS && !glints.GLINT_PLATE) streetWet.value = streetWetness(streetWet.value, weather === "rain" ? falling.value : 0, step);
       toward(snow, weather === "snow" ? 1 : 0);
       toward(bloom, flowering);
       toward(rain.level, weather === "rain" ? 0.4 : 0);

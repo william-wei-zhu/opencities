@@ -4,6 +4,7 @@ import type { World } from "./collide.ts";
 import { type GardenFile, lit, type Room, roomOf } from "./garden.ts";
 import type { Roads } from "./roads.ts";
 import { photo, strawy } from "../shaders.ts";
+import { UNGLINT } from "../glint-shader.ts";
 
 type Spot = [x: number, z: number];
 /** Tall grass in one outline. `high` is its usual height in meters. */
@@ -238,7 +239,7 @@ export function meadowOf(scene: THREE.Scene, roads: Roads, world: World, { defin
   const uFeet = { value: new THREE.Vector3() }, uTrail = { value: new THREE.Vector3() }, uTime = { value: 0 };
   const material = new THREE.ShaderMaterial({ defines: { ...(defines.PHOTO && { PHOTO: 1 }), ...(defines.STREAMED_SCENERY && { STREAMED_SCENERY: 1 }) }, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide,
     // Soft edges without sorting, as for the grass on a lawn.
-    alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, ...UNGLINT,
     uniforms: { ...uniforms, uGold: { value: golden(file.rain, tropic) }, uFeet, uTrail, uTime, uClose: { value: size.close }, uReach: { value: size.reach }, uWide: { value: 1.55 / size.density }, uWildColor: { value: new THREE.Color().setStyle(wildColor(file.rain, tropic, photo), THREE.LinearSRGBColorSpace) }, uMeadow: { value: new THREE.Color().setStyle(MEADOW, THREE.LinearSRGBColorSpace) } } });
   const points: number[] = [], faces: number[] = [];
   for (let i = 0; i < size.cards; i++) for (const t of [0, 1, 2]) {

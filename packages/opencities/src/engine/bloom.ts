@@ -14,7 +14,8 @@ export function bloom(soft = false, again: () => void = () => {}) {
     uniform sampler2D uFrom; uniform vec2 uStep; uniform float uMuch; varying vec2 vAt;
     vec3 at(float x, float y) { return texture2D(uFrom, vAt + uStep * vec2(x, y)).rgb; }
     void main() { gl_FragColor = vec4((at(0.0, 0.0) * 4.0 + (at(-1.0, 0.0) + at(1.0, 0.0) + at(0.0, -1.0) + at(0.0, 1.0)) * 2.0 + at(-1.0, -1.0) + at(1.0, -1.0) + at(-1.0, 1.0) + at(1.0, 1.0)) / 16.0 * uMuch, 1.0); }` });
-  const last = new THREE.ShaderMaterial({ ...plain, uniforms: { uFrom: { value: null }, uLight: { value: null }, uMuch: { value: 1 } }, fragmentShader: `
+  // It keeps the picture's alpha, which lets glints show a bright layer behind the map.
+  const last = new THREE.ShaderMaterial({ ...plain, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uFrom: { value: null }, uLight: { value: null }, uMuch: { value: 1 } }, fragmentShader: `
     uniform sampler2D uFrom; uniform sampler2D uLight; uniform float uMuch; varying vec2 vAt;
     void main() {
 ${soft ? `      vec3 was = texture2D(uFrom, vAt).rgb, c = was + texture2D(uLight, vAt).rgb * 0.42; float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.12); float top = max(c.r, max(c.g, c.b)); if (top > 0.86) c *= (0.86 + 0.18 * (1.0 - exp(-(top - 0.86) / 0.3))) / top; vec2 q = vAt - 0.5; c *= 1.0 - 0.2 * smoothstep(0.35, 0.95, length(q) * 1.25);

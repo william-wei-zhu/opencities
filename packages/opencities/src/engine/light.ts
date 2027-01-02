@@ -52,6 +52,7 @@ export function buildLight() {
     uSun: { value: at(start.sun).normalize() }, uDisc: { value: at(start.disc).normalize() }, uLamp: { value: at(start.disc).normalize().negate() },
     uBeam: { value: at(start.beam) }, uShade: { value: at(start.shade) }, uGround: { value: at(start.ground) }, uGlare: { value: at(start.glare) },
     uDark: { value: start.dark }, uNight: { value: start.night },
+    uGlints: { value: new THREE.Vector3() }, uGlintPlate: { value: 0 },
     uDome: { value: null as THREE.Texture | null }, uAir: { value: 0 }, ...tunnels.uniforms, ...spillUniforms(),
     /** Rain and snow by height, see frostAt in shaders.ts. */
     uFrost: { value: new THREE.Vector3() },

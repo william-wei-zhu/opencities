@@ -21,3 +21,21 @@ test("the finished picture gets a solid alpha, its colors stay, and the mask and
   assert.deepEqual(clear, [0.25, 0.5, 0.75, 0]);
   assert.equal(known, true);
 });
+
+test("with glints, one triangle makes unmarked pixels solid, keeps marked ones and the colors, and puts autoClear back", async () => {
+  const THREE = await import("three");
+  const { GLINT_BIT } = await import("../src/engine/glint-shader.ts");
+  const drawn = [];
+  const renderer = { autoClear: true, render(scene, camera) { drawn.push({ scene, camera, autoClear: this.autoClear }); } };
+  solid(renderer, true);
+  solid(renderer, true);
+  assert.equal(drawn.length, 2);
+  assert.equal(drawn[0].autoClear, false, "the picture isn't cleared first");
+  assert.equal(renderer.autoClear, true);
+  assert.equal(drawn[0].scene, drawn[1].scene, "the pass is made once");
+  const m = drawn[0].scene.children[0].material;
+  assert.equal(m.stencilWrite && m.stencilFunc, THREE.EqualStencilFunc);
+  assert.deepEqual([m.stencilRef, m.stencilFuncMask, m.stencilWriteMask], [0, GLINT_BIT, 0]);
+  assert.deepEqual([m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha], [THREE.ZeroFactor, THREE.OneFactor, THREE.OneFactor, THREE.ZeroFactor], "colors stay, alpha becomes 1");
+  assert.equal(m.depthTest, false);
+});

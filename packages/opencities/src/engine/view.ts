@@ -1,6 +1,7 @@
 import { meaning, zoomAt } from "./gesture.ts";
 import { sunFlare } from "./flare.ts";
 import { solid } from "./solid.ts";
+import type { Plate } from "./hdr.ts";
 import { carVertex } from "./shaders.ts";
 import { vehicleFrame, type VehiclePose } from "./vehicle.ts";
 import { followTrain, trainInView } from "./train-follow.ts";
@@ -307,7 +308,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     throw new Error("This browser can't show 3D. Try turning on hardware acceleration.");
   }
   let creatingVehicle = false, rendererClosing = false;
+  /** The bright layer for glints, on a display with high dynamic range. See hdr.ts. `plating` is whether glints open onto it now. */
+  let plate: Plate | null = null, plating = false;
   const disposeRenderer = () => {
+    plate?.dispose();
+    plate = null;
     box.remove();
     // The car builds a reflection map with this renderer. Let an in-flight local decode finish first.
     if (creatingVehicle) { rendererClosing = true; return; }
@@ -320,7 +325,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   if (gone()) { disposeRenderer(); life.signal.throwIfAborted(); }
   const from = (a: [number, number]): [number, number] => { const [x, y] = flatten(place.center)(a); return [x / 2, y / 2]; }, { near, mid } = place.photoSpots ?? {};
   const taken = { ...(near && { near: from(near) }), ...(mid && { mid: from(mid) }) }, looked = [near, mid, place.view?.at, place.walk?.at].flatMap((a) => (a ? [from(a)] : [])).map(([x, y]): [number, number] => [x, -y]);
-  const extras = { latitude: place.center[0], zero: zeroOf(data.hills, place), base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center, merry: place.merry }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, day, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
+  const extras = { latitude: place.center[0], zero: zeroOf(data.hills, place), base: files, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), style: place.style, country: place.id.split("/")[0], left: drivesLeft(place.id), ...(place.lit && { lights: place.center }), ...(place.merry && { christmas: place.center, merry: place.merry }), ...(place.clock && { hours: `${folder}/hours.json` }), blossoms: place.blossoms, day, again: () => { if (still) wake(); }, first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined, ...(!still && { glints: "capped" as const }) };
   const city = await buildCity(data, lookOf(place), extras, breath).catch((error) => {
     disposeRenderer(); throw error;
   });
@@ -898,6 +903,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const out = document.createElement("canvas"), c = out.getContext("2d");
     if (!c) return done(null);
     out.width = view.width; out.height = view.height;
+    // A glint that opens onto the bright layer is white in a picture.
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, out.width, out.height);
     c.drawImage(view, 0, 0);
     const size = Math.max(11, Math.round(out.width / 90)), pad = size / 2, lines: string[] = [];
     c.font = `500 ${size}px system-ui,sans-serif`;
@@ -917,6 +925,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let followed: Sun | null = null;
   /** When the last picture was drawn. */
   let drawnAt = 0;
+  /** Lets glints open onto the bright layer, when there is one. */
+  const glints = (on: boolean) => {
+    plating = on && plate !== null;
+    city.light.uGlintPlate.value = plating ? 1 : 0;
+    plate?.show(plating);
+  };
   /** `must` draws even while the graphics chip is busy, for a picture that is needed right away. */
   const draw = (now: number, must = false) => {
     frame = 0;
@@ -937,6 +951,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const elapsed = now - before, dt = Math.max(0, Math.min(0.05, elapsed / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     if (inside) {
+      glints(false);
       // The room follows the city's time of day, also when it changes while someone is inside.
       city.settle(still ? 1 : Math.min(1, dt * 2.6));
       inside.step(dt);
@@ -1004,6 +1019,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
     close?.step(renderer, camera, person?.at, still ? 0 : dt);
     // Both eyes share one picture, which the cut between two maps can't follow yet, so a headset shows this map alone.
+    // Sun on glass and cars by day, and lamps in wet streets and headlights while someone roams.
+    // A neighbor has no glints and clears the stencil that keeps them open, so they stay capped at white beside one.
+    glints(!headset && !next?.drawsBeside() && (city.sun().much > 0.01 || Boolean(person)));
     if (headset) { for (const t of tags) t.node.style.visibility = "hidden"; city.clip(camera.position, city.far.value); city.before(renderer); return renderer.render(city.scene, headset.eyes); }
     city.before(renderer);
     if (next) {
@@ -1014,13 +1032,23 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     } else renderer.render(city.scene, camera);
     city.finish(renderer);
     flare.draw(camera, city.sun(), dt, still, wake);
-    solid(renderer);
+    solid(renderer, plating);
     if (!revealed && coming?.covered()) reveal();
     if(releaseDraw){setTimeout(releaseDraw,0);releaseDraw=undefined}
     if (shot && revealed) { const done = shot; shot = null; keep(done); }
     if (revealed && !askedForSurfaces) {
       askedForSurfaces = true;
       void city.surfaces.load(base, wake);
+      if (!still && !city.closeUp.small) {
+        city.light.uGlints.value.set(1, 1, 1);
+        // The bright layer comes after the first view, and only where the display can show it.
+        if (matchMedia("(dynamic-range: high)").matches && "gpu" in navigator) void import("./hdr.ts").then((m) => m.plateBehind(box, view, () => { plate = null; glints(false); wake(); })).then((made) => {
+          if (!made) return;
+          if (gone()) return made.dispose();
+          plate = made;
+          wake();
+        }).catch(() => {});
+      }
     }
     // A picture of the city, without names over it.
     if (bare || person?.view() === "orbit") for (const t of tags) t.node.style.visibility = "hidden";

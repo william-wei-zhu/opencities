@@ -6,7 +6,6 @@ import { worldOf } from "../../packages/opencities/src/engine/explore/collide.ts
 import { streetsOf } from "../../packages/opencities/src/engine/explore/streets.ts";
 import { marksOf } from "../../packages/opencities/src/engine/road-marks.ts";
 import { solid } from "../../packages/opencities/src/engine/solid.ts";
-import { carGlints, streetGlints } from "./glints.mjs";
 import { nextCar } from "./cars.mjs";
 
 const $ = (id) => document.getElementById(id),
@@ -37,7 +36,7 @@ const { base, tiles, look, center, zero } = await res.json();
 const city = await buildCity(
   base,
   look,
-  { base: "/places/us/chicago", photos: null, style: "chicago", country: "us", latitude: center[0], zero },
+  { base: "/places/us/chicago", photos: null, style: "chicago", country: "us", latitude: center[0], zero, glints: "plate" },
   async () => {},
 );
 const solids = [];
@@ -66,8 +65,6 @@ const streets = streetsOf(
   marksOf("us/chicago"),
   new Set(base.oneWay?.roads.map((i) => base.roads[i])),
 );
-const glints = { value: new T.Vector3() };
-streetGlints(city.scene, glints);
 city.close(true);
 city.update(0);
 city.far.value = 2200;
@@ -189,8 +186,7 @@ function pose(dt) {
 pose(0);
 await city.surfaces.load("", () => {});
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-let fleet = false,
-  painted = false;
+let fleet = false;
 function render(dt) {
   if (lost) return;
   const t = city.trafficState[driver];
@@ -204,10 +200,9 @@ function render(dt) {
   city.settle(1);
   city.skin.uniforms.uRain.value = $("weather").value === "dry" ? 0 : 1;
   const gain = mode === "base" ? 0 : 1;
-  glints.value.set(gain * $("cars").checked, gain * $("roads").checked, gain * $("glass").checked);
+  city.light.uGlints.value.set(gain * $("cars").checked, gain * $("roads").checked, gain * $("glass").checked);
   pose(dt);
   city.showTraffic(camera, "/drive/traffic");
-  if (!painted) painted = carGlints(city.scene, glints);
   city.pictures.update(renderer, dt, center[0], true, () => {});
   city.breathe(city.pictures.uniforms);
   city.before(renderer);
@@ -240,7 +235,7 @@ for (let i = 0; i < 180; i++) {
   if (fleet && city.light.uAir.value) break;
   await frame();
 }
-if (!fleet || !painted) throw Error("Detailed traffic failed to load. Reload the demo.");
+if (!fleet) throw Error("Detailed traffic failed to load. Reload the demo.");
 function sync() {
   for (const id of ["base", "cap", "hdr", "check"]) $(id).disabled = busy || lost;
   $("hdr").disabled ||= !range.matches;

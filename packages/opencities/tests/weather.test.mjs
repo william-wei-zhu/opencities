@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOX, coldAt, fallBox, floorOf, MELT, snowLine, WIND } from "../src/engine/weather.ts";
+import { BOX, coldAt, fallBox, floorOf, MELT, snowLine, streetWetness, WIND } from "../src/engine/weather.ts";
+
+test("streets can reflect the sun once rain clears, then dry out", () => {
+  const step = 1 - Math.exp(-2.6 / 60);
+  let wet = streetWetness(0, 1, step), storm = 1;
+  for (let i = 0; i < 120; i++) {
+    storm *= 1 - step;
+    wet = streetWetness(wet, 0, step);
+  }
+  assert.ok(storm < 0.01 && wet > 0.8, { storm, wet });
+  for (let i = 0; i < 4800; i++) wet = streetWetness(wet, 0, step);
+  assert.equal(wet, 0);
+});
 
 test("rain turns to snow lower toward the poles, and never below the sea", () => {
   assert.equal(coldAt(0), 5000);

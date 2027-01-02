@@ -18,6 +18,7 @@ import type { Lights } from "../neon.ts";
 import type { VehicleSpot } from "../lanes.ts";
 import { type Marks, markUniforms, PLAIN } from "../road-marks.ts";
 import { streetFragment, streetVertex, type StreetLook } from "../shaders.ts";
+import { marksGlints } from "../glint-shader.ts";
 import { darkens } from "../tunnel-light.ts";
 
 type Road = [width: number, ...line: number[]];
@@ -99,8 +100,10 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
   const tone = (hex?: string) => { const n = parseInt(hex?.slice(1) ?? "0", 16); return new THREE.Vector4((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, hex ? 1 : 0); };
   const own = style?.curb || style?.median ? { uCurb: { value: tone(style.curb) }, uMedian: { value: tone(style.median) } } : null;
   const mesh = (order: number, walk: number) => {
-    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk === 0 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...skin.defines, ...darkens(skin.uniforms), ...(small && { SMALL: 1 }), ...(concrete && { CONCRETE: 1 }), ...(own && walk === 1 && { LOCAL_STREET: 1 }), ...(chips && walk === 0 && { LOCAL_PAVING: 1 }) }, vertexShader: streetVertex, fragmentShader: streetFragment, uniforms: { ...skin.uniforms, ...mirror.uniforms, ...painted, ...stones, ...(own && walk === 1 && own), uWalk: { value: walk } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, ...(skin.defines.GLINT_PLATE && { blending: THREE.NoBlending }), polygonOffset: true, polygonOffsetFactor: walk===1?0:-2, polygonOffsetUnits: -8, ...(walk === 1 ? UNOPENED : UNPAVED) }));
     if (chips && walk === 0) m.material.uniforms.uAggregate = { value: chips };
+    // Without blending, a glint's alpha reaches the canvas.
+    if (skin.defines.GLINTS && !skin.defines.GLINT_PLATE) marksGlints(m.material, skin.uniforms.uGlintPlate, (on) => { m.material.blending = on ? THREE.NoBlending : THREE.NormalBlending; });
     m.renderOrder = order; m.frustumCulled = false;
     scene.add(m);
     return m;
@@ -619,9 +622,11 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       beds.geometry = bedGeometry(all, top, ground);
       beds.visible = all.length > 0;
     },
-    /** Whether the streets mirror lights now: only after dark in the rain, and never on a phone. */
+    /** Whether wet streets mirror lights after dark. Never on a phone. */
     shiny() {
-      const is = !small && skin.uniforms.uNight.value >= 0.05 && skin.uniforms.uRain.value * (1 - skin.uniforms.uSnow.value) >= 0.01;
+      const rain = skin.uniforms.uRain.value;
+      const wet = skin.defines.GLINTS && !skin.defines.GLINT_PLATE ? Math.max(rain, skin.uniforms.uRoadWet.value) : rain;
+      const is = !small && skin.uniforms.uNight.value >= 0.05 && wet * (1 - skin.uniforms.uSnow.value) >= 0.01;
       if (!is) mirror.dark();
       return is;
     },

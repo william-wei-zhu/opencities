@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { marksGlints } from "../glint-shader.ts";
 import type { Deck, DeckPaths } from "../hills.ts";
 import type { Box } from "../own-lines.ts";
 import { type Marks, markUniforms } from "../road-marks.ts";
@@ -102,6 +103,7 @@ export function deckPaint(scene: THREE.Scene, decks: Deck[], skin: Skin, marks: 
   const { PITS: _, PIT_BOXES: __, TUNNELS: ___, ...defines } = skin.defines as Record<string, unknown>;
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ defines: { ...defines, ...darkens(skin.uniforms), SMALL: 1, RAISED: 1 }, vertexShader: streetVertex, fragmentShader: streetFragment, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -8,
     uniforms: { ...skin.uniforms, ...mirror.uniforms, ...markUniforms(marks), uWalk: { value: 0 }, uSett: { value: new THREE.Vector2(1, 1) }, uSettDark: { value: new THREE.Vector3() }, uSettLight: { value: new THREE.Vector3() } } }));
+  if (defines.GLINTS && !defines.GLINT_PLATE) marksGlints(mesh.material, skin.uniforms.uGlintPlate, (on) => { mesh.material.blending = on ? THREE.NoBlending : THREE.NormalBlending; });
   mesh.renderOrder = 5.2; mesh.frustumCulled = false; mesh.visible = false;
   scene.add(mesh);
   let cx = Infinity, cz = Infinity;

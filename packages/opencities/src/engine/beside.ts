@@ -379,6 +379,8 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
       }
       for (const i of wanted) if (open[i]) open[i]!.fit(mostFor(i)); else if (!asked[i] && fits(i, leave.length > 0)) want(i);
     },
+    /** Whether a neighbor is drawn with this city. */
+    drawsBeside: () => ready && open.some(Boolean),
     /** Whether every neighbor in view is there. */
     settled: () => ready && !asked.some(Boolean),
     teach: (scene: THREE.Object3D) => teach(scene, mine),
