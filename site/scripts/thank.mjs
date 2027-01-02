@@ -13,11 +13,21 @@ export const certificateOf = (user, number) => `contributors/${user}/${number}`;
 const plain = (s) => String(s).replace(/[@<>[\]`*\\]/g, "").replace(/\s+/g, " ").trim();
 const list = (names) => new Intl.ListFormat("en", { type: "conjunction" }).format(names);
 
+/** One line about the pet that they can leave now, or null. `pet` comes from `placesOf`: on a city that they added themselves, and on a building of theirs in a city. Before it is live, the line says that they have to wait. */
+function petLine(fresh, works, soon) {
+  const cities = fresh.filter((p) => p.pet), many = new Set(works.map((w) => w.building ?? w.name)).size, page = `${SITE}/pets`;
+  if (cities.length) { const names = list(cities.map((p) => plain(p.name))); return soon ? `Once ${names} ${cities.length > 1 ? "are" : "is"} live, you can leave a pet there: ${page}` : `You can now leave a pet in ${names}: ${page}`; }
+  if (!works.some((w) => w.pet)) return null;
+  return soon ? `Once your ${many > 1 ? "buildings are" : "building is"} live, you can leave a pet beside ${many > 1 ? "one of them" : "it"}: ${page}` : `You can now leave a pet beside ${many > 1 ? "one of your buildings" : "your building"}: ${page}`;
+}
+
 /** The words, from what the pull request changed: `places` with their name, address, whether they are new, their landmarks, and what was added or improved in them. With `soon` the change was only just merged and isn't live yet. */
 export function thanksOf({ user, number, places, soon }) {
   const fresh = places.filter((p) => p.added), works = places.flatMap((p) => p.works.map((w) => ({ ...w, place: p }))), link = (p) => `${SITE}/${p.slug}`, end = [`Would you like to add more? Start here: ${SITE}/contribute`], certificate = `${SITE}/${certificateOf(user, number)}`;
   const hello = `Thank you, @${user}!`;
   if (soon) end.unshift("The links work as soon as your change is live, usually within the hour.");
+  const pet = petLine(fresh, works, soon);
+  if (pet) end.unshift(pet);
   if (fresh.length) {
     const names = list(fresh.map((p) => plain(p.name))), sights = fresh.length === 1 ? fresh[0].landmarks.slice(0, 3).map(plain) : [];
     const many = fresh.length > 1, news = soon ? `${many ? "are" : "is"} on ${many ? "their" : "its"} way to the map` : `${many ? "are" : "is"} live now`;
@@ -38,27 +48,40 @@ export function thanksOf({ user, number, places, soon }) {
 /** Whose own project a 3D model came from. The same rule as `isImported` in packages/opencities/src/changed.mjs, written here because jobs with a key run this file, and everything they import needs a person's look. */
 const makerOf = (w) => { const [, owner, repo] = /^https:\/\/github\.com\/([^/]+)\/([^/.#?]+)/i.exec((w.faces && w.source) ?? "") ?? []; return owner && repo.toLowerCase() !== "opencities" && owner.toLowerCase() === w.by?.toLowerCase() ? w.by : undefined; };
 
+/** Which buildings of a place have room for a pet, by the same rule as the site's. The jobs that merge check out only a part of the repository. Without that rule nobody hears about pets, and the thank-you goes out as always. */
+async function calmOf(place, facts, files) {
+  try { return (await import("./calm.mjs")).calmIn(place, facts, files); } catch { return null; }
+}
+
 /** What a merge brought to each place. Only the files that the pull request itself changed count, because a merge can bring in other people's work too. */
-async function placesOf(commit, cwd, head) {
-  const { fullName } = await import("../src/lib/brand.ts"), out = new Map();
+async function placesOf(commit, cwd, head, user) {
+  const { fullName } = await import("../src/lib/brand.ts"), out = new Map(), mine = (name) => name?.toLowerCase() === user.toLowerCase(), could = new Map();
   const read = async (f) => { const r = await run("git", ["show", `${commit}:${f}`], { cwd }); try { return r.ok ? JSON.parse(r.said) : null; } catch { return null; } };
   const own = new Set((await must("git", ["diff", "--no-renames", "--name-only", "-z", `${commit}^1...${head}`], { cwd })).split("\0"));
   const parts = (await must("git", ["diff", "--no-renames", "--name-status", "-z", `${commit}^1`, commit], { cwd })).split("\0");
   for (let i = 0; i + 1 < parts.length; i += 2) {
     const [, id, rest] = /^places\/([^/]+\/[^/]+)\/(.+)$/.exec(parts[i + 1]) ?? [];
     if (!id || parts[i] === "D" || !own.has(parts[i + 1])) continue;
-    if (!out.has(id)) { const p = await read(`places/${id}/place.json`); out.set(id, p && { slug: id.split("/")[1], name: p.name, full: fullName({ ...p, id }), added: false, landmarks: (p.landmarks ?? []).map((l) => l.name), works: [] }); }
+    if (!out.has(id)) { const p = await read(`places/${id}/place.json`); out.set(id, p && { slug: id.split("/")[1], name: p.name, full: fullName({ ...p, id }), added: false, landmarks: (p.landmarks ?? []).map((l) => l.name), works: [] }); if (p?.kind === "city") could.set(id, { place: p, files: [] }); }
     const place = out.get(id);
     if (!place) continue;
-    if (rest === "place.json" && parts[i] === "A") place.added = true;
+    if (rest === "place.json" && parts[i] === "A") { place.added = true; const p = could.get(id)?.place; place.pet = Boolean(p && !p.part && p.maintainers?.some(mine)); }
     if (/^(buildings|models|bridges|businesses)\/[^/]+\.json$/.test(rest)) {
       const w = await read(parts[i + 1]), building = rest.startsWith("buildings/") ? w?.id : rest.startsWith("models/") ? w?.building : null;
       if (w?.name && !place.works.some((o) => o.name === w.name)) place.works.push({ name: w.name, building: /^[wrn]\d+$/.test(building ?? "") ? building : null, maker: makerOf(w) });
+      // The same rule as `builtBy` in site/src/lib/pets.ts: their own building in a city, not one that they only brought here.
+      const kind = rest.split("/")[0];
+      if ((kind === "buildings" || kind === "models") && w) could.get(id)?.files.push({ kind, x: w, can: mine(w.by) && !makerOf(w) && /^[wr]\d+$/.test(building ?? "") ? building : null });
     }
+  }
+  for (const [id, { place, files }] of could) {
+    if (!files.some((f) => f.can)) continue;
+    const calm = await calmOf(place, (await read(`places/${id}/facts.json`)) ?? {}, files), free = new Set(calm ? files.flatMap((f) => (f.can && !calm.has(f.can) ? [f.can] : [])) : []);
+    for (const w of out.get(id).works) if (free.has(w.building)) w.pet = true;
   }
   return [...out.values()].filter(Boolean);
 }
-export const wordsFor = async (user, number, commit, cwd, head, soon) => thanksOf({ user, number, places: await placesOf(commit, cwd, head), soon });
+export const wordsFor = async (user, number, commit, cwd, head, soon) => thanksOf({ user, number, places: await placesOf(commit, cwd, head, user), soon });
 
 /** Whether somebody already sent this person their certificate, or these same words. */
 export const thanked = (comments, user, number, words) => comments.some((c) => c.body.trim() === words || (c.author?.login !== user && new RegExp(`${certificateOf(user, number)}(?!\\d)`, "i").test(c.body)));

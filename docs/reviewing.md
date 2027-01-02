@@ -411,7 +411,7 @@ Single buildings, and small features that touch only one place, go in by themsel
 
 **When one turns out wrong,** revert that one merge on `main`, add the label `taken-back`, and tell the contributor kindly what to change. Two taken back among the last ten stop the job, until somebody has improved the rules.
 
-The job thanks everyone once, right after the merge. After a merge by hand, `npm run finish` or `npm run thank -- NUMBER` does it.
+The job thanks everyone once, right after the merge. Whoever added a city, or made a building in one where a pet can stay, also gets a line about https://opencities.dev/pets. After a merge by hand, `npm run finish` or `npm run thank -- NUMBER` does it.
 
 ## When to ask a person
 

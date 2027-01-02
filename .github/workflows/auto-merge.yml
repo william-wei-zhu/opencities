@@ -38,6 +38,7 @@ jobs:
             site/scripts
             site/src/lib
             site/src/i18n
+            packages/opencities/src/engine/explore
       - uses: actions/setup-node@v4
         with:
           node-version: 22

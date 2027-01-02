@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { changesOf, privateIn, sharedOf, slowsOthers } from "../scripts/findings.mjs";
 import { askMerge, backToPull, bare, cleanUp, diffCommand, failed, gently, handedOver, isLive, mainRemote, memoryFor, mergeOf, must, mustGently, newCode, onlyHere, pool, readForTrain, REPO, roomFor, stateOf, stillRead, tested, watch } from "../scripts/pull-request.mjs";
@@ -283,6 +283,32 @@ test("a thank-you links the work and the certificate, once", () => {
   assert.equal(thanked(by("will", "Yours: https://opencities.dev/contributors/ann/7"), "ann", "7", city), true);
   assert.equal(thanked(by("will", "Yours: https://opencities.dev/contributors/ann/71"), "ann", "7", city), false);
   assert.equal(thanked(by("ann", "Is it contributors/ann/7?"), "ann", "7", city), false);
+});
+test("only who can have a pet hears about it", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "pet-line-")), git = (...a) => must("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...a], { cwd });
+  const save = async (files) => { for (const [file, data] of Object.entries(files)) { mkdirSync(dirname(join(cwd, file)), { recursive: true }); writeFileSync(join(cwd, file), JSON.stringify(data)); } await git("add", "."); await git("commit", "-qm", "work"); return git("rev-parse", "HEAD"); };
+  const line = async (files, soon = false) => { const sha = await save(files); return (await wordsFor("ann", "7", sha, cwd, sha, soon)).split("\n\n").filter((l) => /\bpet/.test(l)).join("|") || null; };
+  const city = (id, more) => ({ [`places/${id}/place.json`]: { name: "Bath", region: "Somerset", kind: "city", maintainers: ["Ann"], ...more } }), building = (id, more, at = "gb/old") => ({ [`places/${at}/buildings/${id}.json`]: { id, name: "Town Hall", by: "Ann", ...more } });
+  try {
+    await git("init", "-q", "-b", "main");
+    await save({ ...city("gb/old", { maintainers: ["bob"], private: ["w90"] }), ...city("us/park", { kind: "park" }), "places/gb/old/facts.json": { w91: { use: "church" } } });
+    assert.equal(await line(city("gb/bath")), "You can now leave a pet in Bath: https://opencities.dev/pets");
+    assert.equal(await line(city("gb/wells"), true), "Once Bath is live, you can leave a pet there: https://opencities.dev/pets");
+    assert.equal(await line(building("w1")), "You can now leave a pet beside your building: https://opencities.dev/pets");
+    assert.equal(await line(building("w2"), true), "Once your building is live, you can leave a pet beside it: https://opencities.dev/pets");
+    assert.equal(await line({ ...building("w3"), ...building("w4", { name: "Library" }) }), "You can now leave a pet beside one of your buildings: https://opencities.dev/pets");
+    assert.equal(await line({ "places/gb/old/models/hall.json": { building: "w5", name: "Hall", by: "ann", faces: [] } }), "You can now leave a pet beside your building: https://opencities.dev/pets");
+    assert.match(await line({ ...building("w12"), ...building("w13", { name: "Old Chapel" }) }), /beside one of your buildings:/, "only one of the two can have a pet");
+    for (const [why, files] of Object.entries({
+      "a new park": city("us/new-park", { kind: "park" }), "a building in a park": building("w6", {}, "us/park"), "the app": { "site/src/app.json": {} },
+      "a city that somebody else added": city("gb/york", { maintainers: ["bob"] }), "better facts of a city": city("gb/bath", { region: "England" }), "somebody else's building": building("w7", { by: "bob" }), "an id that the site doesn't take": building("n8"),
+      "a private home": building("w90"), "a church by its facts": building("w91"), "a church by its name": building("w9", { name: "St Mary's Church" }), "a bridge": { "places/gb/old/bridges/b.json": { id: "w10", name: "Old Bridge", by: "ann" } },
+      "one brought from its maker's project": { "places/gb/old/models/tower.json": { building: "w11", name: "Tower", by: "bob", source: "https://github.com/bob/tower", faces: [] } },
+    })) assert.equal(await line(files), null, why);
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+});
+test("the jobs that thank people have the rules for pets", () => {
+  for (const [f, runs] of [["auto-merge.yml", "auto-merge.mjs"], ["train.yml", "run-train.mjs land"]]) { const text = readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), "utf8"), before = text.slice(0, text.indexOf(`node site/scripts/${runs}`)); assert.match(before.slice(before.lastIndexOf("sparse-checkout: |")), /packages\/opencities\/src\/engine\/explore\n/, f); }
 });
 test("a merge is live only when the commit the site names contains it", async () => {
   const sha = "a".repeat(40), site = (commit, ok = true) => async (url, o) => { assert.equal(url, "https://opencities.dev/api/version"); assert.ok(o.signal); return { ok, json: async () => ({ commit }) }; };
