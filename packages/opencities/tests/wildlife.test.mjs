@@ -19,7 +19,7 @@ Math.random = () => { let t = (seed = (seed + 0x6d2b79f5) | 0); t = Math.imul(t 
 // A park of 400 m with a street through it, a house of 8 m beside the street, trees, lamps and a pond.
 const square = (x, z, r) => [x - r, z - r, x + r, z - r, x + r, z + r, x - r, z + r].map((v, i) => (i % 2 ? -v * 2 : v * 2));
 const house = (x, z) => x > 6 && x < 26 && z > -40 && z < 40, ground = () => 0;
-const world = { ground, bridge: () => -Infinity, brim: (x, y) => y + 1, push: ({ x, z }) => house(x, z), floor: (x, y, z) => (house(x, z) && y > 6 ? 8 : 0) };
+const world = { ground, bridge: () => -Infinity, brim: (x, y) => y + 1, near: () => [], push: ({ x, z }) => house(x, z), floor: (x, y, z) => (house(x, z) && y > 6 ? 8 : 0) };
 const trees = Array.from({ length: 40 }, (_, i) => ({ x: -40 + (i % 8) * 6, z: -60 + Math.floor(i / 8) * 24, r: 0.2, tall: 4, high: 9, shape: 0, turn: i }));
 const things = { clear: (x, z, half = 0) => trees.every((t) => Math.hypot(t.x - x, t.z - z) > 1.2 + half), treesNear: (x, z) => trees.filter((t) => Math.hypot(t.x - x, t.z - z) < 32), standing: Array.from({ length: 10 }, (_, i) => ({ x: -4.5, z: i * 20 - 100, r: 0.1, tall: 8 })) };
 const land = { green: [square(0, 0, 200)], water: [square(-50, 0, 20)], land: [], islands: [], inland: true };

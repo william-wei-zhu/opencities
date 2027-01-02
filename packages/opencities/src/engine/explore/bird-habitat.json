@@ -1,0 +1,3753 @@
+{
+ "american-coot": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Fulica americana",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "american-crow": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus brachyrhynchos",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.015,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "american-goldfinch": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Spinus tristis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "american-herring-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus smithsonianus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "american-robin": {
+  "density": 3,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Turdus migratorius",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 0.5,
+   "grass": 0.154,
+   "park": 0.38,
+   "town": 0.105,
+   "water": 0.12
+  }
+ },
+ "annas-hummingbird": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Aerial",
+  "species": "Calypte anna",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "asian-barred-owlet": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Glaucidium cuculoides",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "asian-glossy-starling": {
+  "density": 1,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Aplonis panayensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.368,
+   "grass": 0.504,
+   "park": 0.55,
+   "town": 0.182,
+   "water": 0.18
+  }
+ },
+ "australian-ibis": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Threskiornis molucca",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "australian-magpie": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Gymnorhina tibicen",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "australian-pelican": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Pelecanus conspicillatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "australian-raven": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Corvus coronoides",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "azure-winged-magpie": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Generalist",
+  "species": "Cyanopica cyanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "bald-eagle": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Haliaeetus leucocephalus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "barbet": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Psilopogon viridis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "barn-owl": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Tyto alba",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "barn-swallow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Hirundo rustica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "barred-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Strix varia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "black-billed-magpie": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Pica hudsonia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "black-collared-starling": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Insessorial",
+  "species": "Gracupica nigricollis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "black-headed-gull": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Larus ridibundus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "black-kite": {
+  "density": 3,
+  "habitat": "Woodland",
+  "lifestyle": "Aerial",
+  "species": "Milvus migrans",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.396,
+   "park": 0.78,
+   "town": 0.336,
+   "water": 0.18
+  }
+ },
+ "black-phoebe": {
+  "density": 2,
+  "habitat": "Rock",
+  "lifestyle": "Insessorial",
+  "species": "Sayornis nigricans",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.2,
+   "forest": 0.22,
+   "grass": 0.45,
+   "park": 0.28,
+   "town": 0.4,
+   "water": 0.35
+  }
+ },
+ "black-redstart": {
+  "density": 3,
+  "habitat": "Rock",
+  "lifestyle": "Insessorial",
+  "species": "Phoenicurus ochruros",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.2,
+   "forest": 0.11,
+   "grass": 0.495,
+   "park": 0.28,
+   "town": 0.42,
+   "water": 0.35
+  }
+ },
+ "black-swan": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Cygnus atratus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "black-tailed-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Aerial",
+  "species": "Larus crassirostris",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "black-vulture": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Coragyps atratus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "blackbird": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Turdus merula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "blackcap": {
+  "density": 1,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Sylvia atricapilla",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.252,
+   "park": 0.78,
+   "town": 0.208,
+   "water": 0.18
+  }
+ },
+ "blue-jay": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Cyanocitta cristata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "blue-tailed-bee-eater": {
+  "density": 2,
+  "habitat": "Wetland",
+  "lifestyle": "Insessorial",
+  "species": "Merops philippinus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.022,
+   "grass": 0.04,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "blue-tit": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Cyanistes caeruleus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "boat-tailed-grackle": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Quiscalus major",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "boobook": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Ninox boobook",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "brahminy-kite": {
+  "density": 2,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Haliastur indus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.018,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.031,
+   "water": 1.0
+  }
+ },
+ "brewers-blackbird": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Euphagus cyanocephalus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "brown-eared-bulbul": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Hypsipetes amaurotis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "brown-hawk-owl": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Ninox scutulata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "brown-headed-gull": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Larus brunnicephalus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "brown-pelican": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Pelecanus occidentalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "burrowing-owl": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Athene cunicularia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "bushtit": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Psaltriparus minimus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "buzzard": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Insessorial",
+  "species": "Buteo buteo",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "california-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Terrestrial",
+  "species": "Larus californicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.002,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "canada-goose": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Branta canadensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "cardinal": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Cardinalis cardinalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "carolina-wren": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Thryothorus ludovicianus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "carrion-crow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus corone",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "catbird": {
+  "density": 1,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Dumetella carolinensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.368,
+   "grass": 0.504,
+   "park": 0.55,
+   "town": 0.182,
+   "water": 0.18
+  }
+ },
+ "cattle-egret": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Bubulcus ibis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "chaffinch": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Fringilla coelebs",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "chickadee": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Poecile atricapillus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "chicken": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Terrestrial",
+  "note": "Map chickens are free-roaming street hens. Weights follow Human Modified, not the junglefowl forest score.",
+  "species": "Gallus gallus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "chiffchaff": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Phylloscopus collybita",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "chimney-swift": {
+  "density": 1,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Chaetura pelagica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.069,
+   "grass": 0.224,
+   "park": 0.62,
+   "town": 0.65,
+   "water": 0.16
+  }
+ },
+ "chinese-pond-heron": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Ardeola bacchus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "collared-dove": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Streptopelia decaocto",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "collared-scops-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Otus lettia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "common-bulbul": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus barbatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "common-gallinule": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Gallinula galeata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "common-grackle": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Quiscalus quiscula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "common-myna": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Acridotheres tristis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "coot": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Fulica atra",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "coppersmith-barbet": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Psilopogon haemacephalus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "corella": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Cacatua sanguinea",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "cormorant": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Phalacrocorax carbo",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "coucal": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Centropus sinensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "crested-grebe": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Podiceps cristatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "crested-myna": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Acridotheres cristatellus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "crested-pigeon": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Ocyphaps lophotes",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "double-crested-cormorant": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aquatic",
+  "species": "Phalacrocorax auritus",
+  "taxonomy": "BirdTree",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "downy-woodpecker": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Dryobates pubescens",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "drongo": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Dicrurus macrocercus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "dunnock": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Terrestrial",
+  "species": "Prunella modularis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "eagle-owl": {
+  "density": 2,
+  "habitat": "Rock",
+  "lifestyle": "Insessorial",
+  "species": "Bubo bubo",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.2,
+   "forest": 0.22,
+   "grass": 0.45,
+   "park": 0.28,
+   "town": 0.4,
+   "water": 0.35
+  }
+ },
+ "eared-dove": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Zenaida auriculata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "eastern-cattle-egret": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Bubulcus ibis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "egyptian-goose": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Alopochen aegyptiaca",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "eurasian-nuthatch": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Sitta europaea",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "european-robin": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Erithacus rubecula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "fish-crow": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus ossifragus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.002,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "flicker": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Colaptes auratus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "flowerpecker": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Dicaeum cruentatum",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "frigatebird": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Fregata minor",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "galah": {
+  "density": 3,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Eolophus roseicapilla",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.396,
+   "park": 0.78,
+   "town": 0.336,
+   "water": 0.18
+  }
+ },
+ "glaucous-winged-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus glaucescens",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "gnatcatcher": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Polioptila caerulea",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "golden-plover": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Pluvialis fulva",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "goldfinch": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Carduelis carduelis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "great-blue-heron": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Ardea herodias",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "great-egret": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Ardea alba",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "great-horned-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Bubo virginianus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "great-myna": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Acridotheres grandis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "great-spotted-woodpecker": {
+  "density": 1,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Dendrocopos major",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.252,
+   "park": 0.78,
+   "town": 0.208,
+   "water": 0.18
+  }
+ },
+ "great-tailed-grackle": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Quiscalus mexicanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "great-tit": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Parus major",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "green-bee-eater": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Merops orientalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "green-woodpecker": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Terrestrial",
+  "species": "Picus viridis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "greenfinch": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Generalist",
+  "species": "Chloris chloris",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "grey-heron": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Ardea cinerea",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "greylag-goose": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Anser anser",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "hadada": {
+  "density": 2,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Bostrychia hagedash",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.03,
+   "grass": 1.0,
+   "park": 0.58,
+   "town": 0.22,
+   "water": 0.22
+  }
+ },
+ "hartlaubs-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus hartlaubii",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "herring-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus argentatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "hooded-crow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus cornix",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "hornero": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Terrestrial",
+  "species": "Furnarius rufus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.04,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "house-crow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus splendens",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "house-finch": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Haemorhous mexicanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "house-martin": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Delichon urbicum",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "house-sparrow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Passer domesticus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "house-swift": {
+  "density": 1,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Apus nipalensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.069,
+   "grass": 0.224,
+   "park": 0.62,
+   "town": 0.65,
+   "water": 0.16
+  }
+ },
+ "house-wren": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Troglodytes aedon",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.16,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "indian-roller": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Coracias benghalensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "indochinese-roller": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Coracias affinis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "jackdaw": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus monedula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "japanese-tit": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Parus minor",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "java-sparrow": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Generalist",
+  "species": "Lonchura oryzivora",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "javan-myna": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Acridotheres javanicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "jay": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Garrulus glandarius",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "junco": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Junco hyemalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "jungle-crow": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Generalist",
+  "species": "Corvus macrorhynchos",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "kelp-gull": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Generalist",
+  "species": "Larus dominicanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "kestrel": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Aerial",
+  "species": "Falco tinnunculus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.16,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "killdeer": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Charadrius vociferus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "kiskadee": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Pitangus sulphuratus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "koel": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Eudynamys scolopaceus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "kookaburra": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Dacelo novaeguineae",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "lapwing": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Vanellus chilensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "laughing-dove": {
+  "density": 3,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Spilopelia senegalensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.396,
+   "park": 0.78,
+   "town": 0.336,
+   "water": 0.18
+  }
+ },
+ "laughing-gull": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Leucophaeus atricilla",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "lesser-black-backed-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus fuscus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "light-vented-bulbul": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus sinensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "little-cormorant": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Microcarbo niger",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "little-egret": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Egretta garzetta",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "little-owl": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Athene noctua",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "long-eared-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Aerial",
+  "species": "Asio otus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "long-tailed-tit": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Aegithalos caudatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "magnificent-frigatebird": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Fregata magnificens",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "magpie": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Pica pica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "magpie-lark": {
+  "density": 2,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Grallina cyanoleuca",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.03,
+   "grass": 1.0,
+   "park": 0.58,
+   "town": 0.22,
+   "water": 0.22
+  }
+ },
+ "magpie-robin": {
+  "density": 1,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Copsychus saularis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.252,
+   "park": 0.78,
+   "town": 0.208,
+   "water": 0.18
+  }
+ },
+ "mallard": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Anas platyrhynchos",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "masked-lapwing": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Vanellus miles",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "mockingbird": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Mimus polyglottos",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "monk-parakeet": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Myiopsitta monachus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "moorhen": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Gallinula chloropus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "morepork": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Ninox novaeseelandiae",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "mourning-dove": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Zenaida macroura",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "mute-swan": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Cygnus olor",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "nene": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Terrestrial",
+  "species": "Branta sandvicensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.04,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "neotropic-cormorant": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Phalacrocorax brasilianus",
+  "taxonomy": "BirdTree",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "night-heron": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Nycticorax nycticorax",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "noisy-miner": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Manorina melanocephala",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "openbill": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Anastomus oscitans",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "oriental-magpie": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Pica serica",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "osprey": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Pandion haliaetus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "pacific-swallow": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Aerial",
+  "species": "Hirundo javanica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "palm-swift": {
+  "density": 1,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Cypsiurus balasiensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.069,
+   "grass": 0.224,
+   "park": 0.62,
+   "town": 0.65,
+   "water": 0.16
+  }
+ },
+ "palm-warbler": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Setophaga palmarum",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "peregrine": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Aerial",
+  "species": "Falco peregrinus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "pied-crow": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus albus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.04,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "pied-currawong": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Strepera graculina",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "pied-fantail": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Rhipidura javanica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "pied-myna": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Gracupica contra",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.16,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "pigeon": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Columba livia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "pond-heron": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Ardeola grayii",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "powerful-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Ninox strenua",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "prinia": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Prinia inornata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "purple-sunbird": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Leptocoma zeylonica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "racket-tailed-drongo": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Dicrurus paradiseus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "rainbow-lorikeet": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Trichoglossus moluccanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "raven": {
+  "density": 3,
+  "habitat": "Forest",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus corax",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 0.5,
+   "grass": 0.154,
+   "park": 0.38,
+   "town": 0.105,
+   "water": 0.12
+  }
+ },
+ "red-bellied-woodpecker": {
+  "density": 1,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Melanerpes carolinus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.252,
+   "park": 0.78,
+   "town": 0.208,
+   "water": 0.18
+  }
+ },
+ "red-billed-blue-magpie": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Urocissa erythroryncha",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "red-billed-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus scopulinus",
+  "taxonomy": "BirdTree",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "red-breasted-nuthatch": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Sitta canadensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "red-crested-cardinal": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Terrestrial",
+  "species": "Paroaria coronata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.08,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "red-crowned-parrot": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Amazona viridigenalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "red-kite": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Milvus milvus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "red-tailed-hawk": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Buteo jamaicensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "red-turtle-dove": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Streptopelia tranquebarica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "red-vented-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus cafer",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "red-wattled-lapwing": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Vanellus indicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "red-whiskered-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus jocosus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "red-winged-blackbird": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Generalist",
+  "species": "Agelaius phoeniceus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "ring-billed-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Terrestrial",
+  "species": "Larus delawarensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.002,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "ring-necked-parakeet": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Psittacula krameri",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "rook": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Corvus frugilegus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "rufous-bellied-thrush": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Turdus rufiventris",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "rufous-collared-sparrow": {
+  "density": 3,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Zonotrichia capensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.16,
+   "grass": 0.792,
+   "park": 0.55,
+   "town": 0.294,
+   "water": 0.18
+  }
+ },
+ "sacred-ibis": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Threskiornis aethiopicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "sayaca-tanager": {
+  "density": 3,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Thraupis sayaca",
+  "taxonomy": "eBird",
+  "weights": {
+   "farm": 0.16,
+   "forest": 0.5,
+   "grass": 0.154,
+   "park": 0.38,
+   "town": 0.105,
+   "water": 0.12
+  }
+ },
+ "scaly-munia": {
+  "density": 2,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Lonchura punctulata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.12,
+   "grass": 1.0,
+   "park": 0.58,
+   "town": 0.22,
+   "water": 0.22
+  }
+ },
+ "scops-owl": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Otus scops",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "screech-owl": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Megascops asio",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "scrub-jay": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Terrestrial",
+  "species": "Aphelocoma californica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.08,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "short-eared-owl": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Aerial",
+  "species": "Asio flammeus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "silver-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus novaehollandiae",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "snowy-egret": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Egretta thula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "song-sparrow": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Melospiza melodia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "song-thrush": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Turdus philomelos",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "sooty-headed-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus aurigaster",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "spot-billed-duck": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Anas zonorhyncha",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "spotted-dove": {
+  "density": 3,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Spilopelia chinensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.396,
+   "park": 0.78,
+   "town": 0.336,
+   "water": 0.18
+  }
+ },
+ "spotted-eagle-owl": {
+  "density": 2,
+  "habitat": "Rock",
+  "lifestyle": "Generalist",
+  "species": "Bubo africanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.2,
+   "forest": 0.22,
+   "grass": 0.45,
+   "park": 0.28,
+   "town": 0.4,
+   "water": 0.35
+  }
+ },
+ "spotted-owlet": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Athene brama",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "spotted-towhee": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Generalist",
+  "species": "Pipilo maculatus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "spotted-wood-owl": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Strix seloputo",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "starling": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Sturnus vulgaris",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "streak-eared-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus blanfordi",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "sulphur-crested-cockatoo": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Cacatua galerita",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "swift": {
+  "density": 1,
+  "habitat": "Human Modified",
+  "lifestyle": "Aerial",
+  "species": "Apus apus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.069,
+   "grass": 0.224,
+   "park": 0.62,
+   "town": 0.65,
+   "water": 0.16
+  }
+ },
+ "swiftlet": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Aerial",
+  "species": "Aerodramus fuciphagus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "tailorbird": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Orthotomus sutorius",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "taiwan-blue-magpie": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Urocissa caerulea",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "tawny-owl": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Strix aluco",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "titmouse": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Baeolophus bicolor",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "tree-sparrow": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Passer montanus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "tree-swallow": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aerial",
+  "species": "Tachycineta bicolor",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "tropical-kingbird": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Tyrannus melancholicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.03,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "tropical-mockingbird": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Mimus gilvus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "tropical-screech-owl": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Megascops choliba",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "tufted-duck": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Aythya fuligula",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "tui": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Prosthemadera novaeseelandiae",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "turkey-vulture": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Cathartes aura",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "ural-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Strix uralensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "waterhen": {
+  "density": 2,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Amaurornis phoenicurus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.005,
+   "grass": 0.04,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "waxbill": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Generalist",
+  "species": "Estrilda astrild",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.06,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "western-gull": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Generalist",
+  "species": "Larus occidentalis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "western-screech-owl": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Megascops kennicottii",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "whistling-duck": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Aquatic",
+  "species": "Dendrocygna javanica",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.011,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "white-breasted-nuthatch": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Sitta carolinensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "white-crowned-sparrow": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Generalist",
+  "species": "Zonotrichia leucophrys",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "white-eared-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus leucotis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "white-eye": {
+  "density": 2,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Zosterops japonicus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1.0,
+   "grass": 0.14,
+   "park": 0.38,
+   "town": 0.1,
+   "water": 0.12
+  }
+ },
+ "white-ibis": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Eudocimus albus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "white-stork": {
+  "density": 3,
+  "habitat": "Grassland",
+  "lifestyle": "Terrestrial",
+  "species": "Ciconia ciconia",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.72,
+   "forest": 0.015,
+   "grass": 1,
+   "park": 0.58,
+   "town": 0.231,
+   "water": 0.22
+  }
+ },
+ "white-tern": {
+  "density": 3,
+  "habitat": "Marine",
+  "lifestyle": "Aerial",
+  "species": "Gygis alba",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.018,
+   "forest": 0.006,
+   "grass": 0.019,
+   "park": 0.022,
+   "town": 0.014,
+   "water": 1.0
+  }
+ },
+ "white-throated-kingfisher": {
+  "density": 2,
+  "habitat": "Human Modified",
+  "lifestyle": "Insessorial",
+  "species": "Halcyon smyrnensis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.06,
+   "grass": 0.32,
+   "park": 0.62,
+   "town": 1.0,
+   "water": 0.16
+  }
+ },
+ "white-throated-sparrow": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Zonotrichia albicollis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "white-wagtail": {
+  "density": 3,
+  "habitat": "Human Modified",
+  "lifestyle": "Terrestrial",
+  "species": "Motacilla alba",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.55,
+   "forest": 0.007,
+   "grass": 0.352,
+   "park": 0.62,
+   "town": 1,
+   "water": 0.16
+  }
+ },
+ "willie-wagtail": {
+  "density": 3,
+  "habitat": "Woodland",
+  "lifestyle": "Insessorial",
+  "species": "Rhipidura leucophrys",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.396,
+   "park": 0.78,
+   "town": 0.336,
+   "water": 0.18
+  }
+ },
+ "wood-duck": {
+  "density": 3,
+  "habitat": "Wetland",
+  "lifestyle": "Terrestrial",
+  "species": "Chenonetta jubata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.062,
+   "forest": 0.003,
+   "grass": 0.044,
+   "park": 0.048,
+   "town": 0.018,
+   "water": 1.0
+  }
+ },
+ "woodpigeon": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Columba palumbus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "woodswallow": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Aerial",
+  "species": "Artamus fuscus",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.36,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ },
+ "wren": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Troglodytes troglodytes",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "yellow-legged-gull": {
+  "density": 3,
+  "habitat": "Coastal",
+  "lifestyle": "Generalist",
+  "species": "Larus michahellis",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.035,
+   "forest": 0.009,
+   "grass": 0.048,
+   "park": 0.048,
+   "town": 0.032,
+   "water": 1.0
+  }
+ },
+ "yellow-rumped-warbler": {
+  "density": 1,
+  "habitat": "Forest",
+  "lifestyle": "Insessorial",
+  "species": "Setophaga coronata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.16,
+   "forest": 1,
+   "grass": 0.098,
+   "park": 0.38,
+   "town": 0.065,
+   "water": 0.12
+  }
+ },
+ "yellow-vented-bulbul": {
+  "density": 2,
+  "habitat": "Shrubland",
+  "lifestyle": "Insessorial",
+  "species": "Pycnonotus goiavier",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.58,
+   "forest": 0.32,
+   "grass": 0.72,
+   "park": 0.55,
+   "town": 0.28,
+   "water": 0.18
+  }
+ },
+ "zebra-dove": {
+  "density": 2,
+  "habitat": "Woodland",
+  "lifestyle": "Terrestrial",
+  "species": "Geopelia striata",
+  "taxonomy": "BirdLife",
+  "weights": {
+   "farm": 0.42,
+   "forest": 0.09,
+   "grass": 0.36,
+   "park": 0.78,
+   "town": 0.32,
+   "water": 0.18
+  }
+ }
+}
