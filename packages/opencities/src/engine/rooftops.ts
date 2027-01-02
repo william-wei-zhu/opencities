@@ -81,7 +81,7 @@ function sectionsIn(p: Part[], x: number, z: number, usual: (id: string | 0) => 
 }
 
 /** Edges, stair huts, water tanks, air conditioners and plants on the flat roofs near the camera, of plain and of detailed buildings. `usual` says which buildings may get them, and `stood` what is there already. It stops often, so it never holds up a picture. Says whether it drew any. */
-export function* furnishRoofs(mesh: ReturnType<typeof cornersOf>, rows: Rows[], ground: Ground, x: number, z: number, look: Look, usual: (id: string | 0) => boolean = () => true, stood: Stood = new Map(), panels?: Set<number>) {
+export function* furnishRoofs(mesh: ReturnType<typeof cornersOf>, rows: Rows[], ground: Ground, x: number, z: number, look: Look, usual: (id: string | 0) => boolean = () => true, stood: Stood = new Map(), panels?: Set<number>, timber = false) {
   const near: { row?: Rows["b"][number]; part?: Part; own?: Part[]; d: number }[] = [];
   for (const { b, p } of rows) {
     yield;
@@ -192,7 +192,32 @@ export function* furnishRoofs(mesh: ReturnType<typeof cornersOf>, rows: Rows[], 
         quad(door(-0.45, deck), door(0.45, deck), door(0.45, deck + 2), door(-0.45, deck + 2), n, doors);
       }
     }
-    if (watered) {
+    if (watered && timber && h >= 18 && !part && left > 360) {
+      const r = 1.68, at = seat(2*r + .25, 2*r + .25, 114, .7);
+      if (at) {
+        const [cx,cy] = at, foot = deck + 1.8, top = foot + 3.6;
+        const iron = rgb("#474545"), zinc = rgb("#747976");
+        const oak = ["#917359","#7e6045","#886950","#a18367","#96775e"].map(rgb);
+        for (const a of [-1,1]) for (const b of [-1,1]) {
+          const [x,,z] = spot(cx,cy,a,b,0);
+          box(x,-z,.14,.14,deck,foot,iron);
+          const brace = (u:number,y:number) => spot(cx,cy,u,1.04*b,y);
+          const points = [brace(-a,deck+.11),brace(-a,deck+.21),brace(a,foot-.16),brace(a,foot-.26)];
+          if(a!==b)points.reverse();
+          quad(points[0],points[1],points[2],points[3],[-along.y*b,0,-along.x*b],iron);
+        }
+        box(cx,cy,2.78,2.78,foot-.18,foot,iron);
+        const around = (i:number,y:number,width=r) => spot(cx,cy,width*Math.cos(i*Math.PI/10),width*Math.sin(i*Math.PI/10),y);
+        for (let i=0;i<20;i++) {
+          const m=(i+.5)*Math.PI/10, [nx,,nz]=spot(0,0,Math.cos(m),Math.sin(m),0);
+          const ring=(low:number,high:number,radius:number,tint:number[]) =>
+            quad(around(i,low,radius),around(i+1,low,radius),around(i+1,high,radius),around(i,high,radius),[nx,0,nz],tint);
+          ring(foot,top,r,one(oak,302+i));
+          for (const h of [.14,.56,1.25,2.23,3.37]) ring(foot+h,foot+h+.047,r+.022,iron);
+          quad(around(i,top,r+.12),around(i+1,top,r+.12),around(i+1,top+.84,0),around(i,top+.84,0),[nx*.42,.91,nz*.42],zinc);
+        }
+      }
+    } else if (watered && !timber) {
       const r = 0.62 + 0.25 * roll(112), on = hut && roll(113) < 0.5, at = on ? hut : seat(2 * r, 2 * r, 114, 0.6), from = on ? deck + 2.66 : deck + 0.35;
       if (at) { if (!on) box(at[0], at[1], 1.5 * r, 1.5 * r, deck, from, grille); tank(at[0], at[1], r, from, from + 1.9 * r, color); }
     }

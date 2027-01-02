@@ -38,6 +38,13 @@ const fragment = /* glsl */ `
   varying vec3 vColor; varying vec3 vOut; varying float vLens; varying float vFirst; varying float vDist;
   void main() {
     vec3 c = vColor * (uShade * 0.8 + uBeam * 0.4 * max(dot(normalize(vOut), uSun), 0.0) * (1.0 - uStorm * 0.75));
+    #ifdef CROSSING
+    if (vLens > 3.5) {
+      float phase = mod(uRound + (vFirst > 0.5 ? 0.0 : ${(ROUND / 2).toFixed(1)}), ${ROUND.toFixed(1)});
+      bool walk = phase < ${GREEN.toFixed(1)};
+      c = (vLens > 4.5) == walk ? (walk ? vec3(.28,1.,.55) : vec3(1.,.17,.1)) : vColor*.17;
+    } else
+    #endif
     if (vLens > 2.5) c = mix(c, vec3(1.0, 0.90, 0.68), uNight);
     else if (vLens > -0.5) {
       // Red is 0, yellow is 1 and green is 2. One street waits while the other goes.
@@ -48,7 +55,9 @@ const fragment = /* glsl */ `
   }`;
 
 /** How posts and postboxes are lit. `uRound` is the time that traffic lights follow. */
-export const paintOf = (uniforms: Record<string, THREE.IUniform>, round: THREE.IUniform<number> = { value: 0 }) => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: { ...uniforms, uRound: round } });
+export const paintOf = (uniforms: Record<string, THREE.IUniform>, round: THREE.IUniform<number> = { value: 0 }, crossing = false) => new THREE.ShaderMaterial({
+  vertexShader: vertex, fragmentShader: fragment, uniforms: { ...uniforms, uRound: round }, defines: crossing ? { CROSSING: 1 } : {},
+});
 
 /** Where traffic lights stand: before each crossing of two main streets, on the side people drive on. `turn` faces the drivers. */
 export function signalsNear(roads: Roads, x: number, z: number, far: number, left = false, inside: (x: number, z: number) => boolean = () => false) {

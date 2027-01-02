@@ -64,12 +64,12 @@ function curbside(x: number, z: number, roads: Roads, paths: Lanes | undefined, 
 }
 
 /** Only the visible drawing supplies perches and solid posts. Wires never block flight. */
-export function powerOf(scene: THREE.Scene, roads: Roads, world: Pick<World, "ground" | "fits" | "bridge">, uniforms: Record<string, THREE.IUniform>, file: PowerFile, spot: (at: [number, number]) => readonly [number, number], stand: (posts: Post[]) => void, paths?: Lanes, sidewalk: Sidewalk = () => true) {
+export function powerOf(scene: THREE.Scene, roads: Roads, world: Pick<World, "ground" | "fits" | "bridge">, uniforms: Record<string, THREE.IUniform>, file: PowerFile, spot: (at: [number, number]) => readonly [number, number], stand: (posts: Post[]) => void, paths?: Lanes, sidewalk: Sidewalk = () => true, /** Street study only. */ fittings?: { nodes: ReadonlySet<string>; make: () => Parameters<typeof join>[0] }) {
   const counts = { wood: 0, concrete: 0, steel: 0 };
-  const poles = file.poles.map(([, lat, lon, kind, height, material, flags]) => {
+  const poles = file.poles.map(([id, lat, lon, kind, height, material, flags]) => {
     const [x, z] = spot([lat, lon]);
     if (material && kind !== "tower") counts[material]++;
-    return { x, z, kind, height, material, flags, turn: 0, tiers: 0, major: false };
+    return { id, x, z, kind, height, material, flags, turn: 0, tiers: 0, major: false };
   });
   const total = counts.wood + counts.steel + counts.concrete;
   const usual = total >= 30 ? (Object.keys(counts) as (keyof typeof counts)[]).find((k) => counts[k] > total / 2) : undefined;
@@ -114,11 +114,13 @@ export function powerOf(scene: THREE.Scene, roads: Roads, world: Pick<World, "gr
       ...[-1, 0, 1].map((x): [THREE.BufferGeometry, string] => [new THREE.CylinderGeometry(0.065, 0.08, 0.18, 6).translate(x, -0.09, 0), "#505757"])]), MOST * 4);
     const transformer = batch(join([[new THREE.CylinderGeometry(0.32, 0.32, 0.85, 10).translate(0, 0, 0.42), iron], [new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10).translate(0, 0.44, 0.42), "#aaafb0"]]));
     const lamp = batch(join([[new THREE.BoxGeometry(0.08, 0.08, 1.8).translate(0, 0, 0.9), iron], [new THREE.BoxGeometry(0.28, 0.12, 0.62).translate(0, -0.06, 1.8), "#c1c1b8", 3]]));
+    const loop = fittings?.nodes.size ? batch(join(fittings.make()), 16) : null;
     const meshes = [shaft, mast, arm, transformer, lamp], position = new THREE.BufferAttribute(new Float32Array(SEGMENTS * 6), 3);
+    if (loop) meshes.push(loop);
     const lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", position), thread);
     lines.frustumCulled = lines.visible = false;
     scene.add(...meshes, lines);
-    return { shaft, mast, arm, transformer, lamp, posts, seats, position, used: 0,
+    return { shaft, mast, arm, transformer, lamp, loop, posts, seats, position, used: 0,
       hide() { for (const m of meshes) m.visible = false; lines.visible = false; },
       clear() { for (const m of meshes) m.count = 0; posts.length = this.used = 0; seats.clear(); },
       show() {
@@ -169,6 +171,10 @@ export function powerOf(scene: THREE.Scene, roads: Roads, world: Pick<World, "gr
         }
         for (let i = 0; i < p.tiers; i++) put(page.arm, p, level(p, h, i), radius(p));
         if (p.flags & 1) put(page.transformer, p, h - 2);
+        if (page.loop && page.loop.count < 16 && dist(p) < 50 * 50 && p.kind !== "tower" && !p.major && p.tiers && !p.flags && fittings?.nodes.has(p.id)) {
+          const center = level(p, h, p.tiers - 1) - .79;
+          if (center - y >= 5.2 && world.fits(p.x, center - 1, p.z, .91, 1.8)) put(page.loop, p, center);
+        }
         if (p.flags & 2) put(page.lamp, p, Math.min(y + 8, h - 1));
         page.posts.push({ x: p.x, z: p.z, r: RADIUS, tall, utility: true });
       }
