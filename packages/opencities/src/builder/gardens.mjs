@@ -90,6 +90,8 @@ export async function wildFrom(elements, { center, reach, tallGrass = [], wildGr
   if (!hills) return known;
   const rings = (some) => some.flatMap((e) => { const line = outlineOf(e, p); return line ? [unpack(line).map(([lat, lon]) => to({ lat, lon }))] : []; });
   const mown = within(rings(named.filter((e) => isMown(e.tags) || listed.has(idOf(e)) || (e.tags.leisure === "park" && !wildGrass.parks?.includes(idOf(e)))))), home = within(homes);
+  // Satellites take the low bushes of a hill such as Twin Peaks for trees. Where the map says that an unmown park is scrub, grass grows between them.
+  const scrub = within(rings(named.filter((e) => e.tags.natural === "scrub" && wildGrass.parks?.includes(idOf(e)))));
   const around = (test, [x, y], far) => test([x, y]) || [0, 1, 2, 3, 4, 5, 6, 7].some((i) => test([x + 2 * far * Math.cos((i * Math.PI) / 4), y + 2 * far * Math.sin((i * Math.PI) / 4)]));
   const keep = (at) => {
     const q = to(at), [x, y] = q, d = 40;
@@ -98,7 +100,7 @@ export async function wildFrom(elements, { center, reach, tallGrass = [], wildGr
     return slope >= HILLY && !around(mown, q, HEM) && !around(home, q, YARD);
   };
   const dLat = reach / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
-  const seen = await grassFrom([center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], keep, cover);
+  const seen = await grassFrom([center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], keep, cover, (at) => scrub(to(at)));
   return [...known, ...seen.map((r) => { const ring = r.map((q) => to(q)), kept = clip(ring.map((q) => q.map(Math.round)), reach * 2); return kept && pack(kept.map((q) => { const s = p.from(q); return [s.lat, s.lon]; })); }).filter(Boolean).map((line, i) => [`s${i + 1}`, sort, line, wildGrass.high])];
 }
 
@@ -156,7 +158,7 @@ export function credit(text, credits) {
 export async function addGardens(folder, say, { extract, read, cover, climate } = {}) {
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), file = join(folder, "gardens.json"), [lat, lon] = place.center;
   const dLat = place.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon], box = edges.map((n) => n.toFixed(5)).join(",");
-  const tall = place.tallGrass ?? [], wildGrass = await wildOf(place, climate).catch((e) => { if (place.wildGrass) throw e; say(`Its climate couldn't be read (${e.message}), so it gets no wild grass. To try again: npm run gardens`); return null; }), wild = wildGrass ? WILD : [], filters = [...FILTERS, ...wild], named = tall.map(({ id }) => `${id[0] === "r" ? "relation" : "way"}(${id.slice(1)});`).join("");
+  const tall = place.tallGrass ?? [], wildGrass = await wildOf(place, climate).catch((e) => { if (place.wildGrass) throw e; say(`Its climate couldn't be read (${e.message}), so it gets no wild grass. To try again: npm run gardens`); return null; }), wild = wildGrass ? WILD : [], filters = [...FILTERS, ...wild, ...(wildGrass?.hills && wildGrass.parks?.length ? ['way["natural"="scrub"]', 'relation["natural"="scrub"]'] : [])], named = tall.map(({ id }) => `${id[0] === "r" ? "relation" : "way"}(${id.slice(1)});`).join("");
   const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [[...filters, ...(tall.length ? FIELDS : [])]], edges)[0] : await overpass(`[out:json][timeout:180];(${filters.map((f) => `${f}(${box});`).join("")}${named});out ${named || wild.length ? "" : "tags "}geom;`, { maxAge: RECENT });
   const scene = wild.length && existsSync(join(folder, "scene.json")) ? JSON.parse(readFileSync(join(folder, "scene.json"), "utf8")) : null, height = groundFrom(scene?.hills);
   const homes = (scene?.buildings ?? []).map(([, , ...f]) => f.flatMap((x, i) => (i % 2 ? [] : [[x, f[i + 1]]])));

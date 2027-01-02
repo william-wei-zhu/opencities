@@ -1,0 +1,71 @@
+{
+  "source": "OpenStreetMap contributors and Wikidata",
+  "license": "ODbL",
+  "read": "2027-01-02",
+  "buildings": {
+    "w1107645203": {
+      "address": "6/84 Shankarchowk Marg"
+    },
+    "w1200988639": {
+      "hours": "sunrise-sunset"
+    },
+    "w206056165": {
+      "address": "18 Mantaar"
+    },
+    "w206230041": {
+      "address": "6/31 Nayabasti Marg"
+    },
+    "w216029899": {
+      "address": "5 Changu Narayan Road"
+    },
+    "w222839956": {
+      "address": "8 Kandaghari"
+    },
+    "w291182051": {
+      "address": "1 Ram Krishna Marga",
+      "hours": "Mo-Su 04:00-22:00"
+    },
+    "w306783062": {
+      "hours": "Su-Fr 09:00-18:00"
+    },
+    "w353623810": {
+      "hours": "Mo-Su 06:00-20:00"
+    },
+    "w429703772": {
+      "hours": "Mo-Su 09:00-21:00"
+    },
+    "w485789987": {
+      "address": "Narayantar Jorpati Main Road"
+    },
+    "w561244943": {
+      "address": "05 Way To pashupati"
+    },
+    "w647620179": {
+      "hours": "24/7"
+    },
+    "w692369759": {
+      "hours": "24/7"
+    },
+    "w692369761": {
+      "hours": "Mo-Su 06:30-18:30; PH closed"
+    },
+    "w819427693": {
+      "address": "5 Gokarneshwor Municipality"
+    },
+    "w819431215": {
+      "address": "6 Gokarneshwor"
+    },
+    "w819450587": {
+      "hours": "sunrise-sunset"
+    },
+    "w819450588": {
+      "address": "5 Gokarneshwor"
+    },
+    "w819450589": {
+      "address": "5 Gokarneshwor"
+    },
+    "w819450590": {
+      "address": "5 Gokarneshwor"
+    }
+  }
+}

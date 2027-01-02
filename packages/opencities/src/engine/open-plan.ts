@@ -5,6 +5,7 @@ import { readHours, type Week } from "./explore/hours.ts";
 import { roadsOf } from "./explore/roads.ts";
 import { hang, type Shop } from "./explore/shops.ts";
 import { groundOf } from "./hills.ts";
+import { withRoads } from "./level.ts";
 import { type Lights, sortOf, WEEK } from "./open.ts";
 import { solidsOf } from "./pick.ts";
 
@@ -28,7 +29,7 @@ export function spansOf(week: Week): number[] {
 export function planLights(data: SceneData, { timeZone, shops }: { timeZone: string; shops: Shop[] }, center: [number, number]): Lights | null {
   const known = shops.flatMap((shop) => { const week = readHours(shop.hours); return week ? [{ shop, spans: spansOf(week) }] : []; });
   if (known.length < ENOUGH) return null;
-  const ground = groundOf(data.hills), world = worldOf(solidsOf(data, ground, true), ground, data.decks ?? []), roads = roadsOf(data.roads), to = flatten(center), taken = new Map(), weeks = new Map<string, number>(), rows: number[][] = [];
+  const ground = groundOf(withRoads(data.hills, data.roads)), world = worldOf(solidsOf(data, ground, true), ground, data.decks ?? []), roads = roadsOf(data.roads), to = flatten(center), taken = new Map(), weeks = new Map<string, number>(), rows: number[][] = [];
   for (const { shop, spans } of known) {
     const [east, north] = to(shop.at), sign = hang(world, roads, shop, [east / 2, -north / 2], taken);
     if (!sign) continue;

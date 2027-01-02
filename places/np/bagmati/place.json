@@ -1,0 +1,88 @@
+{
+  "id": "np/bagmati",
+  "name": "Bagmati",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "बाग्मती गाउँपालिका",
+      "region": "बागमती प्रदेश"
+    },
+    "ne": {
+      "name": "बाग्मती गाउँपालिका",
+      "region": "बागमती प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.48451,
+    85.29298
+  ],
+  "reach": 4000,
+  "population": 11353,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/lalitpur/2501__bagmati/",
+  "qualifies": "Bagmati is a city, a town or a village.",
+  "osm": "relation/10535030",
+  "wikidata": null,
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 4532,
+    "drawn": 4532,
+    "recorded": 2677,
+    "floors": 0,
+    "guessed": 1855,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 44396,
+    "mappedTrees": 0
+  },
+  "relief": 1288,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    }
+  ],
+  "view": {
+    "at": [
+      27.48451,
+      85.29298
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w340920981",
+      "name": "Bagmati Gaunpalika office"
+    },
+    {
+      "id": "w1282092841",
+      "name": "Bhanu Basic School"
+    }
+  ],
+  "private": [
+    "w342732341"
+  ]
+}

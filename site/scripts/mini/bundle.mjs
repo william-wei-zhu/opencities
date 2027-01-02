@@ -12,7 +12,7 @@ const git = (revision, file) => execFileSync("git", ["--no-replace-objects", "sh
 
 export function bundle(dir, revision, read = git) {
   // When the worker starts using request.mjs and timing.mjs, bundle both and speed-plan.mjs too.
-  const files = ["speed-result.mjs", "frame-stats.mjs", "frames.mjs", "frame-sandbox.mjs", "new-shaders.mjs",
+  const files = ["speed-result.mjs", "speed-mark.mjs", "clearing.mjs", "frame-stats.mjs", "frames.mjs", "frame-sandbox.mjs", "new-shaders.mjs",
     "mini/check.mjs", "mini/fetch.mjs", "mini/line.mjs", "mini/github.mjs", "mini/run.mjs", "mini/power.mjs", "mini/quiet.sh",
     "mini/start.sh", "mini/release.sh", "mini/timer.sh", "mini/setup.sh", "mini/remove.sh", "mini/worker.mjs", "mini/bundle.mjs",
     "mini/worker.sh", "mini/bootstrap.sh"];

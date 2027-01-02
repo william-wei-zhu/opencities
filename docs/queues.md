@@ -28,6 +28,8 @@ ssh MINI 'sudo -H -u OPERATOR /opt/homebrew/bin/node /Library/OpenCitiesSpeed/fe
 
 Only the IDs of bundles already tried and the commit being timed come through the pipe. The signed-in computer asks GitHub and uses the picker's own order. If GitHub refuses or you can't read the mini, report the missing count as unknown, never zero.
 
+While a verified waiver or joint test covers the exact commit, the picker skips it and `--automatic` omits it from both the ready and waiting counts. A skipped bundle is not marked done. The timer runs an eligible test if it cannot verify a decision; the report instead says the count is unknown if GitHub refuses to answer.
+
 Give four numbers separately: how many tests are running (zero or one), how many automatic pull request tests can run, how many jobs added by hand remain, and how many automatic tests have to wait, with their reasons.
 
 Don't add the four numbers together. A job added by hand stays on the list until it ends. Its label doesn't tell you whether a pull request is open. A green **Speed test needed?** on GitHub means the question was answered, not that a test is waiting.

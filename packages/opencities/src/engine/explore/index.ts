@@ -487,9 +487,11 @@ export async function explorer({ under, mappedSidewalks, cobbles, fineGround, fu
     const mine = calling = new AbortController(), { signal } = mine, sunken = nearPit(pits ?? []);
     const clear = (x: number, z: number, r: number) => { const y = ground(x, z); return !sunken(x, z) && !company?.lives(x, z, r) && !things.push({ x, y, z }, r, TALL) && walls.fits(x, y, z, r, TALL); };
     try {
-      const [{ walkers }, f, park] = await Promise.all([import("./walkers.ts"), file, parks?.()]);
+      const [{ walkers }, f, park, named] = await Promise.all([import("./walkers.ts"), file, parks?.(), signs?.().catch(() => null)]);
       if (signal.aborted) return;
-      const made = await walkers({ url, signal, scene: stage, map: lie, roads: net, paths: f?.paths, parks: park, benches: () => things.furniture, dark: () => city.light.uNight.value > 0.5, snowy: () => city.skin.uniforms.uSnow.value > 0.3, ground, floor: (x, z) => streets.floor(x, ground(x, z), z), clear, small: city.closeUp.small, country: city.country });
+      const shops = (f?.shops ?? []).map((shop) => { const [x, z] = spot(shop.at); return { x, z }; });
+      const stations = (named?.stations ?? []).map(([lat, lon]) => { const [x, z] = spot([lat, lon]); return { x, z }; });
+      const made = await walkers({ url, signal, scene: stage, map: lie, roads: net, paths: f?.paths, parks: park, benches: () => things.furniture, near: walls.near, landmark: (id) => landmarks.has(id), shops, stations, dark: () => city.light.uNight.value > 0.5, snowy: () => city.skin.uniforms.uSnow.value > 0.3, ground, floor: (x, z) => streets.floor(x, ground(x, z), z), clear, small: city.closeUp.small, country: city.country });
       if (signal.aborted) made?.dispose(); else crowd = made;
     } catch (e) { if (!signal.aborted) throw e; }
   };

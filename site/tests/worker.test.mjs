@@ -226,7 +226,7 @@ test("the archive pins the reviewed programs and does not depend on working file
   mkdirSync(unpack);
   execFileSync("tar", ["-xf", join(dir, "worker.tar")], { cwd: unpack });
   assert.equal(readFileSync(join(unpack, "revision"), "utf8").trim(), revision);
-  for (const path of ["mini/setup.sh", "mini/bootstrap.sh", "mini/github.mjs", "frames.mjs", "mini/run.mjs"]) {
+  for (const path of ["mini/setup.sh", "mini/bootstrap.sh", "mini/github.mjs", "speed-mark.mjs", "clearing.mjs", "frames.mjs", "mini/run.mjs"]) {
     assert.ok(blobs[`site/scripts/${path}`]);
     assert.equal(readFileSync(join(unpack, path), "utf8"), `site/scripts/${path}`);
   }

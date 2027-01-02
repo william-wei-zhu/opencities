@@ -1,0 +1,209 @@
+{
+  "id": "np/kageshwari-manohara",
+  "name": "Kageshwari Manohara",
+  "region": "Bagmati Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "कागेश्वरी मनोहरा",
+      "region": "बागमती प्रदेश"
+    },
+    "ne": {
+      "name": "कागेश्वरी मनोहरा",
+      "region": "बागमती प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    27.72791,
+    85.40843
+  ],
+  "reach": 4000,
+  "population": 130433,
+  "populationSource": "https://www.citypopulation.de/en/nepal/mun/admin/kathmandu/2704__kageshwori_manohara/",
+  "qualifies": "Kageshwari Manohara has about 60,237 people.",
+  "osm": "node/6646454830",
+  "wikidata": "Q20809750",
+  "style": "nepal",
+  "maintainers": [
+    "meravi"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 41280,
+    "drawn": 26000,
+    "recorded": 21220,
+    "floors": 730,
+    "guessed": 4050,
+    "sections": 476,
+    "bridges": 24,
+    "trees": 45103,
+    "mappedTrees": 41,
+    "joined": 15280,
+    "blocks": 10972
+  },
+  "relief": 333,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Google Research, Open Buildings 2.5D Temporal (2023)",
+      "license": "CC BY 4.0, also offered under ODbL-1.0",
+      "url": "https://sites.research.google/gr/open-buildings/temporal/",
+      "used": "Heights that nobody recorded"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "private": [
+    "w206095950",
+    "w206513378",
+    "w207186017",
+    "w209639019",
+    "w214788055",
+    "w218590027",
+    "w238547333",
+    "w238547406",
+    "w238547472",
+    "w239859568",
+    "w240117057",
+    "w240119322",
+    "w244212305",
+    "w293272935",
+    "w302985285",
+    "w340654987",
+    "w340654988",
+    "w340654990",
+    "w340658257",
+    "w340658258",
+    "w340658260",
+    "w340658261",
+    "w340658264",
+    "w340658265",
+    "w340658266",
+    "w340658267",
+    "w340658597",
+    "w340658598",
+    "w340658601",
+    "w340659374",
+    "w340659375",
+    "w340659376",
+    "w340659377",
+    "w340659379",
+    "w340659876",
+    "w340659877",
+    "w340659879",
+    "w340659880",
+    "w340659884",
+    "w340659885",
+    "w340774659",
+    "w340995979",
+    "w340995980",
+    "w340996572",
+    "w341275569",
+    "w342147888",
+    "w342147889",
+    "w342147891",
+    "w342147892",
+    "w342147894",
+    "w342147895",
+    "w342147896",
+    "w342147897",
+    "w342147898",
+    "w342147900",
+    "w342148659",
+    "w343894109",
+    "w429577830",
+    "w429578985",
+    "w429582579",
+    "w429586561",
+    "w429587663",
+    "w429587665",
+    "w429703774",
+    "w669472471",
+    "w677031318",
+    "w699324343",
+    "w819424523",
+    "w1036214148",
+    "w1036214369",
+    "w1036215047",
+    "w1036215247",
+    "w1036215344",
+    "w1036215389",
+    "w1036215406",
+    "w1036217463",
+    "w1036217465",
+    "w1036217466",
+    "w1120950871",
+    "w1175017138",
+    "w1380908450",
+    "w1380908451",
+    "w1380908452",
+    "w1537644445",
+    "r14941153",
+    "w238547457",
+    "w344983936",
+    "w346239042",
+    "w517154434",
+    "w569601958",
+    "w576639368",
+    "w914682241",
+    "w1093505637",
+    "w1164503375",
+    "n10617740506",
+    "n4596331101",
+    "n5280208221",
+    "n5339943224",
+    "n5801513297",
+    "n6637677141",
+    "n8224661717",
+    "w341842340"
+  ],
+  "view": {
+    "at": [
+      27.72791,
+      85.40843
+    ],
+    "facing": 35,
+    "distance": 600,
+    "rise": 0.35
+  },
+  "landmarks": [
+    {
+      "id": "w988003780",
+      "name": "Gothatar Health Post"
+    },
+    {
+      "id": "w203134370",
+      "name": "College library"
+    },
+    {
+      "id": "w377738179",
+      "name": "Gonarkeswor Minicipality Office"
+    },
+    {
+      "id": "w344983946",
+      "name": "Shankarapur Hospital"
+    },
+    {
+      "id": "w819431215",
+      "name": "Himchuli Medical Hall"
+    }
+  ]
+}
