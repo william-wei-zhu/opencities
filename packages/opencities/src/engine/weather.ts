@@ -16,10 +16,16 @@ export const coldAt = (latitude: number) => Math.max(0, latitude > 23 ? 5000 - 7
 /** The same height above a map's zero, which is `zero` meters above the sea. It never comes down to the streets near the zero, so whoever chooses rain for a town gets rain. */
 export const snowLine = (latitude: number, zero: number) => Math.max(coldAt(latitude) - zero, 2 * MELT);
 
-/** Rain stops before pavement dries. Use the same exponential step as the weather, but let the surface dry much more slowly. */
-export function streetWetness(wet: number, rain: number, step: number) {
-  const left = step < 1 ? wet * (1 - step) ** 0.025 : wet;
-  return Math.max(rain, left >= 0.01 ? left : 0);
+/** How many seconds a soaked street takes to dry in full sun. Real ones take longer, but nobody would stay to see it. */
+export const DRIES = 100;
+
+/**
+ * How wet the streets are, from 0 to 1. Rain soaks them at once. After it they dry evenly, and more slowly under clouds (`gray`) and at `night`.
+ * `seconds` is the time that passed. Without end, as when nobody waits, they are dry.
+ * This is one number for the whole city. `rainOn` in shaders.ts turns it into patches: open road dries first, and puddles last.
+ */
+export function streetWetness(wet: number, rain: number, seconds: number, gray = 0, night = 0) {
+  return Math.max(rain, 0, wet - (seconds / DRIES) * (1 - 0.3 * gray) * (1 - 0.3 * night));
 }
 
 type Point = { x: number; y: number; z: number };

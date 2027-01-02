@@ -4,7 +4,7 @@ import { inSeason } from "./season.ts";
 import { type Drive, driveOf, type Car, copyTraffic, fitBuses, busy, carLane, mapCarScale, laneShift, motorLanes, type OneWay, joined, laneCenter, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { kindOf, MAP_CAR_HALF, seedOf } from "./fleet-kinds.ts";
 import { placement, spotOf } from "./lanes.ts";
-import { buildLight, type Hour, HOURS } from "./light.ts";
+import { buildLight, close as sameSun, type Hour, HOURS } from "./light.ts";
 import { type Lamp, besideRoads, buildMasts } from "./masts.ts";
 import { LAMP, buildSpill } from "./spill.ts";
 import { overcast } from "./sun.ts";
@@ -286,7 +286,9 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   lamp.off();
   scene.add(lamp.group);
   const storm = { value: 0 }, falling = { value: 0 }, snow = { value: 0 }, bloom = { value: Number(inSeason(extras.blossoms, extras.day ?? undefined)) }, merry = { value: 0 };
+  /** How wet the streets still are. They dry slowly, unless someone goes to another time of day. */
   const streetWet = { value: 0 };
+  let later = false;
   /** What stands on each square, kept so that Christmas lights can be hung on it. */
   const homes: Rows[] = [];
   const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
@@ -303,7 +305,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   scene.add(sky);
 
   const surfaces = buildingSurfaces();
-  const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uRain: falling, uBloom: bloom, ...(extras.christmas && { uFestive: merry, uTime: time, uMiddle: { value: new THREE.Vector3(0, 0, 0) } }) };
+  const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uRain: falling, uRoadWet: streetWet, uBloom: bloom, ...(extras.christmas && { uFestive: merry, uTime: time, uMiddle: { value: new THREE.Vector3(0, 0, 0) } }) };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry, uGrown = { value: 1 }) => {
     const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: KEEPS_GLINTS, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
@@ -423,7 +425,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   // A place may supply its own palette without changing the architectural style.
   const district = ["new-york", "washington", "paris", "london"].indexOf(extras.style ?? "");
-  const hoursHere = { value: 0 }, lit = { ...light.uniforms, uHours: hoursHere, uFaced: { value: new THREE.Vector3() }, uFar, uSnow: snow, uStorm: storm, uRain: falling, uTone: tones, uHelp: helping, uFront: frontOf(look), uBrick: { value: look.brickTo ?? 40 }, uDistrict: { value: district }, uWalls: colors(look.walls), uRoofs: colors(roofTones(look.roofs)) };
+  const hoursHere = { value: 0 }, lit = { ...light.uniforms, uHours: hoursHere, uFaced: { value: new THREE.Vector3() }, uFar, uSnow: snow, uStorm: storm, uRain: falling, uRoadWet: streetWet, uTone: tones, uHelp: helping, uFront: frontOf(look), uBrick: { value: look.brickTo ?? 40 }, uDistrict: { value: district }, uWalls: colors(look.walls), uRoofs: colors(roofTones(look.roofs)) };
   type Defines = { PAINT?: number; MODEL?: number; SURFACES?: number; /** Reaches into a tunnel. */ INSIDE?: number };
   // Landmarks keep their own finishes.
   const plain = { uSurfaces: { value: null }, uSurfacesReady: { value: false } };
@@ -1008,7 +1010,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** The sun as it stands now, for its flare in the lens. */
     sun: () => ({ disc: light.uniforms.uDisc.value as THREE.Vector3, tint: light.uniforms.uGlare.value as THREE.Vector3, much: (1 - light.uniforms.uNight.value) * (1 - storm.value) }),
     /** What a new surface needs to share the city's light, shadows and weather. */
-    skin: { defines: extra.defines, uniforms: { uTime: time, uRoadWet: streetWet, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
+    skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
     terrain: data.hills?.level ? undefined : hills?.material,
     /** The businesses whose names hang on an upper floor. */
     upstairs: () => upstairs,
@@ -1192,6 +1194,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       help = on ? 1 : 0;
     },
     setTime(h: Hour) {
+      // At another time of day the last rain is long ago.
+      if (!sameSun(light.uniforms.uDisc.value, h.disc)) later = true;
       light.set(h);
       pictures.set(h);
     },
@@ -1210,15 +1214,16 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     /** The time of the year that was chosen last, as in `setDay`. */
     day: () => chosen,
-    /** Moves the light and weather a step toward what was chosen. */
-    settle(step: number) {
+    /** Moves the light and weather a step toward what was chosen. `seconds` is how long that step took, for what goes by the clock. */
+    settle(step: number, seconds = Infinity) {
       const toward = (u: { value: number }, goal: number) => (u.value += (goal - u.value) * step);
       detail.settle(step);
       past?.settle(step);
       toward(helping, help);
       toward(storm, gray);
       toward(falling, weather ? 1 : 0);
-      if (glints.GLINTS && !glints.GLINT_PLATE) streetWet.value = streetWetness(streetWet.value, weather === "rain" ? falling.value : 0, step);
+      if (weather === "rain") later = false;
+      streetWet.value = streetWetness(later ? streetWet.value * (1 - step) : streetWet.value, weather === "rain" ? falling.value : 0, seconds, storm.value, light.uniforms.uNight.value);
       toward(snow, weather === "snow" ? 1 : 0);
       toward(bloom, flowering);
       toward(rain.level, weather === "rain" ? 0.4 : 0);

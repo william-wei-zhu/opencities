@@ -953,7 +953,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (inside) {
       glints(false);
       // The room follows the city's time of day, also when it changes while someone is inside.
-      city.settle(still ? 1 : Math.min(1, dt * 2.6));
+      city.settle(still ? 1 : Math.min(1, dt * 2.6), still ? Infinity : dt);
       inside.step(dt);
       renderer.render(inside.scene, inside.camera);
       for (const t of tags) t.node.style.visibility = "hidden";
@@ -999,7 +999,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (shadeAfter && performance.now() >= shadeAfter) shade();
     // A parked view may have missed a change in daylight or weather.
     const settle = still || (person && dt === 0) ? 1 : Math.min(1, dt * 2.6);
-    city.settle(settle);
+    // Whoever prefers less motion sees only the end of it, so streets are dry at once.
+    const passed = still ? Infinity : dt;
+    city.settle(settle, passed);
     city.pictures.update(renderer, dt, place.center[0], still, wake);
     city.breathe(city.pictures.uniforms);
     if (streaming && solarVersion !== heldVersion && city.showSolar((key) => held.has(key))) solarVersion = heldVersion;
@@ -1027,7 +1029,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (next) {
       const riding = Boolean(person || vehicle?.frame);
       next.look(camera, look, riding ? 2200 : 900 + cam.distance * 2);
-      next.step(settle, still ? 0 : dt, !!person);
+      next.step(settle, still ? 0 : dt, !!person, passed);
       next.render(city.scene, camera, look, riding ? 60 : cam.distance, city.far.value, city.scale.value, trafficUrl);
     } else renderer.render(city.scene, camera);
     city.finish(renderer);

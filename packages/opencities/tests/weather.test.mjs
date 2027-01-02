@@ -1,17 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOX, coldAt, fallBox, floorOf, MELT, snowLine, streetWetness, WIND } from "../src/engine/weather.ts";
+import { BOX, coldAt, DRIES, fallBox, floorOf, MELT, snowLine, streetWetness, WIND } from "../src/engine/weather.ts";
 
-test("streets can reflect the sun once rain clears, then dry out", () => {
-  const step = 1 - Math.exp(-2.6 / 60);
-  let wet = streetWetness(0, 1, step), storm = 1;
-  for (let i = 0; i < 120; i++) {
-    storm *= 1 - step;
-    wet = streetWetness(wet, 0, step);
-  }
-  assert.ok(storm < 0.01 && wet > 0.8, { storm, wet });
-  for (let i = 0; i < 4800; i++) wet = streetWetness(wet, 0, step);
-  assert.equal(wet, 0);
+/** How many seconds soaked streets take to dry. */
+const drying = (gray, night, every = 1 / 60) => { let wet = streetWetness(0, 1, every), took = 0; while (wet > 0 && took < 1000) { wet = streetWetness(wet, 0, every, gray, night); took += every; } return took; };
+
+test("rain soaks streets at once, and they dry slowly after it", () => {
+  assert.equal(streetWetness(0, 1, 1 / 60), 1);
+  assert.equal(streetWetness(0.3, 0.8, 1 / 60), 0.8);
+  assert.ok(Math.abs(drying(0, 0) - DRIES) < 1);
+  // Slow computers see the same.
+  assert.ok(Math.abs(drying(0, 0, 0.05) - DRIES) < 1);
+  assert.equal(streetWetness(1, 0, 0), 1);
+});
+
+test("streets dry faster in the sun than under clouds or at night", () => {
+  assert.ok(drying(1, 0) > DRIES * 1.3 && drying(0, 1) > DRIES * 1.3);
+  assert.ok(drying(1, 1) > drying(1, 0) && drying(1, 1) < 240);
+});
+
+test("a dry street stays dry, and nobody waits for one without motion", () => {
+  assert.equal(streetWetness(0, 0, 1 / 60), 0);
+  assert.equal(streetWetness(1, 0, Infinity, 1, 1), 0);
 });
 
 test("rain turns to snow lower toward the poles, and never below the sea", () => {

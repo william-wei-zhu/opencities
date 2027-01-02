@@ -384,9 +384,9 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
     /** Whether every neighbor in view is there. */
     settled: () => ready && !asked.some(Boolean),
     teach: (scene: THREE.Object3D) => teach(scene, mine),
-    step(settle: number, dt: number, roaming = false) {
+    step(settle: number, dt: number, roaming = false, passed = dt) {
       street = roaming;
-      each(({ city }) => { city.close(street); city.settle(settle); city.update(dt); });
+      each(({ city }) => { city.close(street); city.settle(settle, passed); city.update(dt); });
     },
     /** Draws this city and the ones next to it. */
     render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, look: THREE.Vector3, distance: number, far: number, scale: number, trafficUrl?: string) {
