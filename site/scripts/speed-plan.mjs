@@ -12,6 +12,7 @@ const WALK = { walk: true }, NIGHT = { night: true };
 /**
  * Where to see each part of the viewer: a place that has a lot of it. The first line that fits a file counts.
  * A file without a line can change every place. When you add a file that only some places use, add a line here.
+ * @type {[path: RegExp, places: string[], flags?: typeof WALK | typeof NIGHT][]}
  */
 export const SEEN = [
   [/^(rails|rail-shaders|gates|timetable|viaducts)\./, ["pl/warsaw"]],
