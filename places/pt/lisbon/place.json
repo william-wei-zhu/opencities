@@ -101,21 +101,21 @@
     2530,
     5775
   ],
-  "ownHouses": [{ "at": [38.729, -9.1375], "reach": 750 }],
+  "ownHouses": [{ "at": [38.7262, -9.1385], "reach": 1260 }, { "at": [38.7272, -9.1275], "reach": 800 }],
   "counts": {
     "mapped": 57395,
-    "drawn": 28372,
+    "drawn": 32030,
     "recorded": 5097,
     "floors": 4581,
     "guessed": 16322,
     "sections": 1852,
     "bridges": 1526,
-    "trees": 74344,
-    "mappedTrees": 14285,
+    "trees": 82938,
+    "mappedTrees": 23065,
     "canopy": 163677,
-    "joined": 28821,
-    "blocks": 16153,
-    "ownHouses": 2372
+    "joined": 25160,
+    "blocks": 14337,
+    "ownHouses": 6030
   },
   "relief": 172,
   "built": "2026-12-25",
@@ -169,7 +169,8 @@
       "url": "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
       "used": "Aerial photos, and where trees stand in parks"
     },
-    { "name": "Direção-Geral do Território, LiDAR 2024", "license": "CC BY 4.0", "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/", "used": "Heights of the buildings around Arroios" },
+    { "name": "Direção-Geral do Território, LiDAR 2024", "license": "CC BY 4.0", "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/", "used": "Heights of the buildings, trees and ground around Arroios" },
+    { "name": "Câmara Municipal de Lisboa, Arvoredo", "license": "CC0-1.0", "url": "https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/Ambiente_DMEVAE/FeatureServer/0", "used": "Where the trees of Arroios and Penha de França stand, and their species" },
     {"name":"andyszy","license":"MIT","url":"https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/lisbon-rossio.mjs","used":"Paving of Rossio"},
     {"name":"andyszy","license":"MIT","url":"https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/lisbon-pink-street.mjs","used":"Paving of Pink Street"}
   ]

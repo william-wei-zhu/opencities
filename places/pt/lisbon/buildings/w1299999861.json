@@ -7,13 +7,46 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/1299999861"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
         [
+          38.7332706,
+          -9.1352494
+        ],
+        [
+          38.7331659,
+          -9.1352828
+        ],
+        [
+          38.7331511,
+          -9.1352068
+        ],
+        [
+          38.733178,
+          -9.1352068
+        ],
+        [
           38.7332589,
           -9.135201
+        ]
+      ],
+      "top": 18.5,
+      "roof": "slope",
+      "roofHeight": 2.5,
+      "slopeToward": 104,
+      "roofColor": "#ce947b"
+    },
+    {
+      "outline": [
+        [
+          38.7331659,
+          -9.1352828
+        ],
+        [
+          38.7332706,
+          -9.1352494
         ],
         [
           38.7332858,
@@ -30,21 +63,13 @@
         [
           38.7331736,
           -9.1353219
-        ],
-        [
-          38.7331511,
-          -9.1352068
-        ],
-        [
-          38.733178,
-          -9.1352068
         ]
       ],
-      "top": 19.25,
-      "roof": "gable",
-      "roofHeight": 2.5,
-      "roofColor": "#d1a391",
-      "ridge": "short"
+      "top": 18.5,
+      "roof": "slope",
+      "roofHeight": 1.5,
+      "slopeToward": 284,
+      "roofColor": "#ce947b"
     }
   ]
 }

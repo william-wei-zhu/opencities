@@ -7,45 +7,29 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/238577298"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated. The corner is rounded as in that photo.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's. The corner is rounded as in that photo.",
   "sections": [
     {
       "outline": [
         [
-          38.7328726,
-          -9.1350091
+          38.732781,
+          -9.1349766
         ],
         [
-          38.732872,
-          -9.135018
+          38.7328524,
+          -9.135052
         ],
         [
-          38.7328701,
-          -9.1350267
+          38.7328515,
+          -9.1350525
         ],
         [
-          38.7328669,
-          -9.1350347
+          38.7328452,
+          -9.135056
         ],
         [
-          38.7328627,
-          -9.1350418
-        ],
-        [
-          38.7328576,
-          -9.1350479
-        ],
-        [
-          38.7328516,
-          -9.1350526
-        ],
-        [
-          38.7328451,
-          -9.1350558
-        ],
-        [
-          38.7328382,
-          -9.1350575
+          38.732838,
+          -9.1350577
         ],
         [
           38.7326974,
@@ -58,20 +42,13 @@
         [
           38.7327828,
           -9.1349938
-        ],
-        [
-          38.7327783,
-          -9.1349478
-        ],
-        [
-          38.7328726,
-          -9.134942
         ]
       ],
-      "top": 23.0,
-      "roof": "gable",
-      "roofHeight": 2.0,
-      "roofColor": "#ba8f8a"
+      "top": 23.5,
+      "roof": "slope",
+      "roofHeight": 3.0,
+      "slopeToward": 269,
+      "roofColor": "#ce947b"
     }
   ]
 }

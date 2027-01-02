@@ -7,10 +7,93 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/98735310"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
+        [
+          38.7323381,
+          -9.1359148
+        ],
+        [
+          38.7324482,
+          -9.1358394
+        ],
+        [
+          38.732476,
+          -9.1359021
+        ],
+        [
+          38.7323664,
+          -9.1359821
+        ]
+      ],
+      "top": 19.0,
+      "roof": "slope",
+      "roofHeight": 4.5,
+      "slopeToward": 115,
+      "roofColor": "#ce947b"
+    },
+    {
+      "outline": [
+        [
+          38.7323965,
+          -9.1360529
+        ],
+        [
+          38.7323853,
+          -9.1360259
+        ],
+        [
+          38.7324953,
+          -9.1359453
+        ],
+        [
+          38.732507,
+          -9.1359718
+        ]
+      ],
+      "top": 16.5,
+      "roof": "slope",
+      "roofHeight": 2.0,
+      "slopeToward": 296,
+      "roofColor": "#77564b"
+    },
+    {
+      "outline": [
+        [
+          38.7324953,
+          -9.1359453
+        ],
+        [
+          38.7323853,
+          -9.1360259
+        ],
+        [
+          38.7323664,
+          -9.1359821
+        ],
+        [
+          38.732476,
+          -9.1359021
+        ]
+      ],
+      "top": 19.0,
+      "roof": "slope",
+      "roofHeight": 3.0,
+      "slopeToward": 296,
+      "roofColor": "#ce947b"
+    },
+    {
+      "outline": [
+        [
+          38.732507,
+          -9.1359718
+        ],
+        [
+          38.7324482,
+          -9.1358394
+        ],
         [
           38.7324639,
           -9.1358284
@@ -18,20 +101,11 @@
         [
           38.7325223,
           -9.1359608
-        ],
-        [
-          38.7323965,
-          -9.1360529
-        ],
-        [
-          38.7323381,
-          -9.1359148
         ]
       ],
-      "top": 17.25,
-      "roof": "gable",
-      "roofHeight": 2.5,
-      "roofColor": "#c59487"
+      "top": 3.0,
+      "roof": "flat",
+      "roofColor": "#77564b"
     }
   ]
 }

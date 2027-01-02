@@ -7,13 +7,69 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/100207399"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
         [
           38.7280846,
           -9.1354485
+        ],
+        [
+          38.7280819,
+          -9.1354134
+        ],
+        [
+          38.7281039,
+          -9.1354111
+        ],
+        [
+          38.7281066,
+          -9.1354468
+        ]
+      ],
+      "top": 19.0,
+      "roof": "slope",
+      "roofHeight": 2.0,
+      "slopeToward": 185,
+      "roofColor": "#af725b"
+    },
+    {
+      "outline": [
+        [
+          38.7281066,
+          -9.1354468
+        ],
+        [
+          38.7281039,
+          -9.1354111
+        ],
+        [
+          38.7281587,
+          -9.1354042
+        ],
+        [
+          38.728161,
+          -9.135437
+        ],
+        [
+          38.7281475,
+          -9.1354428
+        ]
+      ],
+      "top": 18.0,
+      "roof": "flat",
+      "roofColor": "#af725b"
+    },
+    {
+      "outline": [
+        [
+          38.7281587,
+          -9.1354042
+        ],
+        [
+          38.7280819,
+          -9.1354134
         ],
         [
           38.7280756,
@@ -30,20 +86,13 @@
         [
           38.7281565,
           -9.135368
-        ],
-        [
-          38.728161,
-          -9.135437
-        ],
-        [
-          38.7281475,
-          -9.1354428
         ]
       ],
-      "top": 19.5,
+      "top": 20.5,
       "roof": "gable",
-      "roofHeight": 2.0,
-      "roofColor": "#a97b74"
+      "roofHeight": 2.5,
+      "ridge": "short",
+      "roofColor": "#af725b"
     }
   ]
 }

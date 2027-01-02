@@ -6,57 +6,17 @@
     "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
     "https://www.openstreetmap.org/way/98735367"
   ],
-  "notes": "A flat gray roof, as in the official aerial photo of 2025, in a row of clay ones. The outline is OpenStreetMap's and the height is from the national laser scan. The corner is rounded as in that photo.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's. The corner is rounded as in that photo.",
   "sections": [
     {
       "outline": [
         [
-          38.7328575,
-          -9.1352486
+          38.7328111,
+          -9.1353432
         ],
         [
-          38.7328631,
-          -9.1352487
-        ],
-        [
-          38.7328685,
-          -9.13525
-        ],
-        [
-          38.7328737,
-          -9.1352525
-        ],
-        [
-          38.7328785,
-          -9.1352562
-        ],
-        [
-          38.7328826,
-          -9.1352608
-        ],
-        [
-          38.7328861,
-          -9.1352664
-        ],
-        [
-          38.7328888,
-          -9.1352726
-        ],
-        [
-          38.7328905,
-          -9.1352794
-        ],
-        [
-          38.7328913,
-          -9.1352864
-        ],
-        [
-          38.7328951,
-          -9.135368
-        ],
-        [
-          38.7328996,
-          -9.1354658
+          38.7328205,
+          -9.1354773
         ],
         [
           38.7328187,
@@ -71,13 +31,38 @@
           -9.135391
         ],
         [
-          38.7327558,
-          -9.1352586
+          38.7327621,
+          -9.1353484
         ]
       ],
-      "top": 20.5,
+      "top": 22.5,
       "roof": "flat",
-      "roofColor": "#b1aaab"
+      "roofColor": "#d8dada"
+    },
+    {
+      "outline": [
+        [
+          38.7328205,
+          -9.1354773
+        ],
+        [
+          38.7328111,
+          -9.1353432
+        ],
+        [
+          38.7328605,
+          -9.1353375
+        ],
+        [
+          38.7328695,
+          -9.1354698
+        ]
+      ],
+      "top": 24.5,
+      "roof": "slope",
+      "roofHeight": 4.5,
+      "slopeToward": 246,
+      "roofColor": "#cdcccb"
     }
   ]
 }

@@ -6,17 +6,54 @@
     "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
     "https://www.openstreetmap.org/way/98735260"
   ],
-  "notes": "Clay tiles, in the color of the official aerial photo of 2025. The real roof is pitched around a small terrace and is drawn flat. The outline is OpenStreetMap's and the height is from the national laser scan. The corner is rounded as in that photo.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's. The corner is rounded as in that photo.",
   "sections": [
     {
       "outline": [
         [
-          38.7329134,
-          -9.1356556
+          38.7329072,
+          -9.1355677
+        ],
+        [
+          38.7328713,
+          -9.1355717
+        ],
+        [
+          38.7328636,
+          -9.135471
+        ],
+        [
+          38.7328996,
+          -9.1354658
+        ]
+      ],
+      "top": 20.5,
+      "roof": "slope",
+      "roofHeight": 2.0,
+      "slopeToward": 3,
+      "roofColor": "#96604d"
+    },
+    {
+      "outline": [
+        [
+          38.7328812,
+          -9.1357093
+        ],
+        [
+          38.7328713,
+          -9.1355717
+        ],
+        [
+          38.7329072,
+          -9.1355677
         ],
         [
           38.7329135,
-          -9.1356629
+          -9.1356558
+        ],
+        [
+          38.7329135,
+          -9.1356627
         ],
         [
           38.7329126,
@@ -24,52 +61,30 @@
         ],
         [
           38.7329108,
-          -9.1356772
+          -9.1356771
         ],
         [
-          38.7329082,
-          -9.1356837
+          38.7329081,
+          -9.135684
         ],
         [
-          38.7329047,
-          -9.1356896
+          38.7329045,
+          -9.1356897
         ],
         [
           38.7329005,
-          -9.1356947
+          -9.1356949
         ],
         [
-          38.7328958,
-          -9.1356988
-        ],
-        [
-          38.7328277,
-          -9.1357479
-        ],
-        [
-          38.7327828,
-          -9.1356558
-        ],
-        [
-          38.7328052,
-          -9.135604
-        ],
-        [
-          38.7328232,
-          -9.135604
-        ],
-        [
-          38.7328187,
-          -9.1354773
-        ],
-        [
-          38.7328996,
-          -9.1354658
+          38.732896,
+          -9.1356989
         ]
       ],
-      "top": 21.0,
-      "roof": "flat",
-      "roofColor": "#b0837c"
+      "top": 20.5,
+      "roof": "slope",
+      "roofHeight": 2.0,
+      "slopeToward": 3,
+      "roofColor": "#77564b"
     }
   ]
 }

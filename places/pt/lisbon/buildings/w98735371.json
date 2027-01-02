@@ -6,8 +6,32 @@
     "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
     "https://www.openstreetmap.org/way/98735371"
   ],
-  "notes": "A low building inside the block with a flat gray roof, as in the official aerial photo of 2025. The outline is OpenStreetMap's and the height is from the national laser scan.",
+  "notes": "A low building inside the block. The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
+    {
+      "outline": [
+        [
+          38.7319146,
+          -9.1359844
+        ],
+        [
+          38.7319218,
+          -9.136027
+        ],
+        [
+          38.731849,
+          -9.1360466
+        ],
+        [
+          38.7318423,
+          -9.136004
+        ]
+      ],
+      "top": 4.0,
+      "roof": "flat",
+      "roofColor": "#665d5a",
+      "windows": "none"
+    },
     {
       "outline": [
         [
@@ -15,22 +39,66 @@
           -9.1360472
         ],
         [
-          38.7317228,
-          -9.1360702
+          38.7317893,
+          -9.1360627
         ],
         [
-          38.7316913,
-          -9.1358284
+          38.7319218,
+          -9.136027
+        ]
+      ],
+      "top": 4.0,
+      "roof": "flat",
+      "roofColor": "#665d5a",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          38.7319146,
+          -9.1359844
         ],
         [
-          38.7318755,
-          -9.1357479
+          38.7318423,
+          -9.136004
+        ],
+        [
+          38.7318396,
+          -9.1359879
+        ],
+        [
+          38.7319119,
+          -9.1359683
         ]
       ],
       "top": 6.5,
       "roof": "flat",
-      "windows": "none",
-      "roofColor": "#8e8a8a"
+      "roofColor": "#77716e",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          38.7318755,
+          -9.1357479
+        ],
+        [
+          38.7319119,
+          -9.1359683
+        ],
+        [
+          38.7317165,
+          -9.1360213
+        ],
+        [
+          38.7316913,
+          -9.1358284
+        ]
+      ],
+      "top": 7.0,
+      "roof": "flat",
+      "roofColor": "#88817d",
+      "windows": "none"
     }
   ]
 }

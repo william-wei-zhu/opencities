@@ -7,10 +7,18 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/100207234"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
+        [
+          38.7310693,
+          -9.1356195
+        ],
+        [
+          38.731178,
+          -9.1357329
+        ],
         [
           38.7311344,
           -9.1357363
@@ -18,7 +26,45 @@
         [
           38.731076,
           -9.1357421
+        ]
+      ],
+      "top": 27.5,
+      "roof": "slope",
+      "roofHeight": 5.5,
+      "slopeToward": 184,
+      "roofColor": "#bb826a"
+    },
+    {
+      "outline": [
+        [
+          38.7311169,
+          -9.135669
         ],
+        [
+          38.7311007,
+          -9.1354687
+        ],
+        [
+          38.7311847,
+          -9.1354578
+        ],
+        [
+          38.7312063,
+          -9.1357306
+        ],
+        [
+          38.731178,
+          -9.1357329
+        ]
+      ],
+      "top": 25.5,
+      "roof": "slope",
+      "roofHeight": 4.5,
+      "slopeToward": 6,
+      "roofColor": "#bb826a"
+    },
+    {
+      "outline": [
         [
           38.731067,
           -9.1355752
@@ -26,6 +72,39 @@
         [
           38.7310401,
           -9.1355752
+        ],
+        [
+          38.7310342,
+          -9.1354773
+        ],
+        [
+          38.7311007,
+          -9.1354687
+        ],
+        [
+          38.7311169,
+          -9.135669
+        ],
+        [
+          38.7310693,
+          -9.1356195
+        ]
+      ],
+      "top": 25.5,
+      "roof": "slope",
+      "roofHeight": 3.0,
+      "slopeToward": 186,
+      "roofColor": "#bb826a"
+    },
+    {
+      "outline": [
+        [
+          38.7311847,
+          -9.1354578
+        ],
+        [
+          38.7310342,
+          -9.1354773
         ],
         [
           38.7310311,
@@ -42,17 +121,13 @@
         [
           38.7311838,
           -9.1354485
-        ],
-        [
-          38.7312063,
-          -9.1357306
         ]
       ],
-      "top": 25.0,
-      "roof": "gable",
-      "roofHeight": 3.0,
-      "roofColor": "#bc877e",
-      "ridge": "short"
+      "top": 23.5,
+      "roof": "slope",
+      "roofHeight": 2.5,
+      "slopeToward": 94,
+      "roofColor": "#bb826a"
     }
   ]
 }

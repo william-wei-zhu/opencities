@@ -7,8 +7,33 @@
     "https://github.com/ee02217/opencities/blob/pr-pictures/lisbon-clay-roofs-ee02217-cc-by-4.0.jpg",
     "https://www.openstreetmap.org/way/98735211"
   ],
-  "notes": "A pitched clay tile roof, as in the official aerial photo of 2025. Its color is from that photo, and the white gables from a photo of the roofs. The outline is OpenStreetMap's and the middle of the roof has the height in the national laser scan. The pitch is estimated.",
+  "notes": "The heights and the slopes of the roof are measured in the national laser scan of 2024 (height models of 50 cm), and the colors are from the official aerial photo of 2025. The outline is OpenStreetMap's.",
   "sections": [
+    {
+      "outline": [
+        [
+          38.7326718,
+          -9.1357732
+        ],
+        [
+          38.7327967,
+          -9.135684
+        ],
+        [
+          38.7328133,
+          -9.1357185
+        ],
+        [
+          38.7326903,
+          -9.135806
+        ]
+      ],
+      "top": 21.5,
+      "roof": "slope",
+      "roofHeight": 1.5,
+      "slopeToward": 299,
+      "roofColor": "#af725b"
+    },
     {
       "outline": [
         [
@@ -16,12 +41,12 @@
           -9.1356558
         ],
         [
-          38.7328277,
-          -9.1357479
+          38.7327967,
+          -9.135684
         ],
         [
-          38.7327064,
-          -9.1358342
+          38.7326718,
+          -9.1357732
         ],
         [
           38.7326705,
@@ -61,10 +86,33 @@
         ]
       ],
       "top": 21.5,
-      "roof": "gable",
-      "roofHeight": 3.0,
-      "roofColor": "#b18075",
-      "ridge": "short"
+      "roof": "slope",
+      "roofHeight": 1.5,
+      "slopeToward": 119,
+      "roofColor": "#af725b"
+    },
+    {
+      "outline": [
+        [
+          38.7326903,
+          -9.135806
+        ],
+        [
+          38.7328133,
+          -9.1357185
+        ],
+        [
+          38.7328277,
+          -9.1357479
+        ],
+        [
+          38.7327064,
+          -9.1358342
+        ]
+      ],
+      "top": 17.0,
+      "roof": "flat",
+      "roofColor": "#af725b"
     }
   ]
 }
