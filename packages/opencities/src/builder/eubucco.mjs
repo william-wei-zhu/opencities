@@ -3,7 +3,7 @@
 // It is one file of 67 GB for Germany (https://flatgeobuf.org), with an index of where everything stands, so only the pieces inside a box are downloaded.
 import { getBytes } from "./net.mjs";
 
-const FILE = "https://data.source.coop/abry-tudelft/eubucco/flatgeobuf/country/DEU.fgb";
+const FILE = "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/abry-tudelft/eubucco/flatgeobuf/country/DEU.fgb";
 const NODE = 40, MAGIC = 8;
 
 /** A table in a FlatBuffer: where field `i` stands, or 0 when it was left out. */
@@ -89,6 +89,19 @@ export async function nrwWalls([s, w, n, e], say = () => {}) {
   });
   return out;
 }
+
+/** Heights for a finished map whose buildings keep their shapes, for `tops` in a city's file. They end where the roof begins, and the viewer puts a typical roof on a small house.
+ *  Compared on December 31, 2026 with what the map records in Düsseldorf: the middle of 13,000 small buildings is 0.4 m higher than 3 m a floor. */
+export const NRW_TOPS = {
+  year: 2020, source: { name: "Geobasis NRW, 3D building models LoD2, through EUBUCCO v0.1", license: "ODbL-1.0 (EUBUCCO); Datenlizenz Deutschland Zero 2.0 (Geobasis NRW)", url: "https://doi.org/10.5281/zenodo.7225259", used: "Heights that nobody recorded" },
+  // The model often gives a church the height of its lowest wall, such as the sacristy's.
+  doubt: (t, m) => /^(church|cathedral|chapel)$/.test(t.building ?? "") && m < 8,
+  async read(box, say) {
+    // Only here, because the list of cities needs this file first.
+    const { heightsFrom } = await import("./records.mjs");
+    return heightsFrom(await nrwWalls(box, say));
+  },
+};
 
 /** Runs a few requests at a time. */
 async function inTurn(list, work) {

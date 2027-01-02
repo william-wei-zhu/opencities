@@ -63,20 +63,20 @@ export function corrected(known, at) {
   }, { by: ways.map((w) => w.k) });
 }
 
-/** What the heights from 2023 can't know: ruins, bare roofs, and what was built later. */
-const unsure = (t) => /^(ruins|construction|roof|carport)$/.test(t.building ?? "") || Boolean(t.ruins || t.historic === "ruins") || parseInt(t.start_date?.match(/\d{4}/)?.[0] ?? "0", 10) >= 2023;
+/** What heights from a certain year can't know: ruins, bare roofs, and what was built since. */
+const unsure = (t, year) => /^(ruins|construction|roof|carport)$/.test(t.building ?? "") || Boolean(t.ruins || t.historic === "ruins") || parseInt(t.start_date?.match(/\d{4}/)?.[0] ?? "0", 10) >= year;
 
-/** These have at least two floors, so a satellite that reads less, in meters, saw their building site. */
+/** These have at least two floors, so a satellite or a scan that reads less, in meters, saw their building site. */
 const STORIED = /^(apartments|office|hotel|hospital|dormitory)$/, TWO = 6;
 
-/** Gives a height to buildings that have neither a height nor floors on the map. The shape uses it, and the panel doesn't show it. Returns how many got one. */
-export function addTops(buildings, at, top = (ring) => topIn(ring, at)) {
+/** Gives a height to buildings that have neither a height nor floors on the map. The shape uses it, and the panel doesn't show it. `year` is when the heights were read, and `doubt` says which of them can't be right for a building's tags. Returns how many got one. */
+export function addTops(buildings, at, top = (ring) => topIn(ring, at), { year = 2023, doubt = () => false } = {}) {
   let added = 0;
   for (const b of buildings) {
     const t = b.tags ?? {}, ring = (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((p) => [p.lon, p.lat]);
-    if (parseFloat(t.height) > 0 || parseFloat(t["building:levels"]) > 0 || unsure(t) || ring.length < 4) continue;
+    if (parseFloat(t.height) > 0 || parseFloat(t["building:levels"]) > 0 || unsure(t, year) || ring.length < 4) continue;
     const m = top(ring);
-    if (m === null || (m < TWO && STORIED.test(t.building ?? ""))) continue;
+    if (m === null || (m < TWO && STORIED.test(t.building ?? "")) || doubt(t, m)) continue;
     b.tags = { ...t, height: String(m) };
     b.middle = "rough";
     added++;

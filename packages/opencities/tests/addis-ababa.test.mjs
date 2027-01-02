@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ENGLAND_TOPS } from "../src/builder/england.mjs";
+import { NRW_TOPS } from "../src/builder/eubucco.mjs";
 import { addRecords } from "../src/builder/records.mjs";
 import { coverFrom } from "../src/builder/greenery.mjs";
 import { addTops, corrected, filesIn, manifestsFor, topIn, topOf, withTops } from "../src/builder/openbuildings.mjs";
@@ -90,4 +92,22 @@ test("a block of apartments that reads one floor was still a building site", () 
   const list = [building(1, square(0, 0, 50), { building: "apartments" }), building(2, square(0, 0, 50), {})];
   assert.equal(addTops(list, () => 4), 1);
   assert.deepEqual(list.map((b) => b.tags.height), [undefined, "4"]);
+});
+
+test("London and Düsseldorf ask their own survey instead of the satellite", async () => {
+  const box = [0, 0, 1, 1], never = { look: () => assert.fail("the satellite wasn't needed") };
+  const near = (id, tags) => building(id, square(0, 0, 20), tags), all = () => [near(1), near(2, { building: "church" }), near(3, { building: "apartments" }), near(4, { start_date: "2021" }), near(5, { height: "30" })];
+  // Flats or a newer building can't be 5 m high, so they stay guesses. Nor can a church, but only Düsseldorf's model gets those wrong.
+  for (const [at, tops, church] of [[[51.507, -0.1], ENGLAND_TOPS, "5"], [[51.226, 6.77], NRW_TOPS, undefined]]) {
+    const { read } = tops, list = all();
+    try {
+      tops.read = async () => () => 5;
+      const got = await addRecords(list, at, box, "xx", () => {}, [], [], never);
+      assert.deepEqual(list.map((b) => b.tags.height), ["5", church, undefined, undefined, "30"]);
+      assert.deepEqual([got.source, got.topsFrom], [tops.source, tops.source]);
+      tops.read = async () => { throw new Error("no answer"); };
+      assert.equal(await addRecords([near(1)], at, box, "xx", () => {}, [], [], never), null);
+      await assert.rejects(addRecords([near(1)], at, box, "xx", () => {}, [], [], { ...never, must: true }));
+    } finally { tops.read = read; }
+  }
 });

@@ -1,3 +1,4 @@
+import { ENGLAND_TOPS } from "../england.mjs";
 import { getBytes } from "../net.mjs";
 import { shapeOf } from "../plants.mjs";
 
@@ -14,7 +15,7 @@ export function metersIn(note) {
 
 // London. The map has 96,000 trees here, and the councils' lists nearly three times as many, most with a height. Only the first 40,000 on the map were drawn, and hardly any of those stood in the center.
 export default {
-  box: [51.28, -0.52, 51.7, 0.34], mostTrees: 150000,
+  box: [51.28, -0.52, 51.7, 0.34], mostTrees: 150000, tops: ENGLAND_TOPS,
   trees: {
     source: { name: "Greater London Authority and GiGL, London Public Realm Trees, November 2025", license: "Open Government Licence v3.0", url: "https://data.london.gov.uk/dataset/london-public-realm-trees-2r45m", used: "Positions, heights and species of trees on streets and in parks" },
     /** `guess` marks a tree without a height of its own, which gets the middle one of its genus here. */

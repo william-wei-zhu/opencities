@@ -3,7 +3,7 @@
 import { inflateSync } from "node:zlib";
 import { createLazPerf } from "laz-perf";
 import sharp from "sharp";
-import { METERS } from "./geo.mjs";
+import { boxOf, inside, METERS } from "./geo.mjs";
 import { getBytes, getJson } from "./net.mjs";
 import { filesIn } from "./poland.mjs";
 import { fitRoofs } from "./prague.mjs";
@@ -195,6 +195,28 @@ export async function above(layer, center, half, scan = COMPOSITE) {
   for (let k = 0; k < up.length; k++) if (all.up[k] !== EMPTY && ground.up[k] !== EMPTY) up[k] = Math.max(0, all.up[k] - ground.up[k]);
   return { up, n: all.n, half };
 }
+
+/** Below this size, in square meters, the viewer often puts a pitched roof on top of a building's walls, so their height should end near the gutter. */
+const HOUSE = 275;
+/** The height of the roof over an outline of [longitude, latitude] corners, in meters, or null where the scan shows too little. `grid` holds what stands above the ground, as `above` gives it. A courtyard isn't roof, so open ground doesn't count.
+ *  Compared on December 31, 2026 with what the map records in London: the middle of 349 small buildings with a height is 0.5 m lower, and that of 3,787 with floors 0.6 m higher than 3 m a floor. */
+export function roofIn(ring, { up, n, half }, center) {
+  const kx = METERS * Math.cos((center[0] * Math.PI) / 180), line = ring.map(([lon, lat]) => [(lon - center[1]) * kx + half, half - (lat - center[0]) * METERS]), [x0, y0, x1, y1] = boxOf(line), all = new Map();
+  for (let r = Math.max(0, Math.floor(y0)); r < Math.min(n, y1); r++) for (let c = Math.max(0, Math.floor(x0)); c < Math.min(n, x1); c++) if (up[r * n + c] !== EMPTY && inside([c + 0.5, r + 0.5], line)) all.set(r * n + c, up[r * n + c]);
+  // The map's outline and the scan can be a meter apart, so the edge is left out where there is enough else.
+  const core = [...all].filter(([k]) => all.has(k - 1) && all.has(k + 1) && all.has(k - n) && all.has(k + n)), use = core.length >= 12 ? core : [...all], roof = use.map(([, v]) => v).filter((v) => v >= 20).sort((a, b) => a - b);
+  return roof.length < 4 || roof.length < use.length * 0.35 ? null : roof[Math.floor(roof.length * (all.size < HOUSE ? 0.35 : 0.5))] / 10;
+}
+/** Heights for a finished map whose buildings keep their shapes, for `tops` in a city's file. */
+export const ENGLAND_TOPS = {
+  // The scan of 2022 shows central London as it was flown in 2020.
+  year: 2020, source: { ...EA, used: "Heights that nobody recorded" },
+  async read(box, say = () => {}) {
+    say("Reading heights from the Environment Agency's laser scan...");
+    const { center, half } = around(box), grid = await above("last", center, half);
+    return (ring) => roofIn(ring, grid, center);
+  },
+};
 
 /** Every roof's gutter, ridge and shape, for `roofs` in a city's file. The scan has no colors, so roofs keep the ones of the city's style. */
 export async function englandRoofs(buildings, box, { center, drawn = [], say = () => {}, areas = false, scan } = {}) {

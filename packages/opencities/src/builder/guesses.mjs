@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { area, project } from "./geo.mjs";
 import { mappedBuildings } from "./overture.mjs";
-import { GOOGLE_TOPS } from "./openbuildings.mjs";
 import { addRecords, comparesKinds } from "./records.mjs";
 import { forNearby, HIGHEST, nearbyHeight, typicalBy, varied } from "./scene.mjs";
 import { heightOf, LOCAL } from "./sections.mjs";
@@ -37,9 +36,9 @@ export function shapesOver(center, { buildings = [], models = [] } = {}) {
 }
 
 /**
- * New heights in meters for the blocks of a scene whose heights were guesses: `heights` by their place in `scene.buildings`, and `parts` by their place in `scene.parts`, which holds buildings with a roof or a color of their own. `guessed` holds the map ids of all that nobody recorded, also those that the satellite saw, because over a house under a raised road it saw the road.
- * Without a map id a row is a block of small houses, or a house that the map lacks. Those get a height only from `tops`, which gives the satellite's height of a roof by its outline.
- * `seen` counts the heights that came from the satellite, and `named` those among them on a building with a map id.
+ * New heights in meters for the blocks of a scene whose heights were guesses: `heights` by their place in `scene.buildings`, and `parts` by their place in `scene.parts`, which holds buildings with a roof or a color of their own. `guessed` holds the map ids of all that nobody recorded, also those that a satellite or a laser scan saw, because over a house under a raised road it saw the road.
+ * Without a map id a row is a block of small houses, or a house that the map lacks. Those get a height only from `tops`, which gives the height of a roof that a satellite or a survey saw, by its outline.
+ * `seen` counts the heights that came from there, and `named` those among them on a building with a map id.
  * `over` is the height of a contributed shape over an outline. A block that such a shape hides keeps its height.
  * `mapped` are today's buildings on the map, with the heights of the city's own source if it has one. `known` says which map ids have a recorded height on the site.
  */
@@ -118,8 +117,8 @@ export async function addGuesses(folder, say = console.log, { read = mappedBuild
   if (seen) {
     // A map that joins small houses into blocks counts only the other buildings.
     const now = place.counts?.blocks ? named : seen, text = readFileSync(join(folder, "place.json"), "utf8");
-    writeFileSync(join(folder, "place.json"), credited(recounted(text, now), GOOGLE_TOPS));
+    writeFileSync(join(folder, "place.json"), credited(recounted(text, now), records.topsFrom));
   }
-  say(`${place.name}: ${changed} heights changed, of ${heights.size + parts.size} guesses.${seen ? ` ${seen} now come from the satellite.` : ""}${left ? ` ${left} stay, because too little is known around them.` : ""}`);
+  say(`${place.name}: ${changed} heights changed, of ${heights.size + parts.size} guesses.${seen ? ` ${seen} now come from ${records.topsFrom.name}.` : ""}${left ? ` ${left} stay, because too little is known around them.` : ""}`);
   return { changed, guessed: heights.size + parts.size, left, seen };
 }

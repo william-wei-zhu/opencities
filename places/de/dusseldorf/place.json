@@ -99,9 +99,9 @@
   "counts": {
     "mapped": 125533,
     "drawn": 28552,
-    "recorded": 161,
+    "recorded": 24208,
     "floors": 3144,
-    "guessed": 25247,
+    "guessed": 1200,
     "sections": 2605,
     "bridges": 1125,
     "trees": 77070,
@@ -226,6 +226,12 @@
       "license": "CC BY-SA 3.0",
       "url": "https://commons.wikimedia.org/wiki/File:NRW,_D%C3%BCsseldorf_-_St._Maximilian.jpg",
       "used": "St. Maximilian: west facade and roof"
+    },
+    {
+      "name": "Geobasis NRW, 3D building models LoD2, through EUBUCCO v0.1",
+      "license": "ODbL-1.0 (EUBUCCO); Datenlizenz Deutschland Zero 2.0 (Geobasis NRW)",
+      "url": "https://doi.org/10.5281/zenodo.7225259",
+      "used": "Heights that nobody recorded"
     }
   ],
   "landmarks": [
