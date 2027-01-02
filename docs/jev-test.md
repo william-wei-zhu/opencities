@@ -25,6 +25,10 @@ The second round asked about single sentences. A whole pull request has dozens, 
 - GitHub gives the descriptions as they are now. A sentence that a contributor took out after the review is gone
 - An item is ready when it wrongly stops, or leaves in doubt, at most 10% of these pull requests, and at least four of the five known ones are stopped or in doubt. Someone reads every stop to say whether it is right
 
+## Try DeepSeek and Jev on an import's sources
+
+The [contributor guide](import-source-review.md) has no-key examples, live commands, and the rules for reading and verifying a saved result. This is a manual source check for one building, separate from whole-PR review.
+
 ## The first round
 
 `node site/scripts/jev-test.mjs --first FOLDER` asks it again.

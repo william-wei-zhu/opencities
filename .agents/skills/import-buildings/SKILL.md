@@ -44,6 +44,8 @@ Clone the project without its history, into an empty folder outside this one: `g
 
 Write down the commit that you read. A license can change later.
 
+If you want a second read of the public geometry notes, use the optional [source review command](../../../docs/import-source-review.md). It does not replace any of the checks above.
+
 ## 4. Get a .glb
 
 - **The project has .glb files:** use the one with the most detail.
