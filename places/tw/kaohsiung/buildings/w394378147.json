@@ -1,0 +1,39 @@
+{
+ "id": "w394378147",
+ "name": "Pier-2 Art Center, Dayi warehouse",
+ "by": "rajivjc",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/394378147",
+  "https://commons.wikimedia.org/wiki/File:Pier-2_Art_Center.jpg"
+ ],
+ "notes": "A long shed with a pitched roof, like the one of the art center that an openly licensed photo shows. The outline is OpenStreetMap's. Its height, the slope of its roof and its colors are estimated, and pictures on the walls are left out.",
+ "sections": [
+  {
+   "outline": [
+    [
+     22.6187227,
+     120.2850505
+    ],
+    [
+     22.6187977,
+     120.2848814
+    ],
+    [
+     22.6184622,
+     120.2847067
+    ],
+    [
+     22.6183872,
+     120.2848757
+    ]
+   ],
+   "top": 8.6,
+   "roof": "gable",
+   "roofHeight": 3.4,
+   "wall": "#cfc6b8",
+   "roofColor": "#6f7672",
+   "windows": "none"
+  }
+ ]
+}

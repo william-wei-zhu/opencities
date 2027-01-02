@@ -1,0 +1,15 @@
+# Lessons from Kaohsiung
+
+- **The houses are OpenStreetMap's alone, so many small ones are missing.** Overture also carries an East Asian buildings dataset (Shi et al., CC BY 4.0) with four times as many. We left it out: its paper (https://spj.science.org/doi/10.34133/remotesensing.0138) says the houses were found in Google Earth images. An open license alone isn't enough, so read what a dataset was made from. Microsoft and Google Open Buildings have nothing here.
+- **A naval base stays plain.** Military ground shows only the map's outlines, without names or shops, and the naval base gets no trees either. `npm run layers` doesn't know that, so what it adds there, such as piers, fences, paths, park walks and solar panels, was taken out of its files again. Do the same after running it.
+- **A station can be a roof.** The main station came as a block of five floors over 33,000 square meters. It is one flat canopy with round openings over an open square, so it is a model with `open`, and people walk under it.
+- **The canopy height map misses low woods on steep slopes.** Cijin's hill was bare, though every photo shows it green. `SLOPES` in the city file fills it with low trees. In unbroken woods, count the points between the treetops too, or the hills look like orchards.
+- **Trees on steep slopes throw shadows that hang in the air.** About 270 of them are left out.
+- **Footbridges over water need `floors`.** The map has no level for them, so people would walk through the water. `floors` in `scene.json` holds each bridge's width and its line.
+- **A landmark on a slope needs deep walls and the right height.** The detailed shape stands level on the ground of its middle. The consulate hung 2.3 m in the air on one side and had its entrance buried on the other, so `up` lifts it and its walls go down 6 m.
+- **Entrance steps are missing from the simple shape** that people walk on. A sloping line in `floors` carries them.
+- **Lay paving 0.3 m over the ground.** The museum's drive lay level with it, so bare ground could show through in patches.
+- **Buildings yes, sculptures no.** Article 58 of Taiwan's Copyright Act (https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=J0070017) lets people use buildings that stand in public places, except to build them again. The dragons, the tiger and the paintings are left out or are plain passages. This is our careful reading, not legal advice.
+- **Rebuild in this order:** delete `models/`, `near/` and `buildings/`, run `npm run new`, write the simple shapes, run `node site/scripts/art/kaohsiung.mjs places/tw/kaohsiung rajivjc`, then set the facts, the floors, the trees and the credits again. Run `npm run layers` and `npm run guesses` last.
+- **Walk every mapped stair and pier by script before the browser.** With the site's own collision code it takes seconds. Apply `buildings/` to the scene first, or a fort's yard counts as solid and throws people out.
+- **Put the walking start on a footbridge's middle line, not near it.** Ours was a few meters off, over the lake. Stand there by script: the floor must be the deck, not the water.

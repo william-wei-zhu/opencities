@@ -1,0 +1,39 @@
+{
+ "id": "w203315646",
+ "name": "Pier-2 Art Center, Dayong warehouse",
+ "by": "rajivjc",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/203315646",
+  "https://commons.wikimedia.org/wiki/File:Pier-2_Art_Center.jpg"
+ ],
+ "notes": "A long shed with a pitched roof, like the one of the art center that an openly licensed photo shows. The outline is OpenStreetMap's. Its height, the slope of its roof and its colors are estimated, and pictures on the walls are left out.",
+ "sections": [
+  {
+   "outline": [
+    [
+     22.6209878,
+     120.2813589
+    ],
+    [
+     22.6211314,
+     120.2810504
+    ],
+    [
+     22.6209371,
+     120.2809442
+    ],
+    [
+     22.6207935,
+     120.2812527
+    ]
+   ],
+   "top": 8.6,
+   "roof": "gable",
+   "roofHeight": 3.4,
+   "wall": "#d9dcd6",
+   "roofColor": "#5c7d68",
+   "windows": "none"
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+  "id": "tw/kaohsiung",
+  "name": "Kaohsiung",
+  "region": null,
+  "country": "Taiwan",
+  "names": {
+    "zh": {
+      "name": "高雄市",
+      "region": null
+    },
+    "es": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "fr": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "ja": {
+      "name": "高雄市",
+      "region": null
+    },
+    "de": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "pt": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "it": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "ko": {
+      "name": "가오슝시",
+      "region": null
+    },
+    "hi": {
+      "name": "कौश्यींग",
+      "region": null
+    },
+    "pl": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "ru": {
+      "name": "Гаосюн",
+      "region": null
+    },
+    "he": {
+      "name": "גאושיונג",
+      "region": null
+    },
+    "fi": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "ar": {
+      "name": "كاوهسيونغ",
+      "region": null
+    },
+    "id": {
+      "name": "Kota Kaohsiung",
+      "region": null
+    },
+    "tr": {
+      "name": "Kaohsiung",
+      "region": null
+    },
+    "vi": {
+      "name": "Cao Hùng",
+      "region": null
+    },
+    "th": {
+      "name": "เกาสฺยง",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    22.6465,
+    120.287
+  ],
+  "reach": 5000,
+  "population": 2777873,
+  "populationSource": "https://www.openstreetmap.org/relation/2127079",
+  "qualifies": "Kaohsiung has about 2,777,873 people.",
+  "osm": "relation/2127079",
+  "wikidata": "Q181557",
+  "style": "kaohsiung",
+  "maintainers": [
+    "rajivjc"
+  ],
+  "photos": null,
+  "most": 44200,
+  "counts": {
+    "mapped": 8381,
+    "drawn": 8381,
+    "recorded": 176,
+    "floors": 729,
+    "guessed": 7476,
+    "sections": 264,
+    "bridges": 391,
+    "trees": 67378,
+    "mappedTrees": 68834
+  },
+  "relief": 190,
+  "built": "2026-12-29",
+  "added": "2026-12-29",
+  "view": {
+    "at": [
+      22.6806,
+      120.29262
+    ],
+    "facing": 65,
+    "distance": 125,
+    "rise": 0.2,
+    "lookUp": 8
+  },
+  "walk": {
+    "at": [
+      22.68062,
+      120.29205
+    ],
+    "facing": 100
+  },
+  "landmarks": [
+    {"id":"w81161400","facing":100,"name":"Dragon and Tiger Pagodas","wikidata":"Q3847247","names":{"zh":"龍虎塔","es":"Pagodas del Tigre y el Dragón","ja":"高雄龍虎塔"}},
+    {"id":"w34170948","facing":60,"name":"85 Sky Tower","wikidata":"Q337631","names":{"zh":"高雄85大樓","es":"Tuntex Sky Tower","fr":"Tuntex Sky Tower","ja":"高雄85ビル","de":"Tuntex Sky Tower","pt":"Tuntex Sky Tower","it":"Tuntex Sky Tower","ko":"가오슝 85 대루","pl":"Tuntex Sky Tower","ru":"Тантекс-Скай-Тауэр","fi":"Tuntex Sky Tower","id":"Menara Tuntex","tr":"Tuntex Sky Kulesi","vi":"Tòa nhà Tuntex Sky","th":"85 สกายทาวเวอร์"}},
+    {"id":"w205060859","facing":60,"name":"Former British Consulate at Takao","wikidata":"Q5470078","names":{"zh":"打狗英國領事館官邸","ja":"打狗英国領事館文化園区","ko":"다카오 영국 영사관"}},
+    {"id":"w683896236","facing":60,"name":"Kaohsiung Lighthouse","wikidata":"Q3847130","names":{"zh":"高雄燈塔","ja":"旗後灯台","de":"Leuchtturm Kaohsiung"}},
+    {"id":"w203315631","facing":330,"name":"Pier-2 Art Center","wikidata":"Q10566573","names":{"zh":"駁二藝術特區","ja":"駁二芸術特区","de":"Kunstzentrum Pier 2"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "內政部地政司 (Department of Land Administration, Ministry of the Interior), 2024 20 m digital terrain model, through Mapterhorn, edited by OpenCities",
+      "license": "Open Government Data License, version 1.0 (Taiwan)",
+      "url": "https://data.gov.tw/en/datasets/169807",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
+      "short": "Meta & WRI CHMv2, imagery © 2016 Vantor",
+      "license": "CC BY 4.0",
+      "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+      "used": "Where trees stand and how tall they are, estimated from canopy peaks"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2025; ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Where the ground is green and trees stand, and where there is farmland"
+    },
+    {
+      "name": "rajivjc",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/kaohsiung.mjs",
+      "used": "The landmarks' 3D shapes, drawn in code"
+    },
+    {
+      "name": "Photographers on Wikimedia Commons",
+      "license": "CC BY, CC BY-SA and others, listed for each photo",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/tw/kaohsiung/SOURCES.md",
+      "used": "Photos that the landmarks are drawn after"
+    }
+  ],
+  "private": [
+    "w93446649",
+    "w219779075"
+  ]
+}

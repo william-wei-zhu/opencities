@@ -1,0 +1,45 @@
+{
+ "id": "w683896246",
+ "name": "House at Kaohsiung Lighthouse",
+ "by": "rajivjc",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/683896246",
+  "https://commons.wikimedia.org/wiki/File:Main_entrance_gate_to_Kaohsiung_Lighthouse.jpg",
+  "https://commons.wikimedia.org/wiki/File:遠眺旗後燈塔.jpg"
+ ],
+ "notes": "White with a flat roof, as openly licensed photos show the houses around the lighthouse. The outline is OpenStreetMap's. The height is estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     22.6154788,
+     120.2648793
+    ],
+    [
+     22.6155373,
+     120.2649015
+    ],
+    [
+     22.6155419,
+     120.2648873
+    ],
+    [
+     22.6155579,
+     120.2648379
+    ],
+    [
+     22.6154479,
+     120.2647962
+    ],
+    [
+     22.6154273,
+     120.2648598
+    ]
+   ],
+   "top": 6.6,
+   "wall": "#eceae3",
+   "roofColor": "#d9d6cc"
+  }
+ ]
+}

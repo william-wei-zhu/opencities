@@ -1,0 +1,39 @@
+{
+ "id": "w203315635",
+ "name": "Pier-2 Art Center, warehouse",
+ "by": "rajivjc",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/203315635",
+  "https://commons.wikimedia.org/wiki/File:Pier-2_Art_Center.jpg"
+ ],
+ "notes": "A long shed with a pitched roof, like the one of the art center that an openly licensed photo shows. The outline is OpenStreetMap's. Its height, the slope of its roof and its colors are estimated, and pictures on the walls are left out.",
+ "sections": [
+  {
+   "outline": [
+    [
+     22.6203608,
+     120.2818724
+    ],
+    [
+     22.6206168,
+     120.2813069
+    ],
+    [
+     22.6204569,
+     120.281222
+    ],
+    [
+     22.6202009,
+     120.2817875
+    ]
+   ],
+   "top": 8.6,
+   "roof": "gable",
+   "roofHeight": 3.4,
+   "wall": "#d9dcd6",
+   "roofColor": "#5c7d68",
+   "windows": "none"
+  }
+ ]
+}
