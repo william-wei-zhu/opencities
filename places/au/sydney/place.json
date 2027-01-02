@@ -161,7 +161,8 @@
       "license": "CC BY 4.0",
       "url": "https://services1.arcgis.com/cNVyNtjGVZybOQWZ/arcgis/rest/services/Trees/FeatureServer",
       "used": "Positions, heights and species of trees in the City of Sydney council area"
-    }
+    },
+    {"name":"World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)","license":"CC BY 4.0","url":"https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree","used":"Average rain and warmth, for how wild grass looks"}
   ],
   "blossoms": {"tree": "jacaranda", "from": "10-15", "to": "11-30", "source": "https://theurbanlist.com/sydney/things-to-do/sydneys-best-jacaranda-walks/", "checked": "2026-12-30"},
   "famousTrees": [
