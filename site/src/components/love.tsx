@@ -43,7 +43,8 @@ export function PlaceName({ place, ready, roaming, onMakers, className = "" }: {
   return (
     <div className={`mt-1.5 w-fit max-w-full text-white [text-shadow:0_1px_3px_rgb(0_0_0/.75),0_0_10px_rgb(0_0_0/.55)] rtl:mr-auto rtl:ml-0 group-has-data-open/top:invisible ${className}`}>
       <div className="flex items-center gap-1">
-        <p className={`min-w-0 truncate text-xl leading-snug font-semibold ${roaming ? "max-sm:text-lg" : ""}`}>{place.name}</p>
+        {/* The room around the words is for their shadow, which would be cut off with a long name. */}
+        <p className={`-m-2 min-w-0 truncate p-2 text-xl leading-snug font-semibold ${roaming ? "max-sm:text-lg" : ""}`}>{place.name}</p>
         {LOVE && <button onClick={() => void turn()} aria-pressed={given} title={t("love.heart")} className="group/heart pointer-events-auto [text-shadow:inherit] -my-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-base font-semibold tabular-nums">
           <svg viewBox="0 0 24 24" className={`size-5.5 shrink-0 drop-shadow-[0_1px_2px_rgb(0_0_0/.7)] transition-transform group-hover/heart:scale-115 group-active/heart:scale-90 motion-reduce:transition-none ${given ? "fill-[#ff4d6a] stroke-[#ff4d6a]" : "fill-black/25 stroke-white"}`} strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M12 20.500S3.500 15.600 3.500 9.400a4.600 4.600 0 0 1 8.500-2.500 4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.100-8.500 11.100Z" /></svg>
           <span className="sr-only">{t("love.heart")}</span>
@@ -53,7 +54,7 @@ export function PlaceName({ place, ready, roaming, onMakers, className = "" }: {
       {!roaming && ready && (first || week > 0) && (
         <p className="flex flex-wrap items-center gap-x-3 text-[15px] leading-snug font-medium">
           {first && <button onClick={onMakers} className="pointer-events-auto [text-shadow:inherit] -my-1.5 flex min-h-11 max-w-full items-center gap-1.5 hover:underline">
-            <Face user={first.user} size={22} /><span className="min-w-0 truncate">{/* The two signs keep a name in Latin letters apart from the words around it, from right to left too. */}{t("love.by", { user: `\u2068${first.user}\u2069` })}</span>{people.length > 1 && <span dir="ltr">+{people.length - 1}</span>}
+            <Face user={first.user} size={22} /><span className="-m-2 min-w-0 truncate p-2">{/* The two signs keep a name in Latin letters apart from the words around it, from right to left too. */}{t("love.by", { user: `\u2068${first.user}\u2069` })}</span>{people.length > 1 && <span dir="ltr">+{people.length - 1}</span>}
           </button>}
           {week > 0 && <span>{count("love.week", week)}</span>}
         </p>
