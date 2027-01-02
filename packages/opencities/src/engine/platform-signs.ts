@@ -49,7 +49,8 @@ export function* platformMounts(platform: ReturnType<typeof platformOf>, cut?: F
     let k = 0;
     for (let j = 2; j < edges.length; j += 2) if (edges[j + 1].side - edges[j].side > edges[k + 1].side - edges[k].side) k = j;
     const width = edges[k + 1].side - edges[k].side, mid = (edges[k].side + edges[k + 1].side) / 2;
-    const back = track && width >= 0.75 ? Math.sign(mid - (track.z * dx - track.x * dz))
+    // Leave at least a 0.6 m walking lane past the inset and the post itself.
+    const back = track && width >= 0.7 ? Math.sign(mid - (track.z * dx - track.x * dz))
       : edges.length > 2 && width >= 1.4 ? (k ? -1 : 1) : 0;
     const inset = Math.min(0.3, Math.max(0.05, width - 1.55));
     const side = mid + back * (width / 2 - inset), x = dx * at - dz * side, z = dz * at + dx * side;
