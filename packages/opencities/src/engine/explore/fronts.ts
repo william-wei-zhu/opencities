@@ -182,7 +182,7 @@ const vertex = /* glsl */ `
 
 const fragment = /* glsl */ `
   uniform vec3 uSun, uBeam, uShade, uHorizon, uSky, uMid, uGlare, uDisc;
-  uniform float uNight, uStorm, uSnow, uRain, uFar;
+  uniform float uNight, uStorm, uSnow, uRain, uFar, uPeople;
   varying vec3 vWorld; varying vec4 vLocal; varying float vAway, vDist;
   flat varying vec4 vShop; flat varying vec3 vN, vPaint; varying float vOpen;
 
@@ -202,6 +202,31 @@ const fragment = /* glsl */ `
       : k < .77 ? vec3(.26,.08,.05) : k < .88 ? vec3(.38,.23,.12) : vec3(.54,.48,.38);
   }
   #define PUT(colour, much) o = mix(o, vec4(colour, 1.), much)
+  #ifndef SMALL
+  // With Street life on, a seated guest, or someone standing behind a counter. Only up close, and gone before 30 m.
+  #define SEE(colour, much) PUT(colour, (much) * near)
+  void guest_(inout vec4 o, vec2 p, float k, float s, bool staff) {
+    if (abs(p.x - .1) > .5 + s || p.y > 1.6 + s) return;
+    float near = 1. - smoothstep(21., 30., vAway), a = fract(k * 13.), b = fract(k * 9.), pose = fract(k * 31.);
+    vec3 top = cloth_(k) * .58, skin = mix(vec3(.4,.23,.14), vec3(.11,.06,.04), b), hair = mix(vec3(.018,.012,.01), vec3(.18,.09,.045), a * a);
+    if (p.y < .7 + s && !staff) {
+      vec2 knee = vec2(.36,.52), foot = vec2(.22 + .27 * b,.07);
+      SEE(vec3(.038,.045,.06), limb_(p, vec2(0.,.54), knee, .078, s));
+      SEE(vec3(.03), max(limb_(p, knee, foot, .055, s), limb_(p, foot, foot + vec2(.14,-.03), .04, s)));
+    }
+    if (p.y < .4 - s) return;
+    vec2 shoulder = vec2(.28 * a - .1, 1. + .14 * b), head = shoulder + vec2(.035 + .09 * a,.23 - .055 * a);
+    vec2 elbow = vec2(.06 + .17 * pose,.81), hand = pose > .72 ? head + vec2(.1,-.085) : vec2(.4,.805 + .08 * pose);
+    SEE(skin, limb_(p, shoulder, head, .058, s));
+    SEE(top, limb_(p, vec2(-.025,.61), shoulder, .125 + .03 * b, s));
+    vec2 h = p - head; h.x += h.y * (.23 - a * .48);
+    SEE(skin, max(oval_(h, vec2(.092,.123), s), oval_(h - vec2(.084,-.014), vec2(.036,.023), s)));
+    SEE(hair, max(oval_(h - vec2(-.016,.064), vec2(.109,.083), s), oval_(h + vec2(.077,.024), vec2(.057, b < .4 ? .19 : .082), s)));
+    if (a > .74) SEE(hair, oval_(h + vec2(.13,-.08), vec2(.063,.067), s));
+    SEE(top * 1.45, max(limb_(p, shoulder, elbow, .062, s), limb_(p, elbow, hand, .041, s)));
+    SEE(skin, oval_(p - hand, vec2(.046,.036), s));
+  }
+  #endif
 
   // Books, jars and cartons on shelves. From across the street only the case shows.
   vec3 goods_(vec2 p, float k, float s, bool books, bool bottles) {
@@ -264,6 +289,16 @@ const fragment = /* glsl */ `
       }
       y -= rise;
     }
+    #ifndef SMALL
+    // Nobody is in a shop that is closed.
+    if (uPeople > .5 && vOpen > .25 && vAway < 30.) {
+      if (counter && b > .17) guest_(o, vec2(.47 - x,y - .41), a,s,true);
+      else if (dining && !counter) {
+        float guest = solo || x < 0. ? k : fract(k * 7.7);
+        if (guest > .24 + .26 * a) guest_(o, vec2(dx,y), fract(guest * 13.7),s,false);
+      } else if (kind == 8. && !rear && k > .27) guest_(o,vec2(x,y - .11),j,s,false);
+    }
+    #endif
     if (counter) {
       vec2 q = vec2(x + .35, y - 1.025);
       if (kind == 5.) {
@@ -563,7 +598,8 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
   for (const [name, size, offset] of [["position", 3, 0], ["normal", 3, 3], ["aLocal", 4, 6], ["aShop", 4, 10], ["aPaint", 3, 14], ["aOpen", 1, 17]] as const) {
     geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buffer, size, offset));
   }
-  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: small ? { SMALL: 1 } : {}, side: THREE.DoubleSide });
+  const crowd = { value: 0 };
+  const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: { ...uniforms, uPeople: crowd }, defines: small ? { SMALL: 1 } : {}, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false; mesh.renderOrder = 11;
   scene.add(mesh);
@@ -576,6 +612,8 @@ export function frontsOf(scene: THREE.Scene, world: World, roads: Roads, uniform
   const replace = (i: number) => { clear(i); pending.add(i); };
   return {
     clear, replace,
+    /** Puts made-up guests and staff in the rooms of open shops, or takes them out. Only the Street life switch does this, and phones never show them. */
+    people(on: boolean) { crowd.value = Number(on); },
     /** Switches the light in a room on or off, when its shop opens or closes. */
     light(i: number) {
       const on = openAt(i), from = i * SLOT;

@@ -254,6 +254,8 @@ export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: Sh
   };
 
   return {
+    /** Made-up guests and staff behind the windows of open shops, for the Street life switch. */
+    people(on: boolean) { fronts.people(on); },
     /** The windows actually lit at street level, without their names. */
     lights() {
       return shown.flatMap((s, i) => s && open[i * stride] === 1 ? [{
