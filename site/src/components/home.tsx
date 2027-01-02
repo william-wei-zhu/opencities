@@ -15,6 +15,7 @@ import { Footer, Header } from "./header";
 import { ContributePanel, type ContributeTab, PickedPanel, UsePanel } from "./panels";
 import type { OpenCity, Part } from "@/lib/cities";
 import { Explorers } from "./explorers";
+import { explored, PlaceName } from "./love";
 import { BuiltBy, MakersPanel } from "./makers";
 import type { Here, Target } from "./finds";
 import { Search } from "./search";
@@ -408,6 +409,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   useEffect(() => { if (height === "closed") side.current?.scrollTo(0, 0); }, [height]);
   const show = useCallback((to?: Page) => { setCrew(null); city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
   /** Shows who built this place. */
+  // Whoever roams explores each city they come through. On the map, touching it counts.
+  useEffect(() => { if (walk === "walk" && state === "ready") explored(under.id); }, [walk, state, under.id]);
   const thank = useCallback(() => { show(); setCrew(id); }, [show, id]);
   const go = useCallback((p: Listed) => {
     if (p.id === id) return show();
@@ -540,7 +543,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
         <div className={`${flagging ? "**:[[role=application],canvas]:cursor-crosshair!" : ""} ${walk === "walk" ? "select-none [-webkit-touch-callout:none]" : ""} relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${away ? "invisible" : ""}`}>
           {world && <World places={places} current={place} onPick={go} open={tab === "open" && still ? still.open : null} wish={wish} onWish={(i) => { setWish(i); reveal(); }} facing={part === null || !still ? null : still.parts[part]} />}
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
-          <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
+          <div ref={box} onWheel={() => { if (state === "ready") explored(under.id); }} onPointerDown={(e) => { if (state === "ready") explored(under.id); if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
           {arrived && !photo && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
           {found && !walk && state === "ready" && <Shop key={found.id} shop={found} over onClose={() => { setFound(null); city.current?.select(null); }} />}
           {walk && <Walk key={roamed} snowy={heavens.falls === "snow"} life={life} onArriving={life.onArriving} onPhoto={setPhoto} places={places} found={found} area={area?.id ?? (walk === "walk" ? load.id : id)} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={chosen} guided={guide} onJump={() => { if (guideNow.current === "jump") setGuide("click"); }} stop={stop} arrive={arrive} pet={meeting} drop={drop} again={again} intoVr={intoVr} mingles={mingles} ridden={ridden} voyage={voyage} paused={away} full={full} onFull={() => fill(false)} onSwap={redress} headset={headset} vrSlot={vrSlot} barSlot={barSlot} onAir={(up) => { flying.current = up; }} onWorn={setWorn} onClose={() => city.current?.select(null)} onStep={(to) => { if (to) stroll(to); else toMap(); }} />}
@@ -568,7 +571,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
           <span ref={setBarSlot} className="contents group-has-data-open/top:hidden" />
           </div>
           {/* On a phone the small map of someone who roams is in its spot, so the name moves beside that. */}
-          <p className={`mt-1.5 w-fit max-w-full truncate text-xl leading-snug font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0/.75),0_0_10px_rgb(0_0_0/.55)] rtl:ml-0 rtl:mr-auto group-has-data-open/top:invisible ${walk === "walk" ? "max-lg:ml-30! max-lg:max-w-[calc(100%-7.5rem)] max-sm:mt-15 max-sm:text-lg" : ""}`}>{under.name}</p>
+          <PlaceName place={under} ready={state === "ready"} roaming={walk === "walk"} onMakers={thank} className={walk === "walk" ? "max-lg:ml-30! max-lg:max-w-[calc(100%-7.5rem)] max-sm:mt-15" : ""} />
           </div>
           {!world && <Scene place={under} live={heavens.live} falls={heavens.falls} clouds={heavens.real?.clouds ?? null} hour={heavens.hour} day={season.day} special={season.special} life={life} tools={wide ? undefined : tools} shut={photo || worn || away || flagging}
             onLive={(on) => { if (!on) return hold(); heavens.follow(); season.follow(); pass("live"); }}

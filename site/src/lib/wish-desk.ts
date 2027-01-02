@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Listed, placeIn, REPO, SITE, where } from "./brand.ts";
 import { database } from "./database.ts";
+import { clean as cleanVisits } from "./hearts.ts";
 import { clean as cleanReports } from "./reports.ts";
 import { type Language, pathOf, textIn } from "./language.ts";
 import { github } from "./github.ts";
@@ -62,7 +63,7 @@ async function weekIn(language: string): Promise<Week> {
 }
 
 /** Deletes what is too old, also on a site that has a database and sends no emails. */
-export const sweep = async (base: Base) => (await clean(base)) + (await cleanReports(base));
+export const sweep = async (base: Base) => (await clean(base)) + (await cleanReports(base)) + (await cleanVisits(base));
 /** Writes to everybody whose city went live, and deletes what is too old. */
 export async function round(d: Desk) {
   // The day's two totals. Whatever goes wrong with them, everything else goes on.

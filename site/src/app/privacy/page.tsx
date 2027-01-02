@@ -6,6 +6,7 @@ import { Part, Point } from "@/components/part";
 import { T } from "@/components/text";
 import { PEOPLE, REPO } from "@/lib/brand";
 import { LIVE } from "@/lib/live";
+import { LOVE } from "@/lib/love";
 import { REPORTS } from "@/lib/report";
 import { WISHES } from "@/lib/world";
 
@@ -83,6 +84,14 @@ export default function Privacy() {
               <Point icon="never"><T k="privacy.report.never" /></Point>
               <Point icon="forget"><T k="privacy.report.keep" /></Point>
               <Point icon="server"><T k="privacy.report.limit" /></Point>
+            </ul>
+          </Part>}
+          {LOVE && <Part wide icon="people" tone="green" title="privacy.love">
+            <ul className="grid gap-x-12 gap-y-3.5 md:grid-cols-2">
+              <Point icon="press"><T k="privacy.love.get" /></Point>
+              <Point icon="chart"><T k="privacy.love.visit" /></Point>
+              <Point icon="forget"><T k="privacy.love.keep" /></Point>
+              <Point icon="server"><T k="privacy.love.limit" /></Point>
             </ul>
           </Part>}
           <Part icon="server" tone="gold" title="privacy.services">
