@@ -73,6 +73,8 @@ Every stage follows these, starting with the first two cities.
 
 **Street signs** (`signs.json`) aren't in the tiles yet either. The file keeps the OpenStreetMap node of each corner, so two overlapping places can later agree on which corners are the same.
 
+**Golf courses** keep their OpenStreetMap ids in `scene.json`. Bunkers and ponds become ordinary sand and water when the site prepares the map. `npm run tiles` refuses a map with fairways, greens, tees or flags until it can cut the grass outlines and give each flag to just one tile.
+
 ## Will it hold 500 cities?
 
 The tiles will. What has to change on the way is where files are kept, and the generated ones have moved already.

@@ -19,6 +19,7 @@ import { placeLandmarks } from "../../packages/opencities/src/builder/tour.mjs";
 import { clearGreenStreet } from "../../packages/opencities/src/engine/chicago-crossings.ts";
 import { applyEdits, flatten, howKnown, useOf, withoutBuildings } from "../../packages/opencities/src/engine/data.ts";
 import { walksOf } from "../../packages/opencities/src/engine/freeways.ts";
+import { courseGround } from "../../packages/opencities/src/engine/golf.ts";
 import { smallOnes } from "../../packages/opencities/src/engine/heavy.ts";
 import { groundOf } from "../../packages/opencities/src/engine/hills.ts";
 import { tilesOf } from "../../packages/opencities/src/engine/house-roofs.ts";
@@ -46,6 +47,7 @@ const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("
 const calmed = (data, place, ships) => { const away = flatten(place.center); return settleWater(data, (name) => ships.includes(name), place.hillsInWater?.map(({ at, radius }) => [...away(at).map((v) => v / 2), radius])); };
 /** The ground of a map beside the one that is made, as that map has it near the line between them, from what its `scene.json` holds. `beside` is what `prepare.mjs` says about it. */
 function groundBeside(data, { center, hillsInWater, elevation, ships }) {
+  data = courseGround(data);
   calmed(data, { center, hillsInWater }, ships);
   return { hills: data.hills, zero: zeroOf(data.hills, { elevation }) };
 }
@@ -68,7 +70,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
   // The older Market Street map drew underground station halls across the sidewalks.
   const buried = id === "us/san-francisco" ? json(join(folder, "street.json")).buried.filter((key) => facts[key]?.use === "train_station") : [];
-  const original = JSON.parse(raw.toString("utf8")), above = buried.length ? withoutBuildings(original, new Set(buried)) : original;
+  const original = courseGround(JSON.parse(raw.toString("utf8"))), above = buried.length ? withoutBuildings(original, new Set(buried)) : original;
   // Tanks, bridge piers and the like get plain walls.
   const blank = existsSync(join(folder, "windowless.json")) ? json(join(folder, "windowless.json")) : [], data = blank.length ? withoutWindows(above, blank) : above;
   // A park can have distant terrain without aerial imagery. Keep the relief
@@ -110,7 +112,7 @@ export async function makePlace({ id, folder, shared: whole, near, spans, touche
   if (trees && !trees.equals(forest)) files.set("trees.bin", trees);
   if (unpaved !== forest) place.counts.trees = trees.length / 6;
   const sites = addSites(folder, place, data, groundOf);
-  const scene = shared || smoothed || cleared || sites || calm || walks.length || buried.length || blank.length || data.airfield ? JSON.stringify(data) : raw;
+  const scene = shared || smoothed || cleared || sites || calm || walks.length || buried.length || blank.length || data.airfield || data.golf ? JSON.stringify(data) : raw;
   if (scene !== raw) files.set("scene.json", scene);
   if (near.length) {
     const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);

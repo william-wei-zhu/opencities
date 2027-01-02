@@ -488,6 +488,24 @@ export function outlinesOf(scene) {
 
 export const placeFolders = (root = "places") => readdirSync(root).filter((c) => statSync(join(root, c)).isDirectory()).flatMap((c) => readdirSync(join(root, c)).filter((p) => statSync(join(root, c, p)).isDirectory()).map((p) => join(root, c, p)));
 
+/** Like the rest of the ground, golf outlines are in half meters, without a repeated last corner. */
+export function checkGolf({ golf, reach }) {
+  if (golf === undefined) return [];
+  if (!Array.isArray(golf) || !golf.length) return ["golf needs a list of mapped areas and pins, or no entry"];
+  const bad = [], pins = new Set();
+  for (const [i, row] of golf.entries()) {
+    const [id, kind, ...points] = Array.isArray(row) ? row : [];
+    const pin = kind === "pin", key = pin && points.join();
+    const valid = pin ? /^[nw]\d+$/.test(id) && points.length === 2 && !pins.has(key)
+      : /^[wr]\d+$/.test(id) && /^(fairway|green|tee|bunker|water)$/.test(kind) && points.length >= 6 && points.length % 2 === 0;
+    if (!valid || typeof id !== "string" || typeof kind !== "string" || !points.every((n) => Number.isInteger(n) && Math.abs(n) <= reach * 2)
+      || (!pin && points[0] === points.at(-2) && points[1] === points.at(-1))
+      || (!pin && area(Array.from({ length: points.length / 2 }, (_, k) => [points[2 * k], points[2 * k + 1]])) <= 0)) bad.push(`golf entry ${i + 1} needs a mapped outline or a single pin on this map. Run "npm run gardens" again`);
+    if (pin) pins.add(key);
+  }
+  return bad;
+}
+
 /** Waterfalls, and the country beyond the edge of a mountain map. */
 export function checkWild({ hills, beyond, falls, reach }) {
   const bad = [];
@@ -1124,6 +1142,7 @@ export function checkPlace(folder) {
   for (const m of checkJoins(place, scene)) say("place.json", m);
   if (place.pits) { if (!scene.hills) say("place.json", "has \"pits\", which need a map with hills"); else for (const m of checkPits(place.pits, { center: place.center, reach: scene.reach })) say("place.json", m); }
   for (const m of checkWild(scene)) say("scene.json", m);
+  for (const m of checkGolf(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene), low: lowestOf(scene.hills) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.
   for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }

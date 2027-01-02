@@ -168,6 +168,8 @@ test("a place with something the tiles can't hold yet is refused", async () => {
   await assert.rejects(make(["utility"], "utility"), /utility has overhead lines/);
   await place("falls", [5, 5], { extra: { falls: [{}] } });
   await assert.rejects(make(["falls"], "falls"), /falls has falls/);
+  await place("course", [5, 5], { extra: { golf: [["n123", "pin", 20, 40]] } });
+  await assert.rejects(make(["course"], "course"), /course has golf/);
   await place("model", [5, 5]);
   const file = join(work, "places/model/squares/a/s.json");
   writeFileSync(file, JSON.stringify({ ...json(file), m: [[0, { id: "w123" }]] }));

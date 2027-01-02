@@ -38,8 +38,9 @@ import type { PoolFile, Pools } from "./pools.ts";
 import { FREEWAY, type Walks } from "./freeways.ts";
 import type { Lifts } from "./gondolas.ts";
 import type { Gate } from "./gates.ts";
-import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
+import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf, type Paint } from "./hills.ts";
 import { MEADOW, wildColor } from "./garden-kinds.mjs";
+import { courseGround, flagAt, type Golf, MOWN } from "./golf.ts";
 import { sandOnIslands } from "./islets.ts";
 import { BOX, fallBox, floorOf, MELT, snowLine } from "./weather.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
@@ -58,6 +59,8 @@ export type SceneData = {
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
   green: number[][];
+  /** Golf surfaces and flag positions. The square base folds bunkers into sand and ponds into water. */
+  golf?: Golf[];
   /** Plots of farmland, by how green they are: 0 is bare soil, 1 young crops, 2 lush ones. 3 is tall grass. */
   fields?: [shade: number, ...ring: number[]][];
   /** The rain of an average year in millimeters, where wild grass grows. It gives that grass its color. */
@@ -347,6 +350,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   /** Tells which streets are only for walking, once the footpaths are there. */
   const walkways = new Promise<((road: number[]) => boolean) | null>((done) => { paveWalks = done; });
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null, piers: Awaited<ReturnType<typeof buildPiers>> | null = null, boats: ReturnType<typeof buildBoats> | null = null, ports: ReturnType<typeof buildPorts> | null = null, footpaths: Awaited<ReturnType<typeof buildFootpaths>> | null = null, pools: Pools | null = null, solar: ReturnType<typeof buildSolar> | null = null;
+  data = courseGround(data);
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers, scrub: look.scrub || look.stone === "tuff", cushions: look.scrub }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms }, dark = darkens(light.uniforms);
@@ -375,13 +379,16 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
   const farms = [...FIELDS, wildColor(data.rain), wildColor(data.rain, true)].map((color, k) => ({ color, wild: k >= FIELDS.length, rings: (data.fields ?? []).filter(([shade]) => shade === k).map(([, ...r]) => r) })).filter(({ rings }) => rings.length);
+  const golf = data.golf ?? [], pins = golf.filter(([, k]) => k === "pin");
+  const mown = golf.length ? Object.entries(MOWN).map(([kind, color]) => ({ color, rings: golf.filter(([, k]) => k === kind).map(([, , ...ring]) => ring) })).filter(({ rings }) => rings.length) : [];
   if (data.hills) {
     let since = performance.now();
     const pause = () => (performance.now() - since > 25 ? rest().then(() => { since = performance.now(); }) : undefined);
     const layer = async (rings: number[][], color: string, over = false) => ({ geometry: await flatInSteps(rings, pause), color, ...(over && { over }) });
     const shores = async (rings: number[][] = []) => (rings.length ? [await layer(rings, LIGHT.sand, true)] : []);
-    const paint = [await layer(data.land, look.ground), await layer(data.green, look.green, true)];
+    const paint: Paint = [await layer(data.land, look.ground), await layer(data.green, look.green, true)];
     for (const { rings, color, wild } of farms) paint.push({ ...(await layer(rings, color, true)), ...(wild && { wild }) });
+    for (const { rings, color } of mown) paint.push({ ...(await layer(rings, color, true)), mown: true });
     paint.push(...await shores(data.sand), await layer(data.water, wet), await layer(data.islands, look.green), ...await shores(sandOnIslands(data.sand, data.islands)), await layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, await layer(data.stadiums.map(([, ...r]) => r), "#5f8746", true));
     // The layers and the ground each take a while on a phone, so the page gets a moment between them.
     await rest();
@@ -401,6 +408,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   if (!data.hills || data.hills.level) {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
     for (const { rings, color } of farms) flat(flatGeometry(rings.map(pairs)), color, 2.5);
+    mown.forEach(({ rings, color }, i) => { flat(flatGeometry(rings.map(pairs)), color, 2.51 + i * 0.01).defines.MOWN = 1; });
     if (data.sand?.length) flat(flatGeometry(data.sand.map(pairs)), LIGHT.sand, 2.6);
     await rest();
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), wet, 3, 1);
@@ -1006,6 +1014,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** What a new surface needs to share the city's light, shadows and weather. */
     skin: { defines: extra.defines, uniforms: { uTime: time, ...extra.uniforms, ...sun, ...surfaces.uniforms }, small: detail.small, localPaving: extras.style === "islamabad" },
     terrain: data.hills?.level ? undefined : hills?.material,
+    /** An outline of rough can surround shorter grass, water or sand without cutting holes for them. */
+    course: data.golf && farms.some(({ wild }) => wild) ? [...mown.flatMap(({ rings }) => rings), ...data.water, ...(data.sand ?? [])] : undefined,
     /** The businesses whose names hang on an upper floor. */
     upstairs: () => upstairs,
     nightLights: () => nightLights,
@@ -1111,11 +1121,12 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         return all;
       } };
     }),
-    /** Steps that build what doesn't belong to a square: open stadiums, and towers measured in a laser scan. */
+    /** Steps that build what doesn't belong to a square: open stadiums, measured towers and golf flags. */
     first(): (() => void)[] {
       return [
         ...(data.stadiums.some(isBowl) ? [() => void stand(() => buildingGeometry({ stadiums: data.stadiums, buildings: [] }, ground, () => 0, look), {})] : []),
         ...(data.tapers || data.beams ? [() => void stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 })] : []),
+        ...(pins.length ? [() => void stand(() => modelGeometry(pins.map(([, , x, y]) => flagAt(x, y, ground)), () => 0), { PAINT: 1, MODEL: 1 })] : []),
       ];
     },
     /** Steps that build one square. Each is short, so the page can answer in between. With `hold`, it shows once `release` gives it to the graphics chip. What is built goes into `kept`, for `takeAway`. */

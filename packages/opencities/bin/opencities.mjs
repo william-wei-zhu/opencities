@@ -71,7 +71,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities postboxes places/us/portland
                                          Read where its postboxes stand ("new" already does this)
   opencities pools places/us/portland    Read its splash pools and fountains ("new" already does this)
-  opencities gardens places/us/portland  Read its hedges, shrubs, flower beds and tall grass ("new" already does this)
+  opencities gardens places/us/portland  Read its hedges, shrubs, flower beds, tall grass and golf courses ("new" already does this)
   opencities stairs places/us/portland   Read its outdoor stairs ("new" already does this)
   opencities power places/ca/calgary     Read overhead lines and their supports again ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service

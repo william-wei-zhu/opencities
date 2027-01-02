@@ -923,6 +923,29 @@ export const rained = /* glsl */ `
   }
 `;
 
+export const grass = /* glsl */ `
+  float dots(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  #ifdef GRAINS
+  // One look at a small picture of random numbers, see grains.ts, is far quicker than working out four of them, above all on a phone.
+  uniform highp sampler2D uGrains;
+  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); return texture2D(uGrains, (i + f * f * (3.0 - 2.0 * f) + 0.5) / GRAINS).r; }
+  #else
+  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dots(i), dots(i + vec2(1.0, 0.0)), f.x), mix(dots(i + vec2(0.0, 1.0)), dots(i + vec2(1.0, 1.0)), f.x), f.y); }
+  #endif
+  float rough(vec2 p) { return soft(p) * 0.5 + soft(p * 2.1 + 5.0) * 0.27 + soft(p * 4.3 + 11.0) * 0.15 + soft(p * 8.9 + 17.0) * 0.08; }
+  float grassDetail(vec2 p, float d) {
+    return (0.55 * (rough(p * 3.0) - 0.5) + 0.3 * (rough(p * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, d));
+  }
+`;
+
+const mown = /* glsl */ `
+  vec3 lawn(vec3 cut, vec3 seen, vec2 at, float far) {
+    vec3 c = mix(cut, seen, 0.32);
+    if (far < 160.0) c *= 1.0 + 0.38 * grassDetail(at, far);
+    return c;
+  }
+`;
+
 export const flatFragment = /* glsl */ `
   ${fog}
   uniform float uStorm; uniform float uTime; uniform vec3 uSky;
@@ -938,6 +961,10 @@ export const flatFragment = /* glsl */ `
   uniform sampler2D uPaint; uniform float uHalf; uniform vec3 uSandColor;
   #endif
   ${sand}
+  #ifdef MOWN
+  ${grass}
+  ${mown}
+  #endif
   void main() {
     // Before anything is left out, because a point's neighbors must still be there to compare with.
     float px = length(fwidth(vPos.xz));
@@ -982,6 +1009,9 @@ export const flatFragment = /* glsl */ `
     }
     #endif
     if (uWater < 0.5) {
+      #ifdef MOWN
+      c = lawn(uColor, c, vPos.xz, vDist);
+      #endif
       c = mix(c, vec3(0.90, 0.92, 0.95), frostAt(vPos.y) * 0.8);
       #ifdef LEVEL
       // The same shade as on the slopes beside it.
@@ -1030,21 +1060,6 @@ const pitMask = /* glsl */ `
     }
   }
   #endif`;
-
-export const grass = /* glsl */ `
-  float dots(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-  #ifdef GRAINS
-  // One look at a small picture of random numbers, see grains.ts, is far quicker than working out four of them, above all on a phone.
-  uniform highp sampler2D uGrains;
-  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); return texture2D(uGrains, (i + f * f * (3.0 - 2.0 * f) + 0.5) / GRAINS).r; }
-  #else
-  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dots(i), dots(i + vec2(1.0, 0.0)), f.x), mix(dots(i + vec2(0.0, 1.0)), dots(i + vec2(1.0, 1.0)), f.x), f.y); }
-  #endif
-  float rough(vec2 p) { return soft(p) * 0.5 + soft(p * 2.1 + 5.0) * 0.27 + soft(p * 4.3 + 11.0) * 0.15 + soft(p * 8.9 + 17.0) * 0.08; }
-  float grassDetail(vec2 p, float d) {
-    return (0.55 * (rough(p * 3.0) - 0.5) + 0.3 * (rough(p * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, d));
-  }
-`;
 
 /** Bare rock up close and from afar. All of it is made up from noise. Only its color, its kind and where it stands are real. It needs the noise in the grass part. */
 const stones = /* glsl */ `
@@ -1179,8 +1194,14 @@ export const terrainFragment = /* glsl */ `
   uniform vec3 uWildColor; uniform sampler2D uStraw;
   ${strawy}
   #endif
-  #ifdef CLIFFS
+  #if defined(CLIFFS) || defined(MOWN)
   ${grass}
+  #endif
+  #ifdef MOWN
+  uniform vec3 uMown[MOWN];
+  ${mown}
+  #endif
+  #ifdef CLIFFS
   ${stones}
   #ifndef STONE
   /** Granite seen from the side, at a spot along the wall and up it: broad stains, streaks that water left, and ledges. */
@@ -1278,6 +1299,10 @@ export const terrainFragment = /* glsl */ `
     // Where it grows is a coarse picture of its own, so it ends softly. Along the edge, bright ground turns to grass first and dark bushes last.
     float straw = texture2D(uStraw, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5).r;
     straw = smoothstep(0.12, 0.7, straw + 0.5 * (dot(real, vec3(0.3, 0.5, 0.2)) - 0.35) * (1.0 - straw));
+    #ifdef SAND
+    // A bunker may sit inside the outline of the rough.
+    straw *= 1.0 - beach;
+    #endif
     real = mix(real, strawy(uWildColor, real), straw);
     #endif
     #ifndef CLIFFS
@@ -1422,6 +1447,12 @@ export const terrainFragment = /* glsl */ `
     town *= 1.0 - 0.75 * max(paved, 1.0 - smoothstep(0.04, 0.11, distance(plain.rgb, uRoadColor))) * smeared(vPos.xz);
     #endif
     c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto * mix(town, 0.4 + 0.6 * town, max(1.0 - dry, smoothstep(1.02, 1.12, plain.g / max(plain.r, 0.001)))));
+    #endif
+    #ifdef MOWN
+    // Match the paint, not the photo: a course can have a green in the middle of brown grass.
+    float cut = 1.0;
+    for (int i = 0; i < MOWN; i++) cut = min(cut, distance(plain.rgb, uMown[i]));
+    if (cut < 0.045) c = mix(lawn(plain.rgb, c, vPos.xz, vDist), c, smoothstep(0.008, 0.045, cut));
     #endif
     // Snow settles on land, and little of it holds on a rock face.
     float settled = frostAt(vPos.y) * dry;

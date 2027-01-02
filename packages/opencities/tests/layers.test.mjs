@@ -54,6 +54,19 @@ test("a layer that doesn't fit yet is due once it does", () => {
   t.done();
 });
 
+test("gardens made before golf are due again in cities and parks", () => {
+  const gardens = LAYERS.filter((l) => l.id === "gardens");
+  for (const [kind, version] of [["city", 1], ["park", 2]]) {
+    const t = town({ kind });
+    try {
+      writeFileSync(join(t.folder, "layers.json"), JSON.stringify({ gardens: version }));
+      assert.deepEqual(ids(dueLayers(t.folder, gardens)), ["gardens"]);
+      noteCommand(t.folder, "gardens", gardens);
+      assert.deepEqual(dueLayers(t.folder, gardens), []);
+    } finally { t.done(); }
+  }
+});
+
 test("trees that were made again get their famous ones and their woods again", async () => {
   const t = town({ woods: [] }), layers = [{ id: "pools", file: "pools.json", run: t.run("pools") }, ...["tree-shapes", "famous-trees", "woods"].map((id) => ({ id, unnoted: "made", trees: true, ...(id === "famous-trees" && { fits: (p) => p.famousTrees }), run: t.run(id) }))];
   await fillLayers([t.folder], quiet, {}, layers);

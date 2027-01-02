@@ -90,7 +90,7 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run postboxes -- places/us/boston` | Read where its postboxes stand again. `npm run new` already does this. See "Postboxes" |
 | `npm run stairs -- places/us/boston` | Read its outdoor stairs and the sidewalks that are steps again. `npm run new` already does this. See "Stairs" |
-| `npm run gardens -- places/us/boston` | Read its hedges, shrubs, flower beds and tall grass again. `npm run new` already does this. See "Hedges and flower beds" |
+| `npm run gardens -- places/us/boston` | Read its hedges, shrubs, flower beds, tall grass and golf courses again. `npm run new` already does this. See "Hedges and flower beds" |
 | `npm run piers -- places/us/boston` | Read its piers, floating docks and marinas again. `npm run new` already does this. See "Piers and boats" |
 | `npm run fences -- places/us/boston` | Read its fences and walls again. `npm run new` already does this. See "Fences and walls" |
 | `npm run power -- places/ca/calgary` | Read its overhead lines and poles again. `npm run new` already does this. See "Overhead lines" |
@@ -412,6 +412,10 @@ People who roam see the real hedges, shrubs and flower beds of a city. Where the
 - **What to put on the map:** `barrier=hedge` along the middle of a hedge, `natural=shrubbery` around a planted area, `landuse=flowerbed` around a flower bed, and `natural=shrub` on a single shrub. `height` and `width` in meters make it look right.
 - **What is estimated:** a hedge without a height is 1 m high, and without a width 0.8 m wide. The map hardly ever says which flowers a bed has, so their colors are made up.
 - **What they look like** is in `engine/explore/garden.ts`. The kinds and the usual sizes are in `engine/garden-kinds.mjs`.
+
+### Golf courses
+
+Map fairways, tees, greens, bunkers, rough and water hazards with [OpenStreetMap's golf tags](https://wiki.openstreetmap.org/wiki/Key:golf), then run `npm run gardens`. The command keeps the outlines and flags in `scene.json` and the rough with the other wild grass in `gardens.json`. Tag a flag's spot with `golf=pin`, or end a `golf=hole` line there on a mapped green. The grass colors and flag design are estimates. A course with only a boundary gets no invented holes.
 
 ### Tall grass
 

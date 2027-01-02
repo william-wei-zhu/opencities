@@ -1,16 +1,17 @@
-// Hedges, shrubs, flower beds and tall grass. `npm run new` runs this, and `npm run gardens` reads them again. It writes gardens.json, and in scene.json only the paint under tall grass.
+// `npm run gardens` writes gardens.json, and in scene.json the paint under tall grass and golf courses.
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIMITS, pack, TALL, unpack, WILDS, wildIn } from "../engine/garden-kinds.mjs";
 import { CLIMATE, climateOf } from "./climate.mjs";
 import { area, project, simplify } from "./geo.mjs";
+import { GOLF, golfFrom, golfRings, isRough } from "./golf.mjs";
 import { GRASSLAND, grassFrom } from "./landcover.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { clip, join as joined } from "./shapes.mjs";
 import { within } from "./standing.mjs";
 import { groundFrom } from "./bridges.mjs";
 
-const FILTERS = ['way["barrier"="hedge"]', 'way["natural"="shrubbery"]', 'way["landuse"="flowerbed"]', 'node["natural"="shrub"]'];
+const FILTERS = ['way["barrier"="hedge"]', 'way["natural"="shrubbery"]', 'way["landuse"="flowerbed"]', 'node["natural"="shrub"]', ...GOLF];
 /** Where tall grass can be on the map, for a downloaded one. */
 const FIELDS = ["way", "relation"].flatMap((k) => [`${k}["landuse"="meadow"]`, `${k}["natural"="grassland"]`, `${k}["leisure"="garden"]`]);
 /** Meters from a tag such as "1.5", "1,5 m" or "6 ft", or nothing when it says something else or makes no sense. */
@@ -64,8 +65,16 @@ const idOf = (e) => `${e.type[0]}${e.id}`;
 /** One line around every part and hole of a way or a relation. `half` cuts it to the map's square, in half meters. One with too many corners for `npm run check` is drawn again with fewer, `off` half meters from the real ones. */
 function outlineOf(e, p, half, off = 4) {
   const { exact: to, from } = p;
-  const lines = !e ? [] : e.type === "way" ? [e.geometry] : (e.members ?? []).filter((m) => m.type === "way" && m.geometry).map((m) => m.geometry);
-  const rings = joined(lines.map((l) => l.filter(Boolean).map((p) => to(p)))).filter((r) => r.length > 3 && r[0].every((v, i) => v === r.at(-1)[i])).map((r) => simplify(r, off)).filter((r) => r.length > 3);
+  let boundaries;
+  if (e?.tags?.golf) {
+    const parts = golfRings(e, p);
+    if (!parts) return null;
+    boundaries = [...parts.outer, ...parts.holes];
+  } else {
+    const lines = !e ? [] : e.type === "way" ? [e.geometry] : (e.members ?? []).filter((m) => m.type === "way" && m.geometry).map((m) => m.geometry);
+    boundaries = joined(lines.map((l) => l.filter(Boolean).map(to))).filter((r) => r.length > 3 && r[0].every((v, i) => v === r.at(-1)[i]));
+  }
+  const rings = boundaries.map((r) => simplify(r, off)).filter((r) => r.length > 3);
   const kept = half ? rings.map((r) => clip(r.slice(0, -1), half)).filter((r) => r && Math.abs(area(r)) > 100).map((r) => [...r, r[0]]) : rings;
   if (!kept.length) return null;
   const [start] = kept[0], line = kept.length > 1 ? kept.flatMap((r) => [...r, start]) : kept[0].slice(0, -1);
@@ -86,7 +95,7 @@ const YARD = 18, HEM = 4;
 export async function wildFrom(elements, { center, reach, tallGrass = [], wildGrass }, { up = () => 0, homes = [], cover } = {}) {
   if (!wildGrass) return [];
   const { kind: sort = "wild", hills = true } = wildGrass, p = project(center), { exact: to } = p, listed = new Set(tallGrass.map((g) => g.id)), named = elements.filter((e) => e.tags && e.type !== "node");
-  const known = named.filter((e) => e.tags.natural === "grassland" && !isMown(e.tags) && !listed.has(idOf(e))).map((e) => [idOf(e), sort, outlineOf(e, p, reach * 2), wildGrass.high]).filter(([, , line]) => line).sort(([a], [b]) => (a < b ? -1 : 1));
+  const known = named.filter((e) => (isRough(e.tags) || (e.tags.natural === "grassland" && !isMown(e.tags))) && !listed.has(idOf(e))).map((e) => [idOf(e), sort, outlineOf(e, p, reach * 2), wildGrass.high]).filter(([, , line]) => line).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   if (!hills) return known;
   const rings = (some) => some.flatMap((e) => { const line = outlineOf(e, p); return line ? [unpack(line).map(([lat, lon]) => to({ lat, lon }))] : []; });
   const mown = within(rings(named.filter((e) => isMown(e.tags) || listed.has(idOf(e)) || (e.tags.leisure === "park" && !wildGrass.parks?.includes(idOf(e)))))), home = within(homes);
@@ -151,24 +160,31 @@ export function credit(text, credits) {
   return `${before}${sources.length ? "," : ""}${one}\n  ${text.slice(end)}`;
 }
 
-/** Writes `gardens.json`. `extract` is a downloaded map, which saves asking at all. */
+/** Writes `gardens.json` and refreshes grass and golf in `scene.json`. `extract` is a downloaded map. */
 export async function addGardens(folder, say, { extract, read, cover, climate } = {}) {
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), file = join(folder, "gardens.json"), [lat, lon] = place.center;
   const dLat = place.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon], box = edges.map((n) => n.toFixed(5)).join(",");
   const tall = place.tallGrass ?? [], wildGrass = await wildOf(place, climate).catch((e) => { if (place.wildGrass) throw e; say(`Its climate couldn't be read (${e.message}), so it gets no wild grass. To try again: npm run gardens`); return null; }), wild = wildGrass ? WILD : [], filters = [...FILTERS, ...wild], named = tall.map(({ id }) => `${id[0] === "r" ? "relation" : "way"}(${id.slice(1)});`).join("");
-  const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [[...filters, ...(tall.length ? FIELDS : [])]], edges)[0] : await overpass(`[out:json][timeout:180];(${filters.map((f) => `${f}(${box});`).join("")}${named});out ${named || wild.length ? "" : "tags "}geom;`, { maxAge: RECENT });
-  const scene = wild.length && existsSync(join(folder, "scene.json")) ? JSON.parse(readFileSync(join(folder, "scene.json"), "utf8")) : null, height = groundFrom(scene?.hills);
+  const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [[...filters, ...(tall.length ? FIELDS : [])]], edges)[0] : await overpass(`[out:json][timeout:180];(${filters.map((f) => `${f}(${box});`).join("")}${named});out geom;`, { maxAge: RECENT });
+  const map = join(folder, "scene.json"), before = existsSync(map) ? readFileSync(map, "utf8") : null;
+  const scene = before === null ? null : JSON.parse(before), height = groundFrom(scene?.hills);
   const homes = (scene?.buildings ?? []).map(([, , ...f]) => f.flatMap((x, i) => (i % 2 ? [] : [[x, f[i + 1]]])));
   const plants = [...gardensFrom(found, place), ...tallFrom(found, tall, place), ...(await wildFrom(found, { ...place, wildGrass }, { up: height, homes, cover }))];
-  if (!plants.length) { if (existsSync(file)) rmSync(file); return say(`Gardens: the map has no hedges, shrubs, flower beds or tall grass in ${place.name}.`); }
   const grows = plants.some(([, kind]) => WILDS.includes(kind)), seen = plants.some(([id]) => id[0] === "s"), rain = grows || place.wildGrass?.rain ? wildGrass.rain.reduce((s, n) => s + n, 0) : undefined;
+  const golf = golfFrom(found, place);
+  if (golf.length && !scene) throw new Error("Golf courses need scene.json. Restore the place before running gardens.");
+  if (scene) {
+    const painted = paintTall(scene, plants, place.center, rain);
+    if (golf.length) painted.golf = golf;
+    else delete painted.golf;
+    const after = JSON.stringify(painted);
+    if (after !== before) writeFileSync(map, after);
+  }
+  if (golf.length) say(`Golf: ${golf.length} mapped areas and pins in ${place.name}.`);
+  if (!plants.length) { if (existsSync(file)) rmSync(file); return say(`Gardens: the map has no hedges, shrubs, flower beds or tall grass in ${place.name}.`); }
   const text = readFileSync(join(folder, "place.json"), "utf8"), credited = credit(text, [...(seen ? [GRASSLAND] : []), ...(grows && !place.wildGrass?.rain ? [CLIMATE] : [])]);
   if (credited !== text) writeFileSync(join(folder, "place.json"), credited);
   writeFileSync(file, `{"source":"OpenStreetMap contributors${seen ? "; ESA WorldCover 2021" : ""}","license":"ODbL","read":"${new Date().toISOString().slice(0, 10)}",${rain === undefined ? "" : `"rain":${rain},`}"plants":[\n${plants.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
-  if (existsSync(join(folder, "scene.json"))) {
-    const before = readFileSync(join(folder, "scene.json"), "utf8"), after = JSON.stringify(paintTall(JSON.parse(before), plants, place.center, rain));
-    if (after !== before) writeFileSync(join(folder, "scene.json"), after);
-  }
   const n = (k) => plants.filter((p) => p[1] === k).length;
   say(`Gardens: ${n("hedge") + n("block")} hedges, ${n("bed")} flower beds and ${n("shrub")} shrubs in ${place.name}${tall.length ? `, and tall grass in ${tall.length}` : ""}${wild.length ? `, and ${n("wild") + n("tropic")} patches of wild grass` : ""}.`);
 }

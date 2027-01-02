@@ -25,7 +25,7 @@ export const LAYERS = [
   { id: "border", file: "border.json", fits: city, run: async (folder, say) => (await import("./border.mjs")).addBorder(folder, say) },
   { id: "street", file: "street.json", run: async (folder, say, o) => (await import("./street.mjs")).addStreet(folder, say, o) },
   { id: "postboxes", file: "postboxes.json", fits: (place) => postOf(place.id), run: async (folder, say, o) => (await import("./postboxes.mjs")).addPostboxes(folder, say, o) },
-  { id: "gardens", file: "gardens.json", run: async (folder, say, o) => (await import("./gardens.mjs")).addGardens(folder, say, o) },
+  { id: "gardens", version: 3, file: "gardens.json", run: async (folder, say, o) => (await import("./gardens.mjs")).addGardens(folder, say, o) },
   { id: "pools", file: "pools.json", run: async (folder, say, o) => (await import("./pools.mjs")).addPools(folder, say, o) },
   { id: "solar", file: "solar.json", run: async (folder, say, o) => (await import("./solar.mjs")).addSolar(folder, say, o) },
   { id: "stairs", file: "stairs.json", run: async (folder, say) => (await import("./stairs.mjs")).addStairs(folder, say) },

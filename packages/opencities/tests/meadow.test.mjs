@@ -105,10 +105,21 @@ test("the check compares the list with what was planted", () => {
 const hill = { type: "way", id: 9, tags: { natural: "grassland" }, geometry: square(900, 0, 300) }, dry = { rain: [112, 111, 80, 41, 18, 5, 0, 2, 3, 24, 66, 121], high: 0.5, source: "https://example.org/rain", checked: "2026-12-30" };
 test("open grassland grows wild only where a place gives its rain, and ends at the edge of the map", async () => {
   assert.deepEqual(await wildFrom([hill], place), []);
-  const [[id, kind, line, high]] = await wildFrom([hill, { ...hill, id: 10, tags: { landuse: "grass" } }, { ...hill, id: 11, tags: { natural: "grassland", golf: "rough" } }], { ...place, wildGrass: dry }, { cover: () => 10 });
+  const [[id, kind, line, high]] = await wildFrom([hill, { ...hill, id: 10, tags: { landuse: "grass" } }, { ...hill, id: 11, tags: { natural: "grassland", golf: "fairway" } }], { ...place, wildGrass: dry }, { cover: () => 10 });
   assert.deepEqual([id, kind, high], ["w9", "wild", 0.5]);
   assert.ok(unpack(line).every((p) => spot(p)[0] < 1000.5));
   assert.deepEqual(await wildFrom([hill], { ...place, wildGrass: dry, tallGrass: [{ id: "w9" }] }, { cover: () => 10 }), []);
+});
+test("only mapped rough grows wild on a course, even on level ground, once per meadow", async () => {
+  const rough = { ...relation, tags: { golf: "rough" } }, some = [rough, { ...hill, tags: { golf: "fairway", natural: "grassland" } },
+    { ...hill, id: 11, tags: { golf: "rough", area: "no" } }, { ...hill, id: 12, tags: { leisure: "golf_course" } },
+    { ...rough, id: 13, members: [...rough.members, { type: "way", role: "inner" }] }];
+  const here = { ...place, wildGrass: { kind: "tropic", high: 0.7, hills: false } };
+  const plants = await wildFrom(some, here);
+  assert.deepEqual(plants.map(([id, kind, , high]) => [id, kind, high]), [["r7", "tropic", 0.7]]);
+  assert.deepEqual(paintTall({}, plants, place.center, 900).fields.map(([shade]) => shade), [5, 5]);
+  assert.deepEqual(await wildFrom(some, { ...here, tallGrass: [listed] }), []);
+  assert.deepEqual(await wildFrom(some, { ...place, wildGrass: false }), []);
 });
 test("grass that satellites see grows wild on a hill, but not on flat ground, a lawn, a mown park or beside a building", async () => {
   // Grass everywhere: the west is flat, the middle rises 1 in 10 and the east 3 in 10.
