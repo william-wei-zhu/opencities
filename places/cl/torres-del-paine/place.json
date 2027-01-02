@@ -181,5 +181,32 @@
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
       "used": "Aerial photos"
     }
+  ],
+  "animals": [
+    {
+      "kind": "guanaco",
+      "source": "https://www.conaf.cl/parques/parque-nacional-torres-del-paine/",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "mountain-lion",
+      "source": "https://www.conaf.cl/parques/parque-nacional-torres-del-paine/",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "rhea",
+      "source": "https://www.conaf.cl/parques/parque-nacional-torres-del-paine/",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "culpeo",
+      "source": "https://www.conaf.cl/parques/parque-nacional-torres-del-paine/",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "huemul",
+      "source": "https://www.conaf.cl/parques/parque-nacional-torres-del-paine/",
+      "checked": "2027-01-01"
+    }
   ]
 }

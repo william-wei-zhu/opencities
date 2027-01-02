@@ -163,5 +163,32 @@
       -3.2049
     ],
     "facing": 250
-  }
+  },
+  "animals": [
+    {
+      "kind": "red-deer",
+      "source": "https://lakedistrict.gov.uk/learning/learning-resources/geography-resources/wildlife/",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "roe-deer",
+      "source": "https://www.nationaltrust.org.uk/visit/lake-district/ennerdale/wildlife-to-see-in-ennerdale",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "fallow-deer",
+      "source": "https://lakedistrict.gov.uk/?p=31360",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "sika-deer",
+      "source": "https://lakedistrict.gov.uk/?p=31360",
+      "checked": "2027-01-01"
+    },
+    {
+      "kind": "muntjac",
+      "source": "https://lakedistrict.gov.uk/?p=31360",
+      "checked": "2027-01-01"
+    }
+  ]
 }

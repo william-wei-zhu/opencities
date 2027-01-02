@@ -5,6 +5,7 @@ import { type Grass, type Land, type Place, seatsOf, type Spot, type Things, typ
 import { birdShape, type Measures } from "./bird-shape.ts";
 import { away, birdDay, type Habit, habitOf, membersOf, pick, type Seat, staysOf, type Where } from "./bird-ways.ts";
 import type { World } from "./collide.ts";
+import { patch } from "./patch.ts";
 import type { Roads } from "./roads.ts";
 import { SQUIRRELS, squirrelShape } from "./squirrel.ts";
 import PLACES from "./wildlife-places.json" with { type: "json" };
@@ -71,11 +72,6 @@ function many(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THRE
     dispose() { mesh.removeFromParent(); geometry.dispose(); mesh.dispose(); },
   };
 }
-
-/** The soft dark patch under an animal, which also shows how high it flies. */
-const patch = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
-  vertexShader: "attribute vec4 aGo; varying vec2 vAt; varying float vDark; void main() { vAt = position.xz * 2.0; vDark = aGo.x; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
-  fragmentShader: "varying vec2 vAt; varying float vDark; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, vDark * (1.0 - smoothstep(0.25, 1.0, length(vAt)))); }" });
 
 /** Birds and squirrels around someone who roams. Each visitor sees their own, so nothing is sent to anybody. `small` is for phones. */
 export function wildlifeOf(scene: THREE.Scene, world: Pick<World, "ground" | "floor" | "push" | "bridge" | "brim">, roads: Pick<Roads, "edge">, things: Things, uniforms: Record<string, THREE.IUniform>, land: Land, small: boolean, animals: Animals, grass?: Grass, /** How high the blades of a lawn stand over a spot. */ turf: (x: number, z: number) => number = () => 0, /** Where the place is, and the time of the year that the visitor chose, as "03-22". Null or "" is today. Birds that fly south are away in winter. */ calendar?: { where?: Where; day: () => string | null }, wires?: Wires) {
