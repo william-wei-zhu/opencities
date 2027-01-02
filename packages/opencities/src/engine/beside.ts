@@ -157,7 +157,7 @@ export function besides({ place, low, ground, renderer, base, get, rest, gone, e
   clock: City["clock"];
   sky: City["pictures"]["uniforms"];
   /** The air in front of the mountains on this map's horizon, as `haze` reads it. */
-  high: { value: THREE.Vector3 };
+  high: City["light"]["uHigh"];
   place: Place & { beside: Neighbor[]; shapes?: number };
   /** How high the lowest ground is above the sea. */
   low: number;

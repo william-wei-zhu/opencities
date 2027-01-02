@@ -41,8 +41,11 @@ const fragment = (backdrop: boolean) => /* glsl */ `
     vec3 c = mix(uWild, texture2D(uColors, vTurn).rgb, uKnown);
     c = mix(c, vec3(.90, .92, .95), uSnow * .75);
     c *= mix(1., clamp(dot(normalize(vLie), uSun) / uSun.y, .4, 1.5), .6 * (1. - uHigh.z * .6)) * uGround;
+    ${backdrop ? /* glsl */ `
+    // Match the backdrop's haze, including its view depth before the distant mesh is pulled toward the camera.
+    gl_FragColor = vec4(haze(c, -(viewMatrix * vec4(vPos, 1.)).z, vPos), 1.);` : /* glsl */ `
     vec3 way = (vPos - cameraPosition) / max(vDist, 1.);
-    gl_FragColor = vec4(mix(airAt(way), farHaze(c, vDist, way, vPos), ${backdrop ? "highAir(vPos.y)" : "uHigh.y"}), 1.);
+    gl_FragColor = vec4(mix(airAt(way), farHaze(c, vDist, way, vPos), uHigh.y), 1.);`}
   }
 `;
 

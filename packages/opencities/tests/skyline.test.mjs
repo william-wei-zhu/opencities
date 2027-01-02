@@ -99,13 +99,20 @@ test("the mountain stands at its real height and place, on a phone too, and only
 });
 
 test("a skyline meets the backdrop at its height and fades into the same low haze at the coast", () => {
+  const { uniforms } = buildLight(true), slope = uniforms.uHigh.value.w;
+  // Looking south from Seoul: a ridge from 112 to 503 m above the city. The old 90–280 m band went from 4% to 100% clear.
+  const clear = (h, distance) => h / (h + slope * distance);
+  const foot = clear(112, 12900), top = clear(503, 15200);
+  assert.ok(foot > 0 && top > foot && top - foot < 0.1, `ridge: ${foot} to ${top}`);
+  assert.ok(clear(503, 5000) > top && clear(503, 50000) < top);
   const data = { half: 20160, base: 5, turns: 8, rings: 6, grows: GROWS, up: Float32Array.from({ length: 48 }, (_, i) => [28, 40, 474, 400, 46, 4][i % 6]) };
   for (const small of [false, true]) {
-    const { mesh } = buildSkyline(data, {}, "#889977", () => 0, small, () => 67);
+    const { mesh } = buildSkyline(data, uniforms, "#889977", () => 0, small, () => 67);
     const p = mesh.geometry.attributes.position;
     assert.equal(p.getY(0), 67, "the first ring meets the country, not the map or the curved-earth height");
     assert.equal(p.getY(small ? 1 : 2), 474, "the summit stays put");
-    assert.match(mesh.material[0].fragmentShader, /farHaze\(c, vDist, way, vPos\), highAir\(vPos\.y\)/);
+    assert.match(mesh.material[0].fragmentShader, /gl_FragColor = vec4\(haze\(/);
+    assert.match(mesh.material[0].fragmentShader, /h \/ \(h \+ uHigh\.w \* t\)/);
     const plain = buildSkyline(data, {}, "#889977", () => 0, small);
     assert.equal(plain.mesh.geometry.attributes.position.getY(0), 0);
     assert.match(plain.mesh.material[0].fragmentShader, /farHaze\(c, vDist, way, vPos\), uHigh\.y/);
@@ -133,6 +140,6 @@ test("credits go to the end of a place's list, and a newer one takes the old one
 
 test("everything on the map knows about the clear air up high, so a hill is never paler than the mountains behind it", () => {
   const { uniforms } = buildLight();
-  assert.deepEqual(uniforms.uHigh.value.toArray(), [0, 0, 0]);
+  assert.deepEqual(uniforms.uHigh.value.toArray(), [0, 0, 0, 0]);
   assert.notEqual(uniforms.uHigh, buildLight().uniforms.uHigh);
 });

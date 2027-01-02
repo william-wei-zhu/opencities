@@ -48,10 +48,13 @@ export const fog = /* glsl */ `
   float frostAt(float y) { return max(uSnow, uFrost.y * smoothstep(uFrost.x - ${MELT}.0, uFrost.x + ${MELT}.0, y)); }
   ${horizon}
   ${tunneled}
-  /** Set while mountains on the horizon are drawn. x: how high the city lies over the map's zero, y: 1 once they show, z: how stormy it is. */
-  uniform vec3 uHigh;
-  /** How far a hill rises out of the low haze, on both sides of the backdrop's edge. */
-  float highAir(float y) { return uHigh.y * smoothstep(90.0, 280.0, y - uHigh.x); }
+  /** City height, skyline fade, storm and haze slope (zero without a backdrop). */
+  uniform vec4 uHigh;
+  /** A distant ridge rises gradually out of the haze. A fixed height band would clear its whole face in a few pixels. */
+  float highAir(float y, float t) {
+    float h = max(y - uHigh.x, 0.);
+    return uHigh.y * (uHigh.w > 0. ? h / (h + uHigh.w * t) : smoothstep(90., 280., h));
+  }
   /** How much air lies along the way to a spot, when air at the ground counts as 1 and thins out with every \`deep\` meters. */
   float thick(vec3 at, float deep) {
     float a = max(cameraPosition.y - uHigh.x, 0.) / deep, b = max(at.y - uHigh.x, 0.) / deep;
@@ -85,7 +88,8 @@ export const fog = /* glsl */ `
     vec3 blue = mix(air, uMid, 0.6 * exp(-much) * uAir * (1.0 - 0.7 * max(dot(way, uDisc), 0.0)));
     vec3 seen = mix(c * through + blue * (1.0 - through), air, smoothstep(uFar * 0.5, uFar * 1.25, d));
     // High ground stands in the same clear air as the mountains behind it.
-    float high = highAir(at.y);
+    if (uHigh.y == 0.) return seen;
+    float high = highAir(at.y, t);
     return high > 0.0 ? mix(seen, farHaze(c, t, way, at), high) : seen;
   }
   ${spill}

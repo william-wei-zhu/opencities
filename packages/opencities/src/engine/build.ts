@@ -278,7 +278,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 export async function buildCity(data: SceneData, look: Look, extras: Extras & { /** Where the place is, and how high above the sea its zero is. They decide where rain turns to snow. */ latitude: number; zero: number; stream?: boolean; country?: string; style?: string; /** Asks for a new picture, for a map that stands still. */ again?: () => void }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
-  const light = buildLight();
+  const light = buildLight(!!data.beyond);
   if (data.hills?.tunnels) light.tunnels.dig(data.hills.tunnels);
   // The light on people and cars. It is there from the start, because the number of lights is part of every program: adding it later made the graphics chip prepare the whole city again.
   const lamp = lampOf(light.uniforms);
@@ -1223,7 +1223,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       detail.settle(step);
       past?.settle(step);
       // Far mountains come out of the haze instead of standing there at once.
-      if (peaks) uHigh.value.set(peaks.base, uHigh.value.y + (1 - uHigh.value.y) * step, storm.value);
+      if (peaks) uHigh.value.set(peaks.base, uHigh.value.y + (1 - uHigh.value.y) * step, storm.value, uHigh.value.w);
       toward(helping, help);
       toward(storm, gray);
       toward(falling, weather ? 1 : 0);
