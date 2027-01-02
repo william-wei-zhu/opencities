@@ -1,0 +1,6 @@
+{
+  "about": "The old quarter on the castle hill and Alfama below it: pastel plaster and terracotta roofs. Which house has which color, and the doors, windows and balconies, are typical, because no map records them. Wall and roof colors were estimated from the openly licensed photos in SOURCES.md and the 2025 aerial photo.",
+  "rules": [
+    {"style": "whitewashed", "height": [3, 19], "size": [18, 700], "area": [[38.7161, -9.1362], [38.7161, -9.1318], [38.7146, -9.1292], [38.7128, -9.1268], [38.7106, -9.1283], [38.7092, -9.1322], [38.7104, -9.1346], [38.7122, -9.1361]], "walls": ["#f2ede1", "#f4f0e6", "#efe6d2", "#f0e0b8", "#e9cf9c", "#e6c9b0", "#e6c6b4", "#deb9a4", "#dfe2dc", "#c9d4d6", "#f1eadb", "#ece4d4"], "roofs": ["#b5694a", "#a85f43", "#bd7656", "#9c5a41", "#c08060"], "source": "https://theculturetrip.com/europe/portugal/articles/an-architectural-tour-of-alfama-lisbon", "checked": "2027-01-02"}
+  ]
+}
