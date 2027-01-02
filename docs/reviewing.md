@@ -37,8 +37,8 @@ GitHub's checks have to pass, and [Claude's review](#what-claude-reads) too wher
 | --- | --- |
 | Only files in `places/` | Decide from its card on `/dev/approvals-queue` |
 | Also its own file for the builder, that file's data, its test or its drawing scripts | Read that code before you approve it, because Claude doesn't. `npm run review -- 31 --train` shows it to you and runs none of it |
-| Also [shared code for building maps](#shared-code) | Read every line of it, and clear it with the city when it meets the conditions there |
-| Also anything else that other places use, such as the engine | That part gets the full review of a change to the whole site |
+| Also [a little shared code](#shared-code): for building maps, other drawing scripts, or the 3D viewer | Read every line of it, and clear it with the city when it meets the conditions there |
+| Also the site, the checks or the rules, or a large change to the viewer | That part gets the full review of a change to the whole site |
 
 - **Always look at** privacy, licenses and copyright, and once at the pictures in the description.
 - **Leave out** the tour, a walk, pictures of your own, checks on your own computer, comparing heights and sources, and a look at the live page.
@@ -123,7 +123,7 @@ Take it out yourself and merge the rest. When in doubt, take it out too: the bui
 
 | Who | What they merge |
 | --- | --- |
-| **Ben** (`Grimnoth`), **Boxuan** (`zhou-boxuan`), **Rafael** (`kovashikawa`), **AnushkCoder** (`AnushkCoder`), **derlewis** (`derlewis`), **smukh0** (`smukh0`) and **MrBigleg** (`MrBigleg`) | Cities and parks, buildings that can't merge by themselves, and the shared code for building maps that comes with them |
+| **Ben** (`Grimnoth`), **Boxuan** (`zhou-boxuan`), **Rafael** (`kovashikawa`), **AnushkCoder** (`AnushkCoder`), **derlewis** (`derlewis`), **smukh0** (`smukh0`) and **MrBigleg** (`MrBigleg`) | Cities and parks, buildings that can't merge by themselves, and [a little shared code](#shared-code) that comes with them |
 | **Andy** (`andyszy`) | Everything, without asking William: their own pull requests, everybody else's, and changes to how the whole app looks. Andy decides everything that William does, and his yes counts the same, also where this page says to ask William (William, December 27, 2026). He reviews the app-level pull requests about how the map itself looks and feels, such as light, water, trees, facades and ground. Those with new buttons or features go to William's sessions. The checks and every speed limit stay |
 | **Sze** (`szewong`) | Everything, with the same rights as Andy: Sze's own pull requests, everybody else's, and changes to the whole site. Sze's yes counts the same as Andy's and William's, also where a page here names only those two (William, December 29, 2026). Sze also looks after Vercel, which builds the site. The checks and every speed limit stay |
 | **William** (`william-wei-zhu`) | Everything. Obvious screen changes and new gear go to him, Andy or Sze, and so do close calls that the six principles don't settle. Only he, Andy and Sze decide about secrets, costs and who may merge |
@@ -132,7 +132,7 @@ GitHub lets everyone in this table push to `main`, so keeping to it is up to us.
 
 **What you may land**
 
-- **Land it yourself when your row allows it,** and don't ask for a second yes. Hand one over only for what your row leaves out, and say which file or question that is. If it is only a drawing script that doesn't start with the place's name, rename it yourself.
+- **Land it yourself when your row allows it,** and don't ask for a second yes. Hand one over only for what your row leaves out, and say which file or question that is. A drawing script may have any name.
 - **Never merge your own.** Ask one of the others. Only Andy, Sze and William may.
 - **Decide about [licenses and privacy](#licenses-and-privacy) too** in what your row lets you merge.
 - **Read every line of code before you run it on your computer or merge it yourself,** because the build of `main` can read the site's secrets. A Go on the [review queue](decision-cards.md#submit-on-the-page) doesn't ask whether you did, and Claude doesn't read a city's own code or shared code, so read it first.
@@ -147,7 +147,7 @@ GitHub lets everyone in this table push to `main`, so keeping to it is up to us.
 
 **How many**
 
-- **There is no limit for cities and buildings. Review at most 2 app-level changes a day from one contributor,** counting what all of us reviewed, merged or not. App-level means the engine, the site or other code that every city uses, also when it comes with a city, except shared code for building maps.
+- **There is no limit for cities and buildings. Review at most 2 app-level changes a day from one contributor,** counting what all of us reviewed, merged or not. App-level means the engine, the site or other code that every city uses, except [a little shared code](#shared-code) that comes with a city.
   - Their other ones stay unassigned until the next day. If nothing else is left for you, take one of these, from a first-time contributor first. A clear go is merged right away all the same.
   - It doesn't count for Andy or Sze, and William's own sessions may review over it.
   - To count, add the ones that we sent back to what this lists: `gh pr list -R william-wei-zhu/opencities --state merged --author USERNAME --search "merged:>=$(date +%Y-%m-%dT00:00:00%z)"`
@@ -171,17 +171,28 @@ Andy's and Sze's yes counts the same as William's. Give them, in one place and i
 
 ### Shared code
 
-**Shared code for building maps** turns open map data into places: `packages/opencities/src/builder/`, `src/plants/`, `bin/opencities.mjs`, the tests in `packages/opencities/tests/`, and `BUILDING.md`. Merge it with the city that brings it, without waiting for William, Andy or Sze, when all three are true:
+**When a pull request is mainly a city and changes a little shared code, its city reviewer merges all of it,** without waiting for William, Andy or Sze (William, January 2, 2027). Whoever reviews the city never hands it over for one of these three.
+
+**1. Drawing scripts** in `site/scripts/art/`, whatever their names. Read them. If one belongs to another city too, that city's models stay the same.
+
+**2. The 3D viewer** in `packages/opencities/src/engine/`, which every city uses. Merge it with the city when all four are true:
+
+- it is small, about 50 changed lines or fewer, and you read every one
+- GitHub's checks passed
+- "Speed test needed?" says no, or [the speed tests](#3-speed) it asks for passed
+- the other cities look and work the same
+
+**3. Shared code for building maps** turns open map data into places: `packages/opencities/src/builder/`, `src/plants/`, `bin/opencities.mjs`, the tests in `packages/opencities/tests/`, and `BUILDING.md`. Merge it with the city that brings it when all three are true:
 
 - every live city stays the same until it is built again
 - you read every changed line
 - a test covers it. A style or an option that only the new city uses needs none
 
-If a test is missing or something small is wrong, fix it yourself. Name the shared change in the thank-you. The viewer in `src/engine/`, the site, the checks and the rules still need somebody with "Everything".
+If a test is missing or something small is wrong, fix it yourself. Name the shared change in the thank-you. A larger change to the viewer, a new button or new gear, the site, the checks and the rules still need somebody with "Everything".
 
 - **A small change that live cities feel now** can go with the city too, when the full review passes, you compared at least one other live city before and after, nothing there is worse, and it stays within every speed limit. Say so in the thank-you.
 - **Other shared code is easiest as a small pull request of its own,** with its test, before the city. Never send a city back only for this. That part goes to William's sessions and doesn't count toward the 2 a day.
-- **When a city brings more than about 200 new lines** in `packages/opencities/src/engine/`, ask for the city first and the engine part in a second pull request.
+- **When a city brings a larger change to the viewer,** move that part to a pull request of its own yourself, if the city works without it, and merge the city. Otherwise Andy looks at that part only.
 - **When two pull requests do the same thing,** keep the one that is faster and works for more cities, and tell both contributors why.
 
 ### Licenses and privacy
@@ -323,7 +334,7 @@ Choose Go on `/dev/approvals-queue` and press Submit, or use two commands. Neith
   - its own file in `packages/opencities/src/builder/cities/`, and that file's data in `cities/data/`
   - the drawing scripts in `site/scripts/art/` that start with its name
   - its own test in `packages/opencities/tests/`, with its whole name, such as `lyon.test.mjs` or `fr-lyon.test.mjs`. A script or test whose name fits another place just as well doesn't count
-  - the [shared code for building maps](#shared-code), but never that code alone
+  - [a little shared code](#shared-code): for building maps, any other drawing script, and the viewer, but never that code alone. Scripts can't tell whether a change to the viewer is small and passed its tests, so you check that
 - **Any other row** clears nothing.
 
 **An agent that clears under a standing yes** first comments whose yes it was, the whole commit, and how each condition holds, as the [`land` skill](../.agents/skills/land/SKILL.md) says. Decisions copied from the page go through [`npm run decided`](decision-cards.md#land-what-got-a-go).
@@ -459,7 +470,7 @@ Scripts sort every pull request by its files, and neither lane waits for the oth
 
 | | Fast lane | Slow lane |
 | --- | --- | --- |
-| What rides | Changes of places only, with their own file for the builder, its data, their own test and their drawing scripts | Everything else, also shared code for building maps, and whatever takes a change back |
+| What rides | Changes of places only, with their own file for the builder, its data, their own test and their drawing scripts | Everything else, also shared code that comes with a city, and whatever takes a change back |
 | When it leaves | As soon as one is ready | When three are ready, or one was cleared an hour ago. One that no person had to clear, or that was in a train before, doesn't wait |
 
 - **The next train leaves at least 2 minutes after the last one landed,** and its checks take about 10 to 15 minutes. The variable `TRAIN_MINUTES` holds the 2. Without it the wait is an hour.
