@@ -48,7 +48,8 @@ export async function farShape(s, most = 700) {
 
 /** Swaps the light shape of a saved model for a plain one of about `most` triangles. `extra` is a shape seen only from far away, for thin things that `farShape` drops. */
 export async function saveFar(id, data, most, extra) {
-  const { soup } = await readGlb(data), plain = await farShape(soup, most); if (extra?.sets.size) { const own = (await readGlb(glb(extra))).soup; for (const key of Object.keys(plain)) for (const v of own[key]) plain[key].push(v); }
+  const { soup } = await readGlb(data), made = await farShape(soup, most), plain = Object.values(made)[0].length ? made : soup; // A small shelter can be simplified to nothing, and an empty shape stops the site's preparation.
+  if (extra?.sets.size) { const own = (await readGlb(glb(extra))).soup; for (const key of Object.keys(plain)) for (const v of own[key]) plain[key].push(v); }
   const light = await lightShape(plain), model = { ...read(`models/${id}.json`), ...light };
   saveModel(folder, model); writeFileSync(`${folder}scene.json`, JSON.stringify(addToScene(read("scene.json"), model, read("place.json").center)));
   console.log(`${id}: ${light.faces.reduce((n, f) => n + (f.length - 2) / 3, 0)} triangles from far away.`);

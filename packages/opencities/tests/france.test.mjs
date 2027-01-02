@@ -53,6 +53,12 @@ test("a bridge closed to cars is one deck, as wide as its outline", () => {
   assert.ok(Math.abs(decks[0].tags.across - 30) <= 1, String(decks[0].tags.across));
   assert.equal(bridgesIn([...ways, way(4, { highway: "primary", bridge: "yes" }, [-60, 0], [60, 0])], "city", p).length, 1, "a path beside a road belongs to its bridge");
 });
+test("a path that shares its bridge with a railway is as wide as its city says, and one that is only tracks isn't drawn", () => {
+  const p = project([59.3262, 18.0716]), way = (id, y) => ({ id, type: "way", tags: { highway: "footway", bridge: "yes", name: `Bridge ${id}` }, geometry: [[-60, y], [60, y]].map(([x, q]) => p.from([x * 2, q * 2])) });
+  const deck = { ...way(9, 0), tags: { man_made: "bridge", name: "Bridge 24488823" }, geometry: square(-60, -8, 120, 16).concat([[-60, -8]]).map((q) => (Array.isArray(q) ? p.from(q.map((v) => v * 2)) : q)) };
+  assert.deepEqual(bridgesIn([way(24488823, 0), deck], "city", p).map((w) => [w.tags.across, w.tags.beside]), [[3, true]]);
+  assert.deepEqual(bridgesIn([way(43157540, 0)], "city", p).filter((w) => w.tags.loose), []);
+});
 test("a footbridge that the map calls a road is closed to cars where its city says so", () => {
   const p = project([10.824, 75.945]), way = (id) => ({ id, type: "way", tags: { highway: "tertiary", bridge: "yes", name: "Hanging Bridge" }, geometry: [[-49, 0], [49, 0]].map(([x, y]) => p.from([x * 2, y * 2])) });
   assert.deepEqual(bridgesIn([way(386667955)], "city", p).map((w) => [w.tags.highway, w.tags.loose]), [["pedestrian", true]]);

@@ -249,6 +249,9 @@ export const blueLakesIn = (center) => Boolean(cityAt(center)?.blueLakes);
 /** A lake whose identified shore continues beyond the city's map. */
 export const lakeShoreIn = (center) => cityAt(center)?.lakeShore;
 
+/** How wide the path is on a bridge that it shares with a railway, in meters, by OpenStreetMap way. The bridge's outline is as wide as both. With 0 the way is only the tracks, and isn't drawn as a path. */
+export const pathWidthsIn = (center) => cityAt(center)?.pathWidths ?? {};
+
 /** Heights of surveyed sections of elevated roads, by OpenStreetMap way. */
 export const roadSurveyIn = (center, projection, low) => cityAt(center)?.roadSurvey?.(projection, low);
 

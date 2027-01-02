@@ -60,7 +60,7 @@ export function toMiddle(points, models, p) {
   if (middle) for (const v of points) { const n = middle(v.x, v.y); if (n) Object.assign(v, { x: n.x, y: n.y }); }
 }
 
-/** The map's own path over a bridge that is closed to cars follows the line that a model measured, as wide as the model says, so people can walk all of it. It still starts and ends where the map has it, on the street, unless the map calls only the part over the water a bridge. Then it goes on to the model's own ends, so people can step onto it. */
+/** The map's own path over a bridge that is closed to cars follows the line that a model measured, as wide as the model says, so people can walk all of it. It still starts and ends where the map has it, on the street, unless the map calls only the part over the water a bridge. Then it goes on to the model's own ends, so people can step onto it. A path `beside` a railway keeps its own line. */
 export function overModels(ways, models, p) {
   const flat = (q) => p.to(q).map((v) => v / 2), off = (a, b) => { const [x, y] = flat(a), [u, v] = flat(b); return Math.hypot(x - u, y - v); };
   const before = (q, end, next) => { const [[x, y], [a, b], [c, d]] = [q, end, next].map(flat); return (x - a) * (c - a) + (y - b) * (d - b) < 0; };
@@ -68,7 +68,7 @@ export function overModels(ways, models, p) {
     const line = road.along.map(([lat, lon]) => ({ lat, lon })), near = Math.max(12, road.width * 2);
     ways = ways.map((w) => {
       const own = w.geometry?.filter(Boolean) ?? [];
-      if (!w.tags.loose || own.length < 2) return w;
+      if (!w.tags.loose || w.tags.beside || own.length < 2) return w;
       const [a, b] = [own[0], own.at(-1)], way = off(a, line[0]) > off(a, line.at(-1)) ? line.toReversed() : line;
       return off(a, way[0]) > near || off(b, way.at(-1)) > near ? w : { ...w, nodes: undefined, geometry: [...(before(a, way[0], way[1]) ? [a] : []), ...way, ...(before(b, way.at(-1), way.at(-2)) ? [b] : [])], tags: { ...w.tags, across: road.width } };
     });

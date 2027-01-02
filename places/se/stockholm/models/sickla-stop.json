@@ -1,0 +1,18 @@
+{
+  "id": "sickla-stop",
+  "name": "Sickla station",
+  "building": "n10647444766",
+  "by": "jgerell",
+  "at": [
+    59.306886,
+    18.120869
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-stations.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "open": true,
+  "notes": "Platforms from OpenStreetMap. Roofs, lamps, benches and signs are estimated from openly licensed photos on Wikimedia Commons, listed in SOURCES.md.",
+  "corners": [174,35,-96,-59,0,30,0,-2,0,59,0,-30,9,2,18,-59,0,30,59,-2,-30,-59,0,30,-235,0,137,-59,-1,31,0,-2,0,59,0,-31,9,3,18,-59,-1,30,59,-2,-30,-59,0,30],
+  "faces": [["#5e6466","plain",0,1,2,0,2,3,4,5,1,4,1,0,6,7,5,6,5,4,3,2,7,3,7,6,3,0,4,3,4,6,2,5,1,2,7,5,8,9,10,8,10,11,12,13,9,12,9,8,14,15,13,14,13,12,11,10,15,11,15,14,11,8,12,11,12,14,10,13,9,10,15,13]]
+}

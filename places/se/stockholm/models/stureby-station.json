@@ -1,0 +1,18 @@
+{
+  "id": "stureby-station",
+  "name": "Stureby station",
+  "building": "n4225502378",
+  "by": "jgerell",
+  "at": [
+    59.274763,
+    18.057073
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-stations.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "open": true,
+  "notes": "Platforms from OpenStreetMap. Roofs, lamps, benches and signs are estimated from openly licensed photos on Wikimedia Commons, listed in SOURCES.md.",
+  "corners": [-547,41,-103,209,2,35,-4,4,22,-210,-4,-32,9,0,-50,209,4,39,413,1,102,-4,3,20,8,0,-41,203,-2,66,-6,3,25,13,0,-50,199,-5,79,-7,3,24,13,0,-48,-1045,-12,-191,209,3,35,4,3,-21,-209,-2,-39,-9,0,50,210,2,32,421,2,59,4,3,-21,-8,0,41,211,-3,25,7,3,-25,-13,0,50,212,-5,29,6,4,-24,-13,0,48],
+  "faces": [["#5e6466","plain",0,1,2,0,2,3,4,5,1,4,1,0,1,6,2,5,6,1,6,7,2,5,8,6,6,9,10,6,10,7,8,11,9,8,9,6,9,12,13,9,13,10,11,14,12,11,12,9],["#d8d5cb","plain",15,16,17,15,17,18,19,20,16,19,16,15,16,21,22,16,22,17,20,21,16,20,23,21,21,24,25,21,25,22,23,26,24,23,24,21,24,27,28,24,28,25,26,29,27,26,27,24]]
+}

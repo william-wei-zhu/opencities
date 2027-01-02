@@ -1,0 +1,18 @@
+{
+  "id": "liljeholmen-stop",
+  "name": "Liljeholmen station",
+  "building": "n10057237734",
+  "by": "jgerell",
+  "at": [
+    59.310812,
+    18.02462
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-stations.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "open": true,
+  "notes": "Platforms from OpenStreetMap. Roofs, lamps, benches and signs are estimated from openly licensed photos on Wikimedia Commons, listed in SOURCES.md.",
+  "corners": [123,32,-122,-43,1,50,0,-2,0,43,-1,-50,15,2,13,-43,1,50,43,-3,-50,-43,1,50,-157,4,152,-42,0,51,0,-2,0,42,0,-51,16,2,13,-42,0,50,42,-2,-50,-42,0,50],
+  "faces": [["#5e6466","plain",0,1,2,0,2,3,4,5,1,4,1,0,6,7,5,6,5,4,3,2,7,3,7,6,3,0,4,3,4,6,2,5,1,2,7,5,8,9,10,8,10,11,12,13,9,12,9,8,14,15,13,14,13,12,11,10,15,11,15,14,11,8,12,11,12,14,10,13,9,10,15,13]]
+}

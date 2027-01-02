@@ -41,7 +41,7 @@ import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
 import { cornersOf, coverOf, heightsAlong, heldBy, isOpen, overModels, placeModel, replacedBy, roadsOver, toMiddle } from "./models.mjs";
 import { clip, clipLine, coastReach, join, landFrom } from "./shapes.mjs";
 import { distantCoast } from "./shapes.mjs";
-import { measuredPaths, pathsAlong } from "./records.mjs";
+import { measuredPaths, pathsAlong, pathWidthsIn } from "./records.mjs";
 import { pavedWalkIn } from "./records.mjs";
 import { asWalked } from "./paved.mjs";
 import { spreadsTrees } from "./records.mjs";
@@ -136,12 +136,12 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
  * Paths beside a road of the same name belong to that road's bridge.
  */
 export function bridgesIn(ways, kind, p) {
-  const { lat, lon } = p.from([0, 0]), walked = walkedBridgesIn([lat, lon]);
+  const { lat, lon } = p.from([0, 0]), walked = walkedBridgesIn([lat, lon]), widths = pathWidthsIn([lat, lon]);
   if (walked.length) ways = ways.map((w) => (walked.includes(w.id) ? { ...w, tags: { ...w.tags, highway: "footway" } } : w));
   const isRoad = (w) => ROADS[w.tags.highway] || (kind === "park" && PATHS[w.tags.highway]), roads = ways.filter(isRoad);
   const open = new Set(roads.filter((w) => w.tags.bridge).map((w) => w.tags.name)), closed = new Map();
   const line = (w) => w.geometry.filter(Boolean).map((q) => p.to(q).map((v) => v / 2)), far = (l) => Math.hypot(l[0][0] - l.at(-1)[0], l[0][1] - l.at(-1)[1]);
-  for (const w of ways) if (w.tags.highway && !isRoad(w) && w.tags.bridge && !open.has(w.tags.name) && line(w).length > 1) closed.set(w.tags.name, [...(closed.get(w.tags.name) ?? []), w]);
+  for (const w of ways) if (w.tags.highway && widths[w.id] !== 0 && !isRoad(w) && w.tags.bridge && !open.has(w.tags.name) && line(w).length > 1) closed.set(w.tags.name, [...(closed.get(w.tags.name) ?? []), w]);
   const decks = [...closed].flatMap(([name, all]) => {
     const outline = ways.find((w) => w.tags.man_made === "bridge" && w.tags.name === name);
     if (!outline) return all.map((w) => ({ ...w, tags: { ...w.tags, highway: "pedestrian", loose: true } }));
@@ -152,7 +152,7 @@ export function bridgesIn(ways, kind, p) {
     const best = whole.sort((a, b) => off(a) - off(b))[0];
     // A bridge in pieces, or one with branches, keeps them all.
     if (far(ring.reduce((l, a) => { for (const b of ring) if (far([a, b]) > far(l)) l = [a, b]; return l; }, [ring[0], ring[0]])) > longest * 1.35) return all.map((w) => ({ ...w, tags: { ...w.tags, highway: "pedestrian", loose: true } }));
-    return [{ ...best, tags: { ...best.tags, highway: "pedestrian", loose: true, across: Math.max(3, Math.min(40, Math.round((area(ring.map((q) => q.map((v) => v * 2))) / longest) * 2) / 2)) } }];
+    return [{ ...best, tags: { ...best.tags, highway: "pedestrian", loose: true, ...(widths[best.id] && { beside: true }), across: widths[best.id] ?? Math.max(3, Math.min(40, Math.round((area(ring.map((q) => q.map((v) => v * 2))) / longest) * 2) / 2)) } }];
   });
   return [...roads, ...decks, ...railsIn(ways)];
 }

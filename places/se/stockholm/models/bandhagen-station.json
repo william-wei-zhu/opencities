@@ -1,0 +1,18 @@
+{
+  "id": "bandhagen-station",
+  "name": "Bandhagen station",
+  "building": "n4225502311",
+  "by": "jgerell",
+  "at": [
+    59.272751,
+    18.050029
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-stations.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "replaces": [],
+  "open": true,
+  "notes": "Platforms from OpenStreetMap. Roofs, lamps, benches and signs are estimated from openly licensed photos on Wikimedia Commons, listed in SOURCES.md.",
+  "corners": [-99,102,-2114,61,-1,210,-30,3,9,-62,1,-210,63,0,-17,58,-1,211,57,0,210,31,-4,219,-25,3,6,50,0,-13,-203,-4,-625,61,-1,210,29,3,-7,-58,2,-211,-63,0,17,62,-2,210,116,0,194,31,-4,219,25,4,-7,-50,0,13],
+  "faces": [["#5e6466","plain",0,1,2,0,2,3,4,5,1,4,1,0,5,6,1,1,7,8,1,8,2,6,9,7,6,7,1],["#d8d5cb","plain",10,11,12,10,12,13,14,15,11,14,11,10,11,16,12,11,17,18,11,18,16,15,19,17,15,17,11]]
+}

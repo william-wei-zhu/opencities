@@ -23,50 +23,50 @@ const CONCRETE = "concrete #b9b5aa", PALE = "concrete #cbc7bc", GRANITE = "stone
 // prettier-ignore
 const BRIDGES = {
   vasterbron: { name: "Västerbron", building: "w386452685", v: [-12, 12], z: [[0, 18.6], [0.05, 21.5], [0.15, 27.5], [0.25, 32.5], [0.34, 36], [0.42, 37], [0.52, 36.2], [0.65, 33], [0.8, 27.5], [0.92, 22.2], [1, 19.6]], depth: 1.7, color: "paint #aeb4b0", pier: "columns", piers: { span: 26 }, arches: [{ t: [0.055, 0.245], foot: 8, ribs: [-7.5, 7.5], rib: [2.2, 2.4], post: 11 }, { t: [0.26, 0.492], foot: 8, ribs: [-7.5, 7.5], rib: [2.2, 2.7], post: 11 }] },
-  "lilla-vasterbron": { name: "Lilla Västerbron", building: "w386452829", v: [-12, 12.6], depth: 1.4, color: CONCRETE, pier: "columns", piers: { span: 19 } },
-  tranebergsbron: { name: "Tranebergsbron", building: "w800728597", decks: [{ v: [-13.9, 9.9], z: [[0, 22.5], [0.15, 28], [0.3, 33], [0.45, 36], [0.55, 36.3], [0.7, 34.5], [0.85, 31.5], [1, 27.4]] }, { v: [-23.6, -14.1], rail: true, z: [[0, 30], [0.3, 33.8], [0.45, 36], [0.55, 36.3], [0.7, 35], [1, 31.5]] }], depth: 1.6, color: PALE, pier: "columns", piers: { span: 14 }, arches: [{ t: [0.31, 0.733], foot: 7.5, ribs: [-18.8, -8, 4.4], rib: [8.4, 2.6], post: 13 }] },
-  "ostra-arstabron": { name: "Östra Årstabron", building: "w506568450", v: [-6.6, 5.8], rail: true, z: [[0, 32.5], [0.12, 35.5], [0.3, 37.5], [0.8, 38], [1, 37.5]], depth: 1.2, color: "concrete #b3a792", vaults: true, through: true },
-  "vastra-arstabron": { name: "Västra Årstabron", building: "w494907429", v: [-8.6, 10.9], rail: true, z: [[0, 34.5], [0.2, 36.8], [0.5, 37.5], [0.8, 35.5], [1, 31.5]], depth: 3, haunch: 2, color: RED, pier: "wall", piers: { span: 78, wide: 0.36 } },
-  "sankt-eriksbron": { name: "Sankt Eriksbron", building: "w668431615", v: [-12, 12], depth: 2, color: GREEN, pier: "portal", piers: { span: 38 }, pierColor: GRANITE },
-  "liljeholmsbron-west": { name: "Liljeholmsbron", building: "w386464887", v: [-7.6, 7.6], z: [[0, 13.1], [0.2, 16], [0.45, 19], [0.6, 19.5], [0.8, 18.3], [1, 15.3]], depth: 1.9, color: GRAY, pier: "wall", piers: { span: 38 }, pierColor: CONCRETE },
-  "liljeholmsbron-east": { name: "Liljeholmsbron, eastern bridge", building: "w386464879", v: [-7.2, 7.2], z: [[0, 13.7], [0.2, 16.3], [0.45, 19], [0.6, 19.5], [0.8, 18.3], [1, 14.9]], depth: 1.9, color: GRAY, pier: "wall", piers: { span: 38 }, pierColor: CONCRETE },
-  "centralbron-north": { name: "Centralbron", light: true, building: "w379709843", v: [-11.5, 13.6], depth: 1.4, color: CONCRETE, pier: "wall", piers: { span: 25 } },
-  "centralbron-south": { name: "Centralbron, southern bridge", light: true, building: "w653647513", v: [-14.8, 15], depth: 1.4, color: GRAY, pier: "wall", piers: { span: 32 }, pierColor: CONCRETE },
-  "norra-jarnvagsbron": { name: "Norra Järnvägsbron", light: true, building: "w379709844", v: [-10.8, 8], rail: true, depth: 1.9, color: GRAY, pier: "wall", piers: { span: 28 }, pierColor: GRANITE },
-  "sodra-jarnvagsbron": { name: "Södra Järnvägsbron", light: true, building: "w653647514", v: [-7.6, 4.8], rail: true, depth: 1.9, color: GRAY, pier: "wall", piers: { span: 30 }, pierColor: GRANITE },
-  soderstromsbron: { name: "Söderströmsbron", light: true, building: "w655171484", v: [-13, 13], rail: true, depth: 1.8, color: GRAY, pier: "wall", piers: { span: 21 }, pierColor: CONCRETE },
-  vasabron: { name: "Vasabron", building: "w386722951", v: [-10, 10.5], depth: 0.9, color: IRON, old: "vasa" },
-  norrbro: { name: "Norrbro", building: "w411977811", v: [-10, 10], old: "norrbro", arches3: 3 },
-  "norrbro-south": { name: "Norrbro, southern arch", building: "w411977816", v: [-10, 10], old: "norrbro", arches3: 1 },
+  "lilla-vasterbron": { name: "Lilla Västerbron", building: "w386452829", v: [-12, 12.6], z: [[0, 18.7], [0.5, 18.9], [1, 19.2]], depth: 1.4, color: CONCRETE, pier: "columns", piers: { span: 19 } },
+  tranebergsbron: { name: "Tranebergsbron", building: "w800728597", decks: [{ v: [-13.9, 9.9], z: [[0, 23.7], [0.15, 28], [0.3, 33], [0.45, 36], [0.55, 36.3], [0.7, 34.5], [0.85, 31.5], [1, 27.4]] }, { v: [-23.6, -14.1], rail: true, z: [[0, 27.2], [0.15, 30], [0.3, 33.6], [0.45, 36], [0.55, 36.3], [0.7, 34.8], [0.85, 31.8], [1, 28.8]] }], aside: { from: -14, by: [[0, 0], [0.065, -0.7], [0.11, -1.7], [0.157, -2.8], [0.222, -5], [0.297, -5.7], [0.68, -5.7], [0.768, -6], [0.843, -6.3], [0.904, -6.2], [0.934, -5.7], [0.986, -4.6], [1, -3.8]] }, depth: 1.6, color: PALE, pier: "columns", piers: { span: 14 }, arches: [{ t: [0.31, 0.733], foot: 7.5, ribs: [-18.8, -8, 4.4], rib: [8.4, 2.6], post: 13 }] },
+  "ostra-arstabron": { name: "Östra Årstabron", building: "w506568450", v: [-6.6, 5.8], rail: true, z: [[0, 29.6], [0.12, 32.2], [0.3, 34.8], [0.6, 36], [0.8, 35.6], [1, 34.2]], depth: 1.2, color: "concrete #b3a792", vaults: true, through: true },
+  "vastra-arstabron": { name: "Västra Årstabron", building: "w494907429", v: [-8.6, 10.9], rail: true, z: [[0, 33.2], [0.2, 35], [0.5, 35.6], [0.8, 32.8], [1, 29]], depth: 3, haunch: 2, color: RED, pier: "wall", piers: { span: 78, wide: 0.36 } },
+  "sankt-eriksbron": { name: "Sankt Eriksbron", building: "w668431615", v: [-12, 12], z: [[0, 22.1], [0.5, 22.7], [1, 22.1]], depth: 2, color: GREEN, pier: "portal", piers: { span: 38 }, pierColor: GRANITE },
+  "liljeholmsbron-west": { name: "Liljeholmsbron", building: "w386464887", v: [-7.6, 7.6], z: [[0, 15.2], [0.2, 17], [0.45, 19], [0.6, 19.5], [0.8, 18.3], [1, 15.3]], depth: 1.9, color: GRAY, pier: "wall", piers: { span: 38 }, pierColor: CONCRETE },
+  "liljeholmsbron-east": { name: "Liljeholmsbron, eastern bridge", building: "w386464879", v: [-7.2, 7.2], z: [[0, 15.2], [0.2, 17], [0.45, 19], [0.6, 19.5], [0.8, 18.3], [1, 14.9]], depth: 1.9, color: GRAY, pier: "wall", piers: { span: 38 }, pierColor: CONCRETE },
+  "centralbron-north": { name: "Centralbron", light: true, building: "w379709843", v: [-11.5, 13.6], z: [[0, 16.8], [0.2, 14.2], [0.5, 12.2], [0.8, 11.6], [1, 11.1]], depth: 1.4, color: CONCRETE, pier: "wall", piers: { span: 25 } },
+  "centralbron-south": { name: "Centralbron, southern bridge", light: true, building: "w653647513", v: [-14.8, 15], z: [[0, 13.2], [0.5, 13.2], [1, 12.8]], depth: 1.4, color: GRAY, pier: "wall", piers: { span: 32 }, pierColor: CONCRETE },
+  "norra-jarnvagsbron": { name: "Norra Järnvägsbron", light: true, building: "w379709844", v: [-10.8, 8], rail: true, bed: [[0, 8.8], [0.1, 9.1], [0.45, 9.5], [1, 10.6]], fall: { from: 15, far: 65, slope: 0.02 }, depth: 1.9, color: GRAY, pier: "wall", piers: { span: 28 }, pierColor: GRANITE },
+  "sodra-jarnvagsbron": { name: "Södra Järnvägsbron", light: true, building: "w653647514", v: [-7.6, 4.8], rail: true, bed: [[0, 11.4], [0.3, 10.9], [0.65, 10.3], [1, 9.7]], depth: 1.9, color: GRAY, pier: "wall", piers: { span: 30 }, pierColor: GRANITE },
+  soderstromsbron: { name: "Söderströmsbron", light: true, building: "w655171484", v: [-13, 13], rail: true, bed: [[0, 10.3], [0.2, 10.4], [0.6, 9.8], [1, 7.9]], depth: 1.1, color: GRAY, pier: "wall", piers: { span: 21 }, pierColor: CONCRETE },
+  vasabron: { name: "Vasabron", building: "w386722951", v: [-10, 10.5], z: [[0, 9.2], [0.2, 10], [0.5, 10.7], [0.8, 10.4], [1, 9.8]], depth: 0.9, color: IRON, old: "vasa" },
+  norrbro: { name: "Norrbro", building: "w411977811", v: [-10, 10], z: [[0, 12.3], [0.5, 12.8], [1, 12.5]], old: "norrbro", arches3: 3 },
+  "norrbro-south": { name: "Norrbro, southern arch", building: "w411977816", v: [-10, 10], z: [[0, 12.2], [0.5, 12.6], [1, 12.7]], old: "norrbro", arches3: 1 },
   riksbron: { name: "Riksbron", light: true, building: "w411977807", v: [-6.75, 6.75], old: "arch", color: GRANITE },
   stallbron: { name: "Stallbron", light: true, building: "w660514251", v: [-5.5, 5.5], old: "arch", color: GRANITE },
-  strombron: { name: "Strömbron", light: true, building: "w389548369", v: [-10, 10], depth: 1.1, color: GRAY, pier: "columns", piers: { span: 14 }, pierColor: CONCRETE },
-  skeppsholmsbron: { name: "Skeppsholmsbron", building: "w660513753", v: [-4.9, 4.9], old: "skeppsholm", depth: 0.5, color: "paint #b9bdb6" },
+  strombron: { name: "Strömbron", light: true, building: "w389548369", v: [-10, 10], z: [[0, 8.3], [0.4, 8.2], [0.75, 7.2], [1, 6.4]], depth: 1.1, color: GRAY, pier: "columns", piers: { span: 14 }, pierColor: CONCRETE },
+  skeppsholmsbron: { name: "Skeppsholmsbron", building: "w660513753", v: [-4.9, 4.9], z: [[0, 7.2], [0.25, 8.4], [0.5, 9], [0.75, 8.3], [1, 6.9]], old: "skeppsholm", depth: 0.5, color: "paint #b9bdb6" },
   kastellholmsbron: { name: "Kastellholmsbron", building: "w1234982011", v: [-3.9, 3.9], depth: 0.6, color: IRON, pier: "wall", piers: { span: 10 }, pierColor: GRANITE, rail2: "iron" },
   stadshusbron: { name: "Stadshusbron", building: "w633436996", v: [-9, 9], depth: 1, color: GRANITE, vaults: [0.36, 0.64], stone: true },
-  riddarholmsbron: { name: "Riddarholmsbron", light: true, building: "w1234982010", v: [-6.7, 6.7], depth: 1, color: CONCRETE, pier: "columns", piers: { span: 15 } },
-  danviksbron: { name: "Danviksbron", building: "w1164920061", v: [-14.8, 13.5], depth: 1.7, color: GRAY, pier: "wall", piers: { at: [0.26, 0.64, 0.82] }, pierColor: CONCRETE },
-  skansbron: { name: "Skansbron", building: "w385915642", v: [-7, 7], depth: 1.3, color: GRAY, pier: "wall", piers: { at: [0.34, 0.6, 0.8] }, pierColor: CONCRETE },
-  johanneshovsbron: { name: "Johanneshovsbron", building: "w394544399", v: [-10.2, 10.2], z: [[0, 47.4], [0.2, 43.5], [0.35, 40.5], [0.5, 36.6], [0.7, 31.5], [0.9, 27.3], [1, 26.8]], depth: 2.4, box: 0.5, color: CONCRETE, pier: "wall", piers: { span: 51, wide: 0.35 } },
+  riddarholmsbron: { name: "Riddarholmsbron", light: true, building: "w1234982010", v: [-6.7, 6.7], z: [[0, 12.5], [0.4, 12.6], [1, 11.6]], depth: 1, color: CONCRETE, pier: "columns", piers: { span: 15 } },
+  danviksbron: { name: "Danviksbron", building: "w1164920061", v: [-14.8, 13.5], z: [[0, 20.9], [0.5, 19.2], [1, 17.6]], depth: 1.7, color: GRAY, pier: "wall", piers: { at: [0.26, 0.64, 0.82] }, pierColor: CONCRETE },
+  skansbron: { name: "Skansbron", building: "w385915642", v: [-7, 7], z: [[0, 18.2], [0.5, 19], [1, 18.2]], depth: 1.3, color: GRAY, pier: "wall", piers: { at: [0.34, 0.6, 0.8] }, pierColor: CONCRETE },
+  johanneshovsbron: { name: "Johanneshovsbron", building: "w394544399", v: [-10.2, 10.2], z: [[0, 51.8], [0.2, 46.6], [0.35, 42.4], [0.5, 38], [0.7, 32.2], [0.9, 27.6], [1, 26.8]], depth: 2.4, box: 0.5, color: CONCRETE, pier: "wall", piers: { span: 51, wide: 0.35 } },
   skanstullsbron: { name: "Skanstullsbron", building: "w14870059", v: [-9.5, 25.2], from: 45, z: [[0, 47.3], [0.14, 44.6], [0.36, 40.5], [0.58, 35], [0.79, 29], [1, 28]], depth: 2, haunch: 2.5, color: PALE, pier: "wall", piers: { at: [0.05, 0.215, 0.455, 0.684, 0.847] } },
   lidingobron: { name: "Lidingöbron", building: "w401800914", v: [-12.5, 12.5], z: [[0, 15.5], [0.15, 17.5], [0.35, 20.5], [0.6, 21], [0.8, 23.5], [1, 27.9]], depth: 2.4, box: 0.6, color: GRAY, pier: "wall", piers: { span: 68, wide: 0.55 }, pierColor: CONCRETE },
-  "lilla-lidingobron": { name: "Lilla Lidingöbron", building: "w1102033002", v: [-5.4, 12.9], rail: true, depth: 2, box: 0.6, color: PALE, pier: "wall", piers: { span: 50, wide: 0.45 } },
+  "lilla-lidingobron": { name: "Lilla Lidingöbron", building: "w1102033002", v: [-5.4, 12.9], rail: true, bed: [[0, 11.2], [0.25, 11.4], [1, 11.6]], depth: 2, box: 0.6, color: PALE, pier: "wall", piers: { span: 50, wide: 0.45 } },
   essingebron: { name: "Essingebron", building: "w653639359", v: [-16.6, 16.8], z: [[0, 32.6], [0.3, 31.8], [0.6, 30.3], [0.8, 28.9], [1, 27.7]], depth: 2.3, twin: true, color: CONCRETE, pier: "wall", piers: { span: 48, wide: 0.45 } },
-  "essinge-brovag": { name: "Essingebron, local bridge", building: "w37832591", v: [-4.4, 4.4], depth: 1.7, color: CONCRETE, pier: "columns", piers: { span: 42 } },
-  grondalsbron: { name: "Gröndalsbron", building: "w653639364", v: [-19, 19.4], z: [[0, 32.6], [0.3, 34], [0.6, 34], [1, 30.5]], depth: 2.2, haunch: 3.6, twin: true, color: CONCRETE, pier: "wall", piers: { at: [0.06, 0.29, 0.68, 0.91], wide: 0.5 } },
+  "essinge-brovag": { name: "Essingebron, local bridge", building: "w37832591", v: [-4.4, 4.4], z: [[0, 30], [0.25, 26.3], [0.5, 22.6], [0.75, 19.7], [1, 18]], depth: 1.7, color: CONCRETE, pier: "columns", piers: { span: 42 } },
+  grondalsbron: { name: "Gröndalsbron", building: "w653639364", v: [-19, 19.4], z: [[0, 34], [0.6, 34], [1, 30.5]], depth: 2.2, haunch: 3.6, twin: true, color: CONCRETE, pier: "wall", piers: { at: [0.06, 0.29, 0.68, 0.91], wide: 0.5 } },
   fredhallsbron: { name: "Fredhällsbron", building: "w653619296", v: [-17.3, 17.3], depth: 2, twin: true, color: CONCRETE, pier: "wall", piers: { span: 31, wide: 0.5 } },
-  mariebergsbron: { name: "Mariebergsbron", building: "w985510056", v: [-7.5, 7.5], z: [[0, 14.8], [0.2, 17], [0.5, 18.4], [0.8, 18.6], [1, 18.6]], depth: 1.6, color: GRAY, pier: "columns", piers: { span: 28 }, pierColor: CONCRETE },
+  mariebergsbron: { name: "Mariebergsbron", building: "w985510056", v: [-7.5, 7.5], z: [[0, 19.6], [0.5, 20.1], [1, 19.6]], depth: 1.6, color: GRAY, pier: "columns", piers: { span: 28 }, pierColor: CONCRETE },
   palsundsbron: { name: "Pålsundsbron", building: "w1235007489", v: [-3.5, 3.5], z: [[0, 9.4], [0.25, 10.2], [0.5, 10.4], [0.75, 9.6], [1, 8.3]], depth: 0.6, color: GRAY, arches: [{ t: [0.12, 0.88], foot: 6.3, ribs: [-2.6, 2.6], rib: [0.4, 0.5], post: 3.4 }], ends: GRANITE },
-  langholmsbron: { name: "Långholmsbron", building: "w1235007490", v: [-4.5, 4.5], depth: 0.8, color: GRAY, pier: "columns", piers: { span: 19 }, pierColor: CONCRETE },
-  reimersholmsbron: { name: "Reimersholmsbron", building: "w1235007488", v: [-6.5, 6.5], depth: 0.7, color: GRAY, pier: "columns", piers: { at: [0.33, 0.67] }, pierColor: CONCRETE },
-  ekelundsbron: { name: "Ekelundsbron", building: "w808524435", v: [-12, 12], depth: 0.7, color: CONCRETE, vaults: [0.37, 0.7] },
-  allebron: { name: "Allébron", building: "w598402465", v: [-15, 12.8], depth: 0.8, color: GRAY, pier: "columns", piers: { span: 22 }, pierColor: CONCRETE },
+  langholmsbron: { name: "Långholmsbron", building: "w1235007490", v: [-4.5, 4.5], z: [[0, 8.7], [0.5, 8.9], [1, 8.5]], depth: 0.8, color: GRAY, pier: "columns", piers: { span: 19 }, pierColor: CONCRETE },
+  reimersholmsbron: { name: "Reimersholmsbron", building: "w1235007488", v: [-6.5, 6.5], z: [[0, 8.2], [0.5, 8.1], [1, 7.1]], depth: 0.7, color: GRAY, pier: "columns", piers: { at: [0.33, 0.67] }, pierColor: CONCRETE },
+  ekelundsbron: { name: "Ekelundsbron", building: "w808524435", v: [-12, 12], z: [[0, 12], [0.5, 12.6], [1, 12.7]], depth: 0.7, color: CONCRETE, vaults: [0.37, 0.7] },
+  allebron: { name: "Allébron", building: "w598402465", v: [-15, 12.8], z: [[0, 9.2], [0.5, 9.9], [1, 9.8]], depth: 0.8, color: GRAY, pier: "columns", piers: { span: 22 }, pierColor: CONCRETE },
   "kungsbron-north": { name: "Kungsbron", building: "w167816638", v: [-5, 5], depth: 0.6, color: CONCRETE, arches: [{ t: [0.08, 0.92], foot: 6.4, ribs: [0], rib: [7, 0.6], post: 6 }] },
   "kungsbron-south": { name: "Kungsbron, southern arm", building: "w1337963903", v: [-5, 5], depth: 0.6, color: CONCRETE, arches: [{ t: [0.08, 0.92], foot: 6.4, ribs: [0], rib: [7, 0.6], post: 6 }] },
-  barnhusbron: { name: "Barnhusbron", building: "w22884861", v: [-7, 7], depth: 1.4, color: CONCRETE, pier: "columns", piers: { span: 26 } },
+  barnhusbron: { name: "Barnhusbron", building: "w22884861", v: [-7, 7], z: [[0, 18], [0.5, 20.4], [1, 22.2]], depth: 1.4, color: CONCRETE, pier: "columns", piers: { span: 26 } },
   beckholmsbron: { name: "Beckholmsbron", building: "w5173793", v: [-3.6, 3.6], depth: 0.6, color: "paint #7d7468", pier: "columns", piers: { span: 10 } },
   stromsborgsbron: { name: "Strömsborgsbron", light: true, building: "w5120305", v: [-3.5, 3.5], depth: 0.8, color: GRAY, pier: "columns", piers: { span: 16 }, pierColor: CONCRETE },
-  djurgardsbrunnsbron: { name: "Djurgårdsbrunnsbron", building: "w10504639", v: [-5, 5], old: "swing", depth: 0.5, color: "paint #5f6f60" },
+  djurgardsbrunnsbron: { name: "Djurgårdsbrunnsbron", building: "w10504639", v: [-5, 5], z: [[0, 8.2], [0.5, 8.4], [1, 8.3]], old: "swing", depth: 0.5, color: "paint #5f6f60" },
   sicklauddsbron: { name: "Sicklauddsbron", building: "w598612595", v: [-3, 3], depth: 0.6, color: GRAY, pier: "columns", piers: { at: [0.3, 0.7] } },
   "folke-bernadottes-bro": { name: "Folke Bernadottes bro", building: "w725674952", v: [-3.1, 3.1], depth: 0.7, color: "metal #aeb3b4", arches: [{ t: [0.09, 0.86], foot: 4.9, ribs: [0], rib: [1.6, 0.6], post: 99 }] },
 };
@@ -104,13 +104,16 @@ function even(list, rail) {
   return Array.from({ length: 13 }, (_, i) => t0 + ((t1 - t0) * i) / 12).map((t) => [t, flat(t) + rise * bow(t)]);
 }
 
+/** How far a part of a bridge lies from its usual line there: the metro's own span at Traneberg runs askew beside the road. */
+const asideOf = ({ aside, l }, s, v) => (aside && v < aside.from ? read1(aside.by, max(0, min(1, s / l.long))) : 0);
+
 /** Everything about one bridge that its drawing and its tracks need. */
 function planOf(id) {
   const b = BRIDGES[id], whole = lineOf(LINES[id]);
   // `from` leaves out the first meters, where ramps still run at other heights than the main road.
   const l = b.from ? lineOf([whole.spot(b.from), ...LINES[id].filter((q) => whole.beside(...q).s > b.from + 1)]) : whole;
-  const decks = (b.decks ?? [{ v: b.v, z: b.z, rail: b.rail }]).map((d) => { const list = d.z ?? even(mapHeights(l, d.v, d.rail), d.rail); if (list.length < 2) throw new Error(`${id}: the map has no height here, so give it one in z.`); return { ...d, list, z: (s) => read1(list, s / l.long) }; });
-  return { ...b, id, l, decks, set: Boolean(b.z ?? b.decks) };
+  const decks = (b.decks ?? [{ v: b.v, z: b.z, bed: b.bed, rail: b.rail }]).map((d) => { const list = d.z ?? d.bed ?? even(mapHeights(l, d.v, d.rail), d.rail); if (list.length < 2) throw new Error(`${id}: the map has no height here, so give it one in z.`); return { ...d, list, z: (s) => read1(list, s / l.long) }; });
+  return { ...b, id, l, decks, set: Boolean(b.z ?? b.bed ?? b.decks) };
 }
 
 const streets = scene.roads.map(([w, ...f]) => [w / 2, pairs(f, 2).map((q) => q.map((n) => n / 2))]).concat(read("rails.json").tracks.filter(([k]) => k < 2).map(([, ...f]) => [2, unpack(f)]));
@@ -121,7 +124,7 @@ async function draw(id) {
   const b = planOf(id), { l, decks } = b, main = decks[0], road = !main.rail, S = shape(), mid = l.spot(l.long / 2), { lat, lon } = p.from([mid[0] * 2, mid[1] * 2]), at = [lat, lon].map((n) => round(n * 1e6) / 1e6);
   const heart = p.exact ? p.exact({ lat: at[0], lon: at[1] }).map((v) => v / 2) : mid, height = round(main.z(l.long / 2) * 10) / 10, zero = road ? height - 0.2 : ground(...heart), PIER = b.pierColor ?? b.color, RAILING = b.stone ? null : b.old || b.color === GREEN ? "paint #56635e" : STEEL;
   /** A spot `s` meters along, `v` to the left and at the height `z`. */
-  const P = (s, v, z) => { const [x, y] = l.spot(s), [c, d] = l.way(max(0, min(l.long, s))); return [x - d * v - heart[0], z - zero, -(y + c * v - heart[1])]; };
+  const P = (s, u, z) => { const v = u + asideOf(b, s, u), [x, y] = l.spot(s), [c, d] = l.way(max(0, min(l.long, s))); return [x - d * v - heart[0], z - zero, -(y + c * v - heart[1])]; };
   const span = (a, c, step, f) => { const n = max(1, round((c - a) / step)); for (let i = 0; i < n; i++) f(a + ((c - a) * i) / n, a + ((c - a) * (i + 1)) / n, i, n); };
   /** A body along the bridge. `ring(s)` gives the corners [v, z] of its cross section, counterclockwise as seen when looking forward along the line. */
   const sweep = (m, a, c, step, ring, caps = true, skip = []) => {
@@ -251,7 +254,7 @@ async function draw(id) {
   const [v0, v1] = main.v, side = (s) => { const [x, y] = l.spot(s), [c, d] = l.way(s), v = (v0 + v1) / 2, { lat, lon } = p.from([(x - d * v) * 2, (y + c * v) * 2]); return [lat, lon].map((n) => round(n * 1e7) / 1e7); }, steps = max(4, ceil(l.long / 15)), line = Array.from({ length: steps + 1 }, (_, i) => { const s = (l.long * i) / steps; return [...side(s), round(main.z(s) * 100) / 100]; });
   try {
     writeFileSync(file, data);
-    await addLandmark(folder, file, { id, name: b.name, building: b.building, at, by: "jgerell", license: "ODbL-1.0", source: "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-bridges.mjs", open: true, ...(road && { road: { height, width: round((v1 - v0 + 0.4) * 10) / 10, ends: [side(0), side(l.long)], along: line } }), notes: `Drawn in code${old ? "" : " as simple shapes"}. The line is from OpenStreetMap. ${b.set ? "Heights are estimated from the published clearance." : "Heights are the map's own estimates."} Sources are in SOURCES.md.` }, console.log);
+    await addLandmark(folder, file, { id, name: b.name, building: b.building, at, by: "jgerell", license: "ODbL-1.0", source: "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/stockholm-bridges.mjs", open: true, ...(road && { road: { height, width: round((v1 - v0 + 0.4) * 10) / 10, ends: [side(0), side(l.long)], along: line } }), notes: `Drawn in code${old ? "" : " as simple shapes"}. The line is from OpenStreetMap. ${b.z ?? b.decks ? "Heights are estimated from the published clearance." : "Heights are the map's own estimates."} Sources are in SOURCES.md.` }, console.log);
   } finally { rmSync(out, { recursive: true }); }
   let extra; if (b.light) {
     // Only about ten detailed models fit at once, and the old town's own landmarks need them. So these plain bridges have one light shape, with simple railings.
@@ -266,21 +269,41 @@ const ARCH = [0.12, 0.323], LIFT = [0.7, 0.74];
 
 /** Moves the tracks, wires' masts and trains onto the bridges whose heights are set here, and takes away the map's own posts under every one of them. */
 function rails() {
-  const data = read("rails.json"), REACH = 130, own = Object.keys(BRIDGES).flatMap((id) => { const b = planOf(id); return b.decks.filter((d) => d.rail || id === "skanstullsbron").map((d) => ({ ...d, l: b.l, set: Boolean(d.list && (b.set)), id })); });
-  const pieces = data.tracks.map(([k, ...f]) => [k, unpack(f)]);
-  // How much each bridge lifts the tracks at its two ends, so they come down evenly beyond them.
-  const on = (x, y, more = 0) => { for (const o of own) { const q = o.l.beside(x, y); if (q.s > -more && q.s < o.l.long + more && q.v > o.v[0] - 1 && q.v < o.v[1] + 1 && q.off < 60) return { o, ...q }; } };
-  for (const o of own) o.ends = [0, o.l.long].map((s) => { const near = pieces.flatMap(([, line]) => line.flatMap((b, i) => { const a = line[i - 1]; if (!a) return []; const [A, B] = [a, b].map((q) => o.l.beside(q[0], q[1])); if ((A.s - s) * (B.s - s) > 0 || A.s === B.s || [A, B].some((q) => q.v < o.v[0] - 6 || q.v > o.v[1] + 6 || q.off > 90)) return []; return [a[2] + ((b[2] - a[2]) * (s - A.s)) / (B.s - A.s)]; })).sort((x, y) => x - y); return near.length ? o.z(s) - near[near.length >> 1] : 0; });
-  const lifted = ([x, y, z]) => { const h = on(x, y, REACH); if (!h?.o.set) return [x, y, z]; const { o, s } = h; if (s >= 0 && s <= o.l.long) return [x, y, o.z(s)]; const d = s < 0 ? -s : s - o.l.long; return [x, y, z + o.ends[s < 0 ? 0 : 1] * (0.5 + 0.5 * cos((d / REACH) * PI))]; };
+  const data = read("rails.json"), REACH = 130, own = Object.keys(BRIDGES).flatMap((id) => { const b = planOf(id); return b.decks.filter((d) => d.rail || id === "skanstullsbron").map((d) => ({ ...d, l: b.l, aside: b.aside, set: Boolean(d.list && (b.set)), id })); });
+  const pieces = data.tracks.map(([k, ...f], i) => [k, unpack(f), data.of?.[i]]);
+  /** Where a spot lies beside a bridge, and how many meters outside its deck. */
+  const spotAt = (o, x, y) => { const q = o.l.beside(x, y), v = q.v - asideOf(o, q.s, o.v[1]); return { o, ...q, v, out: max(0, o.v[0] - 1 - v, v - o.v[1] - 1) }; };
+  // Beyond a bridge's ends its tracks fan out, so there the ones up to `FAN` meters outside the deck come down with it too, but less. On the bridge, a switch can lie up to 2 m outside.
+  const FAN = 12, on = (x, y, more = 0) => { let best; for (const o of own) { const q = spotAt(o, x, y), beyond = q.s < 0 || q.s > o.l.long; if (q.s > -more && q.s < o.l.long + more && q.out < (beyond && more ? FAN : 2) && q.off < more + 60 && (!best || q.out < best.out)) best = q; } return best; };
+  // How much a bridge lifts each of its tracks at its two ends, as how far across the track is and how much. A track much higher or lower than most isn't on the bridge.
+  for (const o of own) o.ends = [0, o.l.long].map((s) => { const near = pieces.flatMap(([, line]) => line.flatMap((b, i) => { const a = line[i - 1]; if (!a) return []; const [A, B] = [a, b].map((q) => spotAt(o, q[0], q[1])); if ((A.s - s) * (B.s - s) > 0 || A.s === B.s || [A, B].some((q) => q.out > 5 || q.off > 90) || abs(A.s - B.s) < 0.7 * dist(a, b)) return []; const t = (s - A.s) / (B.s - A.s); return [[A.v + (B.v - A.v) * t, a[2] + (b[2] - a[2]) * t]]; })).sort((x, y) => x[1] - y[1]), usual = near[near.length >> 1]?.[1]; return near.filter(([, z]) => abs(z - usual) < 7).map(([v, z]) => [v, o.z(s) - z]); });
+  const liftAt = (o, e, v) => o.ends[e].reduce((a, b) => (abs(b[0] - v) < abs(a[0] - v) ? b : a), [Infinity, 0])[1];
+  // Only tracks that run along a bridge, at about the height that its own had, belong to it. Others pass under it.
+  const mine = (h, [, , z], [c, d]) => { const { o, s, v } = h, long = o.l.long, u = o.l.way(max(0, min(long, s))), far = max(0, -s, s - long), e = s < long / 2 ? 0 : 1; return abs(u[0] * c + u[1] * d) > 0.7 && (!far || abs(z - (o.z(e * long) - liftAt(o, e, v))) < 5 + far * 0.05); };
+  const lifted = (q, way) => { const [x, y, z] = q, h = on(x, y, REACH); if (!h?.o.set || !mine(h, q, way)) return q; const { o, s, v, out } = h; if (s >= 0 && s <= o.l.long) return [x, y, o.z(s)]; const d = s < 0 ? -s : s - o.l.long, ease = (n) => 0.5 + 0.5 * cos(n * PI); const up = z + liftAt(o, s < 0 ? 0 : 1, v) * ease(d / REACH) * ease(out / FAN);
+    // With `fall`, the tracks past the far end go down evenly to the ground side by side, instead of each over the street on its own.
+    const fall = s > 0 && BRIDGES[o.id].fall, most = fall && d < fall.far ? o.z(o.l.long) - d * fall.slope : up; return [x, y, up - max(0, up - most) * ease(out / FAN) * ease(max(0, d - (fall?.from ?? 0)) / (fall ? fall.far - fall.from : 1))]; };
+  const wayAt = (line, i) => { const a = line[max(0, i - 1)], b = line[min(line.length - 1, i + 1)], d = dist(a, b) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }, raise = (line) => line.map((q, i) => lifted(q, wayAt(line, i)));
+  // How far each spot of the tracks went up, so masts and platforms go with the track beside them.
+  const spotsUp = [], risen = ([x, y, z], off) => { let best = off, by = 0; for (const [a, b, c, up] of spotsUp) { const d = hypot(a - x, b - y) + abs(c - z); if (d < best) { best = d; by = up; } } return [x, y, z + by]; };
   const fine = (line) => line.flatMap((a, i) => { const b = line[i + 1]; if (!b) return [a]; const n = own.some((o) => o.set && [a, b].some((q) => { const h = o.l.beside(q[0], q[1]); return h.off < 60 && h.s > -REACH - 60 && h.s < o.l.long + REACH + 60; })) || own.some((o) => dist(a, o.l.spot(o.l.long / 2)) < o.l.long + 60) ? max(1, ceil(dist(a, b) / 9)) : 1; return Array.from({ length: n }, (_, k) => a.map((v, j) => v + ((b[j] - v) * k) / n)); });
-  const tracks = []; for (const [kind, line] of pieces) {
-    const all = fine(line).map(lifted); let part = [all[0]], was = null; const kindAt = (a, b) => { const h = on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return !h ? kind : { 0: 4, 1: 5, 2: 4, 3: 5 }[kind] ?? kind; };
-    for (let i = 1; i < all.length; i++) { const k = kindAt(all[i - 1], all[i]); if (was !== null && k !== was) { tracks.push([was, part]); part = [all[i - 1]]; } was = k; part.push(all[i]); } tracks.push([was ?? kind, part]);
+  const tracks = []; for (const [kind, line, of] of pieces) {
+    const raw = fine(line), all = raise(raw); all.forEach((q, i) => spotsUp.push([...raw[i], q[2] - raw[i][2]])); let part = [all[0]], was = null; const kindAt = (a, b) => { const h = on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return !h || !mine(h, a, wayAt([a, b], 0)) && h.s >= 0 && h.s <= h.o.l.long ? kind : { 0: 4, 1: 5, 2: 4, 3: 5 }[kind] ?? kind; };
+    for (let i = 1; i < all.length; i++) { const k = kindAt(all[i - 1], all[i]); if (was !== null && k !== was) { tracks.push([was, part, of]); part = [all[i - 1]]; } was = k; part.push(all[i]); } tracks.push([was ?? kind, part, of]);
   }
   const slim = (line) => line.filter((q, i) => { const a = line[i - 1], b = line[i + 1]; if (!a || !b) return true; const t = dist(a, q) / (dist(a, b) || 1), m = a.map((v, j) => v + (b[j] - v) * t); return hypot(...m.map((v, j) => v - q[j])) > 0.02; });
-  data.tracks = tracks.filter(([, l]) => l.length > 1).map(([k, l]) => [k, ...pack(slim(l))]);
-  for (const r of data.routes) r.line = pack(slim(fine(unpack(r.line)).map(lifted)));
-  let at = [0, 0, 0]; const spots = [], turns = []; for (let i = 0; i < data.masts.length; i += 4) { at = at.map((v, j) => v + data.masts[i + j] / 10); spots.push(lifted(at)); turns.push(data.masts[i + 3]); } const packed = pack(spots); data.masts = turns.flatMap((t, i) => [...packed.slice(i * 3, i * 3 + 3), t]);
+  const kept = tracks.filter(([, l]) => l.length > 1); data.tracks = kept.map(([k, l]) => [k, ...pack(slim(l))]);
+  // Which system each piece belongs to, such as its gauge, in the order of the pieces.
+  if (data.of) data.of = kept.map(([, , of]) => of);
+  for (const r of data.routes) r.line = pack(slim(raise(fine(unpack(r.line)))));
+  data.platforms = data.platforms.map((flat) => { const ring = unpack(flat), next = ring.map((q) => risen(q, 9)); return next.some((q, i) => abs(q[2] - ring[i][2]) > 0.04) ? pack(next) : flat; });
+  let at = [0, 0, 0]; const spots = [], turns = []; for (let i = 0; i < data.masts.length; i += 4) { at = at.map((v, j) => v + data.masts[i + j] / 10); spots.push(risen(at, 10)); turns.push(data.masts[i + 3]); } const packed = pack(spots); data.masts = turns.flatMap((t, i) => [...packed.slice(i * 3, i * 3 + 3), t]);
+  // The trains' own colors, from openly licensed photos, instead of the colors of their lines on the map.
+  const BLUE = "#2b74b5"; for (const [key, car] of Object.entries(data.cars)) {
+    const [, , window, roof] = car.paint; if (key.startsWith("metro")) Object.assign(car, { paint: ["#d2d7d9", BLUE, window, roof], low: BLUE, doors: BLUE, ...(car.nose && { front: BLUE }) });
+    else if (key.startsWith("light")) Object.assign(car, { paint: ["#2f7ccb", "#d9dee0", window, roof], low: "#2766ab", doors: "#2f7ccb", ...(car.nose && { front: "#2f7ccb" }) });
+    else if (/^local #(f166a7|a05ea6|00aaad)/.test(key)) Object.assign(car, { paint: ["#e1e5e6", BLUE, window, roof], low: BLUE, doors: BLUE, ...(car.nose && { front: BLUE }) });
+  }
   writeFileSync(`${folder}rails.json`, JSON.stringify(data)); console.log(`Tracks lie on ${own.length} bridges, in ${data.tracks.length} pieces.`);
 }
 
