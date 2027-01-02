@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inside, METERS } from "./geo.mjs";
+import { inside, METERS, sites } from "./geo.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { binsIn, furnishedIn, furnitureIn } from "./records.mjs";
 
-export const KINDS = ["hydrant", "bin", "bench", "planter", "wallace"];
+export const KINDS = ["hydrant", "bin", "bench", "planter", "wallace", "busStop", "busShelter"];
 const compass = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
 function direction(value) {
   const s = String(value).trim().toUpperCase(), i = compass.indexOf(s);
@@ -57,16 +57,46 @@ export function paintOf(tags) {
 }
 
 /** How many of a kind the map needs per square kilometer before we add more. Tokyo has few public bins, and its map says so. */
-const COMMON = { hydrant: 5, bin: 5, bench: 5, planter: 0.4, wallace: Infinity }; // Wallace fountains are never estimated: only mapped ones stand.
+const COMMON = { hydrant: 5, bin: 5, bench: 5, planter: 0.4, wallace: Infinity, busStop: Infinity, busShelter: Infinity };
 export const mayFill = (kind, n, reach, typed, pillars) => n >= 20 && n >= COMMON[kind] * (reach / 500) ** 2 && (kind !== "hydrant" || (typed >= 20 && pillars * 2 > typed));
+
+/** A stop_position is where the vehicle stops in the road, not where people wait. */
+function busKind(t) {
+  if (t.public_transport === "stop_position" || t.bus === "no" || (t.bridge && t.bridge !== "no")) return;
+  if (t.highway === "bus_stop" || (t.bus === "yes" && (t.public_transport === "platform" || t.highway === "platform"))) return "busStop";
+  if (t.amenity === "shelter" && t.shelter_type === "public_transport" &&
+    (t.bus === "yes" || ![t.train, t.tram, t.subway, t.light_rail].includes("yes"))) return "busShelter";
+}
+
+/** A shelter can have its own spot as well as shelter=yes on the stop. Keep the mapped roof once.
+ * Only associate an unmarked transit shelter with a bus stop within four meters. */
+function busSpots(stops, shelters, spots, counts) {
+  const candidates = stops.filter(([, , , t]) => t.shelter !== "no");
+  const waiting = sites(candidates), roofs = sites(shelters);
+  for (const [x, y] of candidates) roofs.beside(x, y, x, y, 4);
+  for (const roof of shelters) {
+    const [x, y, row, t] = roof;
+    if (t.bus !== "yes" && !roofs.blocked.has(roof)) continue;
+    spots.busShelter.push(row);
+    waiting.beside(x, y, x, y, 4);
+  }
+  for (const stop of stops) {
+    const [, , row, t] = stop;
+    if (!waiting.blocked.has(stop) && (t.shelter === "yes" || (t.shelter !== "no" && t.amenity === "shelter"))) {
+      spots.busShelter.push(row);
+      counts.busStop--;
+      counts.busShelter++;
+    } else if (t.pole !== "no") spots.busStop.push(row);
+  }
+}
 
 export function furnitureFrom(elements, { center: [lat, lon], reach }, { builtIn, benchFacing } = {}) {
   const wide = METERS * Math.cos(lat * Math.PI / 180), here = (x, y) => Math.max(Math.abs(x - lat) * METERS, Math.abs(y - lon) * wide) <= reach;
   const spots = Object.fromEntries(KINDS.map((k) => [k, []])), counts = Object.fromEntries(KINDS.map((k) => [k, 0]));
   let typed = 0, pillars = 0;
-  const untyped = [], tags = new Map();
+  const untyped = [], tags = new Map(), stops = [], shelters = [];
   for (const e of elements) {
-    const t = e.tags ?? {}, kind = t.fountain === "wallace" && !/petit/i.test(`${t.name ?? ""} ${t.note ?? ""}`) ? "wallace" : t.emergency === "fire_hydrant" ? "hydrant" : t.amenity === "waste_basket" ? "bin" : t.amenity === "bench" ? "bench" : t.man_made === "planter" || t.barrier === "planter" ? "planter" : null;
+    const t = e.tags ?? {}, kind = t.fountain === "wallace" && !/petit/i.test(`${t.name ?? ""} ${t.note ?? ""}`) ? "wallace" : t.emergency === "fire_hydrant" ? "hydrant" : t.amenity === "waste_basket" ? "bin" : t.amenity === "bench" ? "bench" : t.man_made === "planter" || t.barrier === "planter" ? "planter" : busKind(t);
     if (!kind) continue;
     counts[kind]++;
     const type = t["fire_hydrant:type"];
@@ -76,6 +106,10 @@ export function furnitureFrom(elements, { center: [lat, lon], reach }, { builtIn
     if (!p || !here(p.lat, p.lon)) continue;
     const row = [e.type[0] + e.id, +p.lat.toFixed(6), +p.lon.toFixed(6)];
     if (!here(row[1], row[2])) continue;
+    if (kind === "busStop" || kind === "busShelter") {
+      (kind === "busStop" ? stops : shelters).push([(p.lon - lon) * wide, (p.lat - lat) * METERS, row, t]);
+      continue;
+    }
     if (kind === "bench") {
       if (builtIn?.has(row[0])) continue;
       row.push(direction(t.direction) ?? p.facing ?? localDirection(benchFacing?.(row[0], t)), t.backrest === "yes" ? 1 : t.backrest === "no" ? 0 : null);
@@ -83,6 +117,7 @@ export function furnitureFrom(elements, { center: [lat, lon], reach }, { builtIn
     if (kind === "hydrant") tags.set(row[0], t);
     (kind === "hydrant" && !type ? untyped : spots[kind]).push(row);
   }
+  busSpots(stops, shelters, spots, counts);
   // Some cities put nearly every hydrant below the pavement.
   if (typed >= 20 && pillars * 10 >= typed * 9) spots.hydrant = spots.hydrant.concat(untyped);
   for (const list of Object.values(spots)) list.sort(([a], [b]) => a.charCodeAt(0) - b.charCodeAt(0) || +a.slice(1) - +b.slice(1));
@@ -103,7 +138,7 @@ export function ownBins(file, { source: { name, license, url }, rows }, { center
 
 export function furnitureText({ spots, ...header }) {
   const row = ([id, a, b, ...rest]) => `["${id}",${a.toFixed(6)},${b.toFixed(6)}${rest.map((n) => `,${n}`).join("")}]`;
-  const groups = KINDS.map((k) => `"${k}":[\n${spots[k].map(row).join(",\n")}\n]`);
+  const groups = KINDS.filter((k) => spots[k]).map((k) => `"${k}":[\n${spots[k].map(row).join(",\n")}\n]`);
   return `${JSON.stringify(header).slice(0, -1)},\n"spots":{\n${groups.join(",\n")}}}\n`;
 }
 
@@ -112,8 +147,9 @@ export async function addFurniture(folder, say, building = false) {
   if (place.kind !== "city") return say(`Street furniture is only read for cities. Skipping ${place.name}.`);
   const [lat, lon] = place.center, up = place.reach / METERS, side = up / Math.cos(lat * Math.PI / 180);
   const box = [lat - up, lon - side, lat + up, lon + side].map((n) => n.toFixed(7)).join(",");
-  const tags = ['"emergency"="fire_hydrant"', '"amenity"~"^(waste_basket|bench)$"', '"man_made"="planter"', '"barrier"="planter"', '"fountain"="wallace"'];
-  const query = `[out:json][timeout:180];(${tags.map((t) => `nwr[${t}](${box});`).join("")});out body geom;`;
+  const tags = ['[emergency=fire_hydrant]', '[amenity~"^(waste_basket|bench)$"]', '[man_made=planter]', '[barrier=planter]', '[fountain=wallace]',
+    '[highway=bus_stop]', '[public_transport=platform][bus=yes]', '[highway=platform][bus=yes]', '[amenity=shelter][shelter_type=public_transport]'];
+  const query = `[out:json][timeout:180];(${tags.map((t) => `nwr${t}(${box});`).join("")});out body geom;`;
   const own = binsIn(place.center), rules = furnitureIn(place, folder);
   const read = furnitureFrom(await overpass(query, { maxAge: RECENT, rounds: building ? 1 : 3 }), place, rules), { counts } = read;
   const file = own ? ownBins(read.file, { source: own.source, rows: await own.read([lat - up, lon - side, lat + up, lon + side]) }, place) : read.file;

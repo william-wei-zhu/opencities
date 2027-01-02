@@ -4,11 +4,12 @@ import type { Roads } from "./roads.ts";
 import type { Shop } from "./shops.ts";
 import type { Post, thingsOf } from "./things.ts";
 
-const kinds = ["hydrant", "bin", "bench", "planter", "wallace"] as const;
-type Kind = typeof kinds[number];
+const estimated = ["hydrant", "bin", "bench", "planter"] as const;
+const kinds = [...estimated, "wallace", "busShelter", "busStop"] as const;
+export type Kind = typeof kinds[number];
 export type Shape = Kind | "seat";
 type Row = [id: string, lat: number, lon: number, direction?: number | null, back?: number | null];
-export type FurnitureFile = { fill: Kind[]; paint: string | null; spots: Record<Kind, Row[]> };
+export type FurnitureFile = { fill: Kind[]; paint: string | null; spots: Record<typeof estimated[number], Row[]> & Partial<Record<Kind, Row[]>> };
 type Point = { x: number; z: number };
 type Arm = { dx: number; dz: number; width: number };
 type Corner = Point & { arms: Arm[]; half: number };
@@ -18,8 +19,9 @@ export type Placed = Point & { y: number; turn: number; tilt: number; posts: Pos
 export type Lanes = { net: Roads; walks: number };
 type Land = Pick<SceneData, "green" | "water" | "land" | "inland" | "islands" | "reach">;
 type Spot = (at: [number, number]) => readonly [number, number];
-const radius = { hydrant: 0.2, bin: 0.28, bench: 0.32, planter: 0.4, wallace: 0.56 };
-const height = { hydrant: 0.775, bin: 0.93, bench: 0.845, seat: 0.467, planter: 1.02, wallace: 2.71 };
+const radius = { hydrant: 0.2, bin: 0.28, bench: 0.32, planter: 0.4, wallace: 0.56, busStop: 0.23, busShelter: 0.68 };
+const height = { hydrant: 0.775, bin: 0.93, bench: 0.845, seat: 0.467, planter: 1.02, wallace: 2.71, busStop: 2.8, busShelter: 2.55 };
+export const shelterPosts = { span: 1.1, back: 0.35 };
 const cell = (x: number) => Math.floor(x / 48);
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const ramp = (w: number) => w === 7 || w >= 16;
@@ -80,12 +82,12 @@ function seed(x: number, z: number, salt: number) {
 
 /** How often a spot gets something, and how often each kind, by street. The spacing and most shares follow Jetpack City. Planters get less, because they are the rarest kind on every map so far. */
 const STREETS = {
-  shops: { chance: 0.62, hydrant: 1, bin: 2, bench: 2, planter: 1, wallace: 0 },
-  wide: { chance: 0.3, hydrant: 2, bin: 2, bench: 1.5, planter: 0, wallace: 0 },
-  homes: { chance: 0.12, hydrant: 3, bin: 1, bench: 1, planter: 0, wallace: 0 },
+  shops: { chance: 0.62, hydrant: 1, bin: 2, bench: 2, planter: 1 },
+  wide: { chance: 0.3, hydrant: 2, bin: 2, bench: 1.5, planter: 0 },
+  homes: { chance: 0.12, hydrant: 3, bin: 1, bench: 1, planter: 0 },
 };
 /** The least room between two estimates of one kind, in meters. */
-const APART = { hydrant: 40, bin: 16, bench: 9, planter: 8, wallace: 8 };
+const APART = { hydrant: 40, bin: 16, bench: 9, planter: 8, wallace: 8, busStop: 8, busShelter: 8 };
 
 /** Like the lamps, these are typical. Try a spot every 5.2 m along both sides of each street, up to 25 m from the crossing. `free` leaves out kinds that the map already has nearby. */
 function estimates(c: Corner, street: keyof typeof STREETS, free: (kind: Kind, x: number, z: number) => boolean) {
@@ -97,7 +99,7 @@ function estimates(c: Corner, street: keyof typeof STREETS, free: (kind: Kind, x
     const along = half + 7 + n * 5.2 + roll(0) * 2.4;
     if (along > 24 || roll(1) >= share.chance) continue;
     const at = (kind: Kind) => { const across = side * (width / 2 + (kind === "bench" ? 0.75 : 0.62)); return { x: x + along * dx - across * dz, z: z + along * dz + across * dx }; };
-    const can = kinds.filter((k) => share[k] && free(k, at(k).x, at(k).z));
+    const can = estimated.filter((k) => share[k] && free(k, at(k).x, at(k).z));
     let left = roll(2) * can.reduce((sum, k) => sum + share[k], 0);
     const kind = can.find((k) => (left -= share[k]) < 0);
     if (kind) out.push({ ...at(kind), turn: Math.atan2(-side * dz, side * dx), kind, shape: kind, rank: roll(3), corner: c });
@@ -213,9 +215,11 @@ export function furniturePlan(file: FurnitureFile, roads: Roads, spot: Spot, lan
     return true;
   }
   function moved(item: Item, x: number, z: number) {
-    for (const p of items.near(x, z, item.corner ? 40 : 2)) {
+    for (const p of items.near(x, z, item.corner ? 40 : 4)) {
       if (p === item || (!item.corner && p.corner)) continue;
-      const gap = item.corner && p.kind === item.kind ? (p.corner ? APART[p.kind] : 40) : (p.kind === "bench" || item.kind === "bench" ? 1.8 : 0.85);
+      const gap = item.corner && p.kind === item.kind ? (p.corner ? APART[p.kind] : 40) :
+        p.kind === "busShelter" || item.kind === "busShelter" ? (p.kind === item.kind ? 3.6 : 2.1) :
+        p.kind === "bench" || item.kind === "bench" ? 1.8 : 0.85;
       const d = Math.hypot(p.x - x, p.z - z);
       // Two neighbors may both have to dodge posts. Leave each half the spare room.
       if (d < gap || (p.corner && d * 2 < gap + distance(p, item))) return false;
@@ -239,18 +243,22 @@ export function* facing(x: number, z: number, roads: Roads, paths?: Roads) {
   }
 }
 
-/** Stand-ins for the shape: a bench is three circles in a row. */
-const feet = (kind: Kind, x: number, z: number, turn: number) => (kind === "bench" ? [-0.6, 0, 0.6] : [0]).map((s) => ({ x: x + s * Math.cos(turn), z: z - s * Math.sin(turn) }));
+/** Reserve the full roof, even though only the posts support it. */
+function feet(kind: Kind, x: number, z: number, turn: number) {
+  const span = kind === "bench" ? 0.6 : kind === "busShelter" ? shelterPosts.span : 0;
+  return (span ? [-span, 0, span] : [0]).map((s) => ({ x: x + s * Math.cos(turn), z: z - s * Math.sin(turn) }));
+}
 
 function* turnOf(item: Item, roads: Roads, paths?: Roads) {
-  return item.turn ??= item.kind === "bench" || item.kind === "hydrant" ? yield* facing(item.x, item.z, roads, paths) : 0;
+  return item.turn ??= item.kind === "busStop" || item.kind === "busShelter" ? yield* facing(item.x, item.z, roads) :
+    item.kind === "bench" || item.kind === "hydrant" ? yield* facing(item.x, item.z, roads, paths) : 0;
 }
 
 /** Some things are drawn on top of each other on the map. The first one in the file keeps its spot. */
 function* taken(item: Item, turn: number, roads: Roads, plan: ReturnType<typeof furniturePlan>, paths?: Roads) {
   if (item.order === undefined) return false;
   const mine = feet(item.kind, item.x, item.z, turn);
-  for (const p of plan.near(item.x, item.z, 2)) {
+  for (const p of plan.near(item.x, item.z, item.kind === "busShelter" ? 4 : 2)) {
     if (p.order === undefined || p.order >= item.order) continue;
     const room = radius[item.kind] + radius[p.kind], theirs = feet(p.kind, p.x, p.z, yield* turnOf(p, roads, paths));
     if (mine.some((a) => theirs.some((b) => distance(a, b) < room - 0.04))) return true;
@@ -260,7 +268,7 @@ function* taken(item: Item, turn: number, roads: Roads, plan: ReturnType<typeof 
 
 /** Try the recorded spot first, then the nearest free ground up to three meters away. Something on the map that only stands in people's way moves up to 1.5 m, or stays. An estimate never stands in their way. */
 export function* placeItem(item: Item, world: World, roads: Roads, things: ReturnType<typeof thingsOf>, plan: ReturnType<typeof furniturePlan>, paths?: Lanes): Generator<void, Placed | null> {
-  const { kind, corner, shape } = item, bench = kind === "bench", r = radius[kind], tall = height[shape];
+  const { kind, corner, shape } = item, bench = kind === "bench", shelter = kind === "busShelter", r = radius[kind], tall = height[shape];
   const turn = yield* turnOf(item, roads, paths?.net), blocked = yield* taken(item, turn, roads, plan, paths?.net), dx = Math.cos(turn), dz = -Math.sin(turn);
   const pieces = roads.near(item.x, item.z, 16), lanes = paths?.net.near(item.x, item.z, 14);
   const fits = (x: number, z: number) => {
@@ -274,10 +282,18 @@ export function* placeItem(item: Item, world: World, roads: Roads, things: Retur
     }
     if (edge < r || (corner && (edge + r > most || !plan.allowed(x, z)))) return false;
     if (lanes && paths) for (const p of lanes) if (paths.net.away(p, x, z) - p.width / 2 < Math.max(0.3, r)) return false;
-    return !world.push({ x, y, z }, r + (corner ? 1.5 : 0), 2);
+    return !world.push({ x, y, z }, r + (corner ? 1.5 : 0), shelter || kind === "busStop" ? tall : 2);
   };
   const settle = (x: number, z: number): Placed | null => {
-    if (!fits(x, z) || (bench && (!fits(x - dx * 0.72, z - dz * 0.72) || !fits(x + dx * 0.72, z + dz * 0.72)))) return null;
+    const span = shelter ? shelterPosts.span : bench ? 0.72 : 0;
+    if (!fits(x, z) || (span && (!fits(x - dx * span, z - dz * span) || !fits(x + dx * span, z + dz * span)))) return null;
+    if (shelter) {
+      const y = world.ground(x, z);
+      // Only the two rear uprights block people. Keep the roof level and its front open to the street.
+      const posts = [-span, span].map((s) => ({ x: x + s * dx - shelterPosts.back * dz, z: z + s * dz + shelterPosts.back * dx, r: 0.08, tall }));
+      if (posts.some((p) => Math.abs(world.ground(p.x, p.z) - y) > 0.12)) return null;
+      return { x, y, z, turn, tilt: 0, posts };
+    }
     const y = world.ground(x, z), end = bench ? 0.875 : r, left = world.ground(x - end * dx, z - end * dz), right = world.ground(x + end * dx, z + end * dz);
     const rise = right - left, slope = Math.abs(world.ground(x - r * dz, z + r * dx) - world.ground(x + r * dz, z - r * dx));
     if (Math.abs(rise) > (bench ? 0.25 : 0.1) || slope > 0.1 || Math.abs((left + right) / 2 - y) > 0.05) return null;
@@ -293,8 +309,8 @@ export function* placeItem(item: Item, world: World, roads: Roads, things: Retur
     if (step && !plan.moved(item, x, z)) continue;
     const at = settle(x, z);
     if (!at) continue;
-    if (!at.posts.some((p) => inWalkway(p.x, p.z, r, roads, paths))) return at;
-    if (corner) continue;
+    if (!at.posts.some((p) => inWalkway(p.x, p.z, p.r, roads, paths))) return at;
+    if (corner || shelter) continue;
     spare ??= at;
     if (!step) far = 3;
   }

@@ -325,6 +325,69 @@ test("Wallace fountains stand only where the map tags them, never estimated", ()
   assert.equal(mayFill("wallace", 500, 1000, 0, 0), false);
 });
 
+test("only mapped bus waiting places get a flag or a shelter, never the vehicle's position", () => {
+  const stop = (id, tags = {}) => ({ type: "node", id, lat: 0, lon: id / 1000, tags: { highway: "bus_stop", ...tags } });
+  const platform = { type: "way", id: 10, tags: { public_transport: "platform", bus: "yes", shelter: "yes" },
+    geometry: [{ lat: 0.001, lon: 0 }, { lat: 0.003, lon: 0 }] };
+  const list = [stop(1), stop(2, { shelter: "no", covered: "yes" }), stop(3, { pole: "no", shelter: "yes" }), platform,
+    stop(4, { public_transport: "stop_position", bus: "yes" }), stop(5, { bus: "no" }), stop(6, { pole: "no" }),
+    stop(7, { access: "private" }), stop(8, { disused: "yes" }), stop(9), { ...platform, id: 11, tags: { public_transport: "platform", tram: "yes" } }];
+  const data = JSON.parse(furnitureText(read(list)));
+  assert.deepEqual(data.spots.busStop, [["n1", 0, 0.001], ["n2", 0, 0.002]]);
+  assert.deepEqual(data.spots.busShelter, [["n3", 0, 0.003], ["w10", 0.002, 0]]);
+  assert.deepEqual(checkFurniture(data, place), []);
+  for (const kind of ["busStop", "busShelter"]) {
+    const rows = many(30).map((p) => [`n${p.id}`, 0, 0]);
+    assert.ok(checkFurniture({ ...data, fill: [kind], spots: { ...file({}).spots, [kind]: rows } }, place).length);
+  }
+  const { busStop, busShelter, wallace, ...legacy } = data.spots;
+  assert.deepEqual(checkFurniture({ ...data, spots: legacy }, place), []);
+  assert.deepEqual(JSON.parse(furnitureText({ ...data, spots: legacy })).spots, legacy);
+  assert.ok(checkFurniture({ ...data, spots: { ...legacy, busStop: [["n1", 0, 0, "extra"]] } }, place).length);
+});
+
+test("a separately mapped shelter replaces the stop's roof once, not the one across the street", () => {
+  const at = (id, lat, tags) => ({ type: "node", id, lat, lon: 0, tags });
+  const bus = { highway: "bus_stop", shelter: "yes" }, roof = { amenity: "shelter", shelter_type: "public_transport" };
+  const list = [at(1, 0, bus), at(2, 0.00002, roof), at(3, -0.00006, bus), at(4, -0.00006, { ...roof, tram: "yes" }),
+    at(5, 0.001, roof), at(6, 0.002, { ...roof, bus: "yes" }), at(7, 0.001, { ...bus, shelter: "no" }), node(8)];
+  const data = read(list);
+  assert.deepEqual(data.spots.busStop.map(([id]) => id), ["n1", "n7"]);
+  assert.deepEqual(data.spots.busShelter.map(([id]) => id), ["n2", "n3", "n6"]);
+  assert.equal(furnitureText(data), furnitureText(read(list.reverse())));
+  assert.deepEqual(checkFurniture(data, place), []);
+});
+
+test("shelters face traffic, clear the road with both ends, and leave the space under the roof open", () => {
+  const roads = roadsOf([[10, 0, -100, 0, 100]]), things = thingsOf(flat, roads), walls = [], scene = new THREE.Scene();
+  const data = file({ busShelter: [["n1", 5.1, 0]], busStop: [["n2", -6, 10]] });
+  const drawn = streetFurniture(scene, worldOf(walls, flat, []), roads, things, data, spot, {}, true, { land, id: "us/boston" }, false, []);
+  for (let i = 0; i < 60; i++) drawn.follow(0, 0, walls);
+  assert.equal(scene.children.reduce((n, m) => n + m.count, 0), 2);
+  const shelter = things.furniture.find((p) => p.kind === "busShelter");
+  assert.equal(shelter.turn, Math.PI / 2);
+  assert.ok(shelter.x >= 5.59 && Math.hypot(shelter.x - 5.1, shelter.z) <= 3);
+  assert.equal(shelter.posts.length, 2);
+  for (const p of shelter.posts) {
+    assert.ok(p.x > shelter.x && !inWalkway(p.x, p.z, p.r, roads));
+    assert.ok(things.push({ x: p.x, y: 0, z: p.z }, 0.3, 1.8));
+  }
+  assert.ok(!things.push({ x: shelter.x, y: 0, z: shelter.z }, 0.3, 1.8));
+  drawn.dispose();
+  assert.equal(scene.children.length, 0);
+  const plan = planFor(roads, data), item = plan.near(5.1, 0, 1).next().value;
+  assert.equal(finish(placeItem(item, worldOf([], (_, z) => 0.2 * z, []), roads, things, plan)), null);
+});
+
+test("a shelter fits between a narrow street and its walking strip without changing sides", () => {
+  const roads = roadsOf([[6, -100, 0, 100, 0]]), things = thingsOf(flat, roads);
+  const plan = planFor(roads, file({ busShelter: [["n1", 0, -3.72]] }));
+  const item = plan.near(0, 0, 5).next().value;
+  const shelter = finish(placeItem(item, worldOf([], flat, []), roads, things, plan));
+  assert.equal(shelter?.z, -3.72);
+  assert.ok(shelter.posts.every((p) => p.z < shelter.z && !inWalkway(p.x, p.z, p.r, roads)));
+});
+
 test("hydrants take the color most of them have on the map", () => {
   const some = (n, colour) => Array.from({ length: n }, () => ({ colour }));
   assert.equal(paintOf([...some(15, "White"), ...some(6, "white;red"), ...some(9, "yellow"), ...some(50)]), "white");

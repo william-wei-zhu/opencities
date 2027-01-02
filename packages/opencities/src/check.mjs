@@ -256,7 +256,9 @@ export function checkModel(m, file, { center, reach, outlines, low = 0 }) {
 export function checkFurniture(file, place) {
   const { source, license, read, fill, typed, pillars, paint, bins, spots } = file ?? {};
   if (place.kind !== "city" || source !== "OpenStreetMap contributors" || license !== "ODbL" || !DAY.test(read ?? "") || !Array.isArray(fill) ||
-    ![typed, pillars].every((n) => Number.isSafeInteger(n) && n >= 0) || pillars > typed || !spots || ![FURNITURE.length, FURNITURE.length - 1].includes(Object.keys(spots).length) || !FURNITURE.every((k) => k === "wallace" ? spots[k] === undefined || Array.isArray(spots[k]) : Array.isArray(spots[k]))) return ["must be made with npm run furniture"];
+    ![typed, pillars].every((n) => Number.isSafeInteger(n) && n >= 0) || pillars > typed || !spots ||
+    !["hydrant", "bin", "bench", "planter"].every((k) => Array.isArray(spots[k])) ||
+    !Object.keys(spots).every((k) => FURNITURE.includes(k) && Array.isArray(spots[k]))) return ["must be made with npm run furniture"];
   const bad = [], ids = new Set(), [lat, lon] = place.center, wide = METERS * Math.cos(lat * Math.PI / 180);
   if (new Set(fill).size !== fill.length || !fill.every((k) => FURNITURE.includes(k) && mayFill(k, spots[k]?.length ?? 0, place.reach, typed, pillars))) bad.push("fill needs enough examples of each kind");
   if (bins && !(text(bins.name, 200) && text(bins.license, 100) && /^https:\/\//.test(bins.url) && !fill.includes("bin"))) bad.push("a city's own bins need their source, and nothing is added to them");

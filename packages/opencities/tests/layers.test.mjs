@@ -64,6 +64,18 @@ test("trees that were made again get their famous ones and their woods again", a
   t.done();
 });
 
+test("older city furniture is due for bus stops, but parks and refreshed cities aren't", () => {
+  const layers = LAYERS.filter((l) => l.id === "furniture");
+  for (const kind of ["city", "park"]) {
+    const t = town({ kind });
+    writeFileSync(join(t.folder, "furniture.json"), "{}");
+    assert.deepEqual(ids(dueLayers(t.folder, layers)), kind === "city" ? ["furniture"] : []);
+    noteCommand(t.folder, "furniture", layers);
+    assert.deepEqual(dueLayers(t.folder, layers), []);
+    t.done();
+  }
+});
+
 test("only layers that exist can be asked for or noted", async () => {
   await assert.rejects(() => fillLayers([], quiet, { only: "stairs,slides" }), /no layer called slides/);
   assert.deepEqual([checkLayers({ stairs: 1, solar: 0, "from-a-newer-main": 3 }), checkLayers({ stairs: 99 }).length, checkLayers([]).length], [[], 1, 1]);

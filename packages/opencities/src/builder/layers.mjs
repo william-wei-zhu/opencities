@@ -38,7 +38,7 @@ export const LAYERS = [
   { id: "lifts", file: "lifts.json", run: async (folder, say, o) => (await import("./lifts.mjs")).addLifts(folder, say, o) },
   { id: "trains", file: "rails.json", run: async (folder, say, o) => (await import("./trains.mjs")).addTrains(folder, say, o) },
   { id: "airports", file: "airports.json", fits: city, run: async (folder, say, o) => (await import("./airports.mjs")).airports(folder, say, o) },
-  { id: "furniture", file: "furniture.json", fits: city, run: async (folder, say, { quick }) => (await import("./furniture.mjs")).addFurniture(folder, say, quick) },
+  { id: "furniture", version: 2, file: "furniture.json", fits: city, run: async (folder, say, { quick }) => (await import("./furniture.mjs")).addFurniture(folder, say, quick) },
   { id: "signs", file: "signs.json", fits: (place, folder) => signStyle(signPlace(folder, place)) || systemsIn(place.id).length, run: async (folder, say, { quick }) => (await import("./signs.mjs")).addSigns(folder, say, quick) },
   { id: "years", file: "years.json", fits: (place) => yearsIn(place.center), run: async (folder, say) => (await import("./years.mjs")).addYears(folder, say) },
   { id: "about", file: "about.json", run: async (folder, say, o) => (await import("./about.mjs")).addAbout(folder, say, o) },

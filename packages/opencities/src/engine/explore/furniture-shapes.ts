@@ -1,7 +1,7 @@
 /*! Jetpack City, revision 6c0b6cc, MIT, (c) 2026 dannomayernotabot: https://github.com/dannomayernotabot/jetpack-city */
 import * as THREE from "three";
 import { rollOf } from "../facades.ts";
-import type { Shape } from "./furniture.ts";
+import { shelterPosts, type Shape } from "./furniture.ts";
 import { join } from "./posts.ts";
 
 type Parts = Parameters<typeof join>[0];
@@ -112,8 +112,47 @@ function* wallace(plain: boolean) {
   return parts;
 }
 
+/** Original, unbranded bus pictogram on a roadside flag or the lip of a shelter. */
+function busFlag(parts: Parts, x: number, y: number, z: number, plain: boolean) {
+  const blue = "#285675", enamel = "#e8eee9";
+  parts.push([box(0.44, 0.42, 0.045, x, y, z), blue],
+    [box(0.26, 0.25, 0.052, x, y + 0.015, z), enamel],
+    [box(0.21, 0.11, 0.06, x, y + 0.05, z), blue]);
+  if (!plain) for (const s of [-1, 1]) {
+    parts.push([box(0.044, 0.04, 0.052, x + s * 0.088, y - 0.13, z), enamel],
+      [box(0.038, 0.035, 0.06, x + s * 0.085, y - 0.055, z), blue]);
+  }
+}
+
+function* busStop(plain: boolean) {
+  const parts: Parts = [[box(0.065, 2.42, 0.065, 0, 1.17, 0), iron]];
+  busFlag(parts, 0, 2.59, 0, plain);
+  if (!plain) {
+    yield;
+    parts.push([box(0.13, 0.13, 0.13, 0, 0.065, 0), iron],
+      [box(0.25, 0.39, 0.055, 0, 1.44, -0.052), iron],
+      [box(0.22, 0.36, 0.01, 0, 1.44, -0.082), "#dedcd1"]);
+  }
+  return parts;
+}
+
+function* busShelter(plain: boolean) {
+  const { span, back } = shelterPosts;
+  const parts: Parts = [[box(2.8, 0.1, 1.18, 0, 2.5, 0), "#839495"],
+    [box(2.76, 0.055, 1.14, 0, 2.425, 0), iron]];
+  busFlag(parts, -span, 2.2, -0.55, plain);
+  for (const x of [-span, span]) {
+    yield;
+    parts.push([box(0.095, 2.54, 0.095, x, 1.14, back), iron],
+      [box(0.095, 0.085, 1.04, x, 2.36, 0), iron]);
+    if (!plain) parts.push([box(0.068, 0.068, 0.62, 0, 0, 0).rotateX(0.65).translate(x, 2.16, back - 0.24), iron],
+      [box(0.15, 0.32, 0.15, x, 0.03, back), "#697375"]);
+  }
+  return parts;
+}
+
 export function* furnitureShape(kind: Shape, plain: boolean) {
-  const parts = yield* (kind === "bench" || kind === "seat" ? bench(plain, kind === "bench") : { hydrant, bin, planter, wallace }[kind](plain));
+  const parts = yield* (kind === "bench" || kind === "seat" ? bench(plain, kind === "bench") : { hydrant, bin, planter, wallace, busStop, busShelter }[kind](plain));
   yield;
   return join(parts);
 }
