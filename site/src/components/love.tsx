@@ -1,8 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Listed } from "@/lib/brand";
-import { localeOf } from "@/lib/language";
-import { firstToday, givenTo, LOVE, type Love, remember, type Sent, shownOf } from "@/lib/love";
+import { addressIn, localeOf, pathOf } from "@/lib/language";
+import { firstToday, givenTo, LOVE, type Love, type Loved, remember, type Sent, shownOf } from "@/lib/love";
 import { Face, useMakers } from "./makers";
 import { useText } from "./text";
 
@@ -37,6 +38,8 @@ function useLove(id: string, ready: boolean) {
   return { ...love, given, turn };
 }
 
+const HEART = <path d="M12 20.500S3.500 15.600 3.500 9.400a4.600 4.600 0 0 1 8.500-2.500 4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.100-8.500 11.100Z" />;
+
 /** A place's name over its map, with a heart to give it, who built it and how many people came this week. While someone roams there is only the name and the heart. */
 export function PlaceName({ place, ready, roaming, onMakers, className = "" }: { place: Listed; ready: boolean; roaming: boolean; onMakers: () => void; className?: string }) {
   const { t, count, language } = useText(), { hearts, week, given, turn } = useLove(place.id, ready), people = useMakers(place.id)?.people ?? [], first = people[0];
@@ -46,7 +49,7 @@ export function PlaceName({ place, ready, roaming, onMakers, className = "" }: {
         {/* The room around the words is for their shadow, which would be cut off with a long name. */}
         <p className={`-m-2 min-w-0 truncate p-2 text-xl leading-snug font-semibold ${roaming ? "max-sm:text-lg" : ""}`}>{place.name}</p>
         {LOVE && <button onClick={() => void turn()} aria-pressed={given} title={t("love.heart")} className="group/heart pointer-events-auto [text-shadow:inherit] -my-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-base font-semibold tabular-nums">
-          <svg viewBox="0 0 24 24" className={`size-5.5 shrink-0 drop-shadow-[0_1px_2px_rgb(0_0_0/.7)] transition-transform group-hover/heart:scale-115 group-active/heart:scale-90 motion-reduce:transition-none ${given ? "fill-[#ff4d6a] stroke-[#ff4d6a]" : "fill-black/25 stroke-white"}`} strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M12 20.500S3.500 15.600 3.500 9.400a4.600 4.600 0 0 1 8.500-2.500 4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.100-8.500 11.100Z" /></svg>
+          <svg viewBox="0 0 24 24" className={`size-5.5 shrink-0 drop-shadow-[0_1px_2px_rgb(0_0_0/.7)] transition-transform group-hover/heart:scale-115 group-active/heart:scale-90 motion-reduce:transition-none ${given ? "fill-[#ff4d6a] stroke-[#ff4d6a]" : "fill-black/25 stroke-white"}`} strokeWidth="2" strokeLinejoin="round" aria-hidden>{HEART}</svg>
           <span className="sr-only">{t("love.heart")}</span>
           {hearts > 0 && <span>{new Intl.NumberFormat(localeOf(language)).format(hearts)}</span>}
         </button>}
@@ -60,5 +63,31 @@ export function PlaceName({ place, ready, roaming, onMakers, className = "" }: {
         </p>
       )}
     </div>
+  );
+}
+
+/** How many places someone's page lists before the rest is left out. */
+const MOST = 6;
+/** What people think of what one person built, on their page under Contributors: the hearts of each place and who came this week. It shows nothing until there is something nice to say. */
+export function Thanks({ user, places }: { user: string; places: Map<string, Listed> }) {
+  const { count, t, language } = useText(), [got, setGot] = useState<{ user: string; loved: Loved[] } | null>(null);
+  useEffect(() => {
+    if (!LOVE) return;
+    let here = true;
+    fetch(`/api/love/by/${encodeURIComponent(user)}`).then((r) => (r.ok ? r.json() as Promise<Loved[]> : [])).catch(() => []).then((loved) => { if (here) setGot({ user, loved }); });
+    return () => { here = false; };
+  }, [user]);
+  const rows = (got?.user === user ? got.loved : []).flatMap((l) => { const place = places.get(l.place); return place ? [{ ...l, at: place }] : []; }).slice(0, MOST);
+  if (!rows.length) return null;
+  return (
+    <ul aria-label={t("privacy.love")} className="grid gap-x-6 rounded-lg bg-surface px-4 py-1.5 text-base">
+      {rows.map(({ place, hearts, week, at }) => (
+        <li key={place} className="flex min-h-11 flex-wrap items-center gap-x-4">
+          <Link href={addressIn(language, pathOf(place))} className="min-w-0 flex-1 truncate font-semibold hover:underline">{at.name}</Link>
+          {week > 0 && <span className="text-muted tabular-nums">{count("love.week", week)}</span>}
+          {hearts > 0 && <span className="flex items-center gap-1.5 font-semibold tabular-nums"><svg viewBox="0 0 24 24" className="size-5 fill-[#e5304f]" aria-hidden>{HEART}</svg>{new Intl.NumberFormat(localeOf(language)).format(hearts)}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }

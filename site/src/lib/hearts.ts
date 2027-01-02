@@ -1,6 +1,6 @@
 import type { Store } from "./firestore.ts";
 import { type Base, DAY, HOUR, limitsOf } from "./limits.ts";
-import { type Love, parse, type Sent } from "./love.ts";
+import { type Love, type Loved, MILESTONES, parse, type Sent, shownOf } from "./love.ts";
 
 /**
  * Hearts and visits, which tell people that others enjoy what they built. In the database:
@@ -49,6 +49,14 @@ export async function loveOf({ store, now }: Pick<Base, "store" | "now">, place:
   const first = dayOf(now()) - WEEK + 1, [total, days] = await Promise.all([store.get(`hearts/${keyOf(place)}`), store.find("visits", "place", "EQUAL", place, 40)]);
   return { hearts: Math.max(0, Number(total?.n ?? 0)), week: days.reduce((n, { data }) => n + (Number(data.day) >= first ? Number(data.n ?? 0) : 0), 0) };
 }
+
+/** What people think of someone's places, in the order given. One without a number that the map would show is left out, so nobody is told that nobody came. `most` keeps one page from reading the whole database. */
+export async function lovesOf(base: Pick<Base, "store" | "now">, places: string[], most = 40): Promise<Loved[]> {
+  const all = await Promise.all(places.slice(0, most).map(async (place) => ({ place, ...shownOf(await loveOf(base, place)) })));
+  return all.filter((l) => l.hearts || l.week);
+}
+/** The places that passed the first milestone, the most loved first. */
+export const milestonesIn = async ({ store }: Pick<Base, "store">) => (await store.find("hearts", "n", "GREATER_THAN", MILESTONES[0] - 1, 500, true)).map(({ data }) => ({ place: String(data.place), hearts: Number(data.n) }));
 
 /** Deletes the visits of days that no longer count, many at once because every place has one for each day. */
 export async function clean({ store, now }: { store: Pick<Store, "find" | "commit">; now: () => number }, most = 2000) {

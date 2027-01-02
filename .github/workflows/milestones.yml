@@ -1,0 +1,28 @@
+name: Milestones
+# Once a day, tells people on their own merged pull request that the place they built reached 100, 1,000 or 10,000 hearts. GitHub sends them an email about it.
+# The rules are in docs/hearts.md, "Milestones". It runs only the code on main.
+# The repository variable MILESTONES turns it on: with anything but "on" it only says what it would do.
+on:
+  schedule:
+    - cron: "37 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write # The comment
+  pull-requests: write # The comment, on a pull request
+concurrency: milestones
+jobs:
+  milestones:
+    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: site/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node site/scripts/milestones.mjs ${{ vars.MILESTONES == 'on' && '--go' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
