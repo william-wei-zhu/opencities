@@ -2,6 +2,8 @@
 
 Whoever builds a place should see that people enjoy it. So the name over a map has a heart to tap, the total, who built the place, and how many people explored it this week. Nobody needs an account.
 
+![A name, a heart with its total, who built it and the visitors of this week](hearts.jpg)
+
 ## What everyone sees
 
 - **The heart** is there from the start. Its total shows from 3 hearts, and this week's visitors from 10 (`FROM` in `site/src/lib/love.ts`), because a smaller number only looks lonely
