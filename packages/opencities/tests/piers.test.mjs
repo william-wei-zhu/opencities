@@ -1,6 +1,6 @@
 import { ontoDock } from "../src/engine/explore/collide.ts";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -85,6 +85,16 @@ test("someone who arrives beside a narrow dock stands on it, and nobody is moved
   assert.equal(ontoDock({ x: 30, z: 6 }, dock, flat), null);
   assert.equal(ontoDock({ x: 30, z: 1.6 }, dock, (x, z) => (z > 1 ? 0.45 : 0)), null);
 });
+test("a model's own piers aren't drawn a second time", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "piers-"));
+  try {
+    writeFileSync(join(folder, "place.json"), JSON.stringify({ ...place, name: "Somewhere" })); mkdirSync(join(folder, "models"));
+    writeFileSync(join(folder, "models", "harbor.json"), JSON.stringify({ id: "harbor", building: "w1", replaces: ["w2"] }));
+    await addPiers(folder, () => {}, { read: () => [1, 2, 3].map((id) => pier(id, [[0, id * 20], [40, id * 20]])) });
+    assert.deepEqual(JSON.parse(readFileSync(join(folder, "piers.json"), "utf8")).piers.map(([id]) => id), ["w3"]);
+  } finally { rmSync(folder, { recursive: true }); }
+});
+
 test("every pier is drawn, with its deck facing up", async () => {
   const made = await buildPiers(file([pier(1, [[0, 0], [60, 0], [60, 30]]), pier(2, [[60, 30], [60, 50]], { floating: "yes", width: "2.4" }), pier(3, [[100, 0], [130, 0], [130, 4], [100, 4], [100, 0]])]), place.center, flat, { defines: {}, uniforms: {} }, async () => {});
   const box = new Box3().setFromObject(made.group), shown = () => made.group.children.filter((m) => m.visible).length, all = shown();

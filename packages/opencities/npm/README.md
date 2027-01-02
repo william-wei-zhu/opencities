@@ -1,6 +1,6 @@
 # OpenCities
 
-Real cities and national parks in 3D, to build your own world on. Free and open source, with no key and no sign-up.
+Real cities and national parks in 3D, to build your own game, app or world on. Free and open source, with no key and no sign-up.
 
 - **More than 650 places and counting,** from New York and Tokyo to Yosemite. See them at [opencities.dev](https://opencities.dev).
 - **Buildings, streets, parks, water, bridges, trees, hills and landmarks,** at their real positions on Earth.
