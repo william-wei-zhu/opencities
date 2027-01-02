@@ -1,9 +1,9 @@
 // Closed lifts, from the 2019 profiles and the HAER records in Portland's SOURCES.md.
 // u is station from the west, v is positive downstream, z is elevation in metres NAVD88.
 // Keep the surveyed horizontal members level even where the mapped approach climbs.
-import { along, mix } from "./tools.mjs";
+import { along, cross, mix, plus, sub, unit } from "./tools.mjs";
 
-export function drawLift({ g, point, deck, L, panels, metal, steel }) {
+export function drawLift({ g, point, deck, L, panels, metal, steel, plain = false }) {
   const sides = [-1, 1],
     a = steel ? 85 : 75.6,
     b = steel ? 152.5 : 152.1,
@@ -19,7 +19,19 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
     rail = steel ? "#726d65" : rust;
   const xyz = ([u, v, z]) => point([u, v, z - deck(u)]);
   const material = (c) => (c === concrete ? "concrete " + c : c.startsWith("#") ? "paint " + c : c);
-  const beam = (p, q, w, c = metal, h = w) => g.bar(material(c), xyz(p), xyz(q), w, h);
+  function beam(p, q, w, c = metal, h = w) {
+    const start = xyz(p), end = xyz(q);
+    if (!plain || w !== h || w > 1.1) return g.bar(material(c), start, end, w, h);
+    // A triangular section keeps slender braces solid from either bank.
+    // Their ends meet other members. Allow for the light mesh's 10 cm grid.
+    const axis = unit(sub(end, start)), side = unit(cross(axis, Math.abs(axis[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
+    const up = cross(side, axis), radius = Math.max(0.14, w * 0.66);
+    const ring = (at) => [0, 1, 2].map((i) => {
+      const angle = i * 2 * Math.PI / 3;
+      return plus(plus(at, side, radius * Math.cos(angle)), up, radius * Math.sin(angle));
+    });
+    g.skin(material(c), [ring(start), ring(end)], { cap: false });
+  }
   const tie = (u, v, z, w, c, h) => beam([u, -v, z], [u, v, z], w, c, h);
   const box = (u, v, z, len, width, height, c) => beam([u - len / 2, v, z], [u + len / 2, v, z], width, c, height);
   const post = (u, v, lo, hi, w, c) => beam([u, v, lo], [u, v, hi], w, c);
@@ -59,7 +71,20 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
 
   // Outside walkways cantilever past the traffic lanes and the two truss planes.
   function roadway() {
-    panels(0, L, Math.ceil(L / 6), (u, t) => {
+    if (plain) {
+      // Carry the grades and both edge walks with one strip per straight run.
+      for (const [u, t] of [[0, 35], [35, 57], [57, a], [a, b], [b, L]]) {
+        beam(road(u, 0, -0.55), road(t, 0, -0.55), 2 * (edge - walk), "#85817c", 0.72);
+        for (const d of sides) {
+          const v = d * (edge - walk / 2);
+          beam(road(u, v, -0.03), road(t, v, -0.03), walk, "#c1baaa", 0.48);
+          beam(road(u, d * (edge - 0.33), -0.54), road(t, d * (edge - 0.33), -0.54), 0.38, metal, 0.61);
+          const railAt = d * (edge - 0.13);
+          beam(road(u, railAt, 1.41), road(t, railAt, 1.41), 0.14, rail);
+          for (const x of [u, (u + t) / 2]) post(x, railAt, deck(x) + 0.15, deck(x) + 1.43, 0.14, rail);
+        }
+      }
+    } else panels(0, L, Math.ceil(L / 6), (u, t) => {
       const strip = (v, h, w, thick, c) => beam(road(u, v, h), road(t, v, h), w, c, thick);
       strip(0, -0.55, 2 * (edge - walk), 0.72, steel ? "#85817c" : "#777c76");
       tie(u, edge - 0.16, deck(u) - 1.09, 0.39, metal, 0.83);
@@ -95,6 +120,7 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
         tieLamp(u, v - 3.12 * d, z + 9.94);
       }
       // Gates stand upright, out of the way of the outer traffic lanes.
+      if (plain) continue;
       for (const x of [a - 6, b + 6]) {
         const v = d * (edge - walk + 0.28),
           h = deck(x);
@@ -193,6 +219,15 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
       [b, L, 10],
     ]) {
       const moving = start === a;
+      if (plain) {
+        // The fixed bays flare with the tracks. Keep the upstream walk separate.
+        for (const d of sides) {
+          const w = d * railWidth(start), r = d * railWidth(end);
+          beam([start, w, 10], [end, r, 10], 0.79, shadow, 1.65);
+          beam(road(start, w, -1.12), road(end, r, -1.12), 0.77, metal, 1.46);
+          if (d < 0) beam([start, w - 1.79, 10.04], [end, r - 1.79, 10.04], 3.18, "#c1b8a7", 0.36);
+        }
+      }
       panels(start, end, n, (u, t, i) => {
         const w = railWidth(u),
           r = railWidth(t),
@@ -213,20 +248,23 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
             next = [t, d * r, 10];
           const top = road(u, d * w, -1.12),
             far = road(t, d * r, -1.12);
-          beam(foot, next, 0.79, shadow, 1.65);
-          beam(top, far, 0.77, metal, 1.46);
+          if (!plain) {
+            beam(foot, next, 0.79, shadow, 1.65);
+            beam(top, far, 0.77, metal, 1.46);
+          }
           if (moving) {
             // Telescoping posts below the lift. No diagonals tie the two levels together.
             beam(foot, top, i % 2 ? 0.21 : 0.4, metal);
-            if (i % 2 === 0) box(u, d * w, deck(u) - 2.73, 0.65, 0.72, 3.1, trim);
+            if (!plain && i % 2 === 0) box(u, d * w, deck(u) - 2.73, 0.65, 0.72, 3.1, trim);
           } else {
             beam(i % 2 ? foot : top, i % 2 ? far : next, 0.54);
             beam(foot, top, 0.4);
             if (i === n - 1) beam(next, far, 0.47);
-            box(u, d * w, 10.42, 1.2, 0.92, 1.03, metal);
+            if (!plain) box(u, d * w, 10.42, 1.2, 0.92, 1.03, metal);
           }
-          if (!moving) beam(road(u, d * w, -1.5), road(t, -d * r, -1.5), 0.29, shadow);
+          if (!plain && !moving) beam(road(u, d * w, -1.5), road(t, -d * r, -1.5), 0.29, shadow);
         }
+        if (plain) return;
         tie(u, w, 9.6, 0.41, metal, 0.92);
         // The Eastbank Esplanade connection is on the upstream side only.
         const line = (offset, h, width, color, thick) => beam([u, -w - offset, h], [t, -r - offset, h], width, color, thick);
@@ -264,6 +302,7 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
         beam(i % 2 ? p : low, i % 2 ? high : q, 0.45);
         beam(i % 2 ? low : p, i % 2 ? q : high, 0.18, trim);
         beam(p, [t, -v, z], 0.26);
+        if (plain) continue;
         beam([u, d * 6.37, 44.42], [t, d * 6.37, 44.42], 1.69, trim, 0.22);
         beam([u, d * 7.11, 45.5], [t, d * 7.11, 45.5], 0.11);
         for (const x of [u, (u + t) / 2, t]) post(x, d * 7.11, 44.4, 45.51, 0.11);
@@ -276,6 +315,13 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
 
   // Grooved sheaves represented by an open rim, spokes and a projecting axle.
   function wheel(u, v, z, r, depth) {
+    if (plain) {
+      // An octagonal sheave still picks out the turning point of each cable.
+      const ring = (y) => Array.from({ length: 8 }, (_, i) =>
+        xyz([u + r * Math.cos(i * Math.PI / 4), y, z - r * Math.sin(i * Math.PI / 4)]));
+      g.skin(material(trim), [ring(v - depth / 2), ring(v + depth / 2)], { base: true });
+      return;
+    }
     const rim = (t) => [u + r * Math.cos(t), v, z + r * Math.sin(t)];
     panels(0, Math.PI * 2, 16, (p, q, i) => {
       beam(rim(p), rim(q), depth, trim, 0.16 * r);
@@ -316,10 +362,11 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
       }
       const sheaveV = s * (rib - (steel ? 0.39 : 0.56));
       wheel(wheelU, sheaveV, pulley, radius, steel ? 1.1 : 0.89);
-      for (const dv of [-0.29, 0, 0.29]) {
+      for (const dv of plain ? [0] : [-0.29, 0, 0.29]) {
         const y = sheaveV + dv;
-        post(wheelU - d * radius, y, steel ? 44.12 : 26.3, pulley, 0.105, wire);
-        post(weightU, y, high, pulley, 0.105, wire);
+        const rope = plain ? 0.32 : 0.105;
+        post(wheelU - d * radius, y, steel ? 44.12 : 26.3, pulley, rope, wire);
+        post(weightU, y, high, pulley, rope, wire);
       }
       // Collect the descending ropes at a short transverse equalizer on the moving end post.
       const hook = wheelU - d * radius,
@@ -346,6 +393,10 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
       len = steel ? 9.08 : 4.31,
       w = steel ? 7.46 : 4.82;
     box(x, 0, cap, len, w * 2, 0.48, metal);
+    if (plain) {
+      box(x, 0, cap + 1.47, 0.35, 0.35, 0.29, "lamp #fe5939");
+      return;
+    }
     post(x, 0, cap, cap + 1.43, 0.14, trim);
     if (steel) tie(u, w, 80.97, 0.49, shadow, 0.77);
     for (const s of sides) {
@@ -371,6 +422,15 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
             pitch = ((end ? w : len) - 1) / n;
           for (let i = 0; i < n; i++) {
             const s = (i - (n - 1) / 2) * pitch;
+            const pane = i === 1 || i === n - 2 ? "lamp #eac78f" : glass;
+            if (plain) {
+              const window = (k, j) => {
+                const off = s + k * (pitch - 0.19) / 2;
+                return xyz([x + (end ? d * (len / 2 + 0.1) : off), end ? off : d * (w / 2 + 0.1), y + j * h * 0.195]);
+              };
+              g.quad(material(pane), window(-1, -1), window(1, -1), window(1, 1), window(-1, 1));
+              continue;
+            }
             box(
               x + (end ? (d * len) / 2 : s),
               end ? s : (d * w) / 2,
@@ -378,7 +438,7 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
               end ? 0.12 : pitch - 0.19,
               end ? pitch - 0.19 : 0.12,
               h * 0.39,
-              i === 1 || i === n - 2 ? "lamp #eac78f" : glass,
+              pane,
             );
           }
         }
@@ -429,7 +489,7 @@ export function drawLift({ g, point, deck, L, panels, metal, steel }) {
       [3.02, 2.51],
     ]) {
       const cable = (t) => [mix(a, b, t), v, 80.82 - 4 * t * (1 - t) * sag];
-      panels(0, 1, 16, (x, y) => beam(cable(x), cable(y), 0.117, wire));
+      panels(0, 1, plain ? 6 : 16, (x, y) => beam(cable(x), cable(y), plain ? 0.21 : 0.117, wire));
     }
   } else hawthorne();
   tower(a, -1);

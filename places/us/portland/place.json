@@ -888,6 +888,60 @@
       "license": "ODbL-1.0",
       "url": "https://www.openstreetmap.org/relation/11590670",
       "used": "Shape of Pioneer Courthouse Square"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/139322400",
+      "used": "Eastbank Esplanade at Burnside alignment in Portland"
+    },
+    {
+      "name": "City of Portland, Portland Parks & Recreation",
+      "license": "PDDL-1.0",
+      "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Parks_Misc/MapServer/8",
+      "used": "Akebono cherry positions in Governor Tom McCall Waterfront Park, observed in 2023"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/154070500",
+      "used": "Steel Bridge landings alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/117739105",
+      "used": "Burnside Bridge west steps alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/115809984",
+      "used": "Vera Katz Eastbank Esplanade alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/189781331",
+      "used": "Morrison Bridge shared path alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/117445995",
+      "used": "Waterfront Park seawall alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/117446010",
+      "used": "Cherry promenade seawall alignment in Portland"
+    },
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/way/391954362",
+      "used": "Portland Spirit at Salmon Springs Dock alignment in Portland"
     }
   ],
   "measured": "2026-12-26",
@@ -909,6 +963,7 @@
     "facing": 80,
     "rise": 0.05
   },
+  "blossoms": {"from":"03-18","to":"04-07","source":"https://www.travelportland.com/attractions/cherry-blossoms/","checked":"2026-12-31"},
   "landmarks": [
     {"id":"w681305114","name":"Powell's City of Books","wikidata":"Q2106972","names":{"zh":"Powell's书店","es":"Powell's Books","fr":"Powell's Books","ja":"パウエルズ・ブックス","de":"Powell’s","pt":"Powell's Books","it":"Powell's Books","pl":"Powell's Books","ru":"Книжный магазин Пауэлла","he":"פאוולז","ar":"باولز","tr":"Powell's Books"}},
     {"id":"w73908289","name":"Pittock Mansion","facing":234,"names":{"zh":"皮托克邸","es":"Mansión Pittock","ja":"ピトック邸"}},

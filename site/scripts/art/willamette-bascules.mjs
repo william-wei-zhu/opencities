@@ -1,16 +1,19 @@
 // Closed bascules. Distances follow the mapped deck from the west, with positive
 // offsets to the left and absolute elevations in metres NAVD88. See SOURCES.md.
 
+import { drawApproaches, alongCurb, parapet } from "./portland-burnside-approaches.mjs";
+
 export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
   const broad = id === "broadway",
     burn = id === "burnside",
     sides = [-1, 1];
   // Broadway's last truss reaches the mapped joint beyond the landmark axis.
-  const end = broad ? profile.at(-1)[0] : L,
+  const west = burn ? -11 : 0,
+    end = broad ? profile.at(-1)[0] : burn ? 250 : L,
     first = broad ? 270.55 : burn ? 79.92 : 78.32,
     last = broad ? 355.05 : burn ? 161.46 : 164.98;
   const mid = (first + last) / 2,
-    center = broad ? -0.29 : burn ? -0.4 : -1.13,
+    center = broad ? -0.29 : burn ? 0 : -1.13,
     half = broad ? 10.65 : burn ? 13.15 : 14.02;
   const rib = broad ? 7.63 : burn ? 9.3 : 10.1,
     curb = broad ? 7.11 : burn ? 9.42 : 11.38;
@@ -21,7 +24,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
     glass = "#43565b",
     trim = broad ? "#cc7055" : burn ? "#877c68" : "#989da1";
   const red = "#ad4636",
-    shadow = broad ? "#713528" : "#474d50",
+    shadow = broad ? "#713528" : burn ? "#825a43" : "#474d50",
     lamp = "lamp #ffda9f";
   const xyz = ([u, v, z]) => point([u, v, z - deck(u)]);
   const paint = (c) => ([stone, pale, base].includes(c) ? "concrete " + c : c.startsWith("#") ? "paint " + c : c);
@@ -50,7 +53,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
   }
 
   function roadway() {
-    const bounds = burn ? [0, first - 1.04, first + 1.04, mid, last - 1.04, last + 1.04, end] : [0, first, mid, last, end];
+    const bounds = burn ? [west, first - 1.04, first + 1.04, mid, last - 1.04, last + 1.04, end] : [0, first, mid, last, end];
     for (let j = 0; j < bounds.length - 1; j++) {
       const a = bounds[j],
         b = bounds[j + 1],
@@ -63,7 +66,8 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
           const edge = center + d * half,
             inner = d * curb,
             v = edge - d * 0.14;
-          strip((inner + edge) / 2, -0.09, Math.abs(edge - inner), 0.53, broad ? "#a19a8b" : "#c0b6a5");
+          strip((inner + edge) / 2, -0.09, Math.abs(edge - inner), 0.53, broad ? "#a19a8b" : burn ? "concrete #c0b6a5" : "#c0b6a5");
+          if (burn) beam(on(u, inner + d*.12, .18), on(u, edge - d*.26, .18), .037, base, .014);
           strip(inner, 0.23, 0.24, 0.4, broad ? dark : stone);
           strip(edge - d * 0.17, -0.53, 0.31, 0.52, metal);
           strip(center + d * rib, -1.12, 0.82, 1.26, shadow);
@@ -71,22 +75,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
           if (burn && b - a < 3 && d === -1) continue;
           // The cast balustrade stops at the movable section on Burnside.
           if (burn && !moving) {
-            strip(v, 1.21, 0.35, 0.19, base);
-            strip(v, 0.31, 0.34, 0.24, base);
-            box(u, v, deck(u) + 0.75, 0.54, 0.52, 1.23, base);
-            panels(u + 0.33, t - 0.33, 10, (x, y) => {
-              const m = (x + y) / 2,
-                z = deck(m);
-              loft(
-                base,
-                [
-                  [0.41, 0.122],
-                  [0.6, 0.145],
-                  [0.94, 0.084],
-                  [1.15, 0.139],
-                ].map(([h, r]) => rect(m, v, z + h, r, r)),
-              );
-            });
+            parapet(g, u+694, t+694, d);
           } else {
             const c = broad ? metal : burn ? trim : "#757c7a";
             strip(v, 1.34, 0.13, 0.12, c);
@@ -101,7 +90,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
       });
     }
     for (const u of [first, mid, last]) tie(u, half - 0.2, deck(u) - 0.27, 0.17, dark, 0.62);
-    for (const d of sides) post(end, center + d * (half - 0.14), deck(end) + 0.13, deck(end) + 1.34, 0.14, metal);
+    for (const d of burn ? [1] : sides) post(end, center + d * (half - 0.14), deck(end) + 0.13, deck(end) + 1.34, 0.14, metal);
   }
 
   function gates(u) {
@@ -133,12 +122,19 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
     }
   }
   function streetlights() {
-    for (const u of burn ? [3, 39, 76, 101, 141, 167, 202, 237] : [14, 46, 78.4, 104.2, 139, 165, 197, 229]) {
+    for (const u of burn ? [-170, -135, -100, -65, -31, 3, 39, 76, 101, 141, 167, 202, 237, 272, 307, 342, 377, 412, 447, 482] : [14, 46, 78.4, 104.2, 139, 165, 197, 229]) {
       for (const d of sides) {
-        const v = burn ? d * (curb + 0.3) : center + d * (half - 0.37),
+        const v = burn ? d * (curb + 0.3 + alongCurb(u + 694)) : center + d * (half - 0.37),
           h = deck(u) + (burn ? 8.12 : 8.45);
         const c = burn ? dark : trim;
         post(u, v, deck(u) + 0.1, h + 0.12, 0.155, c);
+        if(burn){
+          post(u,v,deck(u)+.13,deck(u)+.88,.27,c);
+          post(u,v,deck(u)+.13,deck(u)+.29,.42,shadow);
+          post(u,v,deck(u)+.84,deck(u)+.98,.33,trim);
+          beam([u,v,h-.58],[u,v-d*1.76,h-.1],.071,c);
+          box(u,v-3.07*d,h+.17,.44,.84,.12,shadow);
+        }
         beam([u, v, h - 1.1], [u, v - 1.04 * d, h - 0.29], 0.115, c);
         beam([u, v - 1.04 * d, h - 0.29], [u, v - 2.1 * d, h + 0.02], 0.115, c);
         beam([u, v - 2.1 * d, h + 0.02], [u, v - 3.04 * d, h + 0.11], 0.105, c);
@@ -222,6 +218,17 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
     ]) {
       const row = cutwater(h);
       for (let i = 1; i < row.length; i++) beam(row[i - 1], row[i], 0.23, c, w);
+    }
+    if (burn) {
+      // Stacked timber rubbing courses and the wider blue-grey rubbing band.
+      const timber = ["#8d7961", "#948167", "#a18c70", "#887d59"];
+      for (let j=0;j<22;j++) {
+        const h=2.84+j*.32, row=cutwater(h);
+        const c=h<3.9?"#5b4a40":h>8.35?"#535643":h>5.36&&h<7.5?"#97a9ac":timber[j%4];
+        for(let i=1;i<row.length;i++)beam(row[i-1],row[i],.272,c,.305);
+      }
+      const rail=cutwater(top+.53);
+      for(let i=1;i<rail.length;i++)beam(rail[i-1],rail[i],.069,trim);
     }
     // Handrail and maintenance landing inside the fender.
     const outlineRail = cutwater(top + 1.11);
@@ -372,7 +379,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
   function deckTrusses() {
     const r = burn ? 8.34 : 9.55;
     for (const [a, b] of [
-      [0, first - r],
+      [west, first - r],
       [last + r, end],
     ]) {
       panels(a, b, burn ? 7 : 9, (u, t, i) => {
@@ -384,9 +391,33 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
             high = on(t, v, -9.76);
           beam(low, high, 0.67, metal, 0.73);
           beam(p, q, 0.67, metal, 0.73);
-          beam(p, low, 0.39);
+          if (!burn || i===0) beam(p, low, 0.39);
           beam(i % 2 ? p : low, i % 2 ? high : q, 0.42);
-          if (burn) beam(i % 2 ? low : p, i % 2 ? q : high, 0.36);
+          if (burn) {
+            beam(i % 2 ? low : p, i % 2 ? q : high, 0.36);
+            // Two lighter outside flanges catch the light along each diagonal.
+            for(const side of sides){
+              const shell=v+side*.234;
+              beam(on(u,shell,-1.45),on(t,shell,-9.76),.06,"#ceaa84",.33);
+              beam(on(u,shell,-9.76),on(t,shell,-1.45),.06,"#ceaa84",.33);
+            }
+            beam(on(u,v,-4.11),on(u,d*12.82,-.91),.28,metal,.34);
+            beam(on(u,v,-4.11),on(u,v,-1.45),.28,metal,.31);
+            // Built-up chords, cover plates and transverse knee braces.
+            for (const h of [-10.12, -9.4, -1.83])
+              beam(on(u,v,h), on(t,v,h), .84, shadow, .085);
+            for (const h of [-8.97,-2.12]) {
+              box(u, v, deck(u)+h, 1.46, .52, .85, metal);
+              // End the knees on the transverse chords, either side of the web.
+              beam(on(u,v,h < -6 ? -7.05 : -4.25), on(u,center+d*6.35,h < -6 ? -9.68 : -1.65), .21, shadow);
+            }
+            beam(on(u,v,-9.6),on(u,center-d*rib,-1.71),.19,metal);
+            if(d===1)tie(u,rib,deck(u)-1.68,.32,shadow,.36);
+            const k=(u+t)/2;
+            box(k,v,deck(k)-5.6,.87,.57,.76,metal);
+            for(const dx of [-.27,.27])for(const dz of [-.21,.21])
+              box(k+dx,v+.302*d,deck(k)-5.6+dz,.075,.05,.075,shadow);
+          }
           if (t === b) beam(q, high, 0.44);
           beam(low, on(t, center - d * rib, -9.76), 0.21, shadow);
           box(u, v, deck(u) - 9.43, 1.08, 0.74, 1.03, metal);
@@ -406,6 +437,10 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
         for (const s of sides) {
           const v = center + s * rib;
           beam([u, v, bottom(u)], [t, v, bottom(t)], 0.73, metal, 0.81);
+          if (burn) {
+            for(const h of [-.4,.4]) beam([u,v,bottom(u)+h],[t,v,bottom(t)+h],.91,shadow,.082);
+            box(u,v,bottom(u)+.47,1.05,.79,.69,metal);
+          }
           beam(on(u, v, -1.35), on(t, v, -1.35), 0.6, metal, 0.69);
           beam(on(u, v, -1.33), [u, v, bottom(u)], 0.39);
           beam(i % 2 ? on(u, v, -1.43) : [u, v, bottom(u)], i % 2 ? [t, v, bottom(t)] : on(t, v, -1.43), 0.34);
@@ -418,7 +453,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
       if (burn) burnsideHouse(x);
       else morrisonHouse(x - d * 7.35, d);
     }
-    pier(0, false);
+    pier(west, false);
     pier(end, false);
     gantry(burn ? 46.57 : 53.64, -1);
     gantry(burn ? 189.43 : 189.68, 1);
@@ -626,6 +661,7 @@ export function drawBascule({ id, g, point, deck, L, panels, metal, profile }) {
   }
 
   roadway();
+  if (burn) drawApproaches(g);
   if (broad) broadway();
   else deckTrusses();
 }

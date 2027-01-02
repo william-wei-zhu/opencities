@@ -1,13 +1,18 @@
 // From the repository root:
 // node site/scripts/art/willamette-bridges.mjs places/us/portland GITHUB_USERNAME [name ...]
 // Choose individual crossings by their short ids. The geometry is in meters.
+// Use steel-frame in place of steel to refresh only its light shape on an
+// existing map, without rebuilding the detailed files or fitting rails again.
 // Survey, engineering dimensions, inferred details and rebuild notes are in SOURCES.md.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { project } from "../../../packages/opencities/src/builder/geo.mjs";
-import { addLandmark } from "../../../packages/opencities/src/builder/landmark.mjs";
+import { addLandmark, addToScene, saveModel } from "../../../packages/opencities/src/builder/landmark.mjs";
+import { readGlb } from "../../../packages/opencities/src/builder/glb.mjs";
+import { lightShape, packNear } from "../../../packages/opencities/src/builder/detail.mjs";
 import { withLandmarks } from "../../../packages/opencities/src/builder/tour.mjs";
 import { drawBascule } from "./willamette-bascules.mjs";
+import { crossingProfile, crossingPoint, fitWalks, phoneBridge } from "./portland-burnside-approaches.mjs";
 import { drawFixed } from "./willamette-fixed.mjs";
 import { alignRails } from "./willamette-rails.mjs";
 import { drawLift } from "./willamette-lifts.mjs";
@@ -34,9 +39,9 @@ const bridges = [
   { id: "morrison", name: "Morrison Bridge", way: 5531324, color: "#6a7277", width: 27.4, posts: [21.5],
     start: [537, -197], end: [754, -280], replaces: ["w392702864","w392702866"],
     profile: [[0, 21.3], [65, 24.5], [119, 25.3], [173, 24.6], [233, 21.5]] },
-  { id: "burnside", name: "Burnside Bridge", way: 117996189, color: "#67635a", width: 26.2, posts: [18],
+  { id: "burnside", name: "Burnside Bridge", way: 117996189, color: "#bb936f", width: 26.2, posts: [18],
     start: [694, 343.5], end: [934, 336.5], replaces: ["w392706131"],
-    profile: [[0, 21.7], [55, 23.7], [120, 24.3], [156, 24.1], [240, 23.4]] },
+    profile: crossingProfile },
   { id: "steel", name: "Steel Bridge", way: 30288924, color: "#413c39", width: 22, posts: [5],
     start: [589.53, 775.99], end: [789.95, 906.78],
     profile: [[0, 24.05], [35, 26.2], [57, 27.05], [87, 27.1], [152, 27.25], [239, 27.3]] },
@@ -47,6 +52,11 @@ const bridges = [
 ];
 const [folder, by, ...requested] = process.argv.slice(2);
 if (!folder || !by) throw new Error("Give the Portland folder and your GitHub username.");
+const frameOnly = requested.includes("steel-frame");
+if (frameOnly) {
+  if (requested.includes("steel")) throw Error("Choose steel or steel-frame, not both.");
+  requested[requested.indexOf("steel-frame")] = "steel";
+}
 for (const id of requested) if (!bridges.some((b) => b.id === id)) throw Error("Unknown bridge " + id);
 const read = (file) => JSON.parse(readFileSync(join(folder, file), "utf8"));
 const place = read("place.json");
@@ -72,14 +82,36 @@ for (const b of bridges) {
   };
   // u follows the bridge, v goes to the left, h is above the riding surface.
   const g = shape();
-  const point = ([u, v, h]) => [(u - L / 2) * c - v * s, deck(u) + h - base + 0.2, -(u - L / 2) * s - v * c];
+  const point = b.id === "burnside" ? crossingPoint : ([u, v, h]) => [(u - L / 2) * c - v * s, deck(u) + h - base + 0.2, -(u - L / 2) * s - v * c];
   const panels = (a, z, n, draw) => {
     for (let i = 0; i < n; i++) draw(a + ((z - a) * i) / n, a + ((z - a) * (i + 1)) / n, i);
   };
   const options = { id: b.id, g, point, deck, L, panels, metal, profile: b.profile };
+  const scene = read("scene.json");
+  let plain;
+  if (b.id === "steel") {
+    const frame = shape();
+    drawLift({ ...options, g: frame, steel: true, plain: true });
+    const data = glb(frame);
+    if (frameOnly) {
+      const model = read("models/steel-bridge.json");
+      if (model.building !== "w" + b.way || model.at.join() !== spot(L / 2).join()) throw Error("Check the Steel Bridge alignment.");
+      Object.assign(model, await lightShape((await readGlb(data)).soup));
+      saveModel(folder, model);
+      writeFileSync(join(folder, "scene.json"), JSON.stringify(addToScene(scene, model, place.center)));
+      continue;
+    }
+    plain = join(output, "steel-frame.glb");
+    writeFileSync(plain, data);
+  }
   if (b.id === "hawthorne" || b.id === "steel") drawLift({ ...options, steel: b.id === "steel" });
   else if (["broadway", "burnside", "morrison"].includes(b.id)) drawBascule(options);
   else drawFixed(options);
+  if (b.id === "hawthorne") {
+    const { drawApproaches, fitRoads } = await import("./portland-hawthorne.mjs");
+    fitRoads(scene);
+    drawApproaches(scene, options);
+  }
   const file = join(output, b.id + ".glb");
   writeFileSync(file, glb(g));
   writeFileSync(
@@ -103,7 +135,6 @@ for (const b of bridges) {
       2,
     ) + "\n",
   );
-  const scene = read("scene.json");
   if (Math.max(Math.abs(x + dx / 2), Math.abs(y + dy / 2)) > scene.reach) throw Error(b.name + " falls outside the map.");
   const source = "https://www.openstreetmap.org/way/" + b.way;
   await addLandmark(
@@ -111,6 +142,7 @@ for (const b of bridges) {
     file,
     {
       id: b.id === "tilikum" ? "tilikum-crossing" : b.id + "-bridge",
+      plain,
       name: b.name,
       building: "w" + b.way,
       by,
@@ -119,18 +151,39 @@ for (const b of bridges) {
       credit: "OpenStreetMap contributors",
       license: "ODbL-1.0",
       replaces: b.replaces,
+      // Let rays pass through the open spaces below the deck.
+      hollow: b.id === "burnside",
       road: { height: base, width: b.width, ends: [spot(0), spot(L)] },
       notes:
         "Drawn by site/scripts/art/willamette-bridges.mjs from mapped roads, public engineering records and the 2019 Metro lidar survey. Hidden framing, piers, lights and finishes are approximate. See SOURCES.md. Rerun after rebuilding roads.",
     },
     console.log,
   );
+  if (b.id === "burnside") {
+    // Like the float, use longer intervals for shade on straight members.
+    // Keep the original full drawing separate from the fitted phone rails.
+    const { soup, ...pictures } = await readGlb(readFileSync(file));
+    const { full, faces } = await packNear(soup, { ...pictures, long: 26 });
+    writeFileSync(join(folder, "near", "burnside-bridge.bin"), full);
+    console.log("Burnside desktop:", faces, "triangles,", full.length, "bytes.");
+    const { small, smallFaces } = await phoneBridge(g => drawBascule({ ...options, g }));
+    writeFileSync(join(folder, "near", "burnside-bridge-small.bin"), small);
+    console.log("Fitted phone railings:", smallFaces, "triangles,", small.length, "bytes.");
+  }
   if (b.id === "tilikum" || b.id === "steel") {
     const rail = read("rails.json");
     alignRails(rail, b);
     writeFileSync(join(folder, "rails.json"), JSON.stringify(rail));
   }
   const updated = read("scene.json");
+  if (b.id === "burnside") fitWalks(updated);
+  if (b.id === "hawthorne") {
+    updated.decks = scene.decks;
+    updated.deckColors = scene.deckColors;
+    updated.deckPaths = scene.deckPaths;
+    updated.hills = scene.hills;
+    updated.posts = scene.posts;
+  }
   updated.posts = updated.posts.filter(([px, py, pz, , width]) => {
     const east = px / 2 - x,
       north = py / 2 - y,
