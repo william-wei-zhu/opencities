@@ -1,0 +1,27 @@
+{
+  "id": "ponte-vasco-da-gama",
+  "name": "Ponte Vasco da Gama",
+  "by": "ee02217",
+  "type": "stayed",
+  "facts": { "height": { "value": 148, "source": "https://mf.gov.cz/assets/en/media/Dossier-the-Vasco-da-Gama-Bridge-project.pdf", "checked": "2027-01-02" } },
+  "deck": 50,
+  "width": 30.9,
+  "color": "#d9d8d2",
+  "towerColor": "#bdb8ab",
+  "legs": 2,
+  "legThickness": 3,
+  "towerWidth": 36,
+  "crossbars": [88],
+  "stays": 24,
+  "backStays": "sides",
+  "towers": [
+    { "at": [38.786128, -9.090507], "top": 148 },
+    { "at": [38.785581, -9.085717], "top": 148 }
+  ],
+  "ends": [[38.786395, -9.092845], [38.78531, -9.083345]],
+  "shapeSources": [
+    "https://structurae.net/en/structures/vasco-da-gama-bridge",
+    "https://commons.wikimedia.org/wiki/File:Vasco_da_Gama_Bridge_03.JPG"
+  ],
+  "notes": "The spans of 203, 420 and 203 m, the 192 cables and the width of the road are published. The thickness of the legs, the height of the beam between them and the colors are estimated from a photo. The road stands 50 m over the water in the middle, for the published 47 m of free height below."
+}

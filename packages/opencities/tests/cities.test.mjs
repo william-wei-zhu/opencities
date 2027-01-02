@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { CITIES, serviceStreetsIn, surfacePassages, typicalRoofIn } from "../src/builder/records.mjs";
 import { namedStreets } from "../src/builder/ways.mjs";
@@ -12,7 +12,8 @@ test("each city's file is named after its place, and its box holds that place", 
   assert.equal(files.length, CITIES.length);
   for (const f of files) {
     const { default: city } = await import(at(`../src/builder/cities/${f}`)), [, country, place] = /^([a-z]{2})-(.+)\.mjs$/.exec(f), [s, w, n, e] = city.box;
-    const { center: [lat, lon] } = JSON.parse(readFileSync(at(`../../../places/${country}/${place}/place.json`), "utf8"));
+    // A second map of a city, such as Parque das Nações for Lisbon, is in examples.
+    const own = at(`../../../places/${country}/${place}/place.json`), { center: [lat, lon] } = JSON.parse(readFileSync(existsSync(own) ? own : at(`../../../examples/${place}/map/place.json`), "utf8"));
     assert.ok(lat > s && lat < n && lon > w && lon < e, `${f}: its box doesn't hold ${place}`);
   }
 });

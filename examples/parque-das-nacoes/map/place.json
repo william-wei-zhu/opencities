@@ -1,0 +1,115 @@
+{
+  "id": "pt/lisbon-parque-das-nacoes",
+  "part": "pt/lisbon",
+  "name": "Lisbon",
+  "region": null,
+  "country": "Portugal",
+  "kind": "city",
+  "center": [
+    38.7765,
+    -9.0955
+  ],
+  "reach": 2700,
+  "photos": [
+    540,
+    1242,
+    2835
+  ],
+  "style": "portugal",
+  "view": {
+    "at": [
+      38.7655,
+      -9.0945
+    ],
+    "facing": 350,
+    "distance": 1100,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      38.7662,
+      -9.0943
+    ],
+    "facing": 0
+  },
+  "counts": {
+    "mapped": 7259,
+    "drawn": 8516,
+    "recorded": 265,
+    "floors": 2871,
+    "guessed": 5380,
+    "sections": 441,
+    "bridges": 361,
+    "trees": 38329,
+    "mappedTrees": 27357,
+    "canopy": 10972
+  },
+  "relief": 100,
+  "built": "2027-01-02",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Direção-Geral do Território, LiDAR 2024, through Mapterhorn",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "Câmara Municipal de Lisboa, Arvoredo",
+      "license": "CC0-1.0",
+      "url": "https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/Ambiente_DMEVAE/FeatureServer/0",
+      "used": "Where the city's trees stand, and their species"
+    },
+    {
+      "name": "Direção-Geral do Território, LiDAR 2024",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/",
+      "used": "Heights of buildings and trees, and where other trees stand"
+    },
+    {
+      "name": "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Where wild grass grows on the hills"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    },
+    {
+      "name": "3D drawings of Parque das Nações, from OpenStreetMap, the national laser scan and openly licensed photos",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/parque-das-nacoes.mjs",
+      "used": "Shape of Gare do Oriente"
+    }
+  ],
+  "private": [
+    "w1052859822",
+    "w1484435118"
+  ]
+}
