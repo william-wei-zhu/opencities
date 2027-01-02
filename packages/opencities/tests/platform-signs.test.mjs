@@ -73,11 +73,26 @@ test("a board fits wholly over its deck and both posts meet the sloped surface",
   const mounts = (flat) => [...platformMounts(platformOf(flat))];
   assert.deepEqual(mounts(deck(0, 2.2)), []);
   assert.deepEqual(mounts(deck(0, 40, 2)), []);
-  assert.deepEqual(mounts(notched(14)), [], "a notch outside the posts still makes the board overhang");
-  const [fit] = mounts(notched(31));
-  assert.equal(fit.x, 15, "try the next candidate when the middle overhangs");
-  assert.ok(Math.abs(fit.left - (33 + fit.x - POST)) < 1e-9);
-  assert.ok(Math.abs(fit.right - (33 + fit.x + POST)) < 1e-9);
+  for (const end of [14, 31]) {
+    const signs = mounts(notched(end));
+    assert.ok(signs.some((s) => s.x < 0) && signs.some((s) => s.x > 0));
+    for (const fit of signs) {
+      assert.ok(fit.x + 1.2 < 1 || fit.x - 1.2 > 1.1, "even a notch between the board edge and post is clear");
+      assert.ok(Math.abs(fit.left - (2 + end + fit.x - POST)) < 1e-9);
+      assert.ok(Math.abs(fit.right - (2 + end + fit.x + POST)) < 1e-9);
+    }
+  }
+});
+
+test("narrow side platforms keep a clear lane and shift a board around a stair instead of losing the bay", () => {
+  const platform = platformOf(deck(0, 60, 1.6));
+  const signs = [...platformMounts(platform, undefined, { track: { x: 30, z: -2 }, blocked: (x) => Math.abs(x - 30) < 1 })];
+  assert.equal(signs.length, 5);
+  for (const s of signs) {
+    assert.ok(s.z > 1.4 && s.z < 1.56);
+    assert.ok(Math.abs(s.x - 30) > 2.2);
+  }
+  for (let x = 0; x <= 60; x++) assert.ok(signs.some((s) => Math.abs(x - s.x) <= 8));
 });
 
 test("a narrow island can hang a board from a tunnel roof, never from another deck or open air", (t) => {
@@ -157,9 +172,10 @@ test("branded boards keep their own labels and dimensions beside neutral ones", 
   mesh.geometry.computeBoundingBox();
   assert.ok(Math.abs(mesh.geometry.boundingBox.max.y - 2.9) < 1e-5, "the world board is 2.4 / 3 meters high");
   const points = mesh.geometry.attributes.position;
+  const first = Math.min(...Array.from({ length: points.count }, (_, i) => points.getX(i)));
   for (const start of [0, 24, 48]) {
     const xs = Array.from({ length: 24 }, (_, i) => points.getX(start + i));
-    assert.ok(Math.min(...xs) >= 118.8 - 1e-5 && Math.max(...xs) <= 121.2 + 1e-5,
+    assert.ok(first > 100 && Math.min(...xs) >= first && Math.max(...xs) <= first + 2.4 + 1e-5,
       "both posts and the board stay within the 2.4 m mount");
   }
 });

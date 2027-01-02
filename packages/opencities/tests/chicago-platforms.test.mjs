@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { platformSigns, POST } from "../src/engine/chicago-stations.ts";
-import { footingOf } from "../src/engine/footing.ts";
+import { footingOf, platformOf } from "../src/engine/footing.ts";
 import { chicagoPlatforms } from "../src/engine/chicago-platforms.ts";
+import { stateStreet } from "../src/engine/chicago-subway.ts";
 import { buildRails } from "../src/engine/rails.ts";
+import { timeline } from "../src/engine/timetable.ts";
 
 const chicago = (file) => JSON.parse(readFileSync(new URL(`../../../places/us/chicago/${file}.json`, import.meta.url)));
 const rails = chicago("rails"), { center } = chicago("place");
@@ -17,10 +19,13 @@ test("Chicago draws the sign sheet in order across turns and stops if the city c
   };
   globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
   t.after(() => { delete globalThis.document; });
-  const expected = new Map(platformSigns(rails, center).map((s) => [[s.name, ...s.lines].join("|"), s.name]));
+  const signs = platformSigns(rails, center);
+  const expected = new Map(signs.map((s) => [[s.name, ...s.lines].join("|"), s.name]));
+  const destinations = new Set(signs.flatMap((s) => [...s.front, ...s.back]));
   const made = await chicagoPlatforms(rails, center, async () => { turns.push(labels.length); });
   t.after(() => made.dispose());
-  assert.deepEqual(labels, [...expected.values()]);
+  assert.deepEqual(labels, [...expected.values(), ...destinations]);
+  assert.equal(made.group.children.length, 1);
   assert.ok(new Set(turns.filter((n) => n > 0 && n < labels.length)).size >= 2);
 
   labels.length = 0;
@@ -50,8 +55,16 @@ test("a closed city stops drawing the tunnel plates even without platform names"
   assert.equal(made.group.children.length, 0);
 });
 
-test("Green Line platforms have one sign each, with only the services on their side of the Loop", () => {
-  const signs = platformSigns(rails, center), at = (name) => signs.filter((s) => s.name === name);
+test("Green Line platforms repeat the services and directions on their side of the Loop", () => {
+  const decks = Object.values(Object.groupBy(platformSigns(rails, center), (s) => s.deck));
+  const signs = decks.map(([s]) => s), at = (name) => signs.filter((s) => s.name === name);
+  for (const deck of decks) {
+    assert.ok(deck.length > 1);
+    for (const s of deck) {
+      assert.deepEqual(s.front, deck[0].front);
+      assert.deepEqual(s.back, deck[0].back);
+    }
+  }
   const green = signs.filter((s) => s.lines.includes("Green"));
   assert.deepEqual(green.map((s) => s.name).sort(), [
     "35th-Bronzeville-IIT", "Adams/Wabash", "Adams/Wabash", "Ashland", "Ashland", "Cermak-McCormick Place",
@@ -64,8 +77,60 @@ test("Green Line platforms have one sign each, with only the services on their s
   }
   assert.deepEqual(at("Clark/Lake").sort((a, b) => a.z - b.z).map((s) => s.lines), [outer, inner]);
   assert.deepEqual(at("Roosevelt")[0].lines, ["Green", "Orange"]);
+  assert.deepEqual(at("Clark/Lake").find((s) => s.lines.includes("Brown")).front, ["Green to Harlem/Lake", "Brown to Kimball"]);
+  assert.deepEqual(new Set(at("Roosevelt").flatMap((s) => [...s.front, ...s.back])), new Set([
+    "Green to Harlem/Lake", "Green to Ashland/63rd or Cottage Grove", "Orange to Midway", "Orange to Loop",
+  ]));
   assert.deepEqual(at("State/Lake"), []);
   assert.deepEqual(at("Damen").map((s) => s.lines.join()).sort(), ["Blue", "Blue", "Green", "Green", "Pink"]);
+});
+
+test("commuter stops have names without CTA service tabs or destination rows", () => {
+  const signs = platformSigns(rails, center).filter((s) => !s.lines.length);
+  assert.deepEqual([...new Set(signs.map((s) => s.name))].sort(), [
+    "18th St.", "27th St.", "35th St. - Lou Jones", "Clybourn", "Halsted Street", "LaSalle Street",
+    "Museum Campus/11th St.", "Ogilvie Transportation Center", "Van Buren St.", "Western Ave", "Western Avenue",
+  ]);
+  assert.ok(signs.every((s) => !s.front.length && !s.back.length));
+});
+
+test("each open CTA door faces its own line nearby and lands clear of the posts", async (t) => {
+  const { data, access } = stateStreet(rails, center);
+  const signs = Object.groupBy(platformSigns(data, center, access.wells), (s) => s.deck);
+  const decks = data.platforms.map(platformOf);
+  const trips = data.routes.flatMap((_, i) => {
+    const trip = data.trips.find(([route]) => route === i);
+    return trip?.[1].startsWith("metro") ? [[i, trip[1], 0]] : [];
+  });
+  const model = await buildRails({ ...rails, trips, period: 6000 }, () => 0, { defines: {}, uniforms: {} },
+    async () => {}, "us", undefined, { id: "us/chicago", center, roads: [] });
+  t.after(() => model.dispose());
+  let first = 0, landings = 0;
+  for (const [i, kind] of trips) {
+    const route = data.routes[i], train = data.trains[kind];
+    const cars = model.movers.slice(first, first + train.cars.length);
+    first += cars.length;
+    const length = train.cars.reduce((sum, car) => sum + data.cars[car.replace(/^-/, "")].long + 0.6, 0);
+    const time = timeline(route, length, train.speed);
+    for (let second = 0; second < time.total; second++) {
+      const wait = time.waitAt(second);
+      if (!wait) continue;
+      model.clock(wait.start + 3);
+      second = Math.floor(wait.end);
+      for (const car of cars) for (const { platform, landing } of car.doors ?? []) {
+        landings++;
+        const deck = decks.findIndex((p) => p.box.every((v, j) => v === platform.box[j]));
+        const row = signs[deck];
+        assert.ok(row?.some((s) => {
+          const face = (car.z - s.z) * s.dx - (car.x - s.x) * s.dz > 0 ? s.front : s.back;
+          return Math.hypot(landing.x - s.x, landing.z - s.z) < 9 && face.some((text) => text.startsWith(`${route.name} to `));
+        }), `${route.name} on deck ${deck}`);
+        for (const s of row) for (const u of [-POST, POST])
+          assert.ok(Math.hypot(landing.x - s.x - u * s.dx, landing.z - s.z - u * s.dz) > 0.58, s.name);
+      }
+    }
+  }
+  assert.ok(landings > 1000);
 });
 
 test("both supports meet the platform, including on Clinton's slope", () => {
@@ -83,7 +148,9 @@ test("Morgan needs a visible CTA call beside the platform, not a passing or cros
   const call = { name: "Green", line: [-900, 0, 70, 1800, 0, 0], long: 180, stops: [[145, 20]], hidden: [] };
   const find = (...routes) => platformSigns({ platforms: [platform], routes }, [41.8856, -87.65153]);
   const back = { ...call, name: "Pink", line: [900, 0, 70, -1800, 0, 0] };
-  assert.deepEqual(find(call, back, call).map((s) => [s.name, ...s.lines]), [["Morgan", "Green", "Pink"]]);
+  const signs = find(call, back, call);
+  assert.equal(signs.length, 10);
+  assert.ok(signs.every((s) => s.name === "Morgan" && s.lines.join() === "Green,Pink" && s.front.length === 2));
   assert.deepEqual(find({ ...call, name: "UP-N" }, { ...call, stops: [] }, { ...call, hidden: [[100, 180]] },
     { ...call, line: [0, -900, 70, 0, 1800, 0] }, { ...call, line: [-900, 0, 0, 1800, 0, 0] }), []);
 });

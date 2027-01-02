@@ -3,13 +3,14 @@ import { platformSigns, POST, type PlatformSign } from "./chicago-stations.ts";
 import type { ExitBoard } from "./chicago-subway.ts";
 import { chicagoSignRatios, drawChicagoSign } from "./explore/signs/chicago-platform.js";
 import { transitFont } from "./explore/signs/transit.js";
+import type { Pit } from "./pit.ts";
 import type { Rails } from "./rails.ts";
 import type { StairEntry } from "./station-stairs.ts";
 
 // Estimated 8:1 name panels, with the bottom above a pedestrian's head.
 const WIDTH = 2.4, HEIGHT = 0.3, CLEAR = 2.1;
 const W = 384, H = 48, GAP = 4, COLUMNS = 4;
-const EXIT_H = 120;
+const EXIT_H = 120, DIRECTION_H = 36;
 const HEADER_H = Math.round(W / chicagoSignRatios.entrance), GUIDE_H = Math.round(W / chicagoSignRatios.overhead);
 type Cell = { u: number; v: number; width: number; height: number };
 
@@ -55,7 +56,9 @@ async function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEn
   });
   const sheet = document.createElement("canvas");
   sheet.width = COLUMNS * (W + 2 * GAP);
-  const bottom = Math.ceil(labels.length / COLUMNS) * (H + 2 * GAP);
+  const directions = [...new Set(signs.flatMap((s) => [...s.front, ...s.back]))];
+  const band = Math.ceil(labels.length / COLUMNS) * (H + 2 * GAP);
+  const bottom = band + Math.ceil(directions.length / COLUMNS) * (DIRECTION_H + 2 * GAP);
   const names = [...new Set(entries.map((e) => e.name))];
   const headers = bottom + Math.ceil(2 * exits.length / COLUMNS) * (EXIT_H + 2 * GAP);
   const guides = headers + Math.ceil(names.length / COLUMNS) * (HEADER_H + 2 * GAP);
@@ -79,6 +82,16 @@ async function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEn
     return { u: x / sheet.width, v: 1 - (y + h) / sheet.height, width: W / sheet.width, height: h / sheet.height };
   };
   const faces = labels.map(({ name, lines }, i) => cell(i, 0, H, (c) => drawChicagoSign(c, { role: "platform", name, lines }, W, H)));
+  const services = new Map(directions.map((text, i) => [text, cell(i, band, DIRECTION_H, (c) => {
+    const { family, weight } = transitFont("chicago", text);
+    c.fillStyle = "#171819";
+    c.fillRect(0, 0, W, DIRECTION_H);
+    c.fillStyle = "#fff";
+    c.font = `${weight} 26px ${family}`;
+    c.textBaseline = "middle";
+    c.textAlign = "center";
+    c.fillText(text, W / 2, DIRECTION_H / 2, W - 16);
+  })]));
   const plates = exits.map(({ address }, i) => [0, 1].map((side) =>
     cell(2 * i + side, bottom, EXIT_H, (c) => exitPlate(c, address, side === 0))));
   const entrances = new Map(names.map((name, i) => [name, cell(i, headers, HEADER_H, (c) =>
@@ -97,15 +110,15 @@ async function atlas(signs: PlatformSign[], exits: ExitBoard[], entries: StairEn
   }
   const texture = new THREE.CanvasTexture(sheet);
   texture.anisotropy = 4;
-  return { texture, slots: slots.map((i) => faces[i]), plates, entrances, guide, plain: 8 / sheet.height };
+  return { texture, slots: slots.map((i) => faces[i]), services, plates, entrances, guide, plain: 8 / sheet.height };
 }
 
 /** All the platform boards, mounts and tunnel signs share one draw call. */
-export async function chicagoPlatforms(data: Rails, center: [number, number], rest: () => Promise<void>, closed = () => false, exits: ExitBoard[] = [], entries: StairEntry[] = []) {
+export async function chicagoPlatforms(data: Rails, center: [number, number], rest: () => Promise<void>, closed = () => false, exits: ExitBoard[] = [], entries: StairEntry[] = [], wells: Pit[] = []) {
   const group = new THREE.Group();
   const empty = { group, update(_clock: number) {}, dispose() { group.removeFromParent(); } };
   if (typeof document === "undefined" || closed()) return empty;
-  const signs = platformSigns(data, center);
+  const signs = platformSigns(data, center, wells);
   const sheet = signs.length || exits.length || entries.length ? await atlas(signs, exits, entries, rest, closed) : undefined;
   if (!sheet) return empty;
 
@@ -139,6 +152,11 @@ export async function chicagoPlatforms(data: Rails, center: [number, number], re
     box(sign, -POST, left, bottom, 0.075, 0.075, 0x687477);
     box(sign, POST, right, bottom, 0.075, 0.075, 0x687477);
     box(sign, 0, bottom, bottom + HEIGHT, WIDTH, 0.08, 0x687477, 0, sheet.slots[i], 0x687477, sheet.slots[i]);
+    const rows = Math.max(sign.front.length, sign.back.length), h = WIDTH * DIRECTION_H / W;
+    for (let j = 0; j < rows; j++) {
+      const base = bottom + HEIGHT + (rows - 1 - j) * h;
+      box(sign, 0, base, base + h, WIDTH, 0.08, 0x171819, 0, sheet.services.get(sign.front[j]), 0x171819, sheet.services.get(sign.back[j]));
+    }
   });
   for (const { name, mouth, island } of entries) {
     const header = sheet.entrances.get(name), base = mouth.y + 2.3;

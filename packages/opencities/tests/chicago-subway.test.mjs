@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { Line3, Matrix4, Raycaster, Vector3 } from "three";
 import { platformSigns } from "../src/engine/chicago-stations.ts";
+import { nearPit } from "../src/engine/pit.ts";
 import { exitBoards, stateStreet } from "../src/engine/chicago-subway.ts";
 import { applyEdits, flatten } from "../src/engine/data.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
@@ -19,8 +20,15 @@ const side = ["North/Clybourn", "Chicago", "Grand"];
 const { data, access, tubes } = stateStreet(original, center);
 
 test("only the paired State Street subway opens, with Red boards separate from the elevated ones", () => {
-  const signs = platformSigns(data, center).filter((s) => s.left < 0);
-  assert.deepEqual(signs.map((s) => s.name).sort(), [...stations, ...side].sort());
+  const signs = platformSigns(data, center, access.wells).filter((s) => s.left < 0);
+  const decks = Object.values(Object.groupBy(signs, (s) => s.deck));
+  assert.deepEqual(decks.map(([s]) => s.name).sort(), [...stations, ...side].sort());
+  const blocked = nearPit(access.wells, 0.4);
+  for (const deck of decks) {
+    assert.ok(deck.length > 1);
+    for (const s of deck) for (const u of [-0.9, 0, 0.9])
+      assert.ok(!blocked(s.x + u * s.dx, s.z + u * s.dz), s.name);
+  }
   assert.ok(signs.every((s) => s.lines.join() === "Red"));
   assert.equal(data.of.length, data.tracks.length);
   original.routes.forEach((r, i) => {

@@ -120,7 +120,7 @@ export async function chicagoRailway(original: Rails, ground: Ground, center: [n
     wallSigns(track: number[], line: Point[], sides: number[][], edges: [Edge, Edge][]) {
       if (tubes?.includes(track)) boards.push(...exitBoards(center, line, sides, edges));
     },
-    platforms: () => chicagoPlatforms(data, center, rest, closed, boards, access?.entries),
+    platforms: () => chicagoPlatforms(data, center, rest, closed, boards, access?.entries, access?.wells),
     streets: crossingStreets(roads, chicagoCrossings(center)),
     crossingLights, pickTrain, boardingOf,
   };

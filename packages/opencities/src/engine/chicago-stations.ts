@@ -1,8 +1,12 @@
-import { Ray, Vector3 } from "three";
 import { flatten } from "./data.ts";
-import { platformOf } from "./footing.ts";
-import { lineOf, type Rails } from "./rails.ts";
+import { platformOf, topOf } from "./footing.ts";
+import { nearPit, type Pit } from "./pit.ts";
+import { platformAxis, platformMounts, type PlatformMount } from "./platform-signs.ts";
+import { lineOf, type Point, type Rails } from "./rails.ts";
 import { STATE_STREET } from "./chicago-subway.ts";
+import { distances } from "./subway.ts";
+
+export { POST } from "./platform-signs.ts";
 
 // The middles of the mapped platforms, not the street entrances. OpenStreetMap
 // contributors (ODbL), places/us/chicago/rails.json and station names in signs.json.
@@ -58,19 +62,49 @@ const STATIONS: [name: string, lat: number, lon: number, lines: string[], southO
   ["Western", 41.87553, -87.68864, ["Blue"]],
 ];
 
-type Call = { x: number; y: number; z: number; dx: number; dz: number };
+// The commuter platforms get neutral names, never CTA colors. Centers from the
+// deck outlines; names checked against Metra's stops.txt (see SOURCES.md).
+const COMMUTER: typeof STATIONS = [
+  ["Ogilvie Transportation Center", 41.88404, -87.64053, ["UP-N", "UP-NW", "UP-W"]],
+  ["Clybourn", 41.91719, -87.66825, ["UP-N", "UP-NW"]],
+  ["Western Ave", 41.88940, -87.68906, ["MD-N", "MD-W", "NCS"]],
+  ["Western Avenue", 41.85782, -87.68508, ["BNSF"]],
+  ["Halsted Street", 41.86042, -87.64740, ["BNSF"]],
+  ["LaSalle Street", 41.87390, -87.63220, ["RI"]],
+  ["35th St. - Lou Jones", 41.83200, -87.62944, ["RI"]],
+  ["Van Buren St.", 41.87706, -87.62300, ["ME", "SSL"]],
+  ["Museum Campus/11th St.", 41.86856, -87.62150, ["ME", "SSL"]],
+  ["18th St.", 41.85752, -87.61774, ["ME"]],
+  ["27th St.", 41.84420, -87.61337, ["ME"]],
+];
+
+// The route ends at the map edge or at the split in its trip around the Loop.
+function destination(line: string, path: Point[], loop: boolean) {
+  const start = path[0], end = path.at(-1)!;
+  const outbound = loop || Math.hypot(end.x, end.z) > Math.hypot(start.x, start.z);
+  switch (line) {
+    case "Green": return end.x < start.x ? "Harlem/Lake" : "Ashland/63rd or Cottage Grove";
+    case "Blue": return end.z < start.z ? "O’Hare" : "Forest Park";
+    case "Red": return end.z < start.z ? "Howard" : "95th/Dan Ryan";
+    case "Brown": return outbound ? "Kimball" : "Loop";
+    case "Purple": return outbound ? "Linden" : "Loop";
+    case "Orange": return outbound ? "Midway" : "Loop";
+    case "Pink": return outbound ? "54th/Cermak" : "Loop";
+  }
+}
+
+type Call = { line: string; path: Point[]; to?: string };
 /** The stop distances are on the route before its line was simplified, as in buildRails. */
 function stationsOn(routes: Rails["routes"], center: [number, number]) {
   const project = flatten(center);
-  const stations = STATIONS.map(([name, lat, lon, lines, southOrEast]) => {
+  const stations = [...STATIONS, ...COMMUTER].map(([name, lat, lon, lines, southOrEast], i) => {
     const [east, north] = project([lat, lon]);
-    return { name, lines, southOrEast, x: east / 2, z: -north / 2, calls: [] as Call[] };
+    return { name, lines, southOrEast, commuter: i >= STATIONS.length, x: east / 2, z: -north / 2, calls: [] as Call[] };
   });
   for (const route of routes) {
     const served = stations.filter((s) => s.lines.includes(route.name) || s.southOrEast?.includes(route.name));
     if (!served.length) continue;
-    const path = lineOf(route.line), at = [0];
-    for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
+    const path = lineOf(route.line), { at } = distances(path);
     let i = 1;
     for (const [stop] of route.stops) {
       if (route.hidden.some(([from, to]) => from <= stop && stop <= to)) continue;
@@ -80,54 +114,60 @@ function stationsOn(routes: Rails["routes"], center: [number, number]) {
       if (!length) continue;
       const t = (distance - at[i - 1]) / length, x = a.x + t * (b.x - a.x), z = a.z + t * (b.z - a.z);
       // Opposing directions often stop at opposite ends of a 180 m platform.
-      const station = served.find((s) => Math.hypot(s.x - x, s.z - z) < 110);
-      station?.calls.push({ x, z, y: a.y + t * (b.y - a.y), dx: (b.x - a.x) / length, dz: (b.z - a.z) / length });
+      const station = served.find((s) => Math.hypot(s.x - x, s.z - z) < (s.commuter ? 180 : 110));
+      if (station) station.calls.push({ line: route.name, path, to: destination(route.name, path, !!station.southOrEast) });
     }
   }
   return stations;
 }
 
-export const POST = 0.9;
-export type PlatformSign = { name: string; lines: readonly string[]; x: number; z: number; dx: number; dz: number; left: number; right: number };
+export type PlatformSign = PlatformMount & { deck: number; name: string; lines: readonly string[]; front: string[]; back: string[] };
 
-/** One two-sided sign per platform. Both posts must stand on the actual triangles, including on slopes. */
-export function platformSigns(data: Rails, center: [number, number]) {
+/** Find the running line opposite the middle, not the front of a stopped train around a bend. */
+function beside(call: Call, x: number, z: number, y: number, dx: number, dz: number) {
+  let best = 8, side = 0;
+  for (let i = 1; i < call.path.length; i++) {
+    const a = call.path[i - 1], b = call.path[i], u = b.x - a.x, v = b.z - a.z;
+    if (Math.abs(u * dx + v * dz) <= 0.94 * Math.hypot(u, v)) continue;
+    const t = Math.min(1, Math.max(0, ((x - a.x) * u + (z - a.z) * v) / (u * u + v * v)));
+    if (Math.abs(a.y + (b.y - a.y) * t + 0.76 - y) > 3) continue;
+    const rx = a.x + t * u - x, rz = a.z + t * v - z, far = Math.hypot(rx, rz);
+    if (far < best) { best = far; side = rz * dx - rx * dz; }
+  }
+  if (side) return { ...call, side };
+}
+
+export function platformSigns(data: Rails, center: [number, number], wells: Pit[] = []) {
   const stations = stationsOn(data.routes, center), signs: PlatformSign[] = [];
-  const ray = new Ray(new Vector3(), new Vector3(0, -1, 0)), hit = new Vector3();
-  for (const flat of data.platforms) {
-    const { box, ring, faces } = platformOf(flat), cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2;
-    const station = stations.find((s) => s.calls.length && Math.hypot(s.x - cx, s.z - cz) < 32);
+  const nearStairs = nearPit(wells, 0.4);
+  for (const [deck, flat] of data.platforms.entries()) {
+    const platform = platformOf(flat), { box, ring } = platform, cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2;
+    const station = stations.find((s) => s.calls.length && Math.hypot(s.x - cx, s.z - cz) < (s.commuter ? 65 : 50));
     if (!station) continue;
-    let longest = 0, dx = 0, dz = 0;
-    ring.forEach((a, i) => {
-      const b = ring[(i + 1) % ring.length], length = Math.hypot(b.x - a.x, b.z - a.z);
-      if (length > longest) { longest = length; dx = (b.x - a.x) / length; dz = (b.z - a.z) / length; }
+    const { dx, dz } = platformAxis(platform), y = topOf(platform, cx, cz) ?? ring[0].y;
+    const southOrEast = Math.abs(dx) > Math.abs(dz) ? cz > station.z : cx > station.x;
+    const services = southOrEast && station.southOrEast ? station.southOrEast : station.lines;
+    const nearby = station.calls.map((c) => beside(c, cx, cz, y, dx, dz)).filter((c) => c !== undefined);
+    if (!nearby.length) continue;
+    // Two tracks can be on the same side of a platform. Only the nearest one boards there.
+    const calls = nearby.filter((c) => !nearby.some((q) => q.side * c.side > 0 && Math.abs(q.side) + 1 < Math.abs(c.side)));
+    const directions = (side: number) => services.flatMap((line) => {
+      const call = calls.find((c) => c.line === line && c.side * side > 0);
+      return call?.to ? [`${line} to ${call.to}`] : [];
     });
-    const along = ring.map((p) => p.x * dx + p.z * dz), across = ring.map((p) => p.z * dx - p.x * dz);
-    const start = Math.min(...along), end = Math.max(...along);
-    if (end - start < 20) continue;
-    const corners = ring.map((p) => new Vector3(p.x, p.y, p.z));
-    const floor = (x: number, z: number) => {
-      ray.origin.set(x, 1000, z);
-      for (const [a, b, c] of faces) if (ray.intersectTriangle(corners[a], corners[b], corners[c], false, hit)) return hit.y;
-    };
-    // At a stairwell the platform can pinch down to under a meter. Try a wider part instead.
-    for (const offset of [0, 15, -15, 30, -30]) {
-      const at = (start + end) / 2 + offset, edges: number[] = [];
-      along.forEach((a, i) => {
-        const j = (i + 1) % ring.length, b = along[j];
-        if ((a < at) !== (b < at)) edges.push(across[i] + (across[j] - across[i]) * (at - a) / (b - a));
-      });
-      if (edges.length !== 2 || Math.abs(edges[1] - edges[0]) < 2.5) continue;
-      const side = (edges[0] + edges[1]) / 2, x = dx * at - dz * side, z = dz * at + dx * side;
-      const left = floor(x - dx * POST, z - dz * POST), right = floor(x + dx * POST, z + dz * POST);
-      if (left === undefined || right === undefined) continue;
-      if (!station.calls.some((p) => Math.abs(dx * p.dx + dz * p.dz) > 0.95 && Math.abs((x - p.x) * dz - (z - p.z) * dx) < 8 && Math.abs((left + right) / 2 - p.y - 0.8) < 3)) continue;
-      const southOrEast = Math.abs(dx) > Math.abs(dz) ? cz > station.z : cx > station.x;
-      const lines = southOrEast && station.southOrEast ? station.southOrEast : station.lines;
-      if (signs.some((s) => Math.hypot(s.x - x, s.z - z) < 2)) break;
-      signs.push({ name: station.name, lines, x, z, dx, dz, left, right });
-      break;
+    const front = directions(1), back = directions(-1);
+    const both = calls.some((c) => c.side * calls[0].side < 0);
+    const track = both ? undefined : { x: cx - dz * calls[0].side, z: cz + dx * calls[0].side };
+    const single = [...front, ...back];
+    // Some Loop trips split or skip a stop in the timetable. The route guides
+    // still identify which services and destinations belong on each side.
+    if (station.southOrEast) for (const line of services) {
+      if (line !== "Green" && !single.some((text) => text.startsWith(`${line} `)))
+        single.push(`${line} to ${destination(line, calls[0].path, true)}`);
+    }
+    for (const mount of platformMounts(platform, undefined, { track, blocked: y < 0 ? nearStairs : undefined })) {
+      signs.push({ deck, name: station.name, lines: station.commuter ? [] : services, ...mount,
+        front: both ? front : single, back: both ? back : single });
     }
   }
   return signs;

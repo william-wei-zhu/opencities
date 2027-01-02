@@ -3,7 +3,7 @@ import { flatten } from "./data.ts";
 import * as boards from "./explore/signs/station-board.js";
 import { stationBoardFromTDK } from "./explore/signs/tdk.js";
 import { footingOf, topOf, type Footing } from "./footing.ts";
-import { drawNames, POST, type NamedMount } from "./platform-signs.ts";
+import { drawNames, platformMounts, type NamedMount } from "./platform-signs.ts";
 import { lineOf, type Point, type Rails } from "./rails.ts";
 
 // OpenStreetMap contributors (ODbL), Hong Kong rails, scene and signs. The first
@@ -79,13 +79,10 @@ export function mtrPlatforms(data: Rails, center: [number, number], footing: Foo
   for (const call of station.calls) {
     const { deck, dx, dz } = call;
     if (station.calls.some((other) => other !== call && other.deck === deck)) continue;
-    // Ocean Park's side decks are on the left of travel. Keep the posts at
-    // the back, clear of the central door and the path along the platform.
-    const x = call.x + 2.6 * dz + 3.6 * dx, z = call.z - 2.6 * dx + 3.6 * dz;
-    const floor = (u: number) => topOf(footing.platform(deck), x + u * dx, z + u * dz);
-    const left = floor(-POST), right = floor(POST);
-    if (left === null || right === null || floor(-1.2) === null || floor(1.2) === null) continue;
-    signs.push({ x, z, dx, dz, left, right, name, detail: { system, ...label } });
+    // The matched point is four meters left of the running line.
+    const track = { x: call.x - 4 * dz, z: call.z + 4 * dx };
+    for (const mount of platformMounts(footing.platform(deck), undefined, { track }))
+      signs.push({ ...mount, name, detail: { system, ...label } });
   }
   if (signs.length) return drawNames(signs, fonts, boards);
 }

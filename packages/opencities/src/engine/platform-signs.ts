@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SLAB } from "./cuttings.ts";
-import { platformOf, type Footing } from "./footing.ts";
+import { platformOf, topOf, type Footing } from "./footing.ts";
 import type { Rails } from "./rails.ts";
 import type { StationBoard } from "./explore/signs/station-board.js";
 
@@ -9,53 +9,87 @@ const WIDTH = 2.4, HEIGHT = 0.3, DEPTH = 0.08, CLEAR = 2.1, POST_WIDTH = 0.075;
 export const POST = 0.9;
 export type PlatformMount = { x: number; z: number; dx: number; dz: number; left: number; right: number; ceiling?: [number, number] };
 
-/** Try the middle first, with room to try a wider spot near a stairwell. */
-export function* platformMounts({ ring, faces }: ReturnType<typeof platformOf>, cut?: Footing["cut"], suspended = false): Generator<PlatformMount> {
+// A sight-line estimate, not a surveyed interval. See Chicago's SOURCES.md.
+export const SIGN_SPACING = 12;
+export const signBays = (length: number) => Math.max(1, Math.ceil(length / SIGN_SPACING));
+
+type Placement = {
+  track?: { x: number; z: number };
+  blocked?: (x: number, z: number) => boolean;
+};
+
+export function platformAxis({ ring }: ReturnType<typeof platformOf>) {
   let longest = 0, dx = 0, dz = 0;
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length], length = Math.hypot(b.x - a.x, b.z - a.z);
     if (length > longest) { longest = length; dx = (b.x - a.x) / length; dz = (b.z - a.z) / length; }
   });
+  return { dx, dz };
+}
+
+/** One board per bay. A known boarding side lets us keep the posts at the back, even on narrow decks. */
+export function* platformMounts(platform: ReturnType<typeof platformOf>, cut?: Footing["cut"], { track, blocked }: Placement = {}): Generator<PlatformMount> {
+  const { ring, faces } = platform, { dx, dz } = platformAxis(platform);
   const along = ring.map((p) => p.x * dx + p.z * dz), across = ring.map((p) => p.z * dx - p.x * dz);
   const start = Math.min(...along), end = Math.max(...along);
-  if (!faces.length || end - start < 20) return;
-  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0)), hit = new THREE.Vector3();
-  const corners = ring.map((p) => new THREE.Vector3(p.x, p.y, p.z));
-  const above = Math.max(1000, ...ring.map((p) => p.y + 1));
-  const floor = (x: number, z: number) => {
-    ray.origin.set(x, above, z);
-    for (const [a, b, c] of faces) if (ray.intersectTriangle(corners[a], corners[b], corners[c], false, hit)) return hit.y;
-  };
-  for (const offset of [0, 15, -15, 30, -30]) {
-    const at = (start + end) / 2 + offset, lo = at - WIDTH / 2, hi = at + WIDTH / 2, edges: number[] = [];
-    if (lo < start || hi > end) continue;
+  if (!faces.length || end - start < WIDTH) return;
+  const bays = signBays(end - start), pitch = (end - start) / bays;
+  const mountAt = (at: number): PlatformMount | undefined => {
+    const edges: { side: number; slope: number }[] = [];
+    if (at - WIDTH / 2 < start || at + WIDTH / 2 > end) return;
     along.forEach((a, i) => {
       const j = (i + 1) % ring.length, b = along[j];
-      if ((a < at) !== (b < at)) edges.push(across[i] + (across[j] - across[i]) * (at - a) / (b - a));
+      if ((a < at) === (b < at)) return;
+      const slope = (across[j] - across[i]) / (b - a);
+      edges.push({ side: across[i] + slope * (at - a), slope });
     });
-    if (edges.length !== 2) continue;
-    const narrow = Math.abs(edges[1] - edges[0]) < 2.5;
-    if (narrow && !cut) continue;
-    const side = (edges[0] + edges[1]) / 2, x = dx * at - dz * side, z = dz * at + dx * side;
+    if (!edges.length || edges.length % 2) return;
+    // A cutout at the end of an island can leave a strip on either side.
+    edges.sort((a, b) => a.side - b.side);
+    let k = 0;
+    for (let j = 2; j < edges.length; j += 2) if (edges[j + 1].side - edges[j].side > edges[k + 1].side - edges[k].side) k = j;
+    const width = edges[k + 1].side - edges[k].side, mid = (edges[k].side + edges[k + 1].side) / 2;
+    const back = track && width >= 0.75 ? Math.sign(mid - (track.z * dx - track.x * dz))
+      : edges.length > 2 && width >= 1.4 ? (k ? -1 : 1) : 0;
+    const inset = Math.min(0.3, Math.max(0.05, width - 1.55));
+    const side = mid + back * (width / 2 - inset), x = dx * at - dz * side, z = dz * at + dx * side;
+    // Follow the local back edge on a bend. A board parallel to the whole
+    // platform can stick out over the street at one end.
+    const slope = back ? edges[back > 0 ? k + 1 : k].slope : 0;
+    if (Math.abs(slope) > 0.4) return;
+    const scale = Math.hypot(1, slope), ux = (dx - dz * slope) / scale, uz = (dz + dx * slope) / scale;
+    if (blocked && [-WIDTH / 2, -POST, 0, POST, WIDTH / 2].some((u) => blocked(x + ux * u, z + uz * u))) return;
     // The center is inside. No deck edge may cut through the board's footprint, even between the posts.
-    if (along.some((a, i) => {
-      const j = (i + 1) % ring.length, b = along[j], low = Math.max(lo, Math.min(a, b)), high = Math.min(hi, Math.max(a, b));
+    if (ring.some((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      const a = (p.x - x) * ux + (p.z - z) * uz, b = (q.x - x) * ux + (q.z - z) * uz;
+      const low = Math.max(-WIDTH / 2, Math.min(a, b)), high = Math.min(WIDTH / 2, Math.max(a, b));
       if (low > high) return false;
-      const u = a === b ? across[i] : across[i] + (across[j] - across[i]) * (low - a) / (b - a);
-      const v = a === b ? across[j] : across[i] + (across[j] - across[i]) * (high - a) / (b - a);
-      return Math.min(u, v) <= side + DEPTH / 2 && Math.max(u, v) >= side - DEPTH / 2;
-    })) continue;
-    const left = floor(x - dx * POST, z - dz * POST), right = floor(x + dx * POST, z + dz * POST);
-    if (left === undefined || right === undefined) continue;
-    const mount = { x, z, dx, dz, left, right };
-    if (!narrow && !suspended) { yield mount; continue; }
+      const s = (p.z - z) * ux - (p.x - x) * uz, t = (q.z - z) * ux - (q.x - x) * uz;
+      const u = a === b ? s : s + (t - s) * (low - a) / (b - a);
+      const v = a === b ? t : s + (t - s) * (high - a) / (b - a);
+      return Math.min(u, v) <= DEPTH / 2 && Math.max(u, v) >= -DEPTH / 2;
+    })) return;
+    const left = topOf(platform, x - ux * POST, z - uz * POST), right = topOf(platform, x + ux * POST, z + uz * POST);
+    if (left === null || right === null) return;
+    const mount = { x, z, dx: ux, dz: uz, left, right };
+    if (back || width >= 2.5) return mount;
     // Leave narrow decks free of posts. Both hangers need a roof on this platform's own level.
     const ceiling = (along: number, y: number) => {
       const room = cut?.(x + dx * along, z + dz * along, y);
       if (room?.roofed && room.platform !== undefined && Math.abs(room.platform - y) < 0.1) return room.roof - SLAB;
     };
     const a = ceiling(-POST, left), b = ceiling(POST, right);
-    if (a !== undefined && b !== undefined) yield { ...mount, ceiling: [a, b] };
+    if (a !== undefined && b !== undefined) return { ...mount, ceiling: [a, b] };
+  };
+  let previous = -Infinity;
+  for (let i = 0; i < bays; i++) {
+    const center = start + (i + 0.5) * pitch;
+    for (const shift of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) {
+      if (Math.abs(shift) > pitch * 0.6 || center + shift - previous < WIDTH + 1) continue;
+      const mount = mountAt(center + shift);
+      if (mount) { yield mount; previous = center + shift; break; }
+    }
   }
 }
 
@@ -202,8 +236,8 @@ export function mappedPlatforms(data: Rails, fonts?: string, boards?: typeof imp
     for (const [index, , name, detail] of data.platformNames ?? []) {
       if (!Number.isInteger(index) || index < 0 || index >= data.platforms.length || seen.has(index) || !name.trim()) continue;
       seen.add(index);
-      const [mount] = platformMounts(footing?.platform(index) ?? platformOf(data.platforms[index]), footing?.cuts ? footing.cut : undefined);
-      if (mount) signs.push({ ...mount, name, detail: boards ? detail : undefined });
+      for (const mount of platformMounts(footing?.platform(index) ?? platformOf(data.platforms[index]), footing?.cuts ? footing.cut : undefined))
+        signs.push({ ...mount, name, detail: boards ? detail : undefined });
     }
   }
   return drawNames(signs, fonts, boards);

@@ -3,11 +3,12 @@ import type { Edge } from "./cuttings.ts";
 import { label, load, setFont } from "./explore/signs/fonts.js";
 import { drawStationBoard } from "./explore/signs/station-board.js";
 import { stationBoardFromTDK } from "./explore/signs/tdk.js";
+import { SIGN_SPACING, signBays } from "./platform-signs.ts";
 import type { Point } from "./rails.ts";
 
 // One repeating bay per texture. The two stations have different nameplates,
 // not two versions of a route/direction sign. See New York's SOURCES.md.
-const BAY = 24, HEIGHT = 2.7;
+const BAY = SIGN_SPACING, HEIGHT = 2.7;
 const inscription = label("HUNTERS · PT · AVE.", "Cinzel", 35);
 type Panel = { a: Point; b: Point; from: number; to: number };
 
@@ -156,7 +157,7 @@ export function flushingPanels(screens: [Point, Point][], tubes: number[][], alo
     },
     platforms(fonts?: string) {
       const group = new THREE.Group(), meshes: ReturnType<typeof surface>[] = [];
-      if (screens.length) meshes.push(surface(screens.map(([a, b]) => ({ a, b, from: 0, to: 11 })), windscreen));
+      if (screens.length) meshes.push(surface(screens.map(([a, b]) => ({ a, b, from: 0, to: signBays(Math.hypot(b.x - a.x, b.z - a.z)) })), windscreen));
       if (tiles.length) meshes.push(surface(tiles, mosaic, fonts));
       if (!meshes.length) return;
       group.add(...meshes);
