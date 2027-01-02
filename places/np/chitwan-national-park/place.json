@@ -141,5 +141,42 @@
         }
       ]
     }
+  ],
+  "animals": [
+    {
+      "kind": "rhino",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "chital",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "elephant",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "tiger",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "macaque",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "sloth-bear",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    },
+    {
+      "kind": "sambar",
+      "source": "https://en.wikipedia.org/wiki/Chitwan_National_Park",
+      "checked": "2026-12-31"
+    }
   ]
 }

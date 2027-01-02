@@ -1,0 +1,12 @@
+{
+  "about": "Salta, a city in the green Lerma Valley at the foot of the Andes: low white and cream houses with red tile roofs around a colonial square, flat concrete roofs farther out, a few apartment towers in the middle, and wooded San Bernardo Hill rising at the edge of the streets.",
+  "walls": ["#ece6d9", "#e2d9c6", "#f0ece3", "#d9c4a4", "#d3b39a", "#c98f73", "#d8d5cd"],
+  "roofs": ["#b5afa5", "#a39e95", "#c2bcb1"],
+  "ground": "#a79d85",
+  "road": "#66666a",
+  "green": "#4f7f42",
+  "tiles": ["#b4644a", "#a85a42", "#bf7354", "#98908a"],
+  "wild": "#5e8648",
+  "clear": 26000,
+  "glass": 0.18
+}

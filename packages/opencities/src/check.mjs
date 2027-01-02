@@ -30,6 +30,7 @@ import { KINDS as PLANTS, LIMITS as SIZES, TALL, unpack, WILDS } from "./engine/
 import { FLOORS, MOST as WATER, SIZES as POOL } from "./engine/pool-kinds.mjs";
 import { isArea, KINDS as PIERS, WIDE as PIER_WIDE } from "./engine/pier-kinds.mjs";
 import { STYLES } from "./engine/styles.ts";
+import { WAYS } from "./engine/explore/beast-ways.ts";
 import { checkHouses, checkYears } from "./houses.mjs";
 import { recordsOf } from "./builder/years-file.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
@@ -911,6 +912,21 @@ export function checkPools({ source, read, pools }, { center, reach }) {
   return bad;
 }
 
+/** The wild animals of a national park, in place.json. */
+export function checkAnimals(list) {
+  if (!Array.isArray(list) || !list.length) return ["\"animals\" must be a list of the park's best-known wild animals"];
+  const bad = [], kinds = new Set();
+  list.forEach((a, i) => {
+    const say = (m) => bad.push(`animal ${a?.kind ?? i + 1} ${m}`), at = link(a?.source, "its source"), when = day(a?.checked);
+    if (!Object.hasOwn(WAYS, a?.kind ?? "")) say(`isn't one that we draw. Choose from ${Object.keys(WAYS).join(", ")}`);
+    if (kinds.has(a?.kind)) say("is there twice");
+    kinds.add(a?.kind);
+    if (at) say(at);
+    if (when) say(when);
+  });
+  return bad;
+}
+
 /** Grass that is left to grow tall, in place.json. `planted` is what `gardens.json` has. */
 export function checkTallGrass(list, planted = []) {
   if (!Array.isArray(list) || !list.length) return ["\"tallGrass\" must be a list of meadows"];
@@ -1101,6 +1117,7 @@ export function checkPlace(folder) {
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
   if (place.famousTrees) for (const m of checkFamousTrees(place.famousTrees)) say("place.json", m);
   for (const h of place.hillsInWater ?? []) if (!(Array.isArray(h.at) && h.at.length === 2 && h.at.every(Number.isFinite) && h.radius > 0 && h.radius <= 5000 && h.why)) say("place.json", "each of \"hillsInWater\" needs \"at\", a \"radius\" of at most 5000 m and \"why\"");
+  if (place.animals) for (const m of checkAnimals(place.animals)) say("place.json", m);
   if (place.tallGrass) for (const m of checkTallGrass(place.tallGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json").plants : [])) say("place.json", m);
   for (const m of checkWildGrass(place.wildGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json") : null, place.sources)) say("place.json", m);
   for (const m of checkMosaics(place.mosaics, existsSync(join(folder, "stairs.json")) ? read("stairs.json") : null)) say("place.json", m);
