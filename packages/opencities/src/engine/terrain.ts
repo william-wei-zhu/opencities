@@ -30,7 +30,7 @@ export function terrainGrid({ half, across, fine }: Hills, heights: Float32Array
     normal[k + 2] = z / long;
   };
 
-  function exact({ x0, z0, x1, z1 }: Bounds, compact = false) {
+  function exact({ x0, z0, x1, z1 }: Bounds, compact = false, lightPastEdge = false) {
     const width = x1 - x0 + 1, depth = z1 - z0 + 1, n = fine?.across ?? 1, w = n + 1;
     const inside: [number, number][] = [];
     if (finer?.size) for (let j = z0; j < z1; j++) for (let i = x0; i < x1; i++) if (finer.has(j * across + i)) inside.push([i, j]);
@@ -89,6 +89,11 @@ export function terrainGrid({ half, across, fine }: Hills, heights: Float32Array
       return at(i, j) + (at(i + di, j + dj) - at(i, j)) / n;
     };
     const lit = new Set(inside.flatMap(([i, j]) => [j * across + i, j * across + i + 1, (j + 1) * across + i, (j + 1) * across + i + 1]));
+    // Finer ground just past the edge of a piece lights the corners along that edge too, or the piece beside it would show a line.
+    if (lightPastEdge && finer?.size) for (let j = Math.max(0, z0 - 1); j <= Math.min(last - 1, z1); j++) for (let i = Math.max(0, x0 - 1); i <= Math.min(last - 1, x1); i++) {
+      if ((i >= x0 && i < x1 && j >= z0 && j < z1) || !finer.has(j * across + i)) continue;
+      for (const [a, b] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) if (a >= x0 && a <= x1 && b >= z0 && b <= z1) lit.add(b * across + a);
+    }
     for (const c of lit) {
       const i = c % across, j = Math.floor(c / across), own = (j - z0) * width + i - x0, p = (place ? place[own] : own) * 3, x = step(i, j, -1, 0) - step(i, j, 1, 0), z = step(i, j, 0, -1) - step(i, j, 0, 1), long = Math.hypot(x, 2 * small, z);
       normals[p] = x / long; normals[p + 1] = (2 * small) / long; normals[p + 2] = z / long;

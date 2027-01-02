@@ -10,7 +10,7 @@ import { T, useText } from "@/components/text";
 import { Count, NotSent, NotUndone, Toast } from "@/components/toast";
 import { alone, ask as request, undo } from "@/lib/ask";
 import { REPO } from "@/lib/brand";
-import { aged, doesOf, goOf, isSent, saidOf, withoutGo, type Answer, type No, type Outcome, type Release } from "@/lib/decide";
+import { aged, doesOf, doneGo, goOf, isSent, saidOf, withoutGo, type Answer, type No, type Outcome, type Release } from "@/lib/decide";
 import { answers, approvedBefore, barred, canRelease, cardKeyOf, clashes, backOf, copied, frontOf, glanceOf, keptOf, optionsOf, PLAIN, pointsOf, refreshed, restore, SECTIONS, shaOf, withPoint, type Choice, type Item, type Review } from "@/lib/decisions";
 import { addressIn, type Key } from "@/lib/language";
 import { GITHUB } from "@/lib/logos";
@@ -240,7 +240,7 @@ function Says({ i }: { i: Item }) {
   return <><span className={`justify-self-start ${CHIP}`} dir="auto">{card?.kind || t(`dev.kind.${i.kind}`)}</span><p dir="auto">{card ? <Ids says={card.summary} /> : t("dev.decisions.nocard")}</p>{card?.risk && <p className="text-lg"><b>{t("dev.decisions.risk")}</b> <span dir="auto"><Ids says={card.risk} /></span></p>}</>;
 }
 type One = Rulable & { i: RuleItem; at: string; c: Choice | undefined; set: (c: Choice) => void; writes: boolean };
-const VOICE = { pass: "good", unsure: "unsure", fail: "bad", reading: "go", none: "off" } as const;
+const VOICE = { pass: "good", unsure: "unsure", fail: "bad", reading: "go", none: "off", unread: "off" } as const;
 /** What is in question or what changes, or else why a person is asked. */
 const Line = ({ i, now }: { i: RuleItem; now: RulesNow | null }) => { const says = i.section === "answered" || i.section === "again" ? "" : glanceOf(i); return says ? <span dir="auto">{says}</span> : <Asks i={i} now={now} />; };
 const Voice = ({ i }: { i: Item }) => { const { t } = useText(); return <span className="text-ink"><Spot tone={VOICE[i.claude]} /> {t("dev.claude")} {t(`dev.claude.${i.claude}`)}</span>; };
@@ -317,7 +317,7 @@ const NEW = 90_000;
 export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   const { t, count, language } = useText(), { live, down, again } = useLive(b.queue.at, b.queue.at < b.at ? b.queue.at : b.at), { trains } = useTrains(first), account = useAccount(), { now: rulesNow, off: rulesOff, set: setRule } = useRules(), may = !!account?.who?.may && !!b.queue.tip;
   const [asking, setAsking] = useState<Decided[] | null>(null), [sent, setSent] = useState<Sent[]>([]);
-  const [choices, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [old, setOld] = useState(false), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
+  const [stored, setChoices] = useState<Record<number, Choice>>({}), [who, setWho] = useState(""), [old, setOld] = useState(false), [said, setSaid] = useState<"" | "copied" | "manual">(""), [text, setText] = useState("");
   const [picked, setPicked] = useState<Shown | "">("person"), [open, setOpen] = useState(0), [stay, setStay] = useState<Record<number, Tab>>({}), [toast, setToast] = useState<{ pulls: number[]; rules: string[]; undoing?: boolean } | null>(null);
   const at = live?.at ?? b.queue.at, since = useClock(at), clock = Date.parse(since);
   const [rulePicks, setRulePicks] = useState<Record<string, RulePick>>({}), [ruleSent, setRuleSent] = useState<RuleResult[]>([]), [ruleActions, setRuleActions] = useState<Record<string, RuleAction>>({}), alive = useRef(true);
@@ -343,6 +343,8 @@ export function ReviewQueue({ b, first }: { b: Review; first: Trains | null }) {
   }, [sending, undoing]);
 
   const all = useMemo(() => b.items.filter((i) => !isGone(live, i.number, b.queue.at)).map((i) => againTab(rulesTab(refreshed(i, live?.pulls[i.number]), rulesNow, Date.parse(live?.at ?? b.queue.at)), trains, b.queue.at)), [b.items, b.queue.at, live, rulesNow, trains]);
+  // A Go for a commit that is cleared already is done, so it neither brings that pull request back to Needs a person nor is sent again. It stays kept, because the list can be minutes old: once the pull request needs a person again, its Go is back.
+  const choices = useMemo(() => Object.fromEntries(Object.entries(stored).filter(([n]) => { const i = all.find((x) => x.number === +n); return !i || !doneGo(stored[+n], i); })) as Record<number, Choice>, [stored, all]);
   // One that is being sent, or was a moment ago, is in the merge queue and not a question again.
   const items = useMemo(() => all.filter((i) => {
     const s = sent.find((x) => x.said.number === i.number), a = s?.answer;

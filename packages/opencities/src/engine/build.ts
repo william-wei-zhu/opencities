@@ -383,6 +383,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     // Bare rock is drawn without a photo too, in the map's own colors.
     const bare = Boolean(look.stone) && !extras.photos;
     hills = buildHills(data.hills, paint, { ...sun, ...extra.uniforms, uTime: time, uRoadColor: { value: new THREE.Color(look.road) }, uGroundColor: { value: new THREE.Color(look.ground) }, ...(look.water && { uWaterColor: { value: new THREE.Color(wet) } }) }, Boolean(data.beyond || look.stone), Boolean(look.country), extras.stream, look.rock, close, detail.small, look.stone, bare);
+    // Finish the meshes before lending them the backdrop's colors or exposing the scene.
+    for (const piece of hills.pieces) { const wait = pause(); if (wait) await wait; piece(); }
     scene.add(hills.mesh);
     // From low down, a rim of the flat land shows between the hills and the water. On a beach it is sand too.
     // The sea never looks at it, but with the same settings the graphics chip needs only one program for both.
@@ -1089,6 +1091,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     retryScenery: detail.retryScenery,
     /** Makes traffic stop at red lights, behind other cars and for people, or not. */
     obey(next: Rules | null) { rules = next; if (!next) for (const c of cars) c.clear = undefined; lanes = next || gates ? lanesOf(cars) : []; },
+    /** Where the street lights glow, while they can be seen from above. */
+    lamps: () => (lamps.visible ? spots : []),
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; spill.changed(); },
     /** Everything built, in pieces that give their triangle corners when asked. */

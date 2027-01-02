@@ -1,6 +1,6 @@
 # Photos behind Singapore's landmarks
 
-The sizes and colors of these landmarks were taken from openly licensed photos on Wikimedia Commons. The photos themselves are not in the models. Each keeps its own license.
+The sizes and colors of these landmarks were taken from openly licensed photos on Wikimedia Commons and KartaView. The photos themselves are not in the models. Each keeps its own license.
 
 ## Lau Pa Sat
 
@@ -113,3 +113,102 @@ The sizes and colors of these landmarks were taken from openly licensed photos o
 - [Cavenagh Bridge 03](https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge_03.jpg) by Dan arndt, CC BY-SA 4.0
 - [Cavenagh Bridge 04](https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge_04.jpg) by Dan arndt, CC BY-SA 4.0
 - [Cavenagh Bridge 4](https://commons.wikimedia.org/wiki/File:Cavenagh_Bridge_4.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+
+## Chesed-El Synagogue
+
+- [Chesed-El Synagogue, Singapore - 20060529](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20060529.jpg) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Chesed-El Synagogue, Singapore - 20100815-01](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-01.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Chesed-El Synagogue, Singapore - 20100815-02](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-02.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Chesed-El Synagogue, Singapore - 20100815-03](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-03.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Chesed-El Synagogue, Singapore - 20100815-04](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-04.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Chesed-El Synagogue, Singapore - 20100815-05](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-05.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Chesed-El Synagogue, Singapore - 20100815-06](https://commons.wikimedia.org/wiki/File:Chesed-El_Synagogue,_Singapore_-_20100815-06.jpg) by Smuconlaw, CC BY-SA 3.0
+
+## Maghain Aboth Synagogue
+
+- [2016 Singapur, Rochor, Synagoga Maghain Aboth (01)](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Rochor,_Synagoga_Maghain_Aboth_%2801%29.jpg) by Marcin Konsek, CC BY-SA 4.0
+- [2016 Singapur, Rochor, Synagoga Maghain Aboth (04)](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Rochor,_Synagoga_Maghain_Aboth_%2804%29.jpg) by Marcin Konsek, CC BY-SA 4.0
+- [2016 Singapur, Rochor, Synagoga Maghain Aboth (05)](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Rochor,_Synagoga_Maghain_Aboth_%2805%29.jpg) by Marcin Konsek, CC BY-SA 4.0
+- [Jacob Ballas Centre and Maghain Aboth Synagogue, Singapore - 20110318](https://commons.wikimedia.org/wiki/File:Jacob_Ballas_Centre_and_Maghain_Aboth_Synagogue,_Singapore_-_20110318.jpg) by MisterDarcy, CC BY 2.0
+- [Maghain Aboth Synagogue](https://commons.wikimedia.org/wiki/File:Maghain_Aboth_Synagogue.jpg) by Gaurav, CC BY-SA 3.0 or GFDL
+- [Maghain Aboth Synagogue](https://commons.wikimedia.org/wiki/File:Maghain_Aboth_Synagogue.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Door of Maghain Aboth Synagogue, Singapore - 20110909](https://commons.wikimedia.org/wiki/File:Door_of_Maghain_Aboth_Synagogue,_Singapore_-_20110909.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Maghain Aboth Synagogue, Singapore - 20110909-01](https://commons.wikimedia.org/wiki/File:Maghain_Aboth_Synagogue,_Singapore_-_20110909-01.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Maghain Aboth Synagogue, Singapore - 20110909-03](https://commons.wikimedia.org/wiki/File:Maghain_Aboth_Synagogue,_Singapore_-_20110909-03.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Maghain Aboth Synagogue, Singapore - 20110909-04](https://commons.wikimedia.org/wiki/File:Maghain_Aboth_Synagogue,_Singapore_-_20110909-04.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Main entrance of Maghain Aboth Synagogue, Singapore - 20110909](https://commons.wikimedia.org/wiki/File:Main_entrance_of_Maghain_Aboth_Synagogue,_Singapore_-_20110909.jpg) by Smuconlaw, CC BY-SA 3.0
+- [Pool between Jacob Ballas Centre and Maghain Aboth Synagogue, Singapore - 20110909-02](https://commons.wikimedia.org/wiki/File:Pool_between_Jacob_Ballas_Centre_and_Maghain_Aboth_Synagogue,_Singapore_-_20110909-02.jpg) by Smuconlaw, CC BY-SA 3.0
+
+## Yueh Hai Ching Temple
+
+- [Singapore Tempel Yueh Hai Ching 1](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_1.jpg) by Zairon, CC BY-SA 4.0
+- [Singapore Tempel Yueh Hai Ching 2](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_2.jpg) by Zairon, CC BY-SA 4.0
+- [Singapore Tempel Yueh Hai Ching 3](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_3.jpg) by Zairon, CC BY-SA 4.0
+- [Singapore Tempel Yueh Hai Ching 4](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_4.jpg) by Zairon, CC BY-SA 4.0
+- [Singapore Tempel Yueh Hai Ching Gebetshalle 1](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_Gebetshalle_1.jpg) by Zairon, CC BY-SA 4.0
+- [Singapore Tempel Yueh Hai Ching Gebetshalle 2](https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Yueh_Hai_Ching_Gebetshalle_2.jpg) by Zairon, CC BY-SA 4.0
+- [Yueh Hai Ching Temple 5](https://commons.wikimedia.org/wiki/File:Yueh_Hai_Ching_Temple_5.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Yueh Hai Ching Temple 6](https://commons.wikimedia.org/wiki/File:Yueh_Hai_Ching_Temple_6.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Yueh Hai Ching Temple 10](https://commons.wikimedia.org/wiki/File:Yueh_Hai_Ching_Temple_10.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Street photo 8334313/4686, 2023](https://kartaview.org/details/8334313/4686/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/1174, 2023](https://kartaview.org/details/8334313/1174/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/4688, 2023](https://kartaview.org/details/8334313/4688/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1981, 2023](https://kartaview.org/details/8339385/1981/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/1198, 2023](https://kartaview.org/details/8334281/1198/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1979, 2023](https://kartaview.org/details/8339385/1979/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1983, 2023](https://kartaview.org/details/8339385/1983/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+
+## The Arts House
+
+- [Old Parliament House](https://commons.wikimedia.org/wiki/File:Old_Parliament_House.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Old Parliament House 2](https://commons.wikimedia.org/wiki/File:Old_Parliament_House_2.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Old Parliament House 3](https://commons.wikimedia.org/wiki/File:Old_Parliament_House_3.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Old Parliament House 4](https://commons.wikimedia.org/wiki/File:Old_Parliament_House_4.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Old Parliament House 9](https://commons.wikimedia.org/wiki/File:Old_Parliament_House_9.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Old Parliament House 20](https://commons.wikimedia.org/wiki/File:Old_Parliament_House_20.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [The Arts House at the Old Parliament, Singapore - 20050304](https://commons.wikimedia.org/wiki/File:The_Arts_House_at_the_Old_Parliament,_Singapore_-_20050304.jpg) by Jason Anfinsen, CC BY-SA 2.0
+- [Street photo 8334281/188, 2023](https://kartaview.org/details/8334281/188/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/192, 2023](https://kartaview.org/details/8334281/192/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/239, 2023](https://kartaview.org/details/8334281/239/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/186, 2023](https://kartaview.org/details/8334281/186/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/234, 2023](https://kartaview.org/details/8334281/234/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/149, 2023](https://kartaview.org/details/8334281/149/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334281/146, 2023](https://kartaview.org/details/8334281/146/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+
+## Jinrikisha Station
+
+- [Street photo 8339385/1660, 2023](https://kartaview.org/details/8339385/1660/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8358329/1985, 2023](https://kartaview.org/details/8358329/1985/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1655, 2023](https://kartaview.org/details/8339385/1655/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339065/2934, 2023](https://kartaview.org/details/8339065/2934/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339065/2936, 2023](https://kartaview.org/details/8339065/2936/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1820, 2023](https://kartaview.org/details/8339385/1820/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+
+## Al-Abrar Mosque
+
+- [2016 Singapur, Chinatown, Ulica Telok Ayer, Meczet Al-Abrar (02)](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Chinatown,_Ulica_Telok_Ayer,_Meczet_Al-Abrar_(02).jpg) by Marcin Konsek, CC BY-SA 4.0
+- [Masjid Al-Abrar 2](https://commons.wikimedia.org/wiki/File:Masjid_Al-Abrar_2.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Masjid Al-Abrar 3](https://commons.wikimedia.org/wiki/File:Masjid_Al-Abrar_3.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Street photo 8339385/2115, 2023](https://kartaview.org/details/8339385/2115/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8358329/1150, 2023](https://kartaview.org/details/8358329/1150/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+
+## Siang Cho Keong Temple
+
+- [Street photo 8339385/4899, 2023](https://kartaview.org/details/8339385/4899/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/3065, 2023](https://kartaview.org/details/8334313/3065/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/4897, 2023](https://kartaview.org/details/8339385/4897/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/4075, 2023](https://kartaview.org/details/8334313/4075/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/4078, 2023](https://kartaview.org/details/8334313/4078/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/4901, 2023](https://kartaview.org/details/8339385/4901/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/4079, 2023](https://kartaview.org/details/8334313/4079/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+
+## Ying Fo Fui Kun
+
+- [Ying Fo Fui Kun](https://commons.wikimedia.org/wiki/File:Ying_Fo_Fui_Kun.JPG) by Terence Ong, GFDL, CC BY-SA 3.0 or CC BY 2.5
+- [Ying Fo Fui Kun, Oct 06](https://commons.wikimedia.org/wiki/File:Ying_Fo_Fui_Kun,_Oct_06.JPG) by Sengkang, GFDL or CC BY-SA 3.0
+- [Street photo 8334313/4191, 2023](https://kartaview.org/details/8334313/4191/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/4193, 2023](https://kartaview.org/details/8334313/4193/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1449, 2023](https://kartaview.org/details/8339385/1449/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1447, 2023](https://kartaview.org/details/8339385/1447/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8339385/1451, 2023](https://kartaview.org/details/8339385/1451/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0
+- [Street photo 8334313/1613, 2023](https://kartaview.org/details/8334313/1613/track-info) by Grab and KartaView Contributors, CC BY-SA 4.0

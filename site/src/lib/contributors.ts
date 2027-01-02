@@ -124,6 +124,9 @@ export async function makers(id: string): Promise<Makers | null> {
   return withParts(of(id), partsOf(places).get(id) ?? [], of);
 }
 
+/** What decides who can have a pet, and where. */
+export const petsKnown = async () => { const [added, works, places] = await Promise.all([published("credits.json") as Promise<Credit[]>, published("works.json") as Promise<Works>, allPlaces()]); return { added, works, places }; };
+
 /** The general certificates to offer: only for work that no pull request of theirs already has one for. */
 export async function generalOf(c: Contributor) {
   if (c.founder || !c.pulls.length) return c.certificates;

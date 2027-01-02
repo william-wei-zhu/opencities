@@ -14,6 +14,7 @@ import { motorLanes } from "./engine/traffic.ts";
 import { airportPaving } from "./builder/pavement.mjs";
 import { OSM, RUNWAYS } from "./builder/airports.mjs";
 import { groundOf } from "./engine/hills.ts";
+import { ROOF } from "./engine/parts.ts";
 import { systemsIn } from "./builder/stations.mjs";
 import { checkPlants, plantOf } from "./builder/plants.mjs";
 import { BUSY } from "./builder/roads.mjs";
@@ -29,6 +30,7 @@ import { KINDS as PLANTS, LIMITS as SIZES, TALL, unpack, WILDS } from "./engine/
 import { FLOORS, MOST as WATER, SIZES as POOL } from "./engine/pool-kinds.mjs";
 import { isArea, KINDS as PIERS, WIDE as PIER_WIDE } from "./engine/pier-kinds.mjs";
 import { STYLES } from "./engine/styles.ts";
+import { WAYS } from "./engine/explore/beast-ways.ts";
 import { checkHouses, checkYears } from "./houses.mjs";
 import { recordsOf } from "./builder/years-file.mjs";
 import { checkOtherStyles, checkStyle, checkStyleName } from "./look.mjs";
@@ -47,7 +49,7 @@ const BUSINESS = ["id", "name", "category", "at", "building", "address", "websit
 const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|furniture\.json|signs\.json|road-facts\.json|about\.json|border\.json|sights\.json|christmas\.json|rails\.json|lifts\.json|postboxes\.json|gardens\.json|pools\.json|windowless\.json|stairs\.json|fences\.json|power\.json|solar\.json|piers\.json|ports\.json|footpaths\.json|style\.json|houses\.json|years\.json|lights\.json|lights-[a-z]+(-small)?\.webp|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 // A place's page is the last part of its id, so /boston for us/boston. These belong to the site's own pages. `site/src/lib/language.ts` has the same names, and the tests compare them.
-export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contribute", "contributors", "dev", "drive", "explore", "music", "passport", "places", "privacy", "share", "shared-map", "tours", "use", "viewer", "wish"];
+export const TAKEN = ["about", "api", "avatars", "badges", "brand", "certificates", "contribute", "contributors", "dev", "drive", "explore", "music", "passport", "pets", "places", "privacy", "share", "shared-map", "tours", "use", "viewer", "wish"];
 /** Whether a place's address is its own, and it names no country as its region. */
 export function checkAddress(place, others) {
   const said = [], slug = `${place.id}`.split("/").at(-1), twin = others.find((o) => o !== place.id && o.split("/").at(-1) === slug);
@@ -322,7 +324,7 @@ export function checkSigns({ source, license, read, style, green, names, nodes, 
 
 /** How to put it right, without the number itself, because everybody can read what a check says. */
 const NUMBER = "Take it out, correct it on OpenStreetMap too, and never write it in the pull request";
-const SHOP = ["id", "name", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
+const SHOP = ["id", "name", "signName", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
 /** `street.json` is made by a command, so only its shape is checked. */
 export function checkStreet({ source, read, shops, timeZone, raised, buried, paths }, { center, reach }) {
   if (!/OpenStreetMap/.test(source ?? "") || !DAY.test(read ?? "") || !Array.isArray(shops)) return ["must be made with npm run street"];
@@ -345,10 +347,12 @@ export function checkStreet({ source, read, shops, timeZone, raised, buried, pat
     ids.add(s.id);
     for (const k of Object.keys(s)) if (!SHOP.includes(k)) say(`"${k}" isn't a field we use`);
     if (!text(s.name, 200) || !text(s.kind, 100)) say("needs a name and a kind");
+    if (s.signName !== undefined && !text(s.signName, 200)) say("needs a valid storefront name");
     if (!spot(s.at) || Math.max(...to({ lat: s.at[0], lon: s.at[1] }).map(Math.abs)) > reach * 2 + 200) say("is outside this map");
     if (s.website !== undefined) say(link(s.website, "website"));
     if (typeof s.address === "string" && phoneIn(s.address)) say(`its address holds a phone number. ${NUMBER}`);
     if (typeof s.name === "string" && nameOnly(s.name) !== s.name) say(`its name holds a phone number or an email address. ${NUMBER}`);
+    if (typeof s.signName === "string" && nameOnly(s.signName) !== s.signName) say(`its storefront name holds a phone number or an email address. ${NUMBER}`);
   }
   return bad;
 }
@@ -431,9 +435,9 @@ export function checkPrivate(ids, { facts, about, shops, landmarks } = {}) {
   return bad;
 }
 
-/** `landmarks` in `place.json` is the place's tour: its five best-known landmarks. `known` holds every id people can click. */
+/** `landmarks` in `place.json` is the place's tour: its best-known landmarks, one to five of them. `known` holds every id people can click. */
 export function checkLandmarks(landmarks, known) {
-  if (!Array.isArray(landmarks) || landmarks.length !== 5) return ["\"landmarks\" must list the place's top five landmarks for its tour. See \"List its five landmarks\" in AGENTS.md"];
+  if (!Array.isArray(landmarks) || landmarks.length < 1 || landmarks.length > 5) return ["\"landmarks\" must list one to five of the place's best-known landmarks for its tour. See \"List its landmarks\" in AGENTS.md"];
   const bad = [], seen = new Set();
   landmarks.forEach((l, i) => {
     const say = (m) => bad.push(`landmark ${i + 1} (${l?.name ?? l?.id ?? "empty"}) ${m}`), ids = [l?.id, ...(Array.isArray(l?.also) ? l.also : [])];
@@ -889,6 +893,21 @@ export function checkPools({ source, read, pools }, { center, reach }) {
   return bad;
 }
 
+/** The wild animals of a national park, in place.json. */
+export function checkAnimals(list) {
+  if (!Array.isArray(list) || !list.length) return ["\"animals\" must be a list of the park's best-known wild animals"];
+  const bad = [], kinds = new Set();
+  list.forEach((a, i) => {
+    const say = (m) => bad.push(`animal ${a?.kind ?? i + 1} ${m}`), at = link(a?.source, "its source"), when = day(a?.checked);
+    if (!Object.hasOwn(WAYS, a?.kind ?? "")) say(`isn't one that we draw. Choose from ${Object.keys(WAYS).join(", ")}`);
+    if (kinds.has(a?.kind)) say("is there twice");
+    kinds.add(a?.kind);
+    if (at) say(at);
+    if (when) say(when);
+  });
+  return bad;
+}
+
 /** Grass that is left to grow tall, in place.json. `planted` is what `gardens.json` has. */
 export function checkTallGrass(list, planted = []) {
   if (!Array.isArray(list) || !list.length) return ["\"tallGrass\" must be a list of meadows"];
@@ -1031,6 +1050,23 @@ export function checkInterior(x, file, known, { use, homes = [] } = {}) {
 
 /** Credits under other terms, and what was learned while building the place. */
 const NOTES = /^((SOURCES|LESSONS)\.md|layers\.json)$/;
+const pitched = new Set([ROOF.point, ROOF.dome, ROOF.gable, ROOF.slope, ROOF.mansard, ROOF.vault]);
+
+function roofAdvice(parts) {
+  let count = 0, worst = 0, index;
+  for (const [i, [top, base, roof, rise]] of parts.entries()) {
+    if (!pitched.has(roof)) continue;
+    // Packed heights are in half meters, sometimes fractional in survey imports.
+    const below = (base + rise - top) / 2;
+    if (!(below > 1e-6)) continue;
+    count++;
+    if (below > worst) { worst = below; index = i; }
+  }
+  if (!count) return null;
+  const id = parts[index][9];
+  return `scene.json: ${count} roof section${count === 1 ? "" : "s"} with eaves below the section base. Check the roof fit against the source, starting with ${id ? `${id} ` : ""}parts[${index}] (${+worst.toFixed(3)} m below)`;
+}
+
 export function checkPlace(folder) {
   const bad = [], over = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0;
@@ -1045,6 +1081,8 @@ export function checkPlace(folder) {
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], over, edits: 0 }; }
   try { size = downloadOfPlace(folder); } catch (e) { say(existsSync(join(folder, "airports.json")) ? "airports.json" : "sites.json", e.message); }
   if (size > DOWNLOAD) over.push(`size: opening this place downloads ${(size / MB).toFixed(1)} MB, over the goal of ${DOWNLOAD / MB} MB. It can go in as it is, and anyone can make it lighter later`);
+  const roofs = roofAdvice(scene.parts ?? []);
+  if (roofs) over.push(roofs);
   const detailed = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => read(`models/${f}`)).filter((m) => m.near).map((m) => m.id) : [], files = existsSync(join(folder, "near")) ? readdirSync(join(folder, "near")).filter((f) => f !== ".DS_Store") : [];
   for (const m of checkNear(detailed, files, (f) => readFileSync(join(folder, "near", f)))) say("near", m);
   if (existsSync(join(folder, NOTED))) try { for (const m of checkLayers(read(NOTED))) say(NOTED, m); } catch (e) { say(NOTED, e.message); }
@@ -1060,6 +1098,7 @@ export function checkPlace(folder) {
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
   if (place.famousTrees) for (const m of checkFamousTrees(place.famousTrees)) say("place.json", m);
   for (const h of place.hillsInWater ?? []) if (!(Array.isArray(h.at) && h.at.length === 2 && h.at.every(Number.isFinite) && h.radius > 0 && h.radius <= 5000 && h.why)) say("place.json", "each of \"hillsInWater\" needs \"at\", a \"radius\" of at most 5000 m and \"why\"");
+  if (place.animals) for (const m of checkAnimals(place.animals)) say("place.json", m);
   if (place.tallGrass) for (const m of checkTallGrass(place.tallGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json").plants : [])) say("place.json", m);
   for (const m of checkWildGrass(place.wildGrass, existsSync(join(folder, "gardens.json")) ? read("gardens.json") : null, place.sources)) say("place.json", m);
   for (const m of checkMosaics(place.mosaics, existsSync(join(folder, "stairs.json")) ? read("stairs.json") : null)) say("place.json", m);

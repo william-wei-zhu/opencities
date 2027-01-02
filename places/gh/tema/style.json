@@ -1,0 +1,10 @@
+{
+  "about": "Cream and white plaster and concrete, with gray and rusty roofs along wide planned roads beside the harbor.",
+  "walls": ["#e6ddc8", "#d8cdb5", "#ece8dd", "#c8c0b0", "#dcc99a", "#b7b2a7", "#c5a58c"],
+  "roofs": ["#98705d", "#8d908f", "#a8a59c", "#7d6355"],
+  "ground": "#b0a07c",
+  "road": "#66666a",
+  "green": "#6d8448",
+  "tiles": ["#9a5b43", "#8a4a3c", "#5f7f8f", "#77807c"],
+  "glass": 0.3
+}

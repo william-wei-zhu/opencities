@@ -1,0 +1,365 @@
+{
+  "id": "es/sant-cugat-del-valles",
+  "name": "Sant Cugat del Vallès",
+  "region": "Catalonia",
+  "country": "Spain",
+  "names": {
+    "zh": {
+      "name": "Sant Cugat del Vallès",
+      "region": "加泰罗尼亚"
+    },
+    "es": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Cataluña"
+    },
+    "fr": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Catalogne"
+    },
+    "ja": {
+      "name": "Sant Cugat del Vallès",
+      "region": "カタルーニャ州"
+    },
+    "de": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Katalonien"
+    },
+    "pt": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Catalunha"
+    },
+    "it": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Catalogna"
+    },
+    "ko": {
+      "name": "Sant Cugat del Vallès",
+      "region": "카탈루냐"
+    },
+    "hi": {
+      "name": "Sant Cugat del Vallès",
+      "region": "कैटलोनिया"
+    },
+    "pl": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Katalonia"
+    },
+    "ru": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Каталония"
+    },
+    "he": {
+      "name": "Sant Cugat del Vallès",
+      "region": "קטלוניה"
+    },
+    "fi": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Katalonia"
+    },
+    "ar": {
+      "name": "Sant Cugat del Vallès",
+      "region": "كتالونيا"
+    },
+    "id": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Katalonia"
+    },
+    "tr": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Katalonya"
+    },
+    "vi": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Catalunya"
+    },
+    "ne": {
+      "name": "Sant Cugat del Vallès",
+      "region": "Catalunya"
+    },
+    "th": {
+      "name": "Sant Cugat del Vallès",
+      "region": "แคว้นกาตาลุญญา"
+    }
+  },
+  "kind": "city",
+  "center": [
+    41.4723,
+    2.0755
+  ],
+  "reach": 5000,
+  "population": 97959,
+  "populationSource": "https://www.openstreetmap.org/relation/347540",
+  "qualifies": "Sant Cugat del Vallès has about 97,959 people.",
+  "osm": "relation/347540",
+  "wikidata": "Q13936",
+  "style": "sant-cugat-del-valles",
+  "maintainers": [
+    "Mindbreaker81"
+  ],
+  "photos": null,
+  "most": 44200,
+  "counts": {
+    "mapped": 11237,
+    "drawn": 27872,
+    "recorded": 27083,
+    "floors": 85,
+    "guessed": 704,
+    "sections": 9798,
+    "bridges": 640,
+    "trees": 98876,
+    "mappedTrees": 98876
+  },
+  "relief": 284,
+  "built": "2027-01-01",
+  "added": "2027-01-01",
+  "view": {
+    "at": [
+      41.4737,
+      2.0851
+    ],
+    "facing": 20,
+    "distance": 420,
+    "rise": 0.4
+  },
+  "woods": [
+    {
+      "mix": {
+        "Pinus halepensis": 0.7,
+        "Quercus ilex": 0.2,
+        "Quercus": 0.1
+      },
+      "area": [
+        [
+          41.4615,
+          2.01
+        ],
+        [
+          41.4615,
+          2.14
+        ],
+        [
+          41.42,
+          2.14
+        ],
+        [
+          41.42,
+          2.01
+        ]
+      ],
+      "source": "https://www.enciclopedia.cat/historia-natural-dels-paisos-catalans/la-serra-de-collserola",
+      "checked": "2027-01-01"
+    }
+  ],
+  "landmarks": [
+    {"id":"r21038780","name":"Monestir de Sant Cugat","wikidata":"Q615763","names":{"zh":"圣库加特修道院","es":"Monasterio de Sant Cugat","fr":"Monastère Saint-Cucufa","ja":"サン・クガ修道院","de":"Kloster Sant Cugat del Vallès","pt":"Mosteiro de Sant Cugat","it":"Monastero di Sant Cugat","hi":"सांत कुगात मठ","tr":"Sant Cugat del Vallès Manastırı"}},
+    {"id":"w191056074","name":"Teatre-Auditori","wikidata":"Q11950989","names":{"fr":"Théâtre-auditorium de Sant Cugat"}},
+    {"id":"w125343366","name":"Mercat de Sant Pere","wikidata":"Q11936526","names":{"es":"Mercado de Sant Pere","fr":"Marché de Sant Pere"}},
+    {"id":"w125545717","name":"Torre Negra","wikidata":"Q11704639","names":{"es":"Torre Negra","fr":"Torre Negra","it":"Torre Negra","tr":"Negra Kulesi"}},
+    {"id":"w127885922","name":"Sant Cebrià de Valldoreix","wikidata":"Q16334454","names":{}}
+  ],
+  "private": [
+    "w720669614",
+    "w1167922886",
+    "w1179766576",
+    "w166482831",
+    "w170625560",
+    "w757528874",
+    "w262519938",
+    "w262565140",
+    "w170560562",
+    "w329447015",
+    "w385348568",
+    "w262519876",
+    "w128197680",
+    "w1184292638",
+    "w331490312",
+    "w758355646"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial v3.1 (2021 to 2023), edited by OpenCities",
+      "license": "CC-BY-4.0",
+      "url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+      "used": "Bare ground, and heights, shapes and colors of roofs"
+    },
+    {
+      "name": "Dirección General del Catastro, INSPIRE buildings, 2026, edited by OpenCities",
+      "license": "Free to use with credit",
+      "url": "https://www.catastro.hacienda.gob.es/webinspire/index.html",
+      "used": "Outlines of houses that OpenStreetMap doesn't have, and floors of those newer than the laser scan"
+    },
+    {
+      "name": "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial v3.1 (2021 to 2023), edited by OpenCities",
+      "license": "CC-BY-4.0",
+      "url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Dades-i-productes/Elevacions/Elevacions-territorial/LiDAR-Territorial",
+      "used": "Positions and heights of trees"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    }
+  ],
+  "tunnels": [
+    {
+      "from": [
+        41.481371,
+        2.066934,
+        159.01
+      ],
+      "to": [
+        41.481517,
+        2.066674,
+        158.18
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.481517,
+        2.066674,
+        158.18
+      ],
+      "to": [
+        41.481709,
+        2.066381,
+        157.53
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.481709,
+        2.066381,
+        157.53
+      ],
+      "to": [
+        41.481958,
+        2.066071,
+        157.57
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.481958,
+        2.066071,
+        157.57
+      ],
+      "to": [
+        41.482219,
+        2.065777,
+        157.74
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.482219,
+        2.065777,
+        157.74
+      ],
+      "to": [
+        41.482492,
+        2.065505,
+        156.4
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.482492,
+        2.065505,
+        156.4
+      ],
+      "to": [
+        41.482782,
+        2.065267,
+        157.33
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.482782,
+        2.065267,
+        157.33
+      ],
+      "to": [
+        41.48304,
+        2.065084,
+        159.6
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.48304,
+        2.065084,
+        159.6
+      ],
+      "to": [
+        41.483259,
+        2.064941,
+        161.5
+      ],
+      "levels": [
+        0
+      ],
+      "width": 21.5,
+      "approach": 3
+    },
+    {
+      "from": [
+        41.48227,
+        2.072417,
+        152.7
+      ],
+      "to": [
+        41.482543,
+        2.072333,
+        153
+      ],
+      "levels": [
+        0
+      ],
+      "width": 12,
+      "approach": 2
+    }
+  ]
+}
