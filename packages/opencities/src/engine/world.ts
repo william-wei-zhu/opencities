@@ -112,7 +112,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
   blank.needsUpdate = true;
   const uFar = { value: 6000 }, grown = { value: 1 }, still = { value: 0 }, shaded = { value: 0 }, time = { value: 0 };
   const shared: Record<string, THREE.IUniform> = {
-    ...light.uniforms, uFar, uSnow: still, uStorm: still, uRain: still, uBloom: still, uHelp: still, uTime: time, uShaded: shaded,
+    ...light.uniforms, uFar, uSnow: still, uStorm: still, uRain: still, uRoadWet: still, uBloom: still, uHelp: still, uTime: time, uShaded: shaded,
     uTone: { value: Array.from({ length: 4 }, () => new THREE.Color()) }, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uSandColor: { value: new THREE.Color(LIGHT.sand) },
     uSunMap: { value: blank }, uWideMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uWideView: { value: new THREE.Matrix4() },
   };

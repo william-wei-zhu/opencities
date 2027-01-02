@@ -624,8 +624,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
     },
     /** Whether wet streets mirror lights after dark. Never on a phone. */
     shiny() {
-      const rain = skin.uniforms.uRain.value;
-      const wet = skin.defines.GLINTS && !skin.defines.GLINT_PLATE ? Math.max(rain, skin.uniforms.uRoadWet.value) : rain;
+      const wet = Math.max(skin.uniforms.uRain.value, skin.uniforms.uRoadWet.value);
       const is = !small && skin.uniforms.uNight.value >= 0.05 && wet * (1 - skin.uniforms.uSnow.value) >= 0.01;
       if (!is) mirror.dark();
       return is;

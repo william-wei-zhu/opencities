@@ -42,7 +42,7 @@ export const fog = /* glsl */ `
   ${day}
   uniform vec3 uHorizon; uniform vec3 uMid;
   uniform float uFar;
-  uniform float uSnow; uniform float uRain;
+  uniform float uSnow; uniform float uRain; uniform float uRoadWet; // uRain is what falls, and uRoadWet what is still on the ground
   /** x: the height where rain turns to snow. y: how much rain falls. z: how stormy the air is. */
   uniform vec3 uFrost;
   /** How much fresh snow lies at a height: everywhere while it snows, and only up in the cold while it rains. */
@@ -931,7 +931,8 @@ export const strawy = /* glsl */ `
 /** Rain on the ground as seen from farther off: everything a little darker, and streets most, with the sky on them when they are seen from low down. A steep one sheds the water, so it shines less. */
 export const rained = /* glsl */ `
   vec3 rained(vec3 c, float street, float up, vec3 at, float far) {
-    float rain = uRain * (1.0 - frostAt(at.y));
+    // From here the patches that dry first and last blend into their average.
+    float rain = max(uRain, smoothstep(0.0, 1.0, uRoadWet)) * (1.0 - frostAt(at.y));
     if (rain < 0.01) return c;
     float low = 1.0 - clamp(normalize(cameraPosition - at).y, 0.0, 1.0);
     c *= 1.0 - rain * mix(0.2, 0.34, street);
@@ -2120,8 +2121,10 @@ const wet = /* glsl */ `
     return sum;
   }
   #endif
-  /** x: how damp it is, y: how much water stands there, z: how much runs down. */
-  vec3 rainOn(float across, float along, float half_, float rain) {
+  /** How much water the joints between stones hold here. */
+  float seep = 0.0;
+  /** x: how damp it is, y: how much water stands there, z: how much runs down. "rain" is how wet the street is, and "falls" how much still comes down. */
+  vec3 rainOn(float across, float half_, float rain, float falls) {
     float slope = length(vLie.xy), level = 1.0 - smoothstep(0.018, 0.045, slope);
     // The top of a rise is level too, but nothing gathers there.
     level *= smoothstep(-0.12, 0.0, vLie.z);
@@ -2130,8 +2133,13 @@ const wet = /* glsl */ `
     if (uWalk < 0.5) dips += 0.12 * smoothstep(half_ * 0.45, half_, abs(across));
     else dips -= 0.06;
     dips += 0.25 * smoothstep(0.02, 0.2, vLie.z);
-    float stands = level * smoothstep(0.58, 0.64, dips - 0.3 * (1.0 - rain));
-    return vec3(rain, stands * rain, smoothstep(0.02, 0.07, slope) * rain);
+    float runs = smoothstep(0.02, 0.07, slope) * falls;
+    if (rain <= falls + 0.001) return vec3(rain, level * smoothstep(0.58, 0.64, dips - 0.3 * (1.0 - rain)) * rain, runs);
+    // After the rain the street dries in patches. Tires dry their tracks first, low spots and joints stay damp, and puddles shrink and go last.
+    float track = uWalk < 0.5 ? 1.0 - smoothstep(0.1, 0.55, abs(abs(abs(across) - half_ * 0.5) - 0.86)) : 0.0;
+    float holds = smoothstep(0.3, 0.66, dips + 0.2 * seep - 0.07 * track);
+    float damp = max(falls, smoothstep(0.0, 0.3, rain - 0.7 * (1.0 - holds)));
+    return vec3(damp, level * smoothstep(0.58, 0.64, dips - 0.16 * (1.0 - rain)) * smoothstep(0.0, 0.15, rain), runs);
   }
   /** Rings where drops fall. */
   vec2 rings(vec2 at) {
@@ -2152,10 +2160,8 @@ const wet = /* glsl */ `
   ) {
     vec3 eye = normalize(cameraPosition - vPos), n = normalize(vec3(-vLie.x, 1.0, -vLie.y));
     float near = 1.0 - smoothstep(8.0, 26.0, vDist), damp = rain.x * (1.0 - rain.y);
-    float ripples = rain.y;
-    #if defined(GLINTS) && !defined(GLINT_PLATE)
-    ripples *= uRain;
-    #endif
+    // Once nothing falls, puddles lie still.
+    float ripples = rain.y * uRain;
     n.xz += rings(vPos.xz) * 0.055 * ripples * near;
     // Falling rain never leaves a puddle quite still, so the edges of what it mirrors waver.
     n.xz += (vec2(soft(vPos.xz * 3.1 + uTime * 0.7), soft(vPos.xz * 3.1 + 30.0 - uTime * 0.6)) - 0.5) * 0.035 * ripples * near;
@@ -2213,9 +2219,6 @@ export const streetVertex = /* glsl */ `
 export const streetFragment = /* glsl */ `
   #ifdef GLINTS
   ${glints}
-  #ifndef GLINT_PLATE
-  uniform float uRoadWet;
-  #endif
   #endif
   ${pitMask}
   ${fog}
@@ -2268,6 +2271,7 @@ export const streetFragment = /* glsl */ `
     float seam = 0.18 - length(max(corner, 0.0)) - min(max(corner.x, corner.y), 0.0);
     float gap = mix(0.24, 1.0 - smoothstep(0.03 - blur, 0.09 + blur, seam), fine), head = mix(0.45, smoothstep(0.04 - blur, 0.3 + blur, seam), fine);
     float stone = mix(0.5, hash(floor(sett)), fine) * 0.7 + 0.3 * soft(vec2(across, along) * 1.3);
+    seep = gap;
     return mix(uSettDark, uSettLight, stone) * (1.0 + 0.12 * grain + 0.10 * (head - 0.45) - 0.42 * gap);
   }
   void main() {
@@ -2315,6 +2319,7 @@ export const streetFragment = /* glsl */ `
       float seam = min(joint.x,joint.y);
       float cut = (1.0-smoothstep(0.004,0.035,seam))*close;
       float bevel = (1.0-smoothstep(0.03,0.067,seam))*close;
+      seep = cut;
       float stone = hash(floor(paver));
       c = mix(vec3(0.49,0.495,0.50),vec3(0.76,0.715,0.645),stone);
       if(edge<0.36) c = vec3(0.84,0.81,0.74)*(0.91+0.12*stone);
@@ -2399,12 +2404,8 @@ export const streetFragment = /* glsl */ `
     }
     #endif
     c = mix(c, vec3(0.90, 0.92, 0.95), frostAt(vPos.y) * (uWalk > 0.5 ? 0.85 : 0.55));
-    float rain = uRain;
-    #if defined(GLINTS) && !defined(GLINT_PLATE)
-    rain = max(rain, uRoadWet);
-    #endif
-    rain *= 1.0 - frostAt(vPos.y);
-    vec3 water = rain > 0.01 ? rainOn(across, along, half_, rain) : vec3(0.0);
+    float bare = 1.0 - frostAt(vPos.y), rain = max(uRain, uRoadWet) * bare;
+    vec3 water = rain > 0.01 ? rainOn(across, half_, rain, uRain * bare) : vec3(0.0);
     // Soil drinks the rain, so no puddle stands on it.
     if (soil) water.yz = vec2(0.0);
     // What soaks up water turns darker.
