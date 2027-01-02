@@ -253,10 +253,10 @@ test("nobody can do more than Who can merge lets them", async () => {
   assert.deepEqual(await as("mia"), ["role", "train", "role"]);
   assert.deepEqual(await as("andyszy"), ["train", "train", "train"]);
   assert.deepEqual(await as("mallory"), ["role", "role", "role"]);
-  // A place with its own scripts, and one that brings another place's, a file of the engine or a workflow.
-  const own = [...place, "packages/opencities/src/builder/cities/us-boston.mjs", "site/scripts/art/boston-ships.mjs"], mia = hub([own, [...own, "site/scripts/art/bath.mjs"], [...own, "packages/opencities/src/engine/x.ts"], [...own, ".github/x.yml"]].map((files, i) => ({ number: i + 1, files })).concat({ number: 5, files: own, author: "mia" }, { number: 6, files: own, changed: { totalCount: 200, nodes: own.map((path) => ({ path, changeType: "MODIFIED" })) } }), { me: "mia" });
-  const got = await send(mia, [1, 2, 3, 4, 5, 6].map((n) => said(n)));
-  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => got[n].why ?? got[n].ok), ["train", "role", "role", "role", "role", "look"]);
+  // A place with its own scripts, and one that brings another drawing script, a file of the viewer, a workflow or a page of the site.
+  const own = [...place, "packages/opencities/src/builder/cities/us-boston.mjs", "site/scripts/art/boston-ships.mjs"], mia = hub([own, [...own, "site/scripts/art/bath.mjs"], [...own, "packages/opencities/src/engine/x.ts"], [...own, ".github/x.yml"]].map((files, i) => ({ number: i + 1, files })).concat({ number: 5, files: own, author: "mia" }, { number: 7, files: [...own, "site/src/app/page.tsx"] }, { number: 6, files: own, changed: { totalCount: 200, nodes: own.map((path) => ({ path, changeType: "MODIFIED" })) } }), { me: "mia" });
+  const got = await send(mia, [1, 2, 3, 4, 5, 6, 7].map((n) => said(n)));
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => got[n].why ?? got[n].ok), ["train", "train", "train", "role", "role", "look", "role"]);
   const h = hub([{ number: 1 }], { me: "mallory" });
   await send(h, [said(1, "No", { note: "x" })]); assert.deepEqual(h.wrote, []);
 });
