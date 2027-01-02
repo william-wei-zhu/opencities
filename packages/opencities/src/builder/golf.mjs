@@ -33,7 +33,7 @@ function outlines(e, p, half) {
 
 /** Half meters east and north, like the other ground in scene.json. Rough goes through wildFrom instead. */
 export function golfFrom(elements, { center, reach }) {
-  const p = project(center), half = reach * 2, greens = [], pins = new Map(), ends = [], out = [];
+  const p = project(center), half = reach * 2, greens = [], tees = [], pins = new Map(), ends = [], out = [];
   const onMap = ([x, y]) => Math.max(Math.abs(x), Math.abs(y)) <= half;
   for (const e of elements) {
     const t = e.tags, kind = t?.golf, id = `${e.type[0]}${e.id}`;
@@ -52,9 +52,14 @@ export function golfFrom(elements, { center, reach }) {
       if (kind === "bunker" && t.surface && t.surface !== "sand") continue;
       for (const ring of outlines(e, p, half)) {
         if (kind === "green") greens.push(ring);
+        if (kind === "tee") tees.push(ring);
         out.push([id, water ? "water" : kind, ...ring.flat()]);
       }
     }
+  }
+  // Some pins mark the tee instead. Don't require a green where the map hasn't drawn one.
+  for (const [key, [, , x, y]] of pins) {
+    if (tees.some((r) => inside([x, y], r)) && !greens.some((r) => inside([x, y], r))) pins.delete(key);
   }
   // A hole runs from tee to pin. Only use its end on a mapped green without a more precise pin.
   for (const [id, q] of ends.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {

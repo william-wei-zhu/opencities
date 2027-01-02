@@ -25,6 +25,10 @@ test("a mapped pin takes precedence over a hole end, and a route alone can't pla
   assert.deepEqual(flags([green, hole]), [["w2", "pin", 10, 10]]);
   assert.deepEqual(flags([hole]), []);
   assert.deepEqual(flags([green]), []);
+  assert.deepEqual(flags([pin]), [["n3", "pin", 20, 12]]);
+  const tee = way(5, "tee", box(-210, -50, 20));
+  const start = { ...pin, ...from([-200, -40]) };
+  assert.deepEqual(flags([start, tee, hole, green]), [["w2", "pin", 10, 10]]);
   const geometry = modelGeometry([flagAt(20, 12, (x, z) => x + z)], () => 0);
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
