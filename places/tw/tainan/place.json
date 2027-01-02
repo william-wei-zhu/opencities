@@ -1,0 +1,175 @@
+{
+  "id": "tw/tainan",
+  "name": "Tainan",
+  "region": null,
+  "country": "Taiwan",
+  "names": {
+    "zh": {
+      "name": "台南市",
+      "region": null
+    },
+    "fr": {
+      "name": "Tainan",
+      "region": null
+    },
+    "ja": {
+      "name": "台南市",
+      "region": null
+    },
+    "de": {
+      "name": "Tainan",
+      "region": null
+    },
+    "pt": {
+      "name": "Tainan",
+      "region": null
+    },
+    "it": {
+      "name": "Tainan",
+      "region": null
+    },
+    "ko": {
+      "name": "타이난시",
+      "region": null
+    },
+    "pl": {
+      "name": "Tainan",
+      "region": null
+    },
+    "ru": {
+      "name": "Тайнань",
+      "region": null
+    },
+    "ar": {
+      "name": "تاينان",
+      "region": null
+    },
+    "id": {
+      "name": "Kota Tainan",
+      "region": null
+    },
+    "vi": {
+      "name": "Đài Nam",
+      "region": null
+    },
+    "th": {
+      "name": "ไถหนาน",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    22.995,
+    120.187
+  ],
+  "reach": 5000,
+  "population": 1886033,
+  "populationSource": "https://www.openstreetmap.org/relation/2418506",
+  "qualifies": "Tainan has about 1,886,033 people.",
+  "osm": "relation/2418506",
+  "wikidata": "Q140631",
+  "style": "tainan",
+  "maintainers": [
+    "rajivjc"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 17708,
+    "drawn": 17708,
+    "recorded": 295,
+    "floors": 1457,
+    "guessed": 15956,
+    "sections": 572,
+    "bridges": 152,
+    "trees": 36992,
+    "mappedTrees": 37004
+  },
+  "relief": 21,
+  "built": "2027-01-02",
+  "added": "2027-01-02",
+  "view": {
+    "at": [
+      23.00074,
+      120.1603
+    ],
+    "facing": 35,
+    "distance": 150,
+    "rise": 0.42
+  },
+  "walk": {
+    "at": [
+      22.98995,
+      120.20409
+    ],
+    "facing": 0
+  },
+  "landmarks": [
+    {"id":"w561994807","facing":10,"name":"Chihkan Tower","wikidata":"Q714431","names":{"zh":"赤崁樓","fr":"Fort Provintia","ja":"赤崁楼","de":"Fort Provintia","it":"Fort Provintia","ko":"츠칸러우","id":"Chihkan","vi":"Pháo đài Provintia"}},
+    {"id":"w303616608","facing":35,"name":"Anping Old Fort","wikidata":"Q20706255","names":{"zh":"安平古堡","es":"Fuerte Zeelandia","fr":"Fort Zeelandia","ja":"安平古堡","de":"Fort Zeelandia","pt":"Forte Zeelândia","it":"Fort Zeelandia","ko":"질란디아 요새","he":"פורט זילנדיה","id":"Kastil Kuno Anping","tr":"Fort Zeelandia","vi":"Pháo đài An Bình"}},
+    {"id":"r3705175","facing":350,"name":"Confucius Temple","wikidata":"Q697776","names":{"zh":"臺南孔子廟","ja":"台南孔子廟","de":"Konfuziustempel","id":"Kuil Kongtzu Tainan"}},
+    {"id":"w161026470","facing":110,"name":"Grand Matsu Temple","wikidata":"Q10934707","names":{"zh":"大天后宮","ja":"大天妃宮","ko":"또아티엔후공"}},
+    {"id":"r2138696","facing":310,"name":"Eternal Golden Castle","wikidata":"Q697518","names":{"zh":"億載金城","es":"Castillo de oro eterno","ja":"二鯤シン砲台","de":"Ewige Goldene Burg","ko":"이자이 금성","he":"טירת הזהב הנצחית"}}
+  ],
+  "private": [
+    "w529696676",
+    "w529696677",
+    "w539214189",
+    "w539214192",
+    "w540453600",
+    "w579809024",
+    "w313537056",
+    "n13547554867",
+    "r9744809"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "內政部地政司 (Department of Land Administration, Ministry of the Interior), 2024 20 m digital terrain model, through Mapterhorn, edited by OpenCities",
+      "license": "Open Government Data License, version 1.0 (Taiwan)",
+      "url": "https://data.gov.tw/en/datasets/169807",
+      "used": "Bare ground"
+    },
+    {
+      "name": "Meta and World Resources Institute, Canopy Height Maps v2 (2026), source imagery © 2016 Vantor",
+      "short": "Meta & WRI CHMv2, imagery © 2016 Vantor",
+      "license": "CC BY 4.0",
+      "url": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+      "used": "Where trees stand and how tall they are, estimated from canopy peaks"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2025; ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Where the ground is green and trees stand, and where there is farmland"
+    },
+    {
+      "name": "World Bank Climate Change Knowledge Portal, ERA5 0.25 degree (contains modified Copernicus Climate Change Service information)",
+      "license": "CC BY 4.0",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree",
+      "used": "Average rain and warmth, for how wild grass looks"
+    },
+    {
+      "name": "rajivjc",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/tainan.mjs",
+      "used": "Shape of Tainan Confucius Temple"
+    },
+    {
+      "name": "Photographers on Wikimedia Commons",
+      "license": "CC BY, CC BY-SA and others, listed for each photo",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/places/tw/tainan/SOURCES.md",
+      "used": "Photos that the landmarks are drawn after"
+    }
+  ]
+}

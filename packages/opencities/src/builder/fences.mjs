@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { kindOf, KINDS, LIMITS, paintOf, PLAIN, RETAINS, usualOf } from "../engine/fence-kinds.mjs";
-import { pack } from "../engine/garden-kinds.mjs";
+import { pack, unpack } from "../engine/garden-kinds.mjs";
 import { filled, metersIn } from "./gardens.mjs";
 import { project, simplify } from "./geo.mjs";
 import { overpass, RECENT } from "./net.mjs";
@@ -158,13 +158,19 @@ export function fencesFrom(elements, { center, reach }, { walks = [], skip = new
 /** The fences and walls that a place's own 3D models already draw. A model lists them in `fences`. */
 export const drawnBy = (models) => new Set(models.flatMap((m) => m.fences ?? []));
 
+/** The paths of a `footpaths.json`, as lines of [width, east, north, ...] in half meters. */
+export function walksOf(file, { center }) {
+  const { exact: to } = project(center);
+  return (file?.paths ?? []).map(([, , line, wide = 2.4]) => [wide, ...unpack(line).flatMap(([lat, lon]) => to({ lat, lon }))]);
+}
+
 /** Writes `fences.json`. `extract` is a downloaded map, which saves asking at all, and `read` another way to get the same. */
 export async function addFences(folder, say, { extract, read, day = new Date().toISOString().slice(0, 10) } = {}) {
   const json = (f) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : undefined), place = json("place.json"), file = join(folder, "fences.json"), [lat, lon] = place.center;
   const dLat = place.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon], box = edges.map((n) => n.toFixed(5)).join(",");
   const found = read ? await read(edges) : extract ? (await import("./extract.mjs")).readExtract(extract, [[...FILTERS, 'way["highway"]', `node["barrier"~"${OPEN}"]`, 'node["entrance"]']], edges)[0]
     : await overpass(`[out:json][timeout:180];way["barrier"~"${BARRIERS}"](${box})->.f;.f out body geom;node(w.f)->.n;(node.n["barrier"];node.n["entrance"];);out body;way(bn.n)["highway"];out body;`, { maxAge: RECENT });
-  const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => json(`models/${f}`)) : [], paths = json("street.json")?.paths, fences = fencesFrom(found, place, { walks: paths ? [...(paths.walk ?? []), ...(paths.cycles ?? [])] : [], skip: drawnBy(models), buildings: json("scene.json")?.buildings });
+  const models = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => json(`models/${f}`)) : [], paths = json("street.json")?.paths, fences = fencesFrom(found, place, { walks: [...(paths?.walk ?? []), ...(paths?.cycles ?? []), ...walksOf(json("footpaths.json"), place)], skip: drawnBy(models), buildings: json("scene.json")?.buildings });
   if (!fences.length) { if (existsSync(file)) rmSync(file); return say(`Fences: the map has no fences or walls in ${place.name}.`); }
   const usual = usualOf(found.map((e) => e.tags ?? {}));
   writeFileSync(file, `{"source":"${SOURCE}","license":"${LICENSE}","read":"${day}",${Object.keys(usual).length ? `"usual":${JSON.stringify(usual)},` : ""}"fences":[\n${fences.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);

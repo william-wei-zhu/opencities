@@ -1,0 +1,38 @@
+{
+  "id": "w561994812",
+  "name": "Dashi Hall",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/561994812"
+  ],
+  "notes": "Drawn as a plain low shape with one floor. Its height, roof and colors are estimated, because no openly licensed photo of it was found.",
+  "sections": [
+    {
+      "outline": [
+        [
+          22.9979863,
+          120.2024871
+        ],
+        [
+          22.9979583,
+          120.2025719
+        ],
+        [
+          22.9978725,
+          120.2025388
+        ],
+        [
+          22.9979005,
+          120.202454
+        ]
+      ],
+      "top": 6.6,
+      "roof": "gable",
+      "roofHeight": 2,
+      "wall": "#a9563f",
+      "roofColor": "#b0623f",
+      "windows": "none"
+    }
+  ]
+}

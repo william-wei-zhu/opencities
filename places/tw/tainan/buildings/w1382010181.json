@@ -1,0 +1,38 @@
+{
+  "id": "w1382010181",
+  "name": "Small building in the park of Chihkan Tower",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1382010181"
+  ],
+  "notes": "Drawn as a plain low shape with one floor. Its height, roof and colors are estimated, because no openly licensed photo of it was found.",
+  "sections": [
+    {
+      "outline": [
+        [
+          22.9971896,
+          120.2022093
+        ],
+        [
+          22.99726,
+          120.2022336
+        ],
+        [
+          22.9972474,
+          120.2022775
+        ],
+        [
+          22.9971769,
+          120.2022541
+        ]
+      ],
+      "top": 4.2,
+      "roof": "gable",
+      "roofHeight": 1.2,
+      "wall": "#d9d2c4",
+      "roofColor": "#8a5a48",
+      "windows": "separate"
+    }
+  ]
+}

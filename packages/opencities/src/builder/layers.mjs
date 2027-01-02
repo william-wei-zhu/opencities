@@ -29,9 +29,10 @@ export const LAYERS = [
   { id: "pools", file: "pools.json", run: async (folder, say, o) => (await import("./pools.mjs")).addPools(folder, say, o) },
   { id: "solar", file: "solar.json", run: async (folder, say, o) => (await import("./solar.mjs")).addSolar(folder, say, o) },
   { id: "stairs", file: "stairs.json", run: async (folder, say) => (await import("./stairs.mjs")).addStairs(folder, say) },
+  // The paths come before the fences, which open where a path goes through.
+  { id: "footpaths", file: "footpaths.json", fits: city, run: async (folder, say) => (await import("./footpaths.mjs")).addFootpaths(folder, say) },
   { id: "fences", file: "fences.json", run: async (folder, say, o) => (await import("./fences.mjs")).addFences(folder, say, o) },
   { id: "power", file: "power.json", run: async (folder, say, o) => (await import("./power.mjs")).addPower(folder, say, o) },
-  { id: "footpaths", file: "footpaths.json", fits: city, run: async (folder, say) => (await import("./footpaths.mjs")).addFootpaths(folder, say) },
   { id: "parks", file: "parks.json", fits: city, run: async (folder, say) => (await import("./parks.mjs")).addParks(folder, say) },
   { id: "piers", file: "piers.json", run: async (folder, say, o) => (await import("./piers.mjs")).addPiers(folder, say, o) },
   { id: "ports", file: "ports.json", run: async (folder, say, o) => (await import("./ports.mjs")).addPorts(folder, say, o) },

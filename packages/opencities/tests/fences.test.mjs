@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkFences, cut, fencesFrom, passages } from "../src/builder/fences.mjs";
+import { checkFences, cut, fencesFrom, passages, walksOf } from "../src/builder/fences.mjs";
 import { crossesWalk, DESKTOP, fencesOf, fencing, readFences, sheetOf, siteFences } from "../src/engine/explore/fences.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
@@ -79,6 +79,14 @@ test("a fence has a gap at its gates, and where a street or a path goes through"
   const walk = lines([], { walks: [[2, 20, -20, 20, 20]] });
   assert.equal(walk.length, 2); near(walk[0], 8.7, 0.3);
   assert.equal(lines([], { walks: [[2, 0, -2, 80, 2]] }).length, 1, "a path along the fence is no gate");
+});
+test("the paths of footpaths.json go through a wall that they share no corner with", () => {
+  const line = (...points) => pack(points.map((p) => { const { lat, lon } = at(p); return [lat, lon]; }));
+  const walks = walksOf({ paths: [["w2", "stone", line([10, -8], [10, 8])], ["w3", "asphalt", line([30, -8], [30, 8]), 5]] }, place);
+  const [f] = fencesFrom([way(1, { barrier: "wall" }, [[0, 0], [40, 0]])], place, { walks }), ends = f.slice(5).map((l) => unpack(l).map(spot).map(([x]) => x));
+  assert.equal(ends.length, 3);
+  near(ends[0][1], 8.25, 0.1); near(ends[1][0], 11.75, 0.1); near(ends[1][1], 26.95, 0.1); near(ends[2][0], 33.05, 0.1);
+  assert.deepEqual(walksOf(undefined, place), []);
 });
 test("a gate where a closed line begins opens both ends", () => {
   const [f] = fencesFrom([way(1, { barrier: "wall" }, [[0, 0], [30, 0], [30, 30], [0, 30], [0, 0]]), { type: "node", id: 100, tags: { barrier: "gate", width: "4" } }], place);

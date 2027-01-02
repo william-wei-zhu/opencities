@@ -1,0 +1,38 @@
+{
+  "id": "w498039300",
+  "name": "Small house beside the merchant house",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/498039300"
+  ],
+  "notes": "Drawn with one floor, because photos of the merchant house show nothing tall beside it. Its height is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          23.0034529,
+          120.1596302
+        ],
+        [
+          23.0034484,
+          120.1595746
+        ],
+        [
+          23.0033644,
+          120.1595795
+        ],
+        [
+          23.003368,
+          120.159638
+        ]
+      ],
+      "top": 4.199999999999999,
+      "roof": "gable",
+      "roofHeight": 1.4,
+      "wall": "#d9d2c4",
+      "roofColor": "#6d6a66",
+      "windows": "separate"
+    }
+  ]
+}

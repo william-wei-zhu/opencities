@@ -1,0 +1,38 @@
+{
+  "id": "w498039302",
+  "name": "Former home of Chu Chiu-ying",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/498039302"
+  ],
+  "notes": "Drawn with one floor, because photos of the merchant house show nothing tall behind it. Its height is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          23.0035676,
+          120.1600095
+        ],
+        [
+          23.0035577,
+          120.1599276
+        ],
+        [
+          23.0034773,
+          120.1599393
+        ],
+        [
+          23.0034963,
+          120.1600192
+        ]
+      ],
+      "top": 4.4,
+      "roof": "gable",
+      "roofHeight": 1.4,
+      "wall": "#d9d2c4",
+      "roofColor": "#6d6a66",
+      "windows": "separate"
+    }
+  ]
+}

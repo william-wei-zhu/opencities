@@ -1,0 +1,88 @@
+{
+  "id": "w302596155",
+  "name": "Fort Zeelandia Museum",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/302596155"
+  ],
+  "notes": "A plain shape: a white base, a floor set back behind it and a low gray roof with four slopes, as openly licensed photos show it. Heights are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          23.0012434,
+          120.1602971
+        ],
+        [
+          23.001434,
+          120.1602162
+        ],
+        [
+          23.0013644,
+          120.1600241
+        ],
+        [
+          23.0011738,
+          120.160106
+        ]
+      ],
+      "top": 2.7,
+      "wall": "#ece8df",
+      "roofColor": "#b9a08e",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          23.0012567,
+          120.1602671
+        ],
+        [
+          23.0014053,
+          120.160204
+        ],
+        [
+          23.0013511,
+          120.1600542
+        ],
+        [
+          23.0012024,
+          120.160118
+        ]
+      ],
+      "base": 2.7,
+      "top": 6,
+      "wall": "#e3dacb",
+      "roofColor": "#6f7376",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          23.0012421,
+          120.1602999
+        ],
+        [
+          23.0014366,
+          120.1602173
+        ],
+        [
+          23.0013656,
+          120.1600214
+        ],
+        [
+          23.0011712,
+          120.1601049
+        ]
+      ],
+      "base": 5.8,
+      "top": 8.4,
+      "roof": "pointed",
+      "roofHeight": 2.6,
+      "wall": "#6f7376",
+      "roofColor": "#6f7376",
+      "windows": "none"
+    }
+  ]
+}

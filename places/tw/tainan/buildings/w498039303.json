@@ -1,0 +1,38 @@
+{
+  "id": "w498039303",
+  "name": "House beside the merchant house",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/498039303"
+  ],
+  "notes": "Drawn with one floor, because photos of the merchant house show nothing tall beside it. Its height is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          23.0034204,
+          120.1601752
+        ],
+        [
+          23.0034086,
+          120.1600855
+        ],
+        [
+          23.0033165,
+          120.1600982
+        ],
+        [
+          23.0033291,
+          120.1601899
+        ]
+      ],
+      "top": 4.4,
+      "roof": "gable",
+      "roofHeight": 1.4,
+      "wall": "#d9d2c4",
+      "roofColor": "#6d6a66",
+      "windows": "separate"
+    }
+  ]
+}

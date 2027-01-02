@@ -1,0 +1,38 @@
+{
+  "id": "w498039299",
+  "name": "Shop beside the merchant house",
+  "by": "rajivjc",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/498039299"
+  ],
+  "notes": "One floor with yellow walls under a gray roof, as an openly licensed photo shows it beside the merchant house. Its height is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          23.0034439,
+          120.1593835
+        ],
+        [
+          23.0033192,
+          120.1593903
+        ],
+        [
+          23.0033273,
+          120.15956
+        ],
+        [
+          23.003452,
+          120.1595532
+        ]
+      ],
+      "top": 4.6,
+      "roof": "gable",
+      "roofHeight": 1.4,
+      "wall": "#dd9a3c",
+      "roofColor": "#5f6470",
+      "windows": "separate"
+    }
+  ]
+}
